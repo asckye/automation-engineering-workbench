@@ -17,7 +17,7 @@ public sealed class B4HostPortsTests
     public void Source_catalog_registers_every_served_table_parameter_and_current_binding_description()
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var registrations = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content", "reference", "tool-catalog", "engine-source.json")))!
+        var registrations = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content", "reference", "tool-catalog", "host-source.json")))!
             ["registrations"]!;
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var tools = LegacyHostToolRegistry.Create(worker, "21", false).ToDictionary(tool => tool.ProtocolTool.Name);

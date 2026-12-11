@@ -27,7 +27,7 @@ namespace TiaMcp.Updater
         [DataMember(Name = "files")] public List<InventoryRecord>? Files { get; set; }
     }
 
-    public static partial class UpdaterEngine
+    public static partial class UpdateRunner
     {
         private const string SwitchJournalPath = ".staged/switch.json";
 

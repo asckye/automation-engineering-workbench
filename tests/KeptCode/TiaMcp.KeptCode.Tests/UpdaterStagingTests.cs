@@ -58,8 +58,8 @@ namespace TiaMcp.Engine.Tests
 
         private static object? Call(string name, params object?[] arguments)
         {
-            var method = typeof(UpdaterEngine).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)
-                ?? throw new MissingMethodException(nameof(UpdaterEngine), name);
+            var method = typeof(UpdateRunner).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic)
+                ?? throw new MissingMethodException(nameof(UpdateRunner), name);
             try { return method.Invoke(null, arguments); }
             catch (TargetInvocationException error) when (error.InnerException != null) { throw error.InnerException; }
         }

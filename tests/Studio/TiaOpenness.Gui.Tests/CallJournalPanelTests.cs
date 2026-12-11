@@ -371,7 +371,7 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 ResultJson = new string('x', 4050) + TiaMcp.Shared.CallJournalPayload.Truncated, ResultTruncated = true
             });
             Assert.Contains(label, call.Summary); Assert.Contains(status, call.Result);
-            Assert.Contains(EngineResultText.Error(code), call.Error); Assert.Contains(note, call.PreviewNote);
+            Assert.Contains(ToolResultText.Error(code), call.Error); Assert.Contains(note, call.PreviewNote);
             Assert.Contains("truncated", call.ResultJson); Assert.True(call.ResultJson.Length <= 4096);
             Assert.Equal(FeatureTone.Warning, call.Tone);
         });

@@ -6,7 +6,7 @@ using TiaOpenness.Contracts.Models;
 namespace TiaOpenness.Gui.Services;
 
 /// <summary>Direct-session test seam used only by offline UI tests; production uses the MCP operator session.</summary>
-public interface IStudioClient : IDisposable
+public interface IWorkbenchClient : IDisposable
 {
     public bool IsRunning { get; }
     public bool IsMock { get; }

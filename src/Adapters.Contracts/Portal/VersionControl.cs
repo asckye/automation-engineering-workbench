@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcp.Adapters.Contracts.Studio
+namespace TiaMcp.Adapters.Contracts.Portal
 {
     public enum SyncDirection
     {

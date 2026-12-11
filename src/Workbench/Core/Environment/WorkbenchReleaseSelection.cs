@@ -14,7 +14,7 @@ namespace TiaOpenness.Core.Environment
         {
             var root = bundleRoot ?? TiaMcp.Core.Protocol.Locations.BundleLayout.FindWorkbenchRoot(AppContext.BaseDirectory);
             var bundled = TiaVersionCatalog.Runnable.Where(v => root != null
-                && File.Exists(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, v.Key, root))
+                && File.Exists(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchHostPath(root, v.Key, root))
                 && File.Exists(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(root, v.Key))).Select(v => v.Key);
             return Select(installedVersions ?? OpennessLocator.FindAll().Select(i => i.Version).OfType<string>(), bundled);
         }

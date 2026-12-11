@@ -921,7 +921,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
         Assert.Equal(new[] { "Apply", "get_Snapshot" }, typeof(IWorkbenchControlSurface).GetMethods().Select(method => method.Name).Order().ToArray());
         Assert.Equal(new[] { "InspectionRules:none", "BlockFilter:none", "BlockSelection:none", "ConnectProject:mcp", "ExportBlocks:mcp", "ImportBlocks:mcp" },
             PrefillRegistry.Targets.Select(target => target.Form + ":" + target.Executes));
-        var forbidden = new[] { "IStudioClient", "TiaClient", "BridgeClient", "IApprovalService", "ApprovalSettings", "ConfigurationView" };
+        var forbidden = new[] { "IWorkbenchClient", "TiaClient", "BridgeClient", "IApprovalService", "ApprovalSettings", "ConfigurationView" };
         foreach (var type in typeof(WorkbenchControlServer).Assembly.GetTypes().Where(type => type.Namespace == typeof(WorkbenchControlServer).Namespace))
             Assert.DoesNotContain(type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic),
                 field => forbidden.Contains(field.FieldType.Name));

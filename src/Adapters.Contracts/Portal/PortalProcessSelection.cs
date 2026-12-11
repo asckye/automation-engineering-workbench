@@ -7,9 +7,9 @@ using TiaOpenness.Contracts.Models;
 using TiaOpenness.Contracts.Models.Errors;
 namespace TiaOpenness.Contracts.Models
 #else
-using TiaMcp.Adapters.Contracts.Studio;
-using TiaMcp.Adapters.Contracts.Studio.Errors;
-namespace TiaMcp.Adapters.Contracts.Studio
+using TiaMcp.Adapters.Contracts.Portal;
+using TiaMcp.Adapters.Contracts.Portal.Errors;
+namespace TiaMcp.Adapters.Contracts.Portal
 #endif
 {
     /// <summary>A discovery snapshot, not an attachment or a reservation.</summary>
@@ -25,7 +25,7 @@ namespace TiaMcp.Adapters.Contracts.Studio
 #if TIA_STUDIO_LOCAL_CONTRACTS
 namespace TiaOpenness.Contracts.Models.Policies
 #else
-namespace TiaMcp.Adapters.Contracts.Studio.Policies
+namespace TiaMcp.Adapters.Contracts.Portal.Policies
 #endif
 {
     public static class PortalProcessSelection
@@ -51,7 +51,7 @@ namespace TiaMcp.Adapters.Contracts.Studio.Policies
 #if TIA_STUDIO_LOCAL_CONTRACTS
 namespace TiaOpenness.Contracts.Models.Errors
 #else
-namespace TiaMcp.Adapters.Contracts.Studio.Errors
+namespace TiaMcp.Adapters.Contracts.Portal.Errors
 #endif
 {
     public sealed class PortalProcessSelectionRequiredException : InvalidOperationException

@@ -41,7 +41,7 @@ internal static class CatalogJson
 internal sealed class CatalogData
 {
     internal readonly string Root;
-    internal readonly JsonObject EngineSource;
+    internal readonly JsonObject HostSource;
     internal readonly JsonObject Additions;
     internal readonly Dictionary<string, string> Renames;
     internal readonly Dictionary<string, string> HostOnly;
@@ -60,7 +60,7 @@ internal sealed class CatalogData
 
     internal CatalogData(string root)
     {
-        Root = root; EngineSource = CatalogJson.Read(root, "content/reference/tool-catalog/engine-source.json").AsObject();
+        Root = root; HostSource = CatalogJson.Read(root, "content/reference/tool-catalog/host-source.json").AsObject();
         Additions = CatalogJson.Read(root, "content/reference/tool-catalog/new-v4-tools.json").AsObject();
         Renames = CatalogJson.Read(root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject()
             .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value));
@@ -126,13 +126,13 @@ internal sealed class CatalogData
         CatalogJson.Require(metadata.Contains("[\"ComparePlcBlockWithLibrary\"] = new Classification(\"L2\", \"Validation\", \"READ\",",
             StringComparison.Ordinal) && CatalogJson.Source(root, "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs")
                 .Contains("McpServerTool(Name = \"ComparePlcBlockWithLibrary\")", StringComparison.Ordinal), "Library block comparison registration differs");
-        foreach (var (name, row) in EngineSource["registrations"]!.AsObject())
+        foreach (var (name, row) in HostSource["registrations"]!.AsObject())
             Registrations.Add(name, (CatalogJson.Text(row!["path"]), CatalogJson.Text(row["method"]), CatalogJson.Text(row["domain"])));
         var full = CatalogJson.Set(Registrations.Keys.Except(HostOnly.Keys));
         var historical = CatalogJson.Keys.ToDictionary(k => k, k => CatalogJson.Set(Archives[k].Select(p => p.Key)));
         foreach (var (name, row) in Additions)
             if (!HostOnly.ContainsKey(name)) foreach (var key in CatalogJson.Strings(row!["releases"])) historical[key].Add(name);
-        foreach (var (name, row) in EngineSource["registrations"]!.AsObject())
+        foreach (var (name, row) in HostSource["registrations"]!.AsObject())
             foreach (var key in CatalogJson.Strings(row!["additionalReleases"]))
             {
                 CatalogJson.Require(historical.ContainsKey(key), "Unknown additional release: " + name + " " + key);
@@ -180,7 +180,7 @@ internal sealed class CatalogData
     internal Dictionary<string, JsonObject> CreateContractInputs()
     {
         var tools = Archives.ToDictionary(pair => pair.Key, pair => (JsonObject)pair.Value.DeepClone());
-        foreach (var (name, entry) in EngineSource["registrations"]!.AsObject())
+        foreach (var (name, entry) in HostSource["registrations"]!.AsObject())
             foreach (var key in CatalogJson.Strings(entry!["additionalReleases"]))
                 // Added old-release rows use Foundation's V16 contract without changing frozen history/counts.
                 tools[key][name] = CatalogJson.Copy(Archives["16"][name]!);

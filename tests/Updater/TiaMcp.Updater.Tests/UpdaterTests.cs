@@ -22,7 +22,7 @@ namespace TiaMcp.Updater.Tests
             var log = UpdaterLog.Open(Path.Combine(fixture.Root, "data"));
             Assert.NotNull(log);
             using (File.Open(log.FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-                Assert.Equal(0, UpdaterEngine.Run(fixture.Options(), log.Write, _ => Array.Empty<string>()));
+                Assert.Equal(0, UpdateRunner.Run(fixture.Options(), log.Write, _ => Array.Empty<string>()));
             Assert.Equal("new-launcher", fixture.Text("TiaOpenness.exe"));
             Assert.Equal("4.0.0", fixture.Json("manifest/delivery.json").GetProperty("release").GetString());
             log.Write("log available again");
@@ -100,7 +100,7 @@ namespace TiaMcp.Updater.Tests
             }
             int visits = 0;
             var options = fixture.Options();
-            Assert.Equal(0, UpdaterEngine.Run(options, message =>
+            Assert.Equal(0, UpdateRunner.Run(options, message =>
             {
                 if (!message.Contains("SHA-256") && !message.Contains("extracted package to")) return;
                 visits++;
@@ -194,7 +194,7 @@ namespace TiaMcp.Updater.Tests
             if (modified) fixture.Write(config, "edited by user");
             var before = fixture.CurrentInventory();
             var messages = new List<string>();
-            Assert.Equal(0, UpdaterEngine.Run(fixture.Options(), messages.Add, null));
+            Assert.Equal(0, UpdateRunner.Run(fixture.Options(), messages.Add, null));
 
             var after = fixture.CurrentInventory();
             Assert.Equal(modified ? new[] { config } : Array.Empty<string>(),
@@ -401,14 +401,14 @@ namespace TiaMcp.Updater.Tests
         [Fact] public void Running_bundle_engine_is_listed_and_refused() { using (var f = new Fixture()) { Assert.Throws<InvalidOperationException>(() => f.Run(running: _ => new[] { "TiaMcp.Engine.V21.exe PID 4242" })); Assert.Equal("old-launcher", f.Text("TiaOpenness.exe")); } }
         [Fact] public void Source_checkout_is_refused_before_network() { using (var f = new Fixture(sourceCheckout: true)) { Assert.Throws<InvalidOperationException>(() => f.Run()); Assert.False(f.Source.SawRequest); } }
         [Fact] public void Long_install_path_over_260_characters_updates_successfully() { using (var f = new Fixture(longPath: true)) { Assert.True(f.Root.Length > 260); Assert.Equal(0, f.Run()); Assert.Equal("new-launcher", f.Text("TiaOpenness.exe")); } }
-        [Fact] public void Temporary_path_beyond_windows_limit_is_refused_before_install_changes() { using (var f = new Fixture()) { var options = f.Options(); options.TemporaryDirectoryForTest = Path.Combine(Path.GetTempPath(), new string('x', 32768)); Assert.Throws<InvalidOperationException>(() => UpdaterEngine.Run(options, _ => { })); Assert.Equal("old-launcher", f.Text("TiaOpenness.exe")); Assert.False(f.Exists(".update/TIA_MCP_Delivery_v4.0.0_20261006.zip")); } }
+        [Fact] public void Temporary_path_beyond_windows_limit_is_refused_before_install_changes() { using (var f = new Fixture()) { var options = f.Options(); options.TemporaryDirectoryForTest = Path.Combine(Path.GetTempPath(), new string('x', 32768)); Assert.Throws<InvalidOperationException>(() => UpdateRunner.Run(options, _ => { })); Assert.Equal("old-launcher", f.Text("TiaOpenness.exe")); Assert.False(f.Exists(".update/TIA_MCP_Delivery_v4.0.0_20261006.zip")); } }
         [Fact] public void Interrupted_replace_restores_backup_and_removes_new_files() { using (var f = new Fixture()) { var before = f.CurrentInventory(); var calls = 0; Assert.Throws<IOException>(() => f.Run(beforeDeployFile: _ => { if (++calls == 2) throw new IOException("synthetic interruption"); })); Assert.Equal(before.Keys.OrderBy(x => x), f.CurrentInventory().Keys.OrderBy(x => x)); foreach (string path in before.Keys) Assert.Equal(before[path], f.Hash(path)); } }
         [Fact] public void Explicit_rollback_restores_the_previous_release() { using (var f = new Fixture()) { Assert.Equal(0, f.Run()); Assert.Equal(0, f.Run(rollback: true)); Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString()); Assert.Equal("old-launcher", f.Text("TiaOpenness.exe")); } }
         [Fact] public void New_package_legacy_cleanup_removes_only_hash_owned_script() { using (var f = new Fixture()) { f.Write("scripts/operations/Update-Engine.ps1", "user edit"); Assert.Equal(0, f.Run()); Assert.Equal("user edit", f.Text("scripts/operations/Update-Engine.ps1")); } }
         [Fact] public void New_package_legacy_cleanup_removes_hash_owned_root_updater_files() { using (var f = new Fixture()) { f.Write("TiaMcp.Updater.exe", "old-root-updater"); f.Write("TiaMcp.Updater.exe.config", "old-root-config"); var inventory = new Dictionary<string, string> { ["TiaMcp.Updater.exe"] = f.Hash("TiaMcp.Updater.exe"), ["TiaMcp.Updater.exe.config"] = f.Hash("TiaMcp.Updater.exe.config") }; f.Write("manifest/release-file-hashes.json", JsonSerializer.Serialize(new { files = inventory })); Assert.Equal(0, f.Run()); Assert.False(f.Exists("TiaMcp.Updater.exe")); Assert.False(f.Exists("TiaMcp.Updater.exe.config")); Assert.Equal("new-updater", f.Text("runtime/tools/TiaMcp.Updater.exe")); } }
         [Fact] public void Rollback_keeps_unknown_files_added_after_update() { using (var f = new Fixture()) { Assert.Equal(0, f.Run()); f.Write("user-added.txt", "keep"); Assert.Equal(0, f.Run(rollback: true)); Assert.Equal("keep", f.Text("user-added.txt")); } }
-        [Fact] public void Wait_for_workbench_pid_times_out_after_30_seconds() { using (var f = new Fixture()) { var options = f.Options(); options.WaitForPid = 1212; options.ProcessExists = _ => true; options.WaitForPidTimeoutSeconds = 1; Assert.Throws<InvalidOperationException>(() => UpdaterEngine.Run(options, _ => { })); } }
-        [Fact] public void Self_test_mode_keeps_traversal_and_version_checks_available() { Assert.True(UpdaterEngine.IsSafeRelativePath("runtime/v21/TiaMcp.Engine.V21.exe")); Assert.False(UpdaterEngine.IsSafeRelativePath("../outside")); Assert.Equal(1, UpdaterEngine.CompareVersions("4.0.0", "3.3.0")); }
+        [Fact] public void Wait_for_workbench_pid_times_out_after_30_seconds() { using (var f = new Fixture()) { var options = f.Options(); options.WaitForPid = 1212; options.ProcessExists = _ => true; options.WaitForPidTimeoutSeconds = 1; Assert.Throws<InvalidOperationException>(() => UpdateRunner.Run(options, _ => { })); } }
+        [Fact] public void Self_test_mode_keeps_traversal_and_version_checks_available() { Assert.True(UpdateRunner.IsSafeRelativePath("runtime/v21/TiaMcp.Engine.V21.exe")); Assert.False(UpdateRunner.IsSafeRelativePath("../outside")); Assert.Equal(1, UpdateRunner.CompareVersions("4.0.0", "3.3.0")); }
         [WindowsFact] public void Legacy_33_package_preflight_refuses_v4_layout_before_mutating_install()
         {
             using (var f = new Fixture())
@@ -458,7 +458,7 @@ namespace TiaMcp.Updater.Tests
             }
         }
         [Fact] public void Two_previous_backups_are_retained() { using (var f = new Fixture()) { string previous = Path.Combine(f.Root, ".previous"); Directory.CreateDirectory(Path.Combine(previous, "older1")); Directory.CreateDirectory(Path.Combine(previous, "older2")); Directory.SetLastWriteTimeUtc(Path.Combine(previous, "older1"), DateTime.UtcNow.AddDays(-4)); Directory.SetLastWriteTimeUtc(Path.Combine(previous, "older2"), DateTime.UtcNow.AddDays(-2)); Assert.Equal(0, f.Run()); Assert.Equal(2, Directory.GetDirectories(previous).Length); } }
-        [Fact] public void Invalid_repository_is_rejected() { using (var f = new Fixture()) { var options = f.Options(); options.Repository = "owner/name?x=1"; Assert.Throws<InvalidOperationException>(() => UpdaterEngine.Run(options, _ => { })); } }
+        [Fact] public void Invalid_repository_is_rejected() { using (var f = new Fixture()) { var options = f.Options(); options.Repository = "owner/name?x=1"; Assert.Throws<InvalidOperationException>(() => UpdateRunner.Run(options, _ => { })); } }
         [Fact] public void Non_release_archive_is_rejected_without_install_changes() { using (var f = new Fixture()) { f.Source.InvalidArchive = true; Assert.ThrowsAny<Exception>(() => f.Run()); Assert.Equal("old-launcher", f.Text("TiaOpenness.exe")); } }
         [Fact] public void Stale_recorded_runtime_file_is_removed() { using (var f = new Fixture()) { Assert.Equal(0, f.Run()); Assert.False(f.Exists("runtime/v21/old.dll")); } }
         [Fact] public void Unknown_runtime_file_is_preserved() { using (var f = new Fixture()) { f.Write("runtime/v21/user.dll", "custom"); Assert.Equal(0, f.Run()); Assert.Equal("custom", f.Text("runtime/v21/user.dll")); } }
@@ -501,7 +501,7 @@ namespace TiaMcp.Updater.Tests
         {
             if (releasePageFallback) Source.FailApi = true;
             var options = Options(); options.Check = check; options.Rollback = rollback; options.Force = force; options.BeforeDeployFile = beforeDeployFile;
-            return UpdaterEngine.Run(options, _ => { }, running);
+            return UpdateRunner.Run(options, _ => { }, running);
         }
         public byte[] Read(string relative) { return File.ReadAllBytes(Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar))); }
         public string Text(string relative) { return File.ReadAllText(Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar))); }

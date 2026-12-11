@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Adapters.Contracts.Studio;
+using TiaMcp.Adapters.Contracts.Portal;
 using Xunit;
 
 public sealed class StudioContractTests

@@ -162,7 +162,7 @@ internal static class ToolUsageGenerator
             ["languages"] = Copy(library["languages"]!), ["examples"] = Copy(library["examples"]!),
             ["engineSourceCalls"] = engineSourceCalls, ["engineSourceSequences"] = Read(root, "content/reference/tool-catalog/EngineSourceSequences.json"),
             ["calls"] = calls, ["sequences"] = sequences };
-        var guidanceRenames = Strings(data.EngineSource["foundationSourceNames"]).ToDictionary(name => name, name => data.Renames[name]);
+        var guidanceRenames = Strings(data.HostSource["foundationSourceNames"]).ToDictionary(name => name, name => data.Renames[name]);
         foreach (var p in meta.AsObject().Where(p => p.Key != "schemaVersion"))
         {
             var value = p.Value!.DeepClone();
@@ -200,7 +200,7 @@ internal static class ToolUsageGenerator
     }
     internal static void ValidateSourceHints(string root, JsonNode examples)
     {
-        var registrations = Read(root, "content/reference/tool-catalog/engine-source.json")["registrations"]!.AsObject();
+        var registrations = Read(root, "content/reference/tool-catalog/host-source.json")["registrations"]!.AsObject();
         foreach (var (name, tool) in registrations)
             if (examples[name] is JsonObject example)
                 ValidateHints(example, tool!["parameters"]!.AsObject().Select(p => p.Key), "engine-source/" + name);

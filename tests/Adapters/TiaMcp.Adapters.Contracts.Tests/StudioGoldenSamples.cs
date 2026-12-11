@@ -2,7 +2,7 @@ using System.Collections;
 using System.Reflection;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using TiaMcp.Adapters.Contracts.Studio;
+using TiaMcp.Adapters.Contracts.Portal;
 
 internal static class StudioGoldenSamples
 {

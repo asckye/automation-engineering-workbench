@@ -74,7 +74,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
                     envelope["meta"]!["outcome"] = success ? "succeeded" : "failed";
                 }
             }
-            _ = TiaOpenness.Core.EngineToolResult.Read(envelope.ToJsonString());
+            _ = TiaOpenness.Core.HostToolResult.Read(envelope.ToJsonString());
             return Task.FromResult(envelope);
         }
         public void CancelPending() { }

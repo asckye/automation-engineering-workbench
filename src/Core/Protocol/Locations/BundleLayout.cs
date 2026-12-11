@@ -189,17 +189,17 @@ namespace TiaMcp.Core.Protocol.Locations
             return ResolveRoot(baseDirectory, explicitRoot, Environment.GetEnvironmentVariable("TIA_MCP_BUNDLE_ROOT"));
         }
 
-        // Studio keeps its pre-P6-37 null/error policy until P6-38. Do not consume
+        // The workbench keeps its pre-P6-37 null/error policy until P6-38. Do not consume
         // the engine's startup selection or environment override at this entry point.
-        public static string FindRootForStudio(string baseDirectory, string explicitRoot = null)
+        public static string FindRootForWorkbench(string baseDirectory, string explicitRoot = null)
         {
             if (!string.IsNullOrWhiteSpace(explicitRoot)) return HasMarker(explicitRoot) ? explicitRoot : null;
             return FindAnchorRoot(baseDirectory, true);
         }
 
-        public static string FindResourceForStudio(BundleResource resource, string baseDirectory, string explicitRoot = null)
+        public static string FindResourceForWorkbench(BundleResource resource, string baseDirectory, string explicitRoot = null)
         {
-            var root = FindRootForStudio(baseDirectory, explicitRoot);
+            var root = FindRootForWorkbench(baseDirectory, explicitRoot);
             if (root == null) return null;
             var path = ResolvePath(root, RelativePath(resource));
             bool directory = resource == BundleResource.OpennessGuides || resource == BundleResource.Templates;
@@ -373,7 +373,7 @@ namespace TiaMcp.Core.Protocol.Locations
             return null;
         }
 
-        public static string WorkbenchEnginePath(string root, string releaseKey, string baseDirectory)
+        public static string WorkbenchHostPath(string root, string releaseKey, string baseDirectory)
         {
             var product = GetProduct(releaseKey);
             var version = TiaVersionCatalog.RequireRunnable(releaseKey);

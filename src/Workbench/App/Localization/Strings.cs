@@ -18,7 +18,8 @@ internal static partial class Strings
     private const string StoredEqualZh = "{0} 个对象报告了 TIA 保存的 Equal 状态。TIA 拒绝了刷新。如果编辑过对象，请核对工作区文件。";
     /// <summary>key, English, Chinese.</summary>
     internal static (string Key, string En, string Zh)[] Catalogue =>
-        [.. CommonCatalogue, .. ProjectPagesCatalogue, .. EngineCatalogue, .. SessionCatalogue, .. LayoutCatalogue, .. OverlaysCatalogue, .. SafetyCatalogue];
+        [.. CommonCatalogue, .. ProjectPagesCatalogue, .. ToolResultCatalogue, .. SessionCatalogue, .. LayoutCatalogue, .. OverlaysCatalogue,
+            .. SafetyCatalogue];
 
     private static readonly (string Key, string En, string Zh)[] SessionCatalogue =
     [

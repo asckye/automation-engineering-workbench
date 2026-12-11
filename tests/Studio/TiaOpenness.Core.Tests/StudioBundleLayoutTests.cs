@@ -91,7 +91,7 @@ public sealed class StudioBundleLayoutTests : IDisposable
             string expectedEngine = anchor.StartsWith("src/Workbench/", StringComparison.Ordinal)
                 ? At(scratch, "src/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable)
                 : At(scratch, "runtime/v" + release.Key + "/" + product.Executable);
-            Assert.Equal(expectedEngine, BundleLayout.WorkbenchEnginePath(scratch, release.Key, output));
+            Assert.Equal(expectedEngine, BundleLayout.WorkbenchHostPath(scratch, release.Key, output));
             Assert.Equal(At(scratch, "runtime/v" + release.Key + "/worker/" + product.WorkerExecutable), BundleLayout.WorkerPath(scratch, release.Key));
         }
         Assert.Throws<ArgumentException>(() => BundleLayout.GetProduct("15"));

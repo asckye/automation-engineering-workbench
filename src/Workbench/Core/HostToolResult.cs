@@ -6,7 +6,7 @@ using TiaMcp.Core.Protocol.V4;
 namespace TiaOpenness.Core
 {
     /// <summary>Engine results only; the Studio DTOs in Contracts have their own contract.</summary>
-    public sealed class EngineToolResult
+    public sealed class HostToolResult
     {
         public Envelope Envelope { get; }
         public JsonElement? Data => Envelope.Data;
@@ -35,15 +35,15 @@ namespace TiaOpenness.Core
         public JsonElement? ErrorDetails => Error == null ? (JsonElement?)null
             : V4Json.Deserialize<JsonElement>(V4Json.Serialize(Error)).GetProperty("details").Clone();
 
-        private EngineToolResult(Envelope envelope) { Envelope = envelope; }
+        private HostToolResult(Envelope envelope) { Envelope = envelope; }
 
-        public static EngineToolResult Read(string json) => new EngineToolResult(V4Json.Deserialize<Envelope>(json));
+        public static HostToolResult Read(string json) => new HostToolResult(V4Json.Deserialize<Envelope>(json));
 
-        public static EngineToolResult ReadMcpResult(string json)
+        public static HostToolResult ReadMcpResult(string json)
         {
             using var document = JsonDocument.Parse(json);
             var result = document.RootElement;
-            EngineToolResult? parsed = null;
+            HostToolResult? parsed = null;
             if (result.TryGetProperty("structuredContent", out var structured)) parsed = Read(structured.GetRawText());
             if (result.TryGetProperty("content", out var content))
             {

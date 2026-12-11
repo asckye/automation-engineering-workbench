@@ -61,7 +61,7 @@ public sealed partial class McpProjectClient : IProjectClient
             if (tool == "CompilePlcSoftware" && phase == "apply" && code == "COMPILE_ERRORS"
                 && (string?)envelope["meta"]?["execution"] == "completed")
                 throw new CompilerErrors(envelope);
-            var failure = new InvalidOperationException(code + ": " + EngineResultText.Error(code) + " " + (string?)envelope["error"]?["message"]);
+            var failure = new InvalidOperationException(code + ": " + ToolResultText.Error(code) + " " + (string?)envelope["error"]?["message"]);
             failure.Data["McpErrorCode"] = code;
             if (tool == "SynchronizeVersionControlWorkspace" && phase == "apply" && code is "NATIVE_OPERATION_FAILED" or "PARTIAL_FAILURE")
                 failure.Data["VciResult"] = envelope["data"];

@@ -18,7 +18,7 @@ using TiaMcp.Versioning;
 
 namespace TiaMcp.Updater
 {
-    public static partial class UpdaterEngine
+    public static partial class UpdateRunner
     {
 
         /// <summary>X.Y.Z (or X.Y.Z-beta.N / X.Y.Z-rc.N) of a tag or version with an optional leading v.</summary>

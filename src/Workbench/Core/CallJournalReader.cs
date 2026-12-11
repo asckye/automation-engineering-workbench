@@ -160,7 +160,7 @@ namespace TiaOpenness.Core
                 string outcome = Text("outcome"), execution = Text("execution"), completeness = Text("completeness");
                 string display = Text("phase") == "BEFORE" ? "executing" : "unknown";
                 if (outcome.Length > 0 && execution.Length > 0 && completeness.Length > 0)
-                    display = EngineToolResult.Classify(Flag("ok"), V4Json.Deserialize<Outcome>(JsonSerializer.Serialize(outcome)),
+                    display = HostToolResult.Classify(Flag("ok"), V4Json.Deserialize<Outcome>(JsonSerializer.Serialize(outcome)),
                         V4Json.Deserialize<Execution>(JsonSerializer.Serialize(execution)), V4Json
                             .Deserialize<Completeness>(JsonSerializer.Serialize(completeness)));
                 string arguments = Text("arguments"), result = Text("result");

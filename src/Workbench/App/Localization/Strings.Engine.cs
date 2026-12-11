@@ -2,7 +2,7 @@ namespace TiaOpenness.Gui.Localization;
 
 internal static partial class Strings
 {
-    private static (string Key, string En, string Zh)[] EngineCatalogue =>
+    private static (string Key, string En, string Zh)[] ToolResultCatalogue =>
     [
         ("Engine.Error.InvalidArgument", "Invalid argument.", "参数无效。"),
         ("Engine.Error.LimitExceeded", "An input limit was exceeded.", "输入超出限制。"),

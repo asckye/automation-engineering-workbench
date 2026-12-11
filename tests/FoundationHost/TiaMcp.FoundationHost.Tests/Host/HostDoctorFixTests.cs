@@ -97,7 +97,7 @@ public sealed class HostDoctorFixTests : IDisposable
     {
         // The Workbench starts the selected release's packaged host, next to that release's marker.
         Put("manifest/package-manifest.json", "fixture");
-        string directory = Path.GetDirectoryName(BundleLayout.WorkbenchEnginePath(scratch, release, scratch))!;
+        string directory = Path.GetDirectoryName(BundleLayout.WorkbenchHostPath(scratch, release, scratch))!;
         Put(Path.GetRelativePath(scratch, Path.Combine(directory, "release-key.txt")), release);
         var arguments = DoctorFixCommand.Arguments(release).ToArray();
         Assert.Equal(new[] { "doctor", "--fix", "--json", "--release-key", release, "--logging", "0" }, arguments);

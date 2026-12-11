@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcp.Adapters.Contracts.Studio
+namespace TiaMcp.Adapters.Contracts.Portal
 {
     public enum BlockKind
     {
@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters.Contracts.Studio
     }
 }
 
-namespace TiaMcp.Adapters.Contracts.Studio.Errors
+namespace TiaMcp.Adapters.Contracts.Portal.Errors
 {
     public enum SessionFailureReason { NotConnected, NoProjectOpen }
 

@@ -35,7 +35,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
                 () => Engineering.SelectedDevice?.Name, () => SelectedReleaseKey)
             : client is McpProjectClient vcProject
             ? new VersionControlViewModel(new McpVersionControlClient(vcProject), dialogs, Activity, () => null)
-            : client is IStudioClient studio ? new VersionControlViewModel(studio, dialogs, Activity,
+            : client is IWorkbenchClient studio ? new VersionControlViewModel(studio, dialogs, Activity,
                 () => { if (!client.IsRunning) client.Start(false, SelectedReleaseKey); }, () => Engineering.SelectedDevice?.Id,
                 releaseKey: () => SelectedReleaseKey)
             : throw new ArgumentException("The Workbench project client must be the MCP operator client.", nameof(client));
@@ -139,7 +139,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
     {
         await Engineering.LoadDevicesAsync(projectName);
         // Populate VCI up front, including its unsupported state, after loading the blocks.
-        if (_client is IStudioClient) await VersionControl.RefreshWorkspaceAsync(requested: false);
+        if (_client is IWorkbenchClient) await VersionControl.RefreshWorkspaceAsync(requested: false);
     }
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)

@@ -18,7 +18,7 @@ public interface IVersionControlClient : IDisposable
     public Task<SyncResult> VcSyncAsync(string? workspaceName, SyncDirection direction, bool dryRun);
 }
 
-internal sealed class LegacyVersionControlClient(IStudioClient client, Action ensureBridge, bool enabled) : IVersionControlClient
+internal sealed class LegacyVersionControlClient(IWorkbenchClient client, Action ensureBridge, bool enabled) : IVersionControlClient
 {
     public bool CanRead => enabled;
     public bool CanWrite => enabled;

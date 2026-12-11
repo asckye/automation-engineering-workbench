@@ -282,7 +282,7 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
         var (window, _, studioClient) = WorkbenchControlTests.Window();
         try
         {
-            Assert.IsAssignableFrom<IStudioClient>(studioClient);
+            Assert.IsAssignableFrom<IWorkbenchClient>(studioClient);
             Assert.Equal("shared-mcp-session-required", window.ApplyControl(WorkbenchControlTests.Request(WorkbenchControlOperation.PrefillForm, Form(form))).Refusal?.Condition);
             Assert.Empty(studioClient.Calls);
         }

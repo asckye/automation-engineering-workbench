@@ -148,7 +148,7 @@ public sealed partial class ProjectPageInteractionTests
                 ["meta"] = new JsonObject { ["tool"] = tool, ["requestId"] = "fixture", ["releaseKey"] = Release,
                     ["timestamp"] = "2026-11-20T00:00:00.0000000Z", ["outcome"] = "succeeded", ["execution"] = apply ? "completed" : "read-only",
                     ["completeness"] = "complete", ["behaviorPolicy"] = "not-applicable", ["warnings"] = new JsonArray(), ["paging"] = null } };
-            _ = TiaOpenness.Core.EngineToolResult.Read(envelope.ToJsonString());
+            _ = TiaOpenness.Core.HostToolResult.Read(envelope.ToJsonString());
             return envelope;
         }
         public event EventHandler<JsonObject>? StateChanged { add { } remove { } }

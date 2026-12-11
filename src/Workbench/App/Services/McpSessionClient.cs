@@ -57,7 +57,7 @@ public sealed class McpSessionClient : IMcpSessionClient
         this.startHost = startHost ?? (start => new OwnedOperatorHost(Process.Start(start) ?? throw new IOException("Unable to start the operator host.")));
     }
 
-    private string Image(string release) => BundleLayout.WorkbenchEnginePath(root, release, AppContext.BaseDirectory);
+    private string Image(string release) => BundleLayout.WorkbenchHostPath(root, release, AppContext.BaseDirectory);
     private static bool Alive(OperatorHost host)
     {
         try { using var process = Process.GetProcessById(host.Pid); return !process.HasExited && process.StartTime.ToUniversalTime().Ticks == host.StartTicks; }
@@ -255,7 +255,7 @@ public sealed class McpSessionClient : IMcpSessionClient
             envelope = result.Content.OfType<TextContentBlock>().Select(block => JsonNode.Parse(block.Text) as JsonObject).FirstOrDefault();
         if (envelope == null || (int?)envelope["schemaVersion"] != 4 || envelope["ok"] == null || envelope["meta"] is not JsonObject)
             throw new InvalidDataException("Expected a V4 tool envelope.");
-        _ = TiaOpenness.Core.EngineToolResult.Read(envelope.ToJsonString());
+        _ = TiaOpenness.Core.HostToolResult.Read(envelope.ToJsonString());
         foreach (var text in result.Content.OfType<TextContentBlock>())
             if (!JsonNode.DeepEquals(envelope, JsonNode.Parse(text.Text))) throw new InvalidDataException("V4 text and structured content disagree.");
         if (result.IsError == (bool)envelope["ok"]!) throw new InvalidDataException("V4 error flag disagrees with the envelope.");

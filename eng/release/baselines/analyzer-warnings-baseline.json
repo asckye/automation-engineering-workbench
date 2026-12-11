@@ -2361,9 +2361,9 @@
       "endLine": 152,
       "endColumn": 79,
       "message": "Avoid hardcoding SecurityProtocolType Tls12, and instead use SecurityProtocolType.SystemDefault to allow the operating system to choose the best Transport Layer Security protocol to use.",
-      "member": "TiaMcp . Updater/UpdaterEngine/Download( string url , string destination , int timeoutSeconds , UpdaterOptions options )",
+      "member": "TiaMcp . Updater/UpdateRunner/Download( string url , string destination , int timeoutSeconds , UpdaterOptions options )",
       "anchor": "SecurityProtocolType . Tls12 ",
-      "fingerprint": "ea22e9a71d13b89bf6042354d34ec379390a79b0143ff03cee4665766d52638c",
+      "fingerprint": "9c91d5b16c80fbbff0c069b8d1ada3bc0b6221fe0eb31c4707bddeac3da71fac",
       "reason": "net48 must request TLS 1.2 itself: the framework default can negotiate lower on older Windows",
       "retirement": "",
       "contexts": [

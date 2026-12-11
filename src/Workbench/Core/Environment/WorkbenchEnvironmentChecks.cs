@@ -28,7 +28,7 @@ namespace TiaOpenness.Core.Environment
         public static string WorkerExecutable(string key) { return TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(key).WorkerExecutable; }
 
         public static string Host(string? root, string key)
-        { return TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, key, root); }
+        { return TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchHostPath(root, key, root); }
 
         public static string? SelectHost(string? root, string? releaseKey, Func<string, bool> exists)
         {

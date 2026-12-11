@@ -17,7 +17,7 @@ using TiaMcp.Versioning;
 
 namespace TiaMcp.Updater
 {
-    public static partial class UpdaterEngine
+    public static partial class UpdateRunner
     {
 
         private static Dictionary<string, string> InstalledInventory(string root)
@@ -137,7 +137,7 @@ namespace TiaMcp.Updater
 
         private static void StageRecoveryUpdater(string stage)
         {
-            string source = typeof(UpdaterEngine).Assembly.Location;
+            string source = typeof(UpdateRunner).Assembly.Location;
             string image = CheckedPath(stage, "TiaMcp.Updater.exe");
             string config = CheckedPath(stage, "TiaMcp.Updater.exe.config");
             // Cleanup may have left an identical recovery executable open for reading.
@@ -596,9 +596,9 @@ namespace TiaMcp.Updater
         {
             Directory.CreateDirectory(directory);
             string target = Path.Combine(directory, fileName ?? Path.GetFileName(source));
-            UpdaterEngine.RetryLocked(() => File.Copy(source, target, true));
+            UpdateRunner.RetryLocked(() => File.Copy(source, target, true));
             string config = source + ".config";
-            if (File.Exists(config)) UpdaterEngine.RetryLocked(() => File.Copy(config, target + ".config", true));
+            if (File.Exists(config)) UpdateRunner.RetryLocked(() => File.Copy(config, target + ".config", true));
             return target;
         }
     }

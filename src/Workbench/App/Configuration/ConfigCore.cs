@@ -72,7 +72,7 @@ namespace TiaOpenness.Gui.Configuration
         {
             var version = TiaVersionCatalog.RequireRunnable(versionKey);
             root = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireWorkbenchRoot(baseDirectory, root);
-            var path = TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchEnginePath(root, versionKey, baseDirectory);
+            var path = TiaMcp.Core.Protocol.Locations.BundleLayout.WorkbenchHostPath(root, versionKey, baseDirectory);
             if (!File.Exists(path)) throw new FileNotFoundException(Loc.Current.T("Config.EngineNotFound", version.DisplayName) + " " + path, path);
             return path;
         }

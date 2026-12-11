@@ -93,7 +93,7 @@ public partial class MainWindow
         {
             string root = BundleLayout.RequireWorkbenchRoot(AppContext.BaseDirectory);
             _controlServer = new WorkbenchControlServer(ControlSurface, Dispatcher,
-                release => BundleLayout.WorkbenchEnginePath(root, release, AppContext.BaseDirectory));
+                release => BundleLayout.WorkbenchHostPath(root, release, AppContext.BaseDirectory));
             _controlServer.ListenerFailed += OnControlListenerFailed;
             _controlServer.Start();
             SetControlChannelAvailable(true);

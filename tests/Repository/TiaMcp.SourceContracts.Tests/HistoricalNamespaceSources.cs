@@ -134,9 +134,10 @@ public sealed class HistoricalNamespaceSources
         Assert.True(offenders.Count == 0, "TiaMcpConfigurator / TiaOpenness.Shared outside the listed data strings:\n" + string.Join("\n", offenders));
     }
 
-    // ARCH-6B-2 (Engine/Ported half): the historical type, file and member names. An identifier that keeps the word is listed with the
-    // files that may use it and why; the second list is what 6B-3 (adapter, contract and workbench names) still has to rename.
-    private static readonly Regex HistoricalIdentifier = new(@"\b(?:I?Engine(?:Worker|Reply)\w*|Engine[A-Z]\w*|Ported\w*)\b", RegexOptions.CultureInvariant);
+    // ARCH-6B-2 (Engine/Ported half) and 6B-3 (Studio half): the historical type, file and member names. An identifier that keeps the
+    // word is listed with the files that may use it and why. Strings, comments and resource keys are data and are not scanned.
+    private static readonly Regex HistoricalIdentifier = new(
+        @"\b(?:I?Engine(?:Worker|Reply)\w*|Engine[A-Z]\w*|Ported\w*|I?Studio[A-Z]\w*|\w+(?:For|To)Studio\w*)\b", RegexOptions.CultureInvariant);
 
     private static readonly Dictionary<string, (string[] Files, string Reason)> KeptIdentifiers = new(StringComparer.Ordinal)
     {
@@ -149,21 +150,6 @@ public sealed class HistoricalNamespaceSources
         ["EngineRouter"] = (["src/Host/Pipeline/McpServer.ToolBridge.cs"],
             "the frozen enginefixture oracle (Oracle/Siemens/EngineRouter.cs) declares it; compiled out of the product build (#if !TIA_ENGINE_HOST)"),
     };
-
-    // Pending until 6B-3 renames the workbench types (EngineToolResult -> HostToolResult, EngineResultText -> ToolResultText) and the
-    // string catalogue member; this list only shrinks.
-    private static readonly Dictionary<string, string[]> PendingWorkbenchIdentifiers = new(StringComparer.Ordinal)
-    {
-        ["EngineToolResult"] = ["src/Workbench/Core/EngineToolResult.cs", "src/Workbench/Core/CallJournalReader.cs",
-            "src/Workbench/App/Localization/EngineResultText.cs",
-            "src/Workbench/App/Services/CallJournalService.cs", "src/Workbench/App/Services/McpSessionClient.cs"],
-        ["EngineResultText"] = ["src/Workbench/App/Localization/EngineResultText.cs", "src/Workbench/App/Pages/Collaboration/CallRow.cs",
-            "src/Workbench/App/Services/McpProjectClient.cs"],
-        ["EngineCatalogue"] = ["src/Workbench/App/Localization/Strings.Engine.cs", "src/Workbench/App/Localization/Strings.cs"],
-    };
-
-    private static readonly string[] PendingWorkbenchFiles =
-        ["src/Workbench/App/Localization/EngineResultText.cs", "src/Workbench/Core/EngineToolResult.cs"];
 
     // Source text without comments, string and character literals. The code in interpolation holes is code and is kept.
     internal static string Code(string text)
@@ -249,10 +235,9 @@ public sealed class HistoricalNamespaceSources
     public void No_source_identifier_carries_a_retired_Engine_or_Ported_name()
     {
         var offenders = HistoricalIdentifiers().Where(use =>
-                !(KeptIdentifiers.TryGetValue(use.Identifier, out var kept) && kept.Files.Contains(use.File))
-                && !(PendingWorkbenchIdentifiers.TryGetValue(use.Identifier, out var pending) && pending.Contains(use.File)))
+                !(KeptIdentifiers.TryGetValue(use.Identifier, out var kept) && kept.Files.Contains(use.File)))
             .Select(use => use.File + ": " + use.Identifier).Distinct().Order(StringComparer.Ordinal).ToArray();
-        Assert.True(offenders.Length == 0, "Engine/Ported identifiers outside the keep list:\n" + string.Join("\n", offenders));
+        Assert.True(offenders.Length == 0, "Engine/Ported/Studio identifiers outside the keep list:\n" + string.Join("\n", offenders));
     }
 
     [Fact]
@@ -264,16 +249,34 @@ public sealed class HistoricalNamespaceSources
             Assert.False(string.IsNullOrWhiteSpace(kept.Reason), identifier + " needs a reason");
             Assert.All(kept.Files, file => Assert.Contains(file, uses[identifier]));
         }
-        foreach (var (identifier, files) in PendingWorkbenchIdentifiers) Assert.All(files, file => Assert.Contains(file, uses[identifier]));
     }
 
     [Fact]
     public void No_source_file_is_named_after_a_retired_Engine_or_Ported_name()
     {
-        var offenders = Sources("*").Where(file => Regex.IsMatch(Path.GetFileName(file), @"\A(?:I?Engine(?:Worker|Reply)|Engine[A-Z]|Ported)"))
-            .Except(PendingWorkbenchFiles).ToArray();
-        Assert.True(offenders.Length == 0, "Files named after retired Engine/Ported names:\n" + string.Join("\n", offenders));
-        Assert.All(PendingWorkbenchFiles, file => Assert.True(File.Exists(Path.Combine(Root, file)), file));
+        var offenders = Sources("*").Where(file => Regex.IsMatch(Path.GetFileName(file), @"\A(?:I?Engine(?:Worker|Reply)|Engine[A-Z]|Ported|I?Studio[A-Z])"))
+            .ToArray();
+        Assert.True(offenders.Length == 0, "Files named after retired Engine/Ported/Studio names:\n" + string.Join("\n", offenders));
+    }
+
+    // The adapter facades are *Operations classes; their partial parts are named after the class, never after the retired Worker layer.
+    [Fact]
+    public void No_adapter_Worker_file_holds_an_Operations_partial()
+    {
+        var offenders = Sources("*Worker*.cs").Where(file => file.StartsWith("src/Adapters/Native/", StringComparison.Ordinal)
+            && Regex.IsMatch(Code(File.ReadAllText(Path.Combine(Root, file))), @"partial\s+class\s+\w+Operations")).ToArray();
+        Assert.True(offenders.Length == 0, "Worker-named files that hold an Operations partial:\n" + string.Join("\n", offenders));
+    }
+
+    // 6B-3: the Studio contracts folder and namespace are Portal; no product namespace or folder is named Studio.
+    [Fact]
+    public void No_product_namespace_or_contracts_folder_is_named_Studio()
+    {
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Adapters.Contracts/Studio")));
+        Assert.True(Directory.Exists(Path.Combine(Root, "src/Adapters.Contracts/Portal")));
+        var offenders = Sources("*.cs").Where(file => Regex.IsMatch(Code(File.ReadAllText(Path.Combine(Root, file))),
+            @"(?m)^\s*namespace\s+[\w.]*Studio")).ToArray();
+        Assert.True(offenders.Length == 0, "Namespaces named Studio:\n" + string.Join("\n", offenders));
     }
 
     [Theory]
@@ -290,6 +293,13 @@ public sealed class HistoricalNamespaceSources
     [InlineData("eng/common/TiaMcp.BuildCommon/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
     [InlineData("eng/common/TiaMcp.BuildCommon/AdapterSourceList.cs", "AdapterSourceList")]
     [InlineData("src/FoundationHost/SharedReleaseHost.cs", "SharedReleaseHost")]
+    [InlineData("src/Workbench/App/Services/IWorkbenchClient.cs", "IWorkbenchClient")]
+    [InlineData("src/Workbench/Core/HostToolResult.cs", "HostToolResult")]
+    [InlineData("src/Workbench/App/Localization/ToolResultText.cs", "ToolResultText")]
+    [InlineData("src/Adapters/Native/Session/AdapterRoot.cs", "AdapterRoot")]
+    [InlineData("src/Adapters/Native/Hmi/HmiOperations.Classic.cs", "HmiOperations")]
+    [InlineData("src/Adapters/Native/Vci/VersionControlOperations.cs", "VersionControlOperations")]
+    [InlineData("src/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs", "VersionControlOperations")]
     public void The_renamed_files_declare_the_types_they_are_named_after(string file, string type)
     {
         var source = Code(File.ReadAllText(Path.Combine(Root, file)));

@@ -24,7 +24,7 @@ namespace TiaMcp.Updater
             try
             {
                 options.InstallRoot = Path.GetFullPath(root);
-                UpdaterEngine.RequireDelivery(options.InstallRoot, allowInterruptedSwitch: true);
+                UpdateRunner.RequireDelivery(options.InstallRoot, allowInterruptedSwitch: true);
             }
             catch (Exception error) { return Fail(error); }
 
@@ -43,7 +43,7 @@ namespace TiaMcp.Updater
             }
 
             if (!options.Check) OpenLog(options.InstallRoot);
-            try { return UpdaterEngine.Run(options, Say); }
+            try { return UpdateRunner.Run(options, Say); }
             catch (Exception error)
             {
                 Relaunch(options);
@@ -95,7 +95,7 @@ namespace TiaMcp.Updater
         {
             for (DirectoryInfo directory = new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(executable))); directory != null; directory = directory
                     .Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "manifest", "delivery.json")) || UpdaterEngine.HasSwitchJournal(directory.FullName))
+                if (File.Exists(Path.Combine(directory.FullName, "manifest", "delivery.json")) || UpdateRunner.HasSwitchJournal(directory.FullName))
                     return directory.FullName;
             return AppDomain.CurrentDomain.BaseDirectory;
         }
@@ -150,10 +150,10 @@ namespace TiaMcp.Updater
         {
             try
             {
-                if (!UpdaterEngine.IsSafeRelativePath("runtime/v21/TiaMcp.Engine.V21.exe")
-                    || UpdaterEngine.IsSafeRelativePath("../outside")
-                    || UpdaterEngine.IsSafeRelativePath("data/config/user.json") == false
-                    || UpdaterEngine.CompareVersions("4.0.0", "3.3.0") <= 0)
+                if (!UpdateRunner.IsSafeRelativePath("runtime/v21/TiaMcp.Engine.V21.exe")
+                    || UpdateRunner.IsSafeRelativePath("../outside")
+                    || UpdateRunner.IsSafeRelativePath("data/config/user.json") == false
+                    || UpdateRunner.CompareVersions("4.0.0", "3.3.0") <= 0)
                     throw new InvalidOperationException("Path or version rules failed.");
                 Say(UpdaterText.Bilingual("SelfTestPassed", "updater offline self-test passed") + ": 4 checks");
                 return 0;

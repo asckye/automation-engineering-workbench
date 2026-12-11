@@ -47,7 +47,7 @@ internal sealed class FakeDialogService : IDialogService
     public bool ReviewLibrarySave(LibrarySaveReview review) => ReviewAnswer(review);
 }
 
-internal sealed class FakeProjectClient : IProjectClient, IStudioClient
+internal sealed class FakeProjectClient : IProjectClient, IWorkbenchClient
 {
     public sealed record Invocation(string Name, object?[] Arguments);
     public List<Invocation> Calls { get; } = [];

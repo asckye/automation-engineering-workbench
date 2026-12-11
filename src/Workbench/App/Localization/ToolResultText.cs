@@ -2,12 +2,12 @@ using TiaOpenness.Core;
 
 namespace TiaOpenness.Gui.Localization;
 
-public static class EngineResultText
+public static class ToolResultText
 {
-    public static LocalizedText Outcome(EngineToolResult result) => result.DisplayOutcome switch
+    public static LocalizedText Outcome(HostToolResult result) => result.DisplayOutcome switch
     {
         "succeeded" => LocalizedText.Key("Engine.Outcome.Succeeded"),
-        EngineToolResult.LimitedSuccess => LocalizedText.Key("Calls.LimitedSuccess"),
+        HostToolResult.LimitedSuccess => LocalizedText.Key("Calls.LimitedSuccess"),
         "rejected-before-operation" => LocalizedText.Key("Engine.Outcome.RejectedBeforeOperation"),
         "read-failed" => LocalizedText.Key("Engine.Outcome.ReadFailed"),
         "failed" => LocalizedText.Key("Engine.Outcome.Failed"),
@@ -49,5 +49,5 @@ public static class EngineResultText
         _ => string.Empty
     };
 
-    public static string Error(EngineToolResult result) => result.ErrorCode is null ? string.Empty : Error(result.ErrorCode);
+    public static string Error(HostToolResult result) => result.ErrorCode is null ? string.Empty : Error(result.ErrorCode);
 }

@@ -23,19 +23,19 @@ namespace TiaMcp.Updater.Tests
         [InlineData("4.0.0", "3.3.0", 1)]
         public void Versions_follow_semantic_versioning_precedence(string left, string right, int expected)
         {
-            Assert.Equal(expected, UpdaterEngine.CompareVersions(left, right));
-            Assert.Equal(-expected, UpdaterEngine.CompareVersions(right, left));
+            Assert.Equal(expected, UpdateRunner.CompareVersions(left, right));
+            Assert.Equal(-expected, UpdateRunner.CompareVersions(right, left));
         }
 
         [Fact]
         public void Prerelease_tags_normalize_and_other_suffixes_are_refused()
         {
-            Assert.Equal("4.0.0-beta.1", UpdaterEngine.NormalizeVersion("v4.0.0-beta.1"));
-            Assert.Equal("3.3.0", UpdaterEngine.NormalizeVersion("V3.3.0"));
-            Assert.Throws<InvalidOperationException>(() => UpdaterEngine.NormalizeVersion("v4.0.0-alpha.1"));
-            Assert.Throws<InvalidOperationException>(() => UpdaterEngine.NormalizeVersion(" v3.3.0"));
-            Assert.True(UpdaterEngine.UsesPrereleaseChannel("4.0.0-beta.1"));
-            Assert.False(UpdaterEngine.UsesPrereleaseChannel("3.3.0"));
+            Assert.Equal("4.0.0-beta.1", UpdateRunner.NormalizeVersion("v4.0.0-beta.1"));
+            Assert.Equal("3.3.0", UpdateRunner.NormalizeVersion("V3.3.0"));
+            Assert.Throws<InvalidOperationException>(() => UpdateRunner.NormalizeVersion("v4.0.0-alpha.1"));
+            Assert.Throws<InvalidOperationException>(() => UpdateRunner.NormalizeVersion(" v3.3.0"));
+            Assert.True(UpdateRunner.UsesPrereleaseChannel("4.0.0-beta.1"));
+            Assert.False(UpdateRunner.UsesPrereleaseChannel("3.3.0"));
         }
 
         [Fact]
@@ -122,7 +122,7 @@ namespace TiaMcp.Updater.Tests
         [Fact]
         public void Release_api_handler_checks_revocation_and_leaves_redirects_to_the_updater()
         {
-            using var handler = UpdaterEngine.CreateApiHandler();
+            using var handler = UpdateRunner.CreateApiHandler();
             Assert.True(handler.CheckCertificateRevocationList);
             Assert.False(handler.AllowAutoRedirect);
         }
@@ -195,7 +195,7 @@ namespace TiaMcp.Updater.Tests
             internal List<string> Requests { get; } = new List<string>();
 
             internal ReleaseInfo Read(Uri start) =>
-                UpdaterEngine.GetJson<ReleaseInfo>(start.AbsoluteUri, "application/vnd.github+json", 5, new UpdaterOptions(), this);
+                UpdateRunner.GetJson<ReleaseInfo>(start.AbsoluteUri, "application/vnd.github+json", 5, new UpdaterOptions(), this);
 
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
             {
@@ -325,7 +325,7 @@ namespace TiaMcp.Updater.Tests
                     ReadRedirectForTest = (url, _) => FailApi ? Redirect(url)
                         : throw new IOException("the release page is not used here: " + url)
                 };
-                UpdaterEngine.Run(options, lines.Add, _ => new List<string>());
+                UpdateRunner.Run(options, lines.Add, _ => new List<string>());
                 return lines;
             }
 

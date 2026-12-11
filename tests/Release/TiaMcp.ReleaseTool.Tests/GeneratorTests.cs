@@ -132,7 +132,7 @@ public sealed class GeneratorTests
     public void Technology_export_additional_releases_have_exact_rosters_and_maintained_examples()
     {
         var data = new CatalogData(Root);
-        Assert.Equal(new[] { "14sp1", "15.1" }, Strings(data.EngineSource["registrations"]!["ExportTechnologyObject"]!["additionalReleases"]));
+        Assert.Equal(new[] { "14sp1", "15.1" }, Strings(data.HostSource["registrations"]!["ExportTechnologyObject"]!["additionalReleases"]));
         var outputs = CatalogGenerator.Generate(Root);
         var catalog = JsonNode.Parse(System.Xml.Linq.XDocument.Parse(outputs[CatalogGenerator.Resource]).Descendants("data")
             .Single(element => (string?)element.Attribute("name") == "Catalog").Element("value")!.Value)!;

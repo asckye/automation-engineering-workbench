@@ -64,7 +64,7 @@ public sealed class CallRow(CallRecord record) : ObservableObject
             "complete" => "Calls.Completeness.Complete", "partial" => "Calls.Completeness.Partial", "none" => "Calls.Completeness.None", _ =>
                 "Calls.Completeness.Unknown"
         }]);
-    public string Error => Record.ErrorCode + (EngineResultText.Error(Record.ErrorCode) is { Length: > 0 } localized
+    public string Error => Record.ErrorCode + (ToolResultText.Error(Record.ErrorCode) is { Length: > 0 } localized
         ? "\n" + localized : Record.ErrorMessage.Resolve().Length > 0 ? "\n" + Record.ErrorMessage.Resolve() : "");
     public bool HasError => Error.Length > 0;
     public string Approval => Record.ApprovalRecord.Resolve();

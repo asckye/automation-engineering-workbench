@@ -22,7 +22,7 @@ public sealed class EngineToolResultTests
     [InlineData(Outcome.InProgress, "in-progress")]
     public void Classify_with_unknown_completeness_preserves_only_in_progress(Outcome outcome, string expected)
     {
-        Assert.Equal(expected, EngineToolResult.Classify(false, outcome, Execution.Unknown, Completeness.Unknown));
+        Assert.Equal(expected, HostToolResult.Classify(false, outcome, Execution.Unknown, Completeness.Unknown));
     }
 
     [Theory]
@@ -35,7 +35,7 @@ public sealed class EngineToolResultTests
     [InlineData(true, Outcome.Succeeded, Execution.Completed, "succeeded-limited")]
     public void Classify_with_partial_completeness_distinguishes_successful_execution(bool ok, Outcome outcome, Execution execution, string expected)
     {
-        Assert.Equal(expected, EngineToolResult.Classify(ok, outcome, execution, Completeness.Partial));
+        Assert.Equal(expected, HostToolResult.Classify(ok, outcome, execution, Completeness.Partial));
     }
 
     [Theory, MemberData(nameof(Supplemental))]
@@ -43,7 +43,7 @@ public sealed class EngineToolResultTests
     {
         V4Fixtures.RegenerateIfRequested();
         var original = JsonNode.Parse(json)!;
-        var result = EngineToolResult.Read(json);
+        var result = HostToolResult.Read(json);
         Assert.Equal(original["ok"]!.GetValue<bool>(), result.Envelope.Ok);
         Assert.True(JsonNode.DeepEquals(original["data"], JsonNode.Parse(result.Data!.Value.GetRawText())));
         Assert.Equal((string?)original["error"]?["code"], result.ErrorCode);
@@ -60,7 +60,7 @@ public sealed class EngineToolResultTests
     [Fact]
     public void SupplementalCoverageIsTheEntireClosedErrorSet()
     {
-        var covered = V4Fixtures.Supplemental().Select(e => EngineToolResult.Read(e.GetRawText()))
+        var covered = V4Fixtures.Supplemental().Select(e => HostToolResult.Read(e.GetRawText()))
             .Where(r => r.Error != null).Select(r => r.Error.Code).OrderBy(c => c).ToArray();
         Assert.Equal(Enum.GetValues<ErrorCode>().OrderBy(c => c), covered);
     }
@@ -88,7 +88,7 @@ public sealed class EngineToolResultTests
             // changing business fields; only the documented clock/ID masks are filled.
             var text = transport["content"]![0]!["text"]!;
             transport["content"]![0]!["text"] = text.ToJsonString();
-            var result = EngineToolResult.ReadMcpResult(transport.ToJsonString());
+            var result = HostToolResult.ReadMcpResult(transport.ToJsonString());
             var expected = transport["structuredContent"]!;
             Assert.Equal((string)expected["meta"]!["tool"]!, result.Meta.Tool);
             Assert.Equal((bool)expected["ok"]!, result.Envelope.Ok);
@@ -125,27 +125,27 @@ public sealed class EngineToolResultTests
         source["meta"]!["completeness"] = "partial";
         source["meta"]!["warnings"] = JsonNode.Parse("""[{"code":"INCOMPLETE_DATA","message":"Missing fields.","details":{"field":"name"}}]""");
         source["meta"]!["paging"] = JsonNode.Parse("""{"mode":"offset","offset":0,"limit":10,"nextOffset":10,"cursor":null,"nextCursor":null,"total":20,"complete":false,"unit":"items"}""");
-        var result = EngineToolResult.Read(source.ToJsonString());
+        var result = HostToolResult.Read(source.ToJsonString());
         Assert.Equal("succeeded-limited", result.DisplayOutcome);
         Assert.False(result.IsCompleteSuccess);
         Assert.Equal(10, result.Paging.NextOffset);
         Assert.Single(result.Warnings);
         source["meta"]!["completeness"] = "unknown";
-        Assert.Equal("unknown", EngineToolResult.Read(source.ToJsonString()).DisplayOutcome);
+        Assert.Equal("unknown", HostToolResult.Read(source.ToJsonString()).DisplayOutcome);
     }
 
     [Fact]
     public void LegacyAndInconsistentTransportAreRejected()
     {
-        Assert.ThrowsAny<Exception>(() => EngineToolResult.Read("{\"ok\":true,\"message\":\"success\"}"));
+        Assert.ThrowsAny<Exception>(() => HostToolResult.Read("{\"ok\":true,\"message\":\"success\"}"));
         var json = V4Fixtures.Supplemental().First().GetRawText();
         var wire = new JsonObject { ["structuredContent"] = JsonNode.Parse(json), ["isError"] = true };
-        Assert.Throws<JsonException>(() => EngineToolResult.ReadMcpResult(wire.ToJsonString()));
+        Assert.Throws<JsonException>(() => HostToolResult.ReadMcpResult(wire.ToJsonString()));
         wire["isError"] = false;
         wire["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = V4Fixtures.Supplemental().Last().GetRawText() });
-        Assert.Throws<JsonException>(() => EngineToolResult.ReadMcpResult(wire.ToJsonString()));
+        Assert.Throws<JsonException>(() => HostToolResult.ReadMcpResult(wire.ToJsonString()));
         var root = JsonNode.Parse(json)!;
         root["meta"]!["outcome"] = "partial";
-        Assert.ThrowsAny<Exception>(() => EngineToolResult.Read(root.ToJsonString()));
+        Assert.ThrowsAny<Exception>(() => HostToolResult.Read(root.ToJsonString()));
     }
 }

@@ -156,7 +156,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Put(scratch, "TiaPortalOpenness.slnx");
             Assert.False(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
-            Assert.Equal(At(scratch, "templates"), BundleLayout.FindResourceForStudio(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "templates"), BundleLayout.FindResourceForWorkbench(BundleResource.Templates, output, scratch));
             Assert.Equal(At(scratch, "templates/standards"), BundleLayout.RequirePath(scratch, "templates/standards", true));
             Assert.Equal(At(scratch, "hooks/hooks.json"), BundleLayout.RequirePath(scratch, "hooks/hooks.json"));
             Assert.Equal(At(scratch, "plugin/skill/SKILL.md"), BundleLayout.ResolvePath(scratch, "plugin/skill/SKILL.md"));
@@ -172,7 +172,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "content/templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
             Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResource(BundleResource.Templates, output, scratch));
-            Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResourceForStudio(BundleResource.Templates, output, scratch));
+            Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResourceForWorkbench(BundleResource.Templates, output, scratch));
             Assert.Equal(At(scratch, "content/templates/standards"), BundleLayout.RequirePath(scratch, "templates/standards", true));
             Assert.Equal(At(scratch, "content/hooks/hooks.json"), BundleLayout.RequirePath(scratch, "hooks\\hooks.json"));
             Assert.Equal(At(scratch, "content/plugin/skill/SKILL.md"), BundleLayout.RequirePath(scratch, "plugin/skill/SKILL.md"));
@@ -213,7 +213,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Assert.Equal(At(scratch, "content/reference/siemens-openness/UPSTREAM.json"),
                 BundleLayout.FindResource(BundleResource.OpennessProvenance, output, scratch));
             Assert.Equal(At(scratch, "content/reference/v21-ecosystem.json"),
-                BundleLayout.FindResourceForStudio(BundleResource.V21EcosystemCatalog, output, scratch));
+                BundleLayout.FindResourceForWorkbench(BundleResource.V21EcosystemCatalog, output, scratch));
             Assert.Equal(At(scratch, "content/reference/siemens-openness/skills"),
                 BundleLayout.RequirePath(scratch, "reference/siemens-openness/skills", true));
             Assert.Equal(At(scratch, "referenceX/file.json"), BundleLayout.RequirePath(scratch, "referenceX/file.json"));
@@ -249,7 +249,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Assert.Equal(At(scratch, "content/scripts/ecosystem/plc_tools_bridge.py"),
                 BundleLayout.RequireResource(BundleResource.PlcToolsBridge, output, scratch));
             Assert.Equal(At(scratch, "content/scripts/ecosystem/simaticml_decode_bridge.py"),
-                BundleLayout.FindResourceForStudio(BundleResource.SimaticMlDecodeBridge, output, scratch));
+                BundleLayout.FindResourceForWorkbench(BundleResource.SimaticMlDecodeBridge, output, scratch));
             Assert.Equal(At(scratch, "content/scripts/operations/delivery-files.json"),
                 BundleLayout.RequirePath(scratch, "scripts/operations/delivery-files.json"));
             // Only the two shipped script folders are mapped; other script paths and stray root copies are never read from content/.
@@ -302,16 +302,16 @@ namespace TiaMcp.Core.Protocol.Tests
         {
             Bundle(scratch);
             string output = Output(scratch, "runtime/studio");
-            Assert.Equal(scratch, BundleLayout.FindRootForStudio(output));
-            Assert.Equal(scratch, BundleLayout.FindRootForStudio(output, " "));
-            Assert.Null(BundleLayout.FindRootForStudio(scratch));
-            Assert.Null(BundleLayout.FindRootForStudio(output, At(scratch, "unmarked")));
-            Assert.Null(BundleLayout.FindRootForStudio(output, "relative"));
-            Assert.Null(BundleLayout.FindResourceForStudio(BundleResource.DeliveryManifest, output));
+            Assert.Equal(scratch, BundleLayout.FindRootForWorkbench(output));
+            Assert.Equal(scratch, BundleLayout.FindRootForWorkbench(output, " "));
+            Assert.Null(BundleLayout.FindRootForWorkbench(scratch));
+            Assert.Null(BundleLayout.FindRootForWorkbench(output, At(scratch, "unmarked")));
+            Assert.Null(BundleLayout.FindRootForWorkbench(output, "relative"));
+            Assert.Null(BundleLayout.FindResourceForWorkbench(BundleResource.DeliveryManifest, output));
             Put(scratch, "manifest/delivery.json");
-            Assert.Equal(At(scratch, "manifest/delivery.json"), BundleLayout.FindResourceForStudio(BundleResource.DeliveryManifest, output));
+            Assert.Equal(At(scratch, "manifest/delivery.json"), BundleLayout.FindResourceForWorkbench(BundleResource.DeliveryManifest, output));
             foreach (string anchor in new[] { "src/FoundationHost/bin/Release/net10.0", "tests/FoundationHost/TiaMcp.Engine.Harness/bin/Release/net48" })
-                Assert.Null(BundleLayout.FindRootForStudio(Output(scratch, anchor)));
+                Assert.Null(BundleLayout.FindRootForWorkbench(Output(scratch, anchor)));
         }
 
         public void Dispose() => Directory.Delete(scratch, true);

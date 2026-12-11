@@ -88,12 +88,12 @@ namespace TiaMcp.Updater.Tests
             Assert.False(File.Exists(At(scratch, "Version.props")));
             Assert.Null(BundleLayout.FindInstallRoot(Host("21"), scratch));
             Assert.True(BundleLayout.IsSourceCheckout(scratch));
-            Assert.True(UpdaterEngine.IsSourceCheckout(scratch));
-            Assert.True(UpdaterEngine.IsSourceCheckout(Directory.CreateDirectory(At(scratch, "runtime/v21/worker")).FullName));
+            Assert.True(UpdateRunner.IsSourceCheckout(scratch));
+            Assert.True(UpdateRunner.IsSourceCheckout(Directory.CreateDirectory(At(scratch, "runtime/v21/worker")).FullName));
             File.Delete(At(scratch, marker));
             Assert.Equal(scratch, BundleLayout.FindInstallRoot(Host("21"), scratch));
             Assert.False(BundleLayout.IsSourceCheckout(scratch));
-            Assert.False(UpdaterEngine.IsSourceCheckout(scratch));
+            Assert.False(UpdateRunner.IsSourceCheckout(scratch));
         }
 
         public void Dispose() { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }

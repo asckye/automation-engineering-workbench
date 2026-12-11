@@ -51,7 +51,7 @@ public sealed class StagedReplacementTests
                     Assert.False(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
                     Assert.Equal(1, f.Json(".staged/switch.json").GetProperty("formatVersion").GetInt32());
                     Assert.True(f.Exists(".staged/TiaMcp.Updater.exe"));
-                    UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+                    UpdateRunner.RecoverInterruptedSwitch(f.Root, _ => { });
                 }
                 Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
                 Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
@@ -60,7 +60,7 @@ public sealed class StagedReplacementTests
 
         options.SimulateSwitchCrashForTest = false;
         InterruptUndo(f, options);
-        UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+        UpdateRunner.RecoverInterruptedSwitch(f.Root, _ => { });
         Assert.Equal(original, f.CurrentInventory().OrderBy(p => p.Key));
 
         InterruptCommittedCleanup(f, options);
@@ -213,7 +213,7 @@ public sealed class StagedReplacementTests
         };
         try
         {
-            var error = Assert.Throws<InvalidOperationException>(() => UpdaterEngine.Run(options, _ => { }, _ =>
+            var error = Assert.Throws<InvalidOperationException>(() => UpdateRunner.Run(options, _ => { }, _ =>
             {
                 Assert.True(child.HasExited);
                 Assert.False(f.Exists("manifest/delivery.json"));
@@ -270,7 +270,7 @@ public sealed class StagedReplacementTests
             Assert.True(f.Json(".staged/switch.json").GetProperty("committed").GetBoolean());
             Assert.Contains(messages, message => message.Contains("warning") && message.Contains(Path.Combine(f.Root, ".staged")));
             messages.Clear();
-            UpdaterEngine.RecoverInterruptedSwitch(f.Root, messages.Add);
+            UpdateRunner.RecoverInterruptedSwitch(f.Root, messages.Add);
             Assert.Contains(messages, message => message.Contains("warning"));
             Assert.Equal(0, f.Run(check: true));
             Assert.Equal(0, f.Run(rollback: true));
@@ -714,7 +714,7 @@ public sealed class StagedReplacementTests
                     Assert.False(journal.GetProperty("committed").GetBoolean());
                     Assert.Equal(1, journal.GetProperty("formatVersion").GetInt32());
                     Assert.Equal("rollback", journal.GetProperty("operation").GetString());
-                    UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+                    UpdateRunner.RecoverInterruptedSwitch(f.Root, _ => { });
                 }
                 Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
                 Assert.Equal(updated, Sorted(f.CurrentInventory()));
@@ -782,7 +782,7 @@ public sealed class StagedReplacementTests
         Assert.Equal(0, f.Run());
         var updated = Sorted(f.CurrentInventory());
         var messages = new List<string>();
-        Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
+        Assert.Equal(0, UpdateRunner.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
         Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
         Assert.Contains(messages, message => message.Contains("-Rollback restores TIA_MCP_Delivery_v4.0.0_20261006"));
         Assert.Equal(original, Sorted(f.CurrentInventory()));
@@ -836,7 +836,7 @@ public sealed class StagedReplacementTests
         }
 
         var messages = new List<string>();
-        Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
+        Assert.Equal(0, UpdateRunner.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
         Assert.Equal(Sorted(expected), Sorted(f.CurrentInventory()));
         Assert.Contains(messages, message => message.Contains("preserving modified file") && message.Contains(decoder));
         Assert.Equal("old-launcher", f.Text("TiaOpenness.exe"));
@@ -890,7 +890,7 @@ public sealed class StagedReplacementTests
 
         // A journal written after the start check is refused under the lock, and the next run recovers it before rolling back.
         KeyValuePair<string, string>[] planted = null;
-        var error = Assert.Throws<IOException>(() => UpdaterEngine.Run(RollbackOptions(f), _ => { }, _ =>
+        var error = Assert.Throws<IOException>(() => UpdateRunner.Run(RollbackOptions(f), _ => { }, _ =>
         {
             MoveManifestAsInterruptedSwitch(f);
             planted = Snapshot(f, ".previous/switch in progress.lock");
@@ -981,7 +981,7 @@ public sealed class StagedReplacementTests
             Assert.Equal("TIA_MCP_Delivery_v3.3.0_20260101", journal.GetProperty("restoredBackup").GetString());
         }
         Assert.Equal("old-launcher", f.Text("TiaOpenness.exe"));
-        UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+        UpdateRunner.RecoverInterruptedSwitch(f.Root, _ => { });
         Assert.False(Directory.Exists(Path.Combine(f.Root, ".staged")));
         Assert.Equal(new[] { "fixture-v2", "older" }, Directory.GetDirectories(previous).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal));
     }
@@ -1037,7 +1037,7 @@ public sealed class StagedReplacementTests
         Assert.Equal("user-runtime", f.Text("runtime/v21/user.dll"));
         f.Write("runtime/v21/user.dll", "changed after the update");
         var messages = new List<string>();
-        Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
+        Assert.Equal(0, UpdateRunner.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
         Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
         Assert.Equal("changed after the update", f.Text("runtime/v21/user.dll"));
         Assert.Contains(messages, message => message.Contains("preserving modified file: runtime/v21/user.dll"));
@@ -1058,7 +1058,7 @@ public sealed class StagedReplacementTests
         f.Write("staging/session/A.scl", "new staged content");
         f.Write("exports/A.scl", "new output");
         f.Write("TiaOpenness.exe", "new owned content");
-        Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), _ => { }, _ => Array.Empty<string>()));
+        Assert.Equal(0, UpdateRunner.Run(RollbackOptions(f), _ => { }, _ => Array.Empty<string>()));
         Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
         Assert.Equal("new staged content", f.Text("staging/session/A.scl"));
         Assert.Equal("new output", f.Text("exports/A.scl"));
@@ -1085,7 +1085,7 @@ public sealed class StagedReplacementTests
         Assert.True(File.Exists(aside + ".update-receipt.json"));
         Assert.Equal(aside.Substring(previous.Length + 1), f.Json(".staged/switch.json").GetProperty("restoredBackup").GetString());
 
-        UpdaterEngine.RecoverInterruptedSwitch(f.Root, _ => { });
+        UpdateRunner.RecoverInterruptedSwitch(f.Root, _ => { });
         Assert.Equal(reinstalled, Sorted(f.CurrentInventory()));
         Assert.False(Directory.Exists(Path.Combine(previous, "fixture-v2")));
         Assert.Equal("first install", File.ReadAllText(Path.Combine(aside, "TiaOpenness.exe")));
@@ -1112,7 +1112,7 @@ public sealed class StagedReplacementTests
             File.Delete(backup + ".changed-files.json");
             File.WriteAllText(Path.Combine(backup, "runtime/v20/TiaMcp.Engine.V20.exe"), "changed in the backup");
             var messages = new List<string>();
-            Assert.Equal(0, UpdaterEngine.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
+            Assert.Equal(0, UpdateRunner.Run(RollbackOptions(f), messages.Add, _ => Array.Empty<string>()));
             Assert.Equal("3.3.0", f.Json("manifest/delivery.json").GetProperty("release").GetString());
             Assert.Equal("user edit", f.Text("scripts/operations/Update-Engine.ps1"));
             Assert.Equal("changed in the backup", f.Text("runtime/v20/TiaMcp.Engine.V20.exe"));
@@ -1158,7 +1158,7 @@ public sealed class StagedReplacementTests
     }
 
     private static int Run(UpdaterOptions options, Action<string> observe = null) =>
-        UpdaterEngine.Run(options, observe ?? (_ => { }), _ => Array.Empty<string>());
+        UpdateRunner.Run(options, observe ?? (_ => { }), _ => Array.Empty<string>());
 
     // Use the real release and rules formats with a small ZIP for exhaustive failure injection.
     private static UpdaterOptions SmallDelivery(Fixture f, string release = "4.0.0", bool missing = false, bool badInventory = false,

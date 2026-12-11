@@ -76,7 +76,7 @@ internal static class CatalogGenerator
             Require(foundation.Contains('"' + foundationCurrent[key][old] + '"', StringComparison.Ordinal), "Missing Foundation registration: " + old);
             foreach (var p in row!["inputSchema"]!["properties"]!.AsObject()) Require(foundation.Contains('"' + p.Key + '"', StringComparison.Ordinal), "Missing Foundation parameter: " + old + "/" + p.Key);
         }
-        var signatures = currentNames.Where(p => !CatalogData.Merged.Contains(p.Key)).ToDictionary(p => p.Key, p => Text(data.EngineSource["registrations"]![p.Value]!["signature"]));
+        var signatures = currentNames.Where(p => !CatalogData.Merged.Contains(p.Key)).ToDictionary(p => p.Key, p => Text(data.HostSource["registrations"]![p.Value]!["signature"]));
         var typed = new Dictionary<string, Dictionary<string, HashSet<string>>>();
         foreach (var key in Keys) foreach (var (name, row) in tools[key]) foreach (var p in row!["inputSchema"]!["properties"]!.AsObject())
             if (p.Key.EndsWith("Json", StringComparison.Ordinal) || name == "PlcBuildAndImport" && p.Key == "json") { if (!typed.TryGetValue(name, out var entry)) typed[name] = entry = []; if (!entry.TryGetValue(p.Key, out var supported)) entry[p.Key] = supported = []; supported.Add(key); }
@@ -141,7 +141,7 @@ internal static class CatalogGenerator
             Require(lite[key].IsSubsetOf(data.Rosters[key]) && lite[key].SetEquals(unifiedLite.Intersect(data.Rosters[key])),
                     "Unified lite intersection differs: " + key);
         var ledger = Source(root, "docs/reference/real-machine-ledger.md"); var policies = BehaviorRecords(ledger); var entries = new JsonArray();
-        var candidates = data.EngineSource["behaviorCandidates"]!.AsArray().Select(row => (Entry: Text(row!["entry"]), Family: Text(row["family"])))
+        var candidates = data.HostSource["behaviorCandidates"]!.AsArray().Select(row => (Entry: Text(row!["entry"]), Family: Text(row["family"])))
             .Distinct().OrderBy(p => p.Entry, PythonStringComparer.Instance).ThenBy(p => p.Family, PythonStringComparer.Instance);
         var behaviorExamples = Read(root, "content/reference/tool-catalog/behavior-examples.json");
         JsonNode Example(string key, string entry, string family) => Copy(behaviorExamples[key]![entry + "/" + family] ?? throw new ReleaseException("Missing reviewed candidate example: " + entry + "/" + family));
