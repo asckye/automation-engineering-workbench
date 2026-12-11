@@ -104,6 +104,27 @@ dotnet run --no-build --project build-tools/release -- publish-prepared -Version
 
 正式版上传和公开前均核对候选 ZIP 的版本和包名，以及 `docs/releases/v4.0.0.md` 的中英文两节。3.3 更新器无法识别正式版的新包名，现有安装会停留在 3.3。要升级，请手动下载并按[从 3.3 迁移到 4.0](../guides/migrate-3.3-to-4.0.md)并排安装。
 
+## 补丁版本（release/<版本> 分支）
+
+补丁版本（如 4.4.1）不从 master 发布，而从上一正式版标签切出的 `release/<版本>` 分支发布：
+
+```powershell
+git switch -c release/4.4.1 v4.4.0
+git cherry-pick <修复提交>
+# 改版本文件、CHANGELOG 和双语发布说明为 4.4.1 并提交
+dotnet run --project build-tools/release -- merge-check -All
+dotnet run --project build-tools/release -- prepare -Version 4.4.1
+# 维护者确认后
+dotnet run --no-build --project build-tools/release -- publish-prepared -Version 4.4.1
+```
+
+- 完整 `prepare` 只接受 `master`，或与 `-Version` 完全一致的 `release/<版本>`。发布分支只用于正式版，且从 `HEAD^` 可达的上一正式版标签须与之同主次版本、补丁号更低；因此 `release/4.5.0` 不能从 4.4 的标签发布次版本。`prepare -BuildOnly` 不受此限。
+- 发布证据不变：在发布分支上运行 `merge-check -All`，记录须与候选提交和树一致。`merge-check` 的默认比较基准仍是 master；补丁分支上以 `-All` 的结果为发布证据。
+- 候选记录写入 `branch`。`upload-draft` 和 `prepare` 的草稿以该分支为 `target_commitish`；`publish-prepared` 把候选提交推送到 `origin/release/<版本>`（只快进，从不强推；远端分支不存在时由这次推送创建），标签仍建在候选提交上，300 秒预算和顺序不变。没有 `branch` 字段的旧候选按 master 处理。
+- 补丁版本只有在版本号高于所有已公开正式版时才设为 GitHub **Latest**（`make_latest=true`），否则为 `false`；工具在核对草稿与标签期间读取发布列表来判断。master 上的发布行为不变。
+- 推送发布分支不触发只监听 master 的 offline-checks、validate-bundle 和 vulnerability-scan，CI 查询会报警缺失的运行；这不阻塞公开。
+- 公开后按需把发布说明、CHANGELOG 和版本记录合并或移植回 master。
+
 ## 失败后恢复
 
 | 失败位置或结果 | 处理 |
