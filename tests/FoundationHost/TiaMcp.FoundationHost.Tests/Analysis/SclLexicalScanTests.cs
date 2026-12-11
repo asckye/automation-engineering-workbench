@@ -179,6 +179,52 @@ public sealed class SclLexicalScanTests : IDisposable
     }
 
     [Fact]
+    public void Comment_only_line_that_closes_one_comment_and_opens_another_keeps_the_new_opener()
+    {
+        File.WriteAllText(Path.Combine(root, "Cycle.scl"), """
+            FUNCTION_BLOCK "Cycle"
+            VAR
+                state : Int;
+            END_VAR
+            BEGIN
+            CASE #state OF
+                0: #state := 1; /* note
+            */ (*
+                   #state := 9; *)
+                1: #state := 0;
+            END_CASE;
+            END_FUNCTION_BLOCK
+            """);
+        var result = PlcOfflineReferences.Analyze(root, "stateMachines", "", 10, 0, 100);
+        var row = Assert.Single(result["rows"]!.AsArray())!.AsObject();
+        Assert.Equal(new[] { ("0", "1"), ("1", "0") }, row["transitions"]!.AsArray()
+            .Select(t => (t!["from"]!.GetValue<string>(), t["to"]!.GetValue<string>())));
+    }
+
+    [Fact]
+    public void Only_a_leading_REGION_word_in_any_case_starts_a_title()
+    {
+        Assert.Equal(-1, OfflineAnalysisLogic.RegionTitleStart("REGIONAL_x := 1;"));
+        Assert.Equal(1, OfflineAnalysisLogic.MaxNesting(new[] { "REGIONAL_x := 1; IF #running THEN", "END_IF;" }));
+        Assert.Single(Errors(Block("    REGIONAL_x := (1;")), f => f.Rule == "SCL002");
+
+        Assert.Equal(10, OfflineAnalysisLogic.RegionTitleStart("    region Title"));
+        Assert.Empty(Errors(Block("    region Outputs for HMI (left\n        #count := 1;\n    end_region")));
+
+        var findings = PlcDocumentationLogic.LintScl(Block("    REGION\n        #count := 1;\n    END_REGION"));
+        Assert.Single(findings, f => f.Rule == "SCL012");
+        Assert.DoesNotContain(findings, f => f.Severity == "error");
+    }
+
+    [Fact]
+    public void Quoted_identifier_containing_comment_delimiters_does_not_open_a_comment()
+    {
+        var source = Block("    IF \"DB/*1\".ready THEN\n        #count := \"Data(*x\".value;\n    END_IF;");
+        Assert.Empty(Errors(source));
+        Assert.Equal(1, Nesting("    IF \"DB/*1\".ready THEN #count := 1; END_IF;\n    #count := \"a*/\".b;\n    IF #running THEN #count := 2; END_IF;"));
+    }
+
+    [Fact]
     public void Preflight_syntax_check_passes_on_region_titles_slash_comments_and_dollar_escapes()
     {
         File.WriteAllText(Path.Combine(root, "FB_Lexical.scl"), Block(RegionTitles + "\n" + SlashComments + "\n" + DollarEscapes));

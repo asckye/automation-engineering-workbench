@@ -83,9 +83,16 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 var hasComment = comment.Trim().Length > 0;
                 if (current != null && !hasComment && codeTrim.Length == 0 && previousComment != openComment)
                 {
+                    // Net comment change over a run of omitted comment-only lines; "*/ (*" closes one comment and opens another.
                     var delimiters = current.OmittedCommentDelimiters ??= new Dictionary<int, string>();
                     int nextLine = current.SourceLines.Count;
-                    if (!delimiters.Remove(nextLine)) delimiters[nextLine] = openComment != BlockComment.None ? Opener(openComment) : Closer(previousComment);
+                    var start = !delimiters.TryGetValue(nextLine, out var earlier) ? previousComment
+                        : earlier.StartsWith("*)", StringComparison.Ordinal) ? BlockComment.Paren
+                        : earlier.StartsWith("*/", StringComparison.Ordinal) ? BlockComment.Slash : BlockComment.None;
+                    delimiters.Remove(nextLine);
+                    if (start != openComment)
+                        delimiters[nextLine] = start == BlockComment.None ? Opener(openComment)
+                            : openComment == BlockComment.None ? Closer(start) : Closer(start) + " " + Opener(openComment);
                 }
 
                 var canonicalLine = MlcRegex.Replace(raw.Trim(), m => resources.TryGetValue(m.Value, out var r) ? "\"" + r + "\"" : "<mlc>");
@@ -300,7 +307,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
         internal static string Opener(BlockComment comment) => comment == BlockComment.Slash ? "/*" : "(*";
         internal static string Closer(BlockComment comment) => comment == BlockComment.Slash ? "*/" : "*)";
 
-        // Splits a source line into code and comment parts; handles //, multi-line (* *) and, in SCL, /* */ and skips string literals.
+        // Splits a source line into code and comment parts; handles //, multi-line (* *) and, in SCL, /* */ and skips '...' and "..." literals.
         public static string StripComments(string line, ref BlockComment blockComment, out string comment) =>
             StripComments(line, ref blockComment, out comment, simaticSd: false);
 
@@ -319,7 +326,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     continue;
                 }
                 var c = line[i];
-                if (c == '\'' || simaticSd && c == '"')
+                if (c == '\'' || c == '"')
                 {
                     int start = i++;
                     while (i < line.Length)

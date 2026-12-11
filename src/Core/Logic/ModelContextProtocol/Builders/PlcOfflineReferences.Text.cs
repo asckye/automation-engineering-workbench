@@ -166,7 +166,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 for (int i = 0; i < network.SourceLines.Count; i++)
                 {
                     if (network.OmittedCommentDelimiters?.TryGetValue(i, out var delimiter) == true)
-                        comment = delimiter == "(*" ? BlockComment.Paren : delimiter == "/*" ? BlockComment.Slash : BlockComment.None;
+                        comment = delimiter.EndsWith("(*", StringComparison.Ordinal) ? BlockComment.Paren
+                            : delimiter.EndsWith("/*", StringComparison.Ordinal) ? BlockComment.Slash : BlockComment.None;
                     string code = StripComments(network.SourceLines[i], ref comment, out _, simaticSd: true);
                     foreach (Match match in SdLexeme.Matches(code))
                     {
