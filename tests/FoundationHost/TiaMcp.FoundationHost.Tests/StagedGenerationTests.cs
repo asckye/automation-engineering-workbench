@@ -511,6 +511,7 @@ public sealed class StagedGenerationTests
         Assert.NotEmpty(Ids("step-preview"));
         Assert.Equal(Ids("step-preview"), steps.Where(c => c.Preview).Select(c => c.RequestId));
         var writes = steps.Where(c => !c.Preview).Select(c => c.RequestId!).ToArray();
+        Assert.NotEmpty(Ids("step-start"));
         Assert.Equal(Ids("step-start").Length, writes.Distinct().Count());
         Assert.Subset(Ids("step-start").ToHashSet(), writes.ToHashSet());
         Assert.Empty(Ids("step-preview").Intersect(Ids("step-start")));
