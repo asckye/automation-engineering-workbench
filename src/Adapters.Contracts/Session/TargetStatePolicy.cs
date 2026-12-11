@@ -17,15 +17,20 @@ namespace TiaMcp.Adapters.Contracts
         public DateTime? CodeModifiedDate { get; }
         public string? Fingerprint { get; }
         public string FingerprintStatus { get; }
+        // Set for a target that cannot be backed up (know-how protected, inconsistent, V14 SP1 SCL interface-only); its dates are still read.
+        public string? BlockedReason { get; }
 
         internal static TargetState TagTable(string name, string group, DateTime modifiedTimeStamp) =>
             new TargetState("TagTable", name, group, modifiedTimeStamp, fingerprintStatus: "not-applicable");
 
-        internal static TargetState Blocked(string kind, string name, string group, string reason) =>
-            new TargetState(kind, name, group, null, fingerprint: "blocked:" + reason, fingerprintStatus: "not-read-blocked");
+        internal static TargetState Blocked(string kind, string name, string group, string reason, DateTime? modifiedDate = null,
+            DateTime? interfaceModifiedDate = null, DateTime? codeModifiedDate = null) =>
+            new TargetState(kind, name, group, modifiedDate, interfaceModifiedDate, codeModifiedDate, fingerprintStatus: "not-read-blocked",
+                blockedReason: reason);
 
         internal TargetState(string kind, string name, string group, DateTime? modifiedDate, DateTime? interfaceModifiedDate = null,
-            DateTime? codeModifiedDate = null, string? fingerprint = null, string fingerprintStatus = "unsupported-release")
+            DateTime? codeModifiedDate = null, string? fingerprint = null, string fingerprintStatus = "unsupported-release",
+            string? blockedReason = null)
         {
             Kind = kind;
             Name = name;
@@ -35,6 +40,7 @@ namespace TiaMcp.Adapters.Contracts
             CodeModifiedDate = codeModifiedDate;
             Fingerprint = fingerprint;
             FingerprintStatus = fingerprintStatus;
+            BlockedReason = blockedReason;
         }
     }
 
@@ -66,15 +72,35 @@ namespace TiaMcp.Adapters.Contracts
 
         // The preview hash commits to the strongest evidence available at that read.
         internal static string Canonical(IEnumerable<TargetState> states) => Fields(Ordered(states).Select(state =>
-            Identity(state) + (state.Fingerprint == null ? "D" + Dates(state) : "F" + Field(state.Fingerprint))));
+            Identity(state) + (state.Fingerprint == null ? "D" + Dates(state) : "F" + Field(state.Fingerprint))
+            + (state.BlockedReason == null ? "" : "B" + Field(state.BlockedReason))));
 
         internal static string PlanHash(string release, string projectFile, string operation, string softwarePath, string unitName,
             string group, bool overwrite, string[]? swImportOptions, string[]? importOptions, string inputSha256, TargetState[] states)
-        {
-            string arguments = Fields(new[] { "single-import-v1", release, projectFile, operation, softwarePath, unitName, group,
+            => ArgumentsDigest(release, projectFile, operation, softwarePath, unitName, group, overwrite, swImportOptions, importOptions, inputSha256)
+                + StateDigest(states);
+
+        // The first half of a plan hash: the call's arguments and input bytes.
+        public static string ArgumentsDigest(string release, string projectFile, string operation, string softwarePath, string unitName,
+            string group, bool overwrite, string[]? swImportOptions, string[]? importOptions, string inputSha256)
+            => Digest(Fields(new[] { "single-import-v1", release, projectFile, operation, softwarePath, unitName, group,
                 overwrite ? "Override" : "None", Fields(swImportOptions ?? Array.Empty<string>()), Fields(importOptions ?? Array.Empty<string>()),
-                inputSha256 });
-            return Digest(arguments).Substring(0, 32) + Digest(Canonical(states)).Substring(0, 32);
+                inputSha256 })).Substring(0, 32);
+
+        // The second half of a plan hash: the replaced targets.
+        internal static string StateDigest(IEnumerable<TargetState> states) => Digest(Canonical(states)).Substring(0, 32);
+
+        // A generated artifact that replaces an existing object is admitted only with a preview hash whose target half still matches;
+        // the host compares the argument half before dispatch.
+        internal static void RequireArtifactPlan(string expectedPlanHash, TargetState[] states)
+        {
+            if (expectedPlanHash.Length == 0)
+            {
+                if (states.Length != 0) throw PreviewRequired();
+                return;
+            }
+            if (Mismatch(expectedPlanHash, expectedPlanHash.Substring(0, Math.Min(32, expectedPlanHash.Length)) + StateDigest(states))
+                is string reason) throw Stale(reason);
         }
 
         public static string? Mismatch(string expected, string actual)
@@ -84,8 +110,17 @@ namespace TiaMcp.Adapters.Contracts
             return string.CompareOrdinal(expected, 0, actual, 0, 32) == 0 ? "target-changed" : "arguments-or-target";
         }
 
-        internal static AdapterPreconditionException Stale(string reason) =>
+        public static AdapterPreconditionException Stale(string reason) =>
             AdapterPreconditionException.Failed("The reviewed import plan changed. Preview the import again.", reason, "expectedPlanHash");
+
+        // The dates of a target that cannot be backed up could not be read, so no plan can be issued or checked for it.
+        public static AdapterPreconditionException Unreadable(Exception cause) => AdapterPreconditionException.Failed(
+            "The state of a replacement target could not be read (" + cause.GetType().Name + "). Overwrite is refused; no plan hash was issued.",
+            "target-state-unreadable", "expectedPlanHash");
+
+        // A replacing apply is compared with a dryRun preview of the same call, with approval on or off.
+        public static AdapterPreconditionException PreviewRequired() => new AdapterPreconditionException(
+            "overwrite requires the planHash of a dryRun preview of the same call.", "expectedPlanHash");
 
         // Both snapshots are available across the recovery export, so either side can fall back to exact dates.
         internal static void RequireSame(IEnumerable<TargetState> admitted, IEnumerable<TargetState> current)
@@ -97,7 +132,8 @@ namespace TiaMcp.Adapters.Contracts
                 if (!after.MoveNext() || Identity(before.Current) != Identity(after.Current)) throw Stale("target-changed");
                 var left = before.Current;
                 var right = after.Current;
-                if (left.Fingerprint != null && right.Fingerprint != null ? left.Fingerprint != right.Fingerprint : Dates(left) != Dates(right))
+                if (left.BlockedReason != right.BlockedReason
+                    || (left.Fingerprint != null && right.Fingerprint != null ? left.Fingerprint != right.Fingerprint : Dates(left) != Dates(right)))
                     throw Stale("target-changed");
             }
             if (after.MoveNext()) throw Stale("target-changed");

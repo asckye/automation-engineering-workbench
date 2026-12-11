@@ -117,12 +117,50 @@ namespace TiaMcp.Shared
                 if (blocker == "") states.Add(read());
                 else
                 {
-                    states.Add(blocked(blocker));
+                    // A target that cannot be backed up is compared by its dates; without them no plan is issued.
+                    T state;
+                    try { state = blocked(blocker); }
+                    catch (Exception error) when (error is not AdapterPreconditionException && !backup.PropagateError(error))
+                    { throw TargetStatePolicy.Unreadable(error); }
+                    states.Add(state);
                     evidence?.Skipped.Add(new Dictionary<string, string> { ["object"] = backup.Object, ["reason"] = blocker });
                 }
             }
             if (evidence != null && evidence.Skipped.Count != 0) evidence.Warning = BackupWarning(evidence.Skipped);
             return states.ToArray();
+        }
+        // The single-file XML import steps before the native write: a replacing apply needs the preview hash, the admitted target
+        // states must match it, recovery files are exported and the targets are read again before the import.
+        internal sealed class SingleImportGuard<T>
+        {
+            internal T[]? Admitted;
+            internal string? PlanHash;
+            internal RecoveryEvidence? Recovery;
+
+            internal void Admit(bool dryRun, bool overwrite, string expectedPlanHash,
+                Func<IEnumerable<(RecoveryTarget Backup, Func<T> Read, Func<string, T> Blocked)>> targets, Func<T[], string> planHash,
+                Action<T[], T[]> requireSame, Func<string> recoveryDirectory, string attemptedPath)
+            {
+                if (!dryRun && overwrite && expectedPlanHash.Length == 0) throw TargetStatePolicy.PreviewRequired();
+                T[] ReadStates(RecoveryEvidence? inspection = null) => overwrite ? ReadImportStates(targets(), inspection) : Array.Empty<T>();
+                if (dryRun && overwrite) Recovery = new RecoveryEvidence();
+                Admitted = dryRun || expectedPlanHash.Length != 0 ? ReadStates(Recovery) : null;
+                PlanHash = Admitted == null ? null : planHash(Admitted);
+                if (!dryRun && Admitted != null && TargetStatePolicy.Mismatch(expectedPlanHash, PlanHash!) is string reason)
+                    throw TargetStatePolicy.Stale(reason);
+                if (dryRun || !overwrite) return;
+                try
+                {
+                    Recovery = SingleImportRecovery(targets().Select(target => target.Backup), recoveryDirectory, attemptedPath);
+                }
+                catch (Exception error) when (error is not AdapterPreconditionException { ParamName: "groupPath" or "softwarePath" })
+                {
+                    throw AdapterPreconditionException.Failed("Overwrite refused because recovery preparation failed (" + error.GetType().Name + ").",
+                        "backup-unavailable", "overwrite");
+                }
+                Recovery.RequireExportableBackups();
+                requireSame(Admitted!, ReadStates());
+            }
         }
         internal static RecoveryEvidence SingleImportRecovery(IEnumerable<Action<FileInfo>> backups, Func<string> directory, string attemptedPath)
             =>

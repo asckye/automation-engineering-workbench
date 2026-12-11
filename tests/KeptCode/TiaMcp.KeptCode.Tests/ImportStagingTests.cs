@@ -386,7 +386,7 @@ namespace TiaMcp.Engine.Tests
         }
         [Theory]
         [InlineData("inconsistent"), InlineData("know-how-protected"), InlineData(NativeExportPolicy.InterfaceOnlyScl)]
-        public void Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state(string reason)
+        public void Single_import_hash_binds_the_blocked_target_reason_and_dates_without_reading_its_fingerprint(string reason)
         {
             var target = new NativeExportPolicy.RecoveryTarget { Object = "Group/Existing", Blocker = reason,
                 Export = _ => throw new InvalidOperationException("Blocked target was exported.") };
@@ -396,14 +396,15 @@ namespace TiaMcp.Engine.Tests
             int reads = 0;
             var existing = new TargetState("FC", "Existing", "Group", new DateTime(2026, 12, 4));
             TargetState Read() { reads++; return existing; }
-            TargetState Blocked(string blocker) => TargetState.Blocked(existing.Kind, existing.Name, existing.Group, blocker);
+            TargetState Blocked(string blocker) => TargetState.Blocked(existing.Kind, existing.Name, existing.Group, blocker, existing.ModifiedDate);
             var targets = new[] { (target, (Func<TargetState>)Read, (Func<string, TargetState>)Blocked) };
             var states = NativeExportPolicy.ReadImportStates(targets, preview);
             var stub = Assert.Single(states);
             Assert.Equal(("FC", "Existing", "Group"), (stub.Kind, stub.Name, stub.Group));
             Assert.Equal("not-read-blocked", stub.FingerprintStatus);
-            Assert.Equal("blocked:" + reason, stub.Fingerprint);
-            Assert.Null(stub.ModifiedDate);
+            Assert.Null(stub.Fingerprint);
+            Assert.Equal(reason, stub.BlockedReason);
+            Assert.Equal(existing.ModifiedDate, stub.ModifiedDate);
             string Hash(params TargetState[] observed) => TargetStatePolicy.PlanHash(
                 "19", "P.ap19", "ImportBlocks", "PLC", "", "Group", true, null, null, new string('1', 64), observed);
             var admitted = NativeExportPolicy.ReadImportStates(targets);
