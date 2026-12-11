@@ -63,6 +63,24 @@ public sealed class BatchRequestIdentityTests
         finally { Host.ApprovalWaitOverrideForTests = previous; }
     }
 
+    [Fact]
+    public async Task A_compatibility_forwarded_batch_item_audits_its_target_under_the_item_id_and_its_wrapper_apart()
+    {
+        const string forwarded = "ManagePlcExternalSources";
+        using var scope = new BatchScope();
+        using var approver = new GrantingApprovalServer(ApprovalPipe.CurrentName);
+        var applied = await scope.Apply(forwarded);
+        var item = Assert.Single(applied["data"]!["items"]!.AsArray())!["result"]!;
+        Assert.True((bool?)item["ok"], applied.ToJsonString());
+        string id = (string)item["meta"]!["requestId"]!;
+        var rows = scope.Audit.Read().ToArray();
+        string parent = Assert.Single(rows.Where(r => r.Tool == "ApplyToolBatch").Select(r => r.RequestId).Distinct());
+        // The forwarded target audits the item once; the compatibility wrapper keeps its own record under another id.
+        Assert.Single(rows.Where(r => r.Event == "end" && r.RequestId == id));
+        Assert.Contains(rows, r => r.Event == "end" && r.Tool == forwarded && r.RequestId != id && r.RequestId != parent);
+        Assert.Equal(new[] { id }, approver.Requests.ToArray());
+    }
+
     private sealed class BatchScope : IDisposable
     {
         private readonly CatalogCallHarness fixture = new("21");
@@ -83,10 +101,10 @@ public sealed class BatchRequestIdentityTests
             foreach (string target in Targets) Assert.Equal("foundation", Host.CatalogView.Find(target)!.Execution);
         }
 
-        internal async Task<JsonNode> Apply()
+        internal async Task<JsonNode> Apply(params string[] targets)
         {
             var operations = new JsonArray();
-            foreach (string target in Targets)
+            foreach (string target in targets.Length == 0 ? Targets : targets)
                 await foreach (var (_, arguments) in fixture.Bind(Tool(target)))
                 {
                     operations.Add(new JsonObject { ["name"] = target, ["arguments"] = arguments });

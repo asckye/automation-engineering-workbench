@@ -49,7 +49,8 @@ internal static class CompatibilityTools
             var source = tools[index];
             if (source.ProtocolTool.Name is "ManagePlcTagDefinition" or "ManagePlcExternalSources")
             {
-                tools[index] = new AuditCallTool(new VersionPolicyTool(new ActionForwarder(source, roster, release, identity)));
+                // The forwarded target audits the request itself; the wrapper record keeps its own id.
+                tools[index] = new AuditCallTool(new VersionPolicyTool(new ActionForwarder(source, roster, release, identity)), wrapsOwnAudit: true);
                 continue;
             }
             if (!Mappings.TryGetValue(source.ProtocolTool.Name, out var mapping)) continue;
@@ -58,7 +59,7 @@ internal static class CompatibilityTools
             if (!roster.TryGetValue(mapping.Target, out var target))
                 throw new InvalidDataException("Missing canonical implementation for " + source.ProtocolTool.Name + ": " + mapping.Target);
             var forwarder = new Forwarder(source.ProtocolTool, target, mapping, release, identity);
-            tools[index] = new AuditCallTool(new VersionPolicyTool(forwarder));
+            tools[index] = new AuditCallTool(new VersionPolicyTool(forwarder), wrapsOwnAudit: true);
         }
     }
 
