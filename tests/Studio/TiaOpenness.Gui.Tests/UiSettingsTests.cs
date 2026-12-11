@@ -63,6 +63,38 @@ public sealed class UiSettingsTests : IDisposable
     }
 
     [Fact]
+    public void A_new_instance_right_after_dispose_is_always_first()
+    {
+        var scope = "Workbench.Gui.Tests." + Guid.NewGuid().ToString("N");
+        for (var i = 0; i < 2000; i++)
+        {
+            var first = new WorkbenchInstance(scope, () => { });
+            var firstWasFirst = first.IsFirst;
+            first.Dispose();
+            Assert.True(firstWasFirst, "iteration " + i + " first");
+            var again = new WorkbenchInstance(scope, () => { });
+            var isFirst = again.IsFirst;
+            again.Dispose();
+            Assert.True(isFirst, "iteration " + i + " reopened");
+        }
+    }
+
+    [Fact]
+    public void Dispose_is_idempotent_and_safe_from_the_activation_callback()
+    {
+        var scope = "Workbench.Gui.Tests." + Guid.NewGuid().ToString("N");
+        var twice = new WorkbenchInstance(scope, () => { });
+        twice.Dispose();
+        twice.Dispose();
+        using var done = new System.Threading.ManualResetEventSlim();
+        WorkbenchInstance? inner = null;
+        inner = new WorkbenchInstance(scope, () => { inner!.Dispose(); done.Set(); });
+        using (var second = new WorkbenchInstance(scope, () => { })) Assert.False(second.IsFirst);
+        Assert.True(done.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+        inner.Dispose();
+    }
+
+    [Fact]
     public void Locked_destination_preserves_previous_preferences_and_reports_failure()
     {
         var settings = new UiSettings { WorkbenchControlEnabled = false };
