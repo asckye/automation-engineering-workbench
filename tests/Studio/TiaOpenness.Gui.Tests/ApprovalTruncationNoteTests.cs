@@ -97,20 +97,39 @@ public sealed class ApprovalTruncationNoteTests(WpfContext wpf)
     }
 
     [Theory]
-    [InlineData(AppLanguage.Chinese, "已隐藏 2 个敏感值")]
-    [InlineData(AppLanguage.English, "2 sensitive values hidden")]
-    public void Hidden_value_count_includes_values_this_screen_masks(AppLanguage language, string expected)
+    [InlineData(AppLanguage.Chinese, "已隐藏 1 个敏感值")]
+    [InlineData(AppLanguage.English, "1 sensitive values hidden")]
+    public void Offline_card_counts_values_this_screen_masks_once(AppLanguage language, string expected)
     {
         wpf.RunWithLanguage(language, () =>
         {
             using var model = Model();
-            // The host hid the password; this screen also hides the apiKey value. The bullet is not counted twice.
-            var parameters = new JsonObject { ["$masked"] = 1, ["password"] = "••••", ["apiKey"] = "plain-fixture-value", ["note"] = "ok" };
-            var row = new ApprovalRow(Request(parameters), model.CollaborationPage);
+            // The host already masked the password and the authorization value; this screen also hides the apiKey value.
+            var parameters = new JsonObject { ["password"] = "••••", ["authorization"] = "Bearer ••••",
+                ["apiKey"] = "plain-fixture-value", ["note"] = "ok" };
+            var row = new ApprovalRow(OfflineRequest(parameters), model.CollaborationPage);
             Assert.Equal(expected, row.MaskedNote);
             Assert.DoesNotContain("plain-fixture-value", row.Parameters, StringComparison.Ordinal);
-            var screenOnly = new ApprovalRow(Request(new JsonObject { ["apiKey"] = "plain-fixture-value" }), model.CollaborationPage);
-            Assert.True(screenOnly.HasMaskedValues);
+        });
+    }
+
+    [Fact]
+    public void Online_write_card_shows_every_value_the_host_shows()
+    {
+        wpf.Run(() =>
+        {
+            using var model = Model();
+            var write = new JsonObject { ["write"] = new JsonObject { ["resetToken"] = 1, ["apiKey"] = "plain-fixture-value" } };
+            var marked = new JsonObject { ["$masked"] = 0, ["steps"] = new JsonArray(write.DeepClone()) };
+            var row = new ApprovalRow(OfflineRequest(marked), model.CollaborationPage);
+            Assert.Contains("resetToken\": 1", row.Parameters, StringComparison.Ordinal);
+            Assert.Contains("plain-fixture-value", row.Parameters, StringComparison.Ordinal);
+            Assert.False(row.HasMaskedValues);
+            var online = new ApprovalRow(Request(new JsonObject { ["steps"] = new JsonArray(write.DeepClone()) }), model.CollaborationPage);
+            Assert.Contains("plain-fixture-value", online.Parameters, StringComparison.Ordinal);
+            Assert.False(online.HasMaskedValues);
+            var counted = new ApprovalRow(Request(new JsonObject { ["$masked"] = 2, ["password"] = "••••" }), model.CollaborationPage);
+            Assert.Equal(Loc.Current.T("Approval.MaskedValues", 2), counted.MaskedNote);
         });
     }
 
@@ -147,5 +166,10 @@ public sealed class ApprovalTruncationNoteTests(WpfContext wpf)
     private static ApprovalRequest Request(JsonObject parameters) => FeaturePageFixtures.Request("truncated") with
     {
         Risk = ApprovalRisk.Destructive, RiskAction = "online", ParametersJson = parameters.ToJsonString()
+    };
+
+    private static ApprovalRequest OfflineRequest(JsonObject parameters) => FeaturePageFixtures.Request("offline") with
+    {
+        Risk = ApprovalRisk.Write, RiskAction = "execute", ParametersJson = parameters.ToJsonString()
     };
 }

@@ -11,16 +11,19 @@ public static class FeatureJson
 {
     public static string Redact(string json) => TiaMcp.Shared.CallJournalPayload.Redact(json);
 
-    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, out _);
+    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, false, out _);
 
-    // masked counts the values this screen hides in addition to those the host already showed as the bullet.
-    internal static JsonNode? ApprovalParameters(string json, out int masked)
+    // masked counts the values this screen hides in addition to those the host already masked. On an online-write card
+    // (hostAuthority, or the host's "$masked" marker) the host alone decides what is masked: the approver sees every value
+    // the host shows, because the host refuses an online write whose card would hide a value.
+    internal static JsonNode? ApprovalParameters(string json, bool hostAuthority, out int masked)
     {
         masked = 0;
         try
         {
             var node = JsonNode.Parse(json);
-            masked = MaskCredentials(node);
+            if (!hostAuthority && !(node is JsonObject card && card["$masked"] is JsonValue marker && marker.TryGetValue<int>(out _)))
+                masked = MaskCredentials(node);
             return node;
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException)
@@ -41,7 +44,9 @@ public static class FeatureJson
             if (!IsCredential(field.Key)) masked += MaskCredentials(field.Value);
             else
             {
-                if (!(field.Value is JsonValue value && value.TryGetValue<string>(out var text) && text == SensitiveNames.Bullet)) masked++;
+                // A value the host already masked (the bullet, or "Bearer" and the bullet) is counted by the host.
+                if (!(field.Value is JsonValue value && value.TryGetValue<string>(out var text)
+                    && text.Contains(SensitiveNames.Bullet, StringComparison.Ordinal))) masked++;
                 fields[field.Key] = SensitiveNames.Bullet;
             }
         }
