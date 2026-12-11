@@ -39,6 +39,25 @@ public sealed class HmiTemplateOfflineQaTests : IDisposable
     }
 
     [Fact]
+    public void Apply_design_text_culture_is_the_chosen_template_key_or_omitted()
+    {
+        var root = JsonNode.Parse("""
+            {"items":[
+              {"name":"Plain","type":"Text","text":"Ready"},
+              {"name":"English","type":"Text","text":{"en-US":"Start"}},
+              {"name":"Both","type":"Text","text":{"zh-CN":"启动","en-US":"Start"}}]}
+            """)!.AsObject();
+        var items = HmiTemplateDesignJsonBuilder.BuildApplyDesign(root, 800, 480)["items"]!.AsArray()
+            .ToDictionary(row => (string)row!["name"]!, row => row!.AsObject());
+        Assert.Equal("Ready", (string?)items["Plain"]["text"]);
+        Assert.False(items["Plain"].ContainsKey("culture"));
+        Assert.Equal("Start", (string?)items["English"]["text"]);
+        Assert.Equal("en-US", (string?)items["English"]["culture"]);
+        Assert.Equal("启动", (string?)items["Both"]["text"]);
+        Assert.Equal("zh-CN", (string?)items["Both"]["culture"]);
+    }
+
+    [Fact]
     public void Template_reference_exposes_required_bindings_and_a_missing_reference_package()
     {
         Write("screen.json", """{"screen":{"name":"Overview"},"items":[{"Name":"Lamp","binding":{"plcSymbol":"DB.Ready","direction":"read"}}]}""");

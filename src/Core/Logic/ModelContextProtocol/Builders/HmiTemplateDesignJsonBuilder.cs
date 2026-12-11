@@ -57,11 +57,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     ["height"] = CloneJsonValueOrDefault(node["Height"] ?? node["height"], 40)
                 };
 
-                var text = ExtractTemplateText(node["Text"] ?? node["text"]);
+                var text = ExtractTemplateText(node["Text"] ?? node["text"], out var culture);
                 if (!string.IsNullOrWhiteSpace(text))
                 {
                     item["text"] = text;
-                    item["culture"] = "zh-CN";
+                    // Plain template text carries no culture: the adapter uses the project editing language.
+                    if (culture != null) item["culture"] = culture;
                 }
 
                 if (node["Properties"] is JsonObject || node["properties"] is JsonObject)
@@ -115,8 +116,9 @@ namespace TiaMcp.Logic.ModelContextProtocol
             return type;
         }
 
-        private static string ExtractTemplateText(JsonNode? node)
+        private static string ExtractTemplateText(JsonNode? node, out string? culture)
         {
+            culture = null;
             if (node == null) return "";
             if (node is JsonValue value)
             {
@@ -125,8 +127,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
             if (node is JsonObject obj)
             {
-                var zh = obj["zh-CN"]?.ToString() ?? obj["zh"]?.ToString() ?? obj.FirstOrDefault().Value?.ToString() ?? "";
-                return StripHtmlText(zh);
+                // Same preference as before (zh-CN, zh, then the first entry); the chosen key becomes the item culture.
+                var chosen = obj["zh-CN"] != null ? "zh-CN" : obj["zh"] != null ? "zh" : obj.FirstOrDefault().Key;
+                if (chosen == null) return "";
+                culture = chosen;
+                return StripHtmlText(obj[chosen]?.ToString() ?? "");
             }
 
             return StripHtmlText(node.ToString());
