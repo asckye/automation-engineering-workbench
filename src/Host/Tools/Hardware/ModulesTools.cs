@@ -119,7 +119,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
 
         [McpServerTool(Name = "PlugDeviceItem"), Description(
             "[L2][Hardware][WRITE] Insert a SUBMODULE into an existing device: signal board (SB, e.g. SB 1221 "
-            + "6ES7221-3BD30-0XB0), signal module (SM), or communication module (CM). This is the 'InsertDeviceItem' / "
+            + "6ES7 221-3BD30-0XB0), signal module (SM), or communication module (CM). This is the 'InsertDeviceItem' / "
             + "'AddSignalBoard' operation — CreateDevice only creates whole stations and cannot plug boards into a CPU. "
             + "Defaults to dryRun=true, which runs a REAL TIA feasibility check (CanPlugNew) without writing. "
             + "Pass positionNumber=-1 to let the server pick a free slot reported by TIA; slot numbers are never "
@@ -135,8 +135,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public CallToolResult PlugDeviceItemV4(
             [Description("deviceItemPath: host device item. A signal board plugs into the CPU itself, e.g. 'PLC_1'; with plugOnDevice=true the device " +
                 "(station) name")] string deviceItemPath,
-            [Description("orderNumber: MLFB of the module, e.g. '6ES7221-3BD30-0XB0' (with or without the space). A full 'OrderNumber:.../V1.1' type " +
-                "identifier is also accepted")] string orderNumber,
+            [Description("orderNumber: the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), or a full TypeIdentifier; " +
+                "a number that differs only in spaces or in catalog wildcard positions is answered with the matching TypeIdentifiers")] string orderNumber,
             [Description("version: module/firmware version, e.g. 'V1.1'. Leave empty to let TIA pick the default")] string version = "",
             [Description("positionNumber: target slot. -1 (default) = pick the first free slot TIA accepts")] int positionNumber = -1,
             [Description("name: name for the new module. Empty = auto-generated and de-duplicated against siblings")] string name = "",
@@ -151,8 +151,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public ResponseMessage PlugDeviceItem(
             [Description("deviceItemPath: host device item. A signal board plugs into the CPU itself, e.g. 'PLC_1'; with plugOnDevice=true the device " +
                 "(station) name")] string deviceItemPath,
-            [Description("orderNumber: MLFB of the module, e.g. '6ES7221-3BD30-0XB0' (with or without the space). A full 'OrderNumber:.../V1.1' type " +
-                "identifier is also accepted")] string orderNumber,
+            [Description("orderNumber: the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), or a full TypeIdentifier; " +
+                "a number that differs only in spaces or in catalog wildcard positions is answered with the matching TypeIdentifiers")] string orderNumber,
             [Description("version: module/firmware version, e.g. 'V1.1'. Leave empty to let TIA pick the default")] string version = "",
             [Description("positionNumber: target slot. -1 (default) = pick the first free slot TIA accepts")] int positionNumber = -1,
             [Description("name: name for the new module. Empty = auto-generated and de-duplicated against siblings")] string name = "",

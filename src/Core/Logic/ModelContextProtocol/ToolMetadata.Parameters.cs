@@ -1608,7 +1608,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             ["PlanOnlineReadOnlyMonitoring.tagPaths"] = new ParameterHint("\"\\u003CtagPaths\\u003E\""),
             ["PlanOnlineReadOnlyMonitoring.mode"] = new ParameterHint("\"\\u003Cmode\\u003E\""),
             ["PlugDeviceItem.deviceItemPath"] = new ParameterHint("\"PLC_1\""),
-            ["PlugDeviceItem.orderNumber"] = new ParameterHint("\"6ES7221-3BD30-0XB0\""),
+            ["PlugDeviceItem.orderNumber"] = new ParameterHint("\"6ES7 221-3BD30-0XB0\""),
             ["PlugDeviceItem.version"] = new ParameterHint("\"V1.1\""),
             ["PlugDeviceItem.name"] = new ParameterHint("\"\\u003Cname\\u003E\""),
             ["PreviewToolBatch.operations"] = new ParameterHint("\"\\u003Coperations\\u003E\""),
