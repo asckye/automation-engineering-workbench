@@ -11,12 +11,16 @@ public static class FeatureJson
 {
     public static string Redact(string json) => TiaMcp.Shared.CallJournalPayload.Redact(json);
 
-    internal static JsonNode? ApprovalParameters(string json)
+    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, out _);
+
+    // masked counts the values this screen hides in addition to those the host already showed as the bullet.
+    internal static JsonNode? ApprovalParameters(string json, out int masked)
     {
+        masked = 0;
         try
         {
             var node = JsonNode.Parse(json);
-            MaskCredentials(node);
+            masked = MaskCredentials(node);
             return node;
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException)
@@ -26,16 +30,22 @@ public static class FeatureJson
         }
     }
 
-    private static void MaskCredentials(JsonNode? node)
+    private static int MaskCredentials(JsonNode? node)
     {
+        int masked = 0;
         if (node is JsonArray items)
-            foreach (var item in items) MaskCredentials(item);
-        if (node is not JsonObject fields) return;
+            foreach (var item in items) masked += MaskCredentials(item);
+        if (node is not JsonObject fields) return masked;
         foreach (var field in fields.ToArray())
         {
-            if (IsCredential(field.Key)) fields[field.Key] = SensitiveNames.Bullet;
-            else MaskCredentials(field.Value);
+            if (!IsCredential(field.Key)) masked += MaskCredentials(field.Value);
+            else
+            {
+                if (!(field.Value is JsonValue value && value.TryGetValue<string>(out var text) && text == SensitiveNames.Bullet)) masked++;
+                fields[field.Key] = SensitiveNames.Bullet;
+            }
         }
+        return masked;
     }
 
     private static bool IsCredential(string name)

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TiaOpenness.Gui.Localization;
@@ -92,6 +93,24 @@ public sealed class ApprovalTruncationNoteTests(WpfContext wpf)
             var hidden = new ApprovalRow(Request(new JsonObject { ["displayUnavailable"] = true }), model.CollaborationPage);
             Assert.True(hidden.HasTruncation);
             Assert.Equal(unavailable, hidden.TruncationNote);
+        });
+    }
+
+    [Theory]
+    [InlineData(AppLanguage.Chinese, "已隐藏 2 个敏感值")]
+    [InlineData(AppLanguage.English, "2 sensitive values hidden")]
+    public void Hidden_value_count_includes_values_this_screen_masks(AppLanguage language, string expected)
+    {
+        wpf.RunWithLanguage(language, () =>
+        {
+            using var model = Model();
+            // The host hid the password; this screen also hides the apiKey value. The bullet is not counted twice.
+            var parameters = new JsonObject { ["$masked"] = 1, ["password"] = "••••", ["apiKey"] = "plain-fixture-value", ["note"] = "ok" };
+            var row = new ApprovalRow(Request(parameters), model.CollaborationPage);
+            Assert.Equal(expected, row.MaskedNote);
+            Assert.DoesNotContain("plain-fixture-value", row.Parameters, StringComparison.Ordinal);
+            var screenOnly = new ApprovalRow(Request(new JsonObject { ["apiKey"] = "plain-fixture-value" }), model.CollaborationPage);
+            Assert.True(screenOnly.HasMaskedValues);
         });
     }
 

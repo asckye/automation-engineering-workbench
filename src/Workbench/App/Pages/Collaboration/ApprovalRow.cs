@@ -116,7 +116,9 @@ public sealed class ApprovalRow(ApprovalRequest request, CollaborationViewModel 
     public string ConfirmationAccessible => Loc.Current[PhysicalDownload ? "Approval.ConfirmDownloadAccessible"
         : Request.RiskAction == "delete" ? "Approval.ConfirmDeleteAccessible" : "Approval.ConfirmAccessible"];
     private System.Text.Json.Nodes.JsonNode? _displayParameters;
-    private System.Text.Json.Nodes.JsonNode? DisplayParameters => _displayParameters ??= FeatureJson.ApprovalParameters(Request.ParametersJson);
+    private int _screenMasked;
+    private System.Text.Json.Nodes.JsonNode? DisplayParameters
+        => _displayParameters ??= FeatureJson.ApprovalParameters(Request.ParametersJson, out _screenMasked);
     private System.Text.Json.Nodes.JsonObject? TargetParameters => DisplayParameters as System.Text.Json.Nodes.JsonObject;
     private static string Field(System.Text.Json.Nodes.JsonObject? obj, string key) =>
         obj?[key] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
@@ -151,8 +153,17 @@ public sealed class ApprovalRow(ApprovalRequest request, CollaborationViewModel 
     }
     public bool HasTruncation => TruncationNote.Length > 0;
     // Masked values carry no hash; the card states how many values the host hid.
-    public string MaskedNote => TargetParameters?["$masked"] is System.Text.Json.Nodes.JsonValue masked && masked.TryGetValue<int>(out var count)
-        && count > 0 ? Loc.Current.T("Approval.MaskedValues", count) : "";
+    // The count covers values the host hid and values this screen hides itself.
+    public string MaskedNote
+    {
+        get
+        {
+            var args = TargetParameters;
+            int count = _screenMasked
+                + (args?["$masked"] is System.Text.Json.Nodes.JsonValue masked && masked.TryGetValue<int>(out var host) && host > 0 ? host : 0);
+            return count > 0 ? Loc.Current.T("Approval.MaskedValues", count) : "";
+        }
+    }
     public bool HasMaskedValues => MaskedNote.Length > 0;
     private static bool Flag(System.Text.Json.Nodes.JsonObject? obj, string key)
         => obj?[key] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var set) && set;
