@@ -11,12 +11,20 @@ namespace TiaMcp.ReleaseTool;
 internal static partial class MergeCheck
 {
 
-    internal static string[] ChangeSet(string baseRef, Func<string[], CommandResult> git)
+    internal const string SuiteRegistry = "tests/test-suites.json";
+
+    private static string MergeBase(string baseRef, Func<string[], CommandResult> git)
     {
         var merge = git(["merge-base", baseRef, "HEAD"]);
         ProcessRunner.RequireSuccess(merge, "Resolve merge base " + baseRef);
         var revision = merge.StandardOutput.Trim();
         if (revision.Length == 0) throw new ReleaseException("Empty merge base: " + baseRef);
+        return revision;
+    }
+
+    internal static string[] ChangeSet(string baseRef, Func<string[], CommandResult> git)
+    {
+        var revision = MergeBase(baseRef, git);
         return new[] { new[] { "diff", "--no-renames", "--name-only", "-z", revision + "..HEAD" },
             ["diff", "--no-renames", "--name-only", "-z", "HEAD"], ["ls-files", "--others", "--exclude-standard", "-z"] }
             .SelectMany(args =>
@@ -29,6 +37,53 @@ internal static partial class MergeCheck
 
     private static string Normalize(string path) => path.Replace('\\', '/');
     private static bool Under(string path, string directory) => path.StartsWith(directory + "/", StringComparison.OrdinalIgnoreCase);
+
+    // The registry at the merge base and in the working tree (as ChangeSet reads it). Null when the change is not count-only.
+    internal static string[]? RegistryCountChange(string root, string baseRef, string[] changes, Func<string[], CommandResult> git)
+    {
+        if (!changes.Contains(SuiteRegistry, StringComparer.Ordinal)) return null;
+        var before = git(["show", MergeBase(baseRef, git) + ":" + SuiteRegistry]);
+        var after = Path.Combine(root, SuiteRegistry);
+        return before.ExitCode != 0 || !File.Exists(after) ? null : CountOnlySuites(before.StandardOutput, File.ReadAllText(after));
+    }
+
+    // A count-only change differs only in minimumPassed/maximumSkipped, at an entry's top level or under platforms.<os>;
+    // entry set, order, keys and every other value are equal. Returns the suites whose counts changed, or null.
+    internal static string[]? CountOnlySuites(string before, string after)
+    {
+        try
+        {
+            if (JsonNode.Parse(before) is not JsonObject old || JsonNode.Parse(after) is not JsonObject current) return null;
+            var changed = new List<string>();
+            foreach (var (name, entry) in old)
+            {
+                if (!current.ContainsKey(name)) return null;
+                if (entry is JsonObject && current[name] is JsonObject next && entry.ToJsonString() != next.ToJsonString())
+                    changed.Add(name);
+            }
+            return MaskCounts(old).ToJsonString() == MaskCounts(current).ToJsonString() ? changed.ToArray() : null;
+        }
+        catch (Exception error) when (error is JsonException or ArgumentException or InvalidOperationException) { return null; }
+    }
+
+    private static JsonObject MaskCounts(JsonObject registry)
+    {
+        var masked = registry.DeepClone().AsObject();
+        void Mask(JsonObject fields)
+        {
+            foreach (var key in new[] { "minimumPassed", "maximumSkipped" })
+                if (fields.ContainsKey(key)) fields[key] = "count";
+        }
+        foreach (var (_, entry) in masked)
+        {
+            if (entry is not JsonObject suite) continue;
+            Mask(suite);
+            if (suite["platforms"] is JsonObject platforms)
+                foreach (var (_, platform) in platforms)
+                    if (platform is JsonObject fields) Mask(fields);
+        }
+        return masked;
+    }
     private static bool CatalogDocument(string path) => path is "docs/reference/version-tool-catalog.md" or "docs/reference/tool-matrix.md"
         or "docs/reference/real-machine-ledger.md" or "docs/releases/v4.0.0-tool-migration.md";
     internal static bool Documentation(string path) => (Under(path, "docs") || !path.Contains('/') && path.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
@@ -37,6 +92,8 @@ internal static partial class MergeCheck
     private static bool RuleSixPath(string path) => CatalogDocument(path) || new[] { "reference", "manifest", "schemas", "templates", "hooks", "plugin", "content",
             ".claude-plugin", "third_party", "scripts/ecosystem", "scripts/operations" }
         .Any(directory => Under(path, directory));
+    private static bool WideOrRuleSix(string path, IReadOnlyCollection<string>? registryCounts) =>
+        WidePath(path) && !(registryCounts != null && path == SuiteRegistry) || RuleSixPath(path);
     private static bool WidePath(string path) => path is "Directory.Packages.props" or "global.json" or "NuGet.Config" or ".editorconfig" or "Version.props" or "tests/test-suites.json"
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("TiaPortalOpenness", StringComparison.OrdinalIgnoreCase) && path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
@@ -113,8 +170,9 @@ internal static partial class MergeCheck
     }
 
     internal static Dictionary<string, HashSet<string>> SelectionClosures(string[] changes, bool all, JsonObject catalog,
-        IEnumerable<PrepareBuild.Project> table, string api, Func<string, string[], Evaluation> evaluate) =>
-        all || changes.All(Documentation) || changes.Any(path => WidePath(path) || RuleSixPath(path))
+        IEnumerable<PrepareBuild.Project> table, string api, Func<string, string[], Evaluation> evaluate,
+        IReadOnlyCollection<string>? registryCounts = null) =>
+        all || changes.All(Documentation) || changes.Any(path => WideOrRuleSix(path, registryCounts))
             ? new(StringComparer.Ordinal) : Closures(catalog, table, api, evaluate);
 
     private static void Reason(Dictionary<string, HashSet<string>> map, string name, string path)
@@ -125,7 +183,7 @@ internal static partial class MergeCheck
 
     internal static Plan Select(string[] changes, bool all, JsonObject catalog, IReadOnlyDictionary<string, HashSet<string>> closures,
         Func<string, string, bool> mentions, IEnumerable<string> filePrograms, string dotnet, string python, string api, string output,
-        int parallelism = 4, string? transportFallback = null)
+        int parallelism = 4, string? transportFallback = null, IReadOnlyCollection<string>? registryCounts = null)
     {
         var plan = new Plan { DocsOnly = !all && changes.All(Documentation) };
         void Tool(string name, params string[] args) => plan.Checks.Add(new(name, dotnet, [typeof(Program).Assembly.Location, name, .. args]));
@@ -146,10 +204,17 @@ internal static partial class MergeCheck
             Reason(plan.Builds, DiagnosticsProject, path);
         }
         if (all) Everything("-All");
-        foreach (var path in changes.Where(path => WidePath(path) || RuleSixPath(path))) Everything(path);
+        foreach (var path in changes.Where(path => WideOrRuleSix(path, registryCounts))) Everything(path);
         foreach (var path in plan.Wide ? Array.Empty<string>() : changes)
         {
             if (Documentation(path)) continue;
+            // A count-only registry change selects the suites it touched and release-tool, whose tests read the registry.
+            if (registryCounts != null && path == SuiteRegistry)
+            {
+                foreach (var name in registryCounts) Suite(name, SuiteRegistry + " count (" + name + ")");
+                Suite("release-tool", SuiteRegistry);
+                continue;
+            }
             bool mapped = false;
             foreach (var name in closures.Where(pair => pair.Value.Contains(path)).Select(pair => pair.Key))
             {
@@ -216,7 +281,8 @@ internal static partial class MergeCheck
         || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal);
 
     internal static string Describe(Plan plan, IEnumerable<PrepareBuild.Project>? table = null) => string.Join('\n',
-        new[] { plan.DocsOnly ? "Docs-only plan (an empty clean change set also uses this plan)." : "Affected build and test plan:" }
+        new[] { plan.DocsOnly ? "Docs-only plan (an empty clean change set also uses this plan)."
+            : plan.Wide ? "Affected build and test plan (wide: every registered suite and the eight-release table):" : "Affected build and test plan:" }
             .Concat(plan.Suites.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => "SUITE " + pair.Key + (plan.Derived.TryGetValue(pair.Key, out var source) ? " (derived from " + source + ")" : "") + ": " + string.Join(", ", pair.Value.Order(StringComparer.Ordinal))))
             .Concat(plan.Builds.OrderBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => "BUILD " + pair.Key + ": " + string.Join(", ", pair.Value.Order(StringComparer.Ordinal))))
             .Concat(plan.Table ? (table ?? []).Select(row => "BUILD " + row.Path + " [" + row.Properties + "]: " + string.Join(", ", plan.Builds["eight-release-table"].Order(StringComparer.Ordinal))) : [])

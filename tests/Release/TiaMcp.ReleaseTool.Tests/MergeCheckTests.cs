@@ -7,7 +7,7 @@ using Xunit;
 
 namespace TiaMcp.ReleaseTool.Tests;
 
-public sealed class MergeCheckTests
+public sealed partial class MergeCheckTests
 {
     [Theory]
     [InlineData("none")]
@@ -34,7 +34,10 @@ public sealed class MergeCheckTests
         tree.Write("tests/test-suites.json", catalog.ToJsonString());
         using var guiEntered = new ManualResetEventSlim();
         using var transportsEntered = new CountdownEvent(2);
-        int updaterFinished = 0, ordinaryFinished = 0, guiCalls = 0;
+        // The three layout shards and the ordinary suite share the suite pool; none finishes unless all four run at once.
+        using var layoutBesideOrdinary = new Barrier(4);
+        int updaterFinished = 0, ordinaryFinished = 0, layoutFinished = 0, guiCalls = 0;
+        var mergedTrx = Path.Combine(tree.Root, "bin-build/merge-check/suites/studio-gui/studio-gui.trx");
         var environments = new ConcurrentBag<string>();
         CommandResult Process(string exe, IEnumerable<string> arguments, string root, IDictionary<string, string?>? env)
         {
@@ -45,8 +48,8 @@ public sealed class MergeCheckTests
                 var directory = args[Array.IndexOf(args, "--results-directory") + 1];
                 if (env!.ContainsKey("TIA_MCP_TEST_SHARD_INDEX") && env["TIA_MCP_TEST_SHARD_INDEX"] != null)
                 {
+                    bool input = env["TIA_MCP_TEST_SHARD_INDEX"] == "3";
                     Assert.Equal(1, Volatile.Read(ref updaterFinished));
-                    Assert.Equal(1, Volatile.Read(ref ordinaryFinished));
                     Assert.Equal("4", env["TIA_MCP_TEST_SHARD_COUNT"]);
                     Assert.Equal("1", env["TIA_MCP_TEST_SENSITIVE_SHARDS"]);
                     Assert.Equal("1", env["TIA_MCP_CHECK_NO_BUILD"]);
@@ -57,11 +60,16 @@ public sealed class MergeCheckTests
                     Assert.Equal("enabled=true\ntimeoutSeconds=120\n", File.ReadAllText(Path.Combine(env["TIA_MCP_DATA_DIRECTORY"]!, "config/approval.settings")));
                     Assert.Contains("--no-build", args);
                     environments.Add(env["TEMP"]!);
-                    if (env["TIA_MCP_TEST_SHARD_INDEX"] == "0")
+                    if (input)
                     {
+                        // The input shard is a post-suite job: after the pool, beside the transports, before the one merge.
+                        Assert.Equal(1, Volatile.Read(ref ordinaryFinished));
+                        Assert.Equal(3, Volatile.Read(ref layoutFinished));
+                        Assert.False(File.Exists(mergedTrx));
                         guiEntered.Set();
                         Assert.True(transportsEntered.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
                     }
+                    else Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
                     string path = Path.Combine(directory, "studio-gui.trx");
                     var classes = Enumerable.Repeat("Layout", layout);
                     if (env["TIA_MCP_TEST_SHARD_INDEX"] == "3") classes = classes
@@ -81,11 +89,16 @@ public sealed class MergeCheckTests
                         document.Save(path);
                     }
                     Interlocked.Increment(ref guiCalls);
+                    if (!input) Interlocked.Increment(ref layoutFinished);
                     return new(failure == "source" && env["TIA_MCP_TEST_SHARD_INDEX"] == "0" ? 1 : 0, "fixture", "");
                 }
                 string name = Path.GetFileName(directory);
                 if (name == "updater") Volatile.Write(ref updaterFinished, 1);
-                if (name == "ordinary") Volatile.Write(ref ordinaryFinished, 1);
+                if (name == "ordinary")
+                {
+                    Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                    Volatile.Write(ref ordinaryFinished, 1);
+                }
                 WriteTrx(Path.Combine(directory, name + ".trx"), [name]);
             }
             if (args[0].EndsWith("Test-FoundationTransport.py", StringComparison.Ordinal) && !args.Contains("--self-test"))
@@ -127,6 +140,7 @@ public sealed class MergeCheckTests
             Assert.Equal((int)catalog[name]!["minimumPassed"]!, (int)report["minimumPassed"]!);
             Assert.Equal((int)catalog[name]!["maximumSkipped"]!, (int)report["maximumSkipped"]!);
             if (name != "studio-gui") Assert.Equal("studio-gui", (string?)report["derivedFrom"]);
+            else Assert.Equal(4, report["shards"]!.AsArray().Count);
             bool failed = failure == "skip" && name == "studio-gui" || failure == "minimum" && name == "workbench-control";
             Assert.Equal(failed, report["errors"]!.AsArray().Count > 0);
         }
@@ -1389,10 +1403,15 @@ public sealed class MergeCheckTests
         Assert.Equal(1, decoderCalls);
         var snapshot = calls.ToArray();
         Assert.True(Array.FindIndex(snapshot, args => args.Contains("-t:Restore")) < Array.FindIndex(snapshot, args => args.Contains("-t:Build")));
-        Assert.Equal(2, snapshot.Count(args => args[0] == "test"));
+        if (failure != "build") Assert.Equal(2, snapshot.Count(args => args[0] == "test"));
+        // A failed build stops the gate before the suite stage and its pool checks.
+        else Assert.DoesNotContain(snapshot, args => args[0] == "test" || args.Contains("check-tools-list") || args.Contains("check-tia-features"));
         if (foundation) Assert.DoesNotContain(snapshot, args => args[0] == "build" && args[1].EndsWith("one.csproj", StringComparison.Ordinal));
-        Assert.Contains(snapshot, args => args.Contains("check-tools-list"));
-        Assert.Contains(snapshot, args => args.Contains("check-tia-features"));
+        if (failure != "build")
+        {
+            Assert.Contains(snapshot, args => args.Contains("check-tools-list"));
+            Assert.Contains(snapshot, args => args.Contains("check-tia-features"));
+        }
         Assert.All(environments.Where(row => row.Kind == "build"), row => Assert.Equal(Path.GetFullPath(Path.Combine(tree.Root, "bin-build/merge-check/analyzers")), Path.GetFullPath(row.Reports!)));
         Assert.All(environments.Where(row => row.Kind != "build"), row => Assert.Null(row.Reports));
     }

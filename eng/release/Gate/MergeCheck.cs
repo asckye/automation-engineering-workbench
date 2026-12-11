@@ -122,6 +122,9 @@ internal static partial class MergeCheck
         var started = options.Has("All") && !options.Has("DryRun") ? MergeCheckRuns.CleanRevision(git) : null;
         var changes = ChangeSet(options.Get("Base", "master"), git);
         Console.WriteLine($"Selecting from {changes.Length} changed paths.");
+        var registryCounts = options.Has("All") ? null : RegistryCountChange(root, options.Get("Base", "master"), changes, git);
+        if (registryCounts != null)
+            Console.WriteLine(SuiteRegistry + ": count-only change (" + (registryCounts.Length == 0 ? "no suite" : string.Join(", ", registryCounts)) + ").");
         bool docsOnly = !options.Has("All") && changes.All(Documentation);
         var prerequisites = docsOnly ? new Prerequisites("", "", null) : RequirePrerequisites(root, options, git);
         var (api, python, nuget) = prerequisites;
@@ -133,7 +136,7 @@ internal static partial class MergeCheck
         var context = new PrepareContext(root, "", api, nuget, python, python, output, DateOnly.FromDateTime(DateTime.Today), parallelism);
         var table = docsOnly ? [] : PrepareBuild.VersionProjects(context).Select(row => row with { Path = Normalize(Path.GetRelativePath(root, row.Path)) }).ToArray();
         var closures = SelectionClosures(changes, options.Has("All"), catalog, table, api,
-            (project, properties) => Evaluate(root, project, properties, process, dotnet));
+            (project, properties) => Evaluate(root, project, properties, process, dotnet), registryCounts);
         var textReferences = new Dictionary<string, string[]>(StringComparer.Ordinal);
         var testDirectories = catalog.Select(pair => Normalize(Path.GetDirectoryName(pair.Value!["project"]!.GetValue<string>())!)).Distinct().ToArray();
         bool Mentions(string name, string directory)
@@ -147,7 +150,7 @@ internal static partial class MergeCheck
             return paths.Any(path => Under(path, directory) || Under(path, "tests/Shared"));
         }
         var plan = Select(changes, options.Has("All"), catalog, closures, Mentions,
-            docsOnly ? [] : FileBasedPrograms.Discover(root), dotnet, python, api, output, parallelism, transportFallback);
+            docsOnly ? [] : FileBasedPrograms.Discover(root), dotnet, python, api, output, parallelism, transportFallback, registryCounts);
         if (!plan.DocsOnly) CheckLoosening.AddJobs(plan, options.Get("Base", "master"), dotnet, output);
         plan.Checks.Add(new("wrap-long-lines", dotnet,
             [typeof(Program).Assembly.Location, "wrap-long-lines", "-Check", "-Base", options.Get("Base", "master")]));
@@ -192,6 +195,12 @@ internal static partial class MergeCheck
         var variants = plan.Builds.Keys.Where(key => key.StartsWith("variant:", StringComparison.Ordinal))
             .Select(key => key[8..]).Where(name => name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal))
             .ToDictionary(name => name, name => Path.Combine(suiteOutput, "compiled", name), StringComparer.Ordinal);
+        // Checks that need no build output run beside restore and build; a failure there or in the build stops the gate early.
+        var early = plan.Checks.Where(BuildFree).ToArray();
+        var earlyRun = Task.Run(() => ParallelPipeline.Run(early.Select(job => (job.Name, (Func<PipelineResult>)(() =>
+        {
+            var result = Check(job); return new PipelineResult(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
+        }))).ToArray(), Path.Combine(suiteOutput, "pipeline"), parallelism, continueOnFailure: true));
         if (!plan.DocsOnly)
         {
             var projects = plan.Builds.Keys.Where(key => key.EndsWith(".csproj", StringComparison.Ordinal)).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -240,6 +249,18 @@ internal static partial class MergeCheck
             }))).ToArray(), Path.Combine(output, "file-builds"), parallelism, continueOnFailure: true);
             Timed("decoder-python", () => new((prepareDecoder ?? ReleaseCommands.PrepareDecoderPython)(Options.Parse(["-Python=" + python, "-Reuse=true"], new HashSet<string>()), root), "", ""));
         }
+        earlyRun.GetAwaiter().GetResult();
+        var stopped = timings.Where(row => row.Result.ExitCode != 0 && (early.Any(job => job.Name == row.Name) || BuildStep(row.Name)))
+            .OrderBy(row => row.Name, StringComparer.Ordinal).ToArray();
+        if (stopped.Length != 0)
+        {
+            Console.Write(EarlyStop(stopped, output));
+            File.WriteAllText(Path.Combine(output, "timeline.tsv"), Timeline(timings));
+            Timed("test-trends", () => MergeTrends(root, output, git, timings));
+            Console.Write(Summary(timings, total.Elapsed.TotalSeconds));
+            MergeCheckRuns.Append(root, options, plan, timings, total.Elapsed.TotalSeconds, output, git, started);
+            return 1;
+        }
         CommandResult Check(Job job) => Timed(job.Name, () =>
         {
             var checkEnvironment = CheckEnvironment(job, output, api, environment);
@@ -272,7 +293,7 @@ internal static partial class MergeCheck
         }));
         if (preSuite.Count != 0) ParallelPipeline.Run(preSuite, Path.Combine(output, "pre-suites"), parallelism, continueOnFailure: true);
         foreach (var job in plan.Checks.Where(job => job.Serial && job.Name == "native-diagnostics")) Check(job);
-        var additional = plan.Checks.Where(job => !job.Serial && !job.PostSuite).Select(job => (job.Name, (Func<PipelineResult>)(() =>
+        var additional = plan.Checks.Where(job => !job.Serial && !job.PostSuite && !BuildFree(job)).Select(job => (job.Name, (Func<PipelineResult>)(() =>
         {
             var result = Check(job); return new(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
         }))).ToList();
@@ -305,29 +326,39 @@ internal static partial class MergeCheck
             return Timed(name, () => process(exe, args, cwd, env));
         };
         var postSuite = new List<(string Name, Func<PipelineResult> Run)>();
-        if (plan.Suites.ContainsKey("studio-gui")) postSuite.Add(("studio-gui", () =>
+        if (plan.Suites.ContainsKey("studio-gui"))
         {
-            var result = Timed("studio-gui", () =>
+            // One shard plan: the layout shards run in the suite pool, the input shard stays a post-suite job, and one merge
+            // over every shard TRX applies the registered gate after the input shard.
+            var guiOptions = Options.Parse(["-Suite=studio-gui", "-Shards=4",
+                "-MaxParallelism=" + Math.Min(4, parallelism).ToString(CultureInfo.InvariantCulture), "-NoBuild",
+                "-Dotnet=" + dotnet, "-ResultsDirectory=" + Path.Combine(suiteOutput, "studio-gui"),
+                "-TimingHistory=" + TimingHistory(root, git)], Program.BooleanOptions);
+            var gui = PlainShards.Plan(root, guiOptions, catalog, "studio-gui", (exe, args, cwd, env) =>
             {
-                var options = Options.Parse(["-Suite=studio-gui", "-Shards=4", "-MaxParallelism=" + Math.Min(4, parallelism).ToString(CultureInfo.InvariantCulture),
-                    "-NoBuild", "-Dotnet=" + dotnet, "-ResultsDirectory=" + Path.Combine(suiteOutput, "studio-gui"),
-                    "-TimingHistory=" + TimingHistory(root, git)], Program.BooleanOptions);
-                return PlainShards.Run(root, options, catalog, (exe, args, cwd, env) =>
-                {
-                    ConfigureTests(env!);
-                    env!["RestoreConfigFile"] = nuget;
-                    env["TIA_MCP_OFFLINE_NUGET_CONFIG"] = nuget;
-                    env["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
-                    env["MSBUILDDISABLENODEREUSE"] = "1";
-                    env["TIA_MCP_PRODUCTION_RELEASE"] = null;
-                    env["TIA_MCP_BUILD_CACHE_DISABLED"] = null;
-                    ReleaseSuiteStage.ConfigureStudio(env!, api);
-                    return Timed("studio-gui-shard-" + env!["TIA_MCP_TEST_SHARD_INDEX"], () => process(exe, args, cwd, env));
-                });
+                ConfigureTests(env!);
+                env!["RestoreConfigFile"] = nuget;
+                env["TIA_MCP_OFFLINE_NUGET_CONFIG"] = nuget;
+                env["DOTNET_CLI_USE_MSBUILD_SERVER"] = "0";
+                env["MSBUILDDISABLENODEREUSE"] = "1";
+                env["TIA_MCP_PRODUCTION_RELEASE"] = null;
+                env["TIA_MCP_BUILD_CACHE_DISABLED"] = null;
+                ReleaseSuiteStage.ConfigureStudio(env!, api);
+                return Timed("studio-gui-shard-" + env!["TIA_MCP_TEST_SHARD_INDEX"], () => process(exe, args, cwd, env));
             });
-            return new("studio-gui", result.ExitCode, result.StandardOutput, result.StandardError);
-        }));
-        postSuite.AddRange(plan.Checks.Where(job => job.PostSuite).Select(job => (job.Name, (Func<PipelineResult>)(() =>
+            var layout = new ConcurrentBag<PipelineResult>();
+            priority.AddRange(gui.Ordinary.Select(job => (job.Name, (Func<PipelineResult>)(() =>
+            {
+                var row = job.Run(); layout.Add(row); return row;
+            }))));
+            postSuite.Add(("studio-gui", () =>
+            {
+                var result = Timed("studio-gui", () => PlainShards.Finish(gui, layout.Concat(PlainShards.RunLanes(gui.Directory, 1, [],
+                    gui.SensitiveZero, gui.SensitiveOne, sensitiveFirst: true))));
+                return new("studio-gui", result.ExitCode, result.StandardOutput, result.StandardError);
+            }));
+        }
+        postSuite.AddRange(plan.Checks.Where(job => job.PostSuite && !BuildFree(job)).Select(job => (job.Name, (Func<PipelineResult>)(() =>
         {
             var result = Check(job); return new(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
         }))));
@@ -348,6 +379,22 @@ internal static partial class MergeCheck
         MergeCheckRuns.Append(root, options, plan, timings, total.Elapsed.TotalSeconds, output, git, started);
         return timings.Any(row => row.Result.ExitCode != 0) ? 1 : 0;
     }
+
+    // Checks that read only the source tree and Git; they run beside restore and build instead of in the suite stage.
+    internal static bool BuildFree(Job job) => job.Name is "check-repository" or "wrap-long-lines" or "check-loosening" or "check-dead-tool-references"
+        || job.Name.StartsWith("generate-", StringComparison.Ordinal) && job.Arguments.Contains("-Check");
+
+    // Restore and build steps whose failure makes every suite fail; the gate stops after them.
+    internal static bool BuildStep(string name) => name is "restore" or "build" or "restore-table" or "build-Adapter" or "build-Worker"
+        or "plc-file-programs" || name.StartsWith("fixture-", StringComparison.Ordinal) || name.StartsWith("file-", StringComparison.Ordinal);
+
+    internal static string EarlyStop(IEnumerable<Timing> failed, string output) => "Stopping before the suite stage; failed before any suite started:\n"
+        + string.Concat(failed.Select(row =>
+        {
+            var log = Path.Combine(output, row.Name.Replace('/', '_').Replace(':', '_') + ".log");
+            var text = (row.Result.StandardOutput + row.Result.StandardError).ReplaceLineEndings("\n").TrimEnd('\n').Split('\n');
+            return $"FAIL {row.Name} (exit {row.Result.ExitCode}); log: {log}\n" + string.Concat(text.TakeLast(40).Select(line => "    " + line + "\n"));
+        }));
 
     internal static CommandResult CheckResult(string name, CommandResult result, string output, string? transportFallback = null)
     {
