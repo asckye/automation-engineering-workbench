@@ -19463,6 +19463,28 @@
           "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state( string reason ):a27601693776f130e53d16333af2147f31cf8737b9dfbd511e2e44d2f2bca74b:1"
         }
       ]
+    },
+    {
+      "task": "LAD-TIA-LOOK",
+      "maintainerDate": "2026-12-11",
+      "reason": "维护者 2026-12-11 批准（“修成一致”）：LAD 图引脚名按博途声明的大小写显示（Chars、pChars、Cnt、Strg），三条断言只把预期文本 STRG/CHARS 改为 Strg/Chars，断言本身未删除或放宽",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcProgramRendererTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcProgramRendererTests/Serial_receive_branches_keep_the_gate_output_pins_and_array_labels( ):c92eeb65ab9114be081d5b3a6fe5447bbd3e2efd068380557c061b6bc06f0073:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcProgramRendererTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcProgramRendererTests/Serial_receive_branches_keep_the_gate_output_pins_and_array_labels( ):fd0c74b517c40dd570010c6d88ef7cc9e7632a5150ffa64974c347977d03fbc2:1"
+        },
+        {
+          "path": "tests/Studio/TiaOpenness.Gui.Tests/ProjectPageInteractionTests.Ladder.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.ProjectPageInteractionTests/Project_page_draws_the_receive_call_and_all_three_processing_paths( ):7fd1310f81c41e2ec4550c8c41f44104ee2456b573a59d1cb4040d86fcfa87e0:1"
+        }
+      ]
     }
   ]
 }
