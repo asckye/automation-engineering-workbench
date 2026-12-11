@@ -186,4 +186,79 @@ public sealed partial class MergeCheckTests
         Assert.Null(MergeCheck.CountOnlySuites(before, "{\"one\":"));
         Assert.Null(MergeCheck.CountOnlySuites("[]", "[]"));
     }
+
+    [Theory]
+    [InlineData("workbench-control", "studio-gui")]
+    [InlineData("foundation", "foundation-api")]
+    public void CountOnlyChangeOnADerivedSubsetRunsItThroughItsSuperset(string subset, string superset)
+    {
+        var catalog = Catalog();
+        var plan = MergeCheck.Select([MergeCheck.SuiteRegistry], false, catalog, new Dictionary<string, HashSet<string>>(), (_, _) => false,
+            [], "dotnet", "python", "sdk", "output", registryCounts: [subset]);
+        Assert.False(plan.Wide);
+        var reason = MergeCheck.SuiteRegistry + " count (" + subset + ")";
+        Assert.Contains(reason, plan.Suites[superset]);
+        Assert.Contains(reason, plan.Suites[subset]);
+        Assert.Equal(superset, plan.Derived[subset]);
+        Assert.DoesNotContain("kept-code", plan.Suites.Keys);
+    }
+
+    [Fact]
+    public void BuildStageExceptionWaitsForTheCappedEarlyChecksAndRecordsTheRun()
+    {
+        using var tree = new StaticTree();
+        foreach (var folder in new[] { "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
+        var sdk = WriteSdk(tree);
+        var python = tree.Write("python.exe", "fixture");
+        tree.Write("source.cs", "public class Source {}\n");
+        const string project = "<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>";
+        tree.Write("tests/plc.csproj", project);
+        tree.Write("tests/two.csproj", project);
+        // A variant without -p:EngineRelease makes the merge traversal throw while it is being written.
+        tree.Write("tests/test-suites.json", new JsonObject
+        {
+            ["plc-exchange-worker-v20"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=20"), ["source-contracts"] = Suite("tests/two.csproj")
+        }.ToJsonString());
+        int active = 0, peak = 0, finished = 0;
+        static bool Early(string[] args) => args.Length > 1 && MergeCheck.BuildFree(new(args[1], "dotnet", args));
+        var calls = new ConcurrentQueue<string[]>();
+        CommandResult Process(string exe, IEnumerable<string> arguments, string root, IDictionary<string, string?>? env)
+        {
+            var args = arguments.ToArray(); calls.Enqueue(args);
+            if (args.Any(arg => arg.StartsWith("-getItem:", StringComparison.Ordinal)))
+                return new(0, new JsonObject
+                {
+                    ["Items"] = new JsonObject { ["Compile"] = args[1].EndsWith("plc.csproj", StringComparison.Ordinal)
+                        ? new JsonArray(new JsonObject { ["FullPath"] = Path.Combine(root, "source.cs") }) : new JsonArray() },
+                    ["Properties"] = new JsonObject { ["MSBuildAllProjects"] = "" }
+                }.ToJsonString(), "");
+            if (Early(args))
+            {
+                int now = Interlocked.Increment(ref active);
+                int seen;
+                while ((seen = Volatile.Read(ref peak)) < now && Interlocked.CompareExchange(ref peak, now, seen) != seen) { }
+                Thread.Sleep(200);
+                Interlocked.Decrement(ref active);
+                Interlocked.Increment(ref finished);
+            }
+            return new(0, "", "");
+        }
+        CommandResult Git(string[] args) => new(0, args[0] == "merge-base" ? "abc"
+            : args.Contains("--git-common-dir") ? Path.Combine(tree.Root, ".git")
+            : args[0] == "rev-parse" ? "revision"
+            : args[0] == "diff" && args[^1] == "HEAD" ? "source.cs\0" : "", "");
+        var result = MergeCheck.Run(tree.Root, Options.Parse(["-PublicApiRoot", sdk, "-Python", python, "-MaxParallelism", "16"],
+            new HashSet<string>()), Process, Git, (_, _) => 0);
+        Assert.Equal(1, result);
+        var snapshot = calls.ToArray();
+        int early = snapshot.Count(Early);
+        Assert.True(early > 4);
+        Assert.Equal(early, Volatile.Read(ref finished));
+        Assert.InRange(Volatile.Read(ref peak), 1, 4);
+        Assert.DoesNotContain(snapshot, args => args[0] == "test");
+        var run = JsonNode.Parse(File.ReadAllLines(Path.Combine(tree.Root, MergeCheckRuns.RelativePath)).Last())!;
+        Assert.Equal(new[] { "build-stage" }, run["failed"]!.AsArray().Select(name => (string)name!));
+        Assert.True(run["jobs"]!.AsObject().ContainsKey("check-repository"));
+        Assert.Contains("VariantProject", File.ReadAllText(Path.Combine(tree.Root, "bin-build/merge-check/build-stage.log")), StringComparison.Ordinal);
+    }
 }

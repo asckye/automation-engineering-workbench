@@ -211,7 +211,13 @@ internal static partial class MergeCheck
             // A count-only registry change selects the suites it touched and release-tool, whose tests read the registry.
             if (registryCounts != null && path == SuiteRegistry)
             {
-                foreach (var name in registryCounts) Suite(name, SuiteRegistry + " count (" + name + ")");
+                // A derived subset is gated through its superset's TRX, so its superset runs with it (same reason).
+                foreach (var name in registryCounts)
+                {
+                    Suite(name, SuiteRegistry + " count (" + name + ")");
+                    if (DerivedSuiteGates.Supersets.TryGetValue(name, out var superset))
+                        Suite(superset, SuiteRegistry + " count (" + name + ")");
+                }
                 Suite("release-tool", SuiteRegistry);
                 continue;
             }

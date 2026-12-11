@@ -196,12 +196,14 @@ internal static partial class MergeCheck
             .Select(key => key[8..]).Where(name => name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal))
             .ToDictionary(name => name, name => Path.Combine(suiteOutput, "compiled", name), StringComparer.Ordinal);
         // Checks that need no build output run beside restore and build; a failure there or in the build stops the gate early.
+        // At most four of them run at once: they share the host with msbuild.
         var early = plan.Checks.Where(BuildFree).ToArray();
-        var earlyRun = Task.Run(() => ParallelPipeline.Run(early.Select(job => (job.Name, (Func<PipelineResult>)(() =>
-        {
-            var result = Check(job); return new PipelineResult(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
-        }))).ToArray(), Path.Combine(suiteOutput, "pipeline"), parallelism, continueOnFailure: true));
-        if (!plan.DocsOnly)
+        Task earlyRun = early.Length == 0 ? Task.CompletedTask : Task.Run(() => ParallelPipeline.Run(early.Select(job => (job.Name,
+            (Func<PipelineResult>)(() =>
+            {
+                var result = Check(job); return new PipelineResult(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
+            }))).ToArray(), Path.Combine(suiteOutput, "pipeline"), Math.Min(parallelism, 4), continueOnFailure: true));
+        void BuildStage()
         {
             var projects = plan.Builds.Keys.Where(key => key.EndsWith(".csproj", StringComparison.Ordinal)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (plan.Table) projects.UnionWith(PrepareBuild.SharedProjects);
@@ -249,7 +251,15 @@ internal static partial class MergeCheck
             }))).ToArray(), Path.Combine(output, "file-builds"), parallelism, continueOnFailure: true);
             Timed("decoder-python", () => new((prepareDecoder ?? ReleaseCommands.PrepareDecoderPython)(Options.Parse(["-Python=" + python, "-Reuse=true"], new HashSet<string>()), root), "", ""));
         }
-        earlyRun.GetAwaiter().GetResult();
+        // A build-stage exception still waits for the early checks, then stops the gate with both reported and recorded.
+        try { if (!plan.DocsOnly) BuildStage(); }
+        catch (Exception error)
+        {
+            var now = total.Elapsed.TotalSeconds;
+            timings.Add(new("build-stage", 0, new(1, "", error.ToString()), now, now));
+            File.WriteAllText(Path.Combine(output, "build-stage.log"), error + "\nExit code: 1\n");
+        }
+        finally { earlyRun.GetAwaiter().GetResult(); }
         var stopped = timings.Where(row => row.Result.ExitCode != 0 && (early.Any(job => job.Name == row.Name) || BuildStep(row.Name)))
             .OrderBy(row => row.Name, StringComparer.Ordinal).ToArray();
         if (stopped.Length != 0)
@@ -386,7 +396,7 @@ internal static partial class MergeCheck
 
     // Restore and build steps whose failure makes every suite fail; the gate stops after them.
     internal static bool BuildStep(string name) => name is "restore" or "build" or "restore-table" or "build-Adapter" or "build-Worker"
-        or "plc-file-programs" || name.StartsWith("fixture-", StringComparison.Ordinal) || name.StartsWith("file-", StringComparison.Ordinal);
+        or "plc-file-programs" or "build-stage" || name.StartsWith("fixture-", StringComparison.Ordinal) || name.StartsWith("file-", StringComparison.Ordinal);
 
     internal static string EarlyStop(IEnumerable<Timing> failed, string output) => "Stopping before the suite stage; failed before any suite started:\n"
         + string.Concat(failed.Select(row =>
