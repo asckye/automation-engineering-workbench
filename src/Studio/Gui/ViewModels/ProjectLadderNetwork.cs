@@ -180,7 +180,8 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
             return values.Length == 1 ? values[0] : null;
         }
         var listing = FromListing(lines ?? LadTextRenderer.Render(xml).ReplaceLineEndings("\n").Split('\n'));
-        if (units.Length == 0) return listing;
+        // Beyond the atlas network budget the block keeps its listing, as before diagrams existed.
+        if (units.Length == 0 || units.Length > PlcProgramRenderer.MaxNetworks) return listing;
         var byNumber = listing.ToLookup(n => n.NumberLabel);
         return WithMetadata(units.Select((unit, index) =>
         {
@@ -196,16 +197,16 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
             };
             var flg = attributes?.Elements().FirstOrDefault(e => e.Name.LocalName == "NetworkSource")?
                 .Elements().FirstOrDefault(e => e.Name.LocalName == "FlgNet");
-            if (flg == null || language is not ("LAD" or "FBD" or "F-LAD" or "F-FBD")) return network;
+            if (flg == null || !BlockRow.IsLadderLanguage(language)) return network;
             var generic = new SortedSet<string>(StringComparer.Ordinal);
             try
             {
                 var svg = PlcProgramRenderer.RenderLadderNetwork(flg, generic);
                 return network with { Diagram = svg, GenericParts = string.Join(", ", generic) };
             }
-            catch (ArgumentException error)
+            catch (Exception error) when (error is not OutOfMemoryException)
             {
-                // A single unsupported network must not hide the remaining networks or their readable listing.
+                // A single unsupported or malformed network must not hide the remaining networks or their readable listing.
                 return network with { DiagramError = error.Message, Rungs = network.Rungs.Select(r => new LadderRung(r.Description, [])).ToArray() };
             }
         }).ToArray(), [], Section);

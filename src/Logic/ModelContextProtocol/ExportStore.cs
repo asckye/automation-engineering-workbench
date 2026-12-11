@@ -98,22 +98,31 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var now = NowUtc();
             PurgeExpiredLocked(now);
-            var id = "ex_" + now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)
-                   + "_" + SessionKey + "_" + (++_counter).ToString("D4", CultureInfo.InvariantCulture);
-            _entries[id] = new ExportEntry
-            {
-                Id = id,
-                Tool = tool ?? "",
-                Target = target ?? "",
-                CreatedUtc = now,
-                LastTouchUtc = now,
-                Content = content ?? ""
-            };
+            var entry = NewEntryLocked(tool, target, content, now);
+            var id = entry.Id;
+            _entries[id] = entry;
             // 淘汰在插入之后做，且永远不动刚插进来的这条 —— 否则一份超大响应
             // 会把自己挤掉，返回一个当场就查不到的 id。
             EvictLocked(id);
             return id;
         }
+
+        /// <summary>An entry with an issued handle id that this pool does not retain, so it cannot evict another handle.</summary>
+        public static ExportEntry Detached(string tool, string target, string? content)
+        {
+            lock (_lock) { return NewEntryLocked(tool, target, content, NowUtc()); }
+        }
+
+        private static ExportEntry NewEntryLocked(string tool, string target, string? content, DateTime now) => new ExportEntry
+        {
+            Id = "ex_" + now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)
+                + "_" + SessionKey + "_" + (++_counter).ToString("D4", CultureInfo.InvariantCulture),
+            Tool = tool ?? "",
+            Target = target ?? "",
+            CreatedUtc = now,
+            LastTouchUtc = now,
+            Content = content ?? ""
+        };
 
         /// <summary>寄存并**在同一把锁里**取出头部切片。
         ///

@@ -1,3 +1,4 @@
+extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -308,12 +309,14 @@ public sealed partial class McpProjectClient : IProjectClient
             throw new InvalidOperationException((string?)data["summary"] ?? Loc.Current["Project.NoSource"]);
         string readable = (string?)data["readable"] ?? "";
         if (data["networkSourceId"] is not JsonValue id) return new(readable);
-        try { return new(readable, await ReadExportTextAsync(id.GetValue<string>(), sessionKey, token)); }
-        catch (InvalidDataException error) when (Session.SessionKey == sessionKey && !token.IsCancellationRequested)
+        // The drawing is optional. Any failure to read its source, including the transport, keeps the listing.
+        try { return new(readable, await ReadExportTextAsync(id.GetValue<string>(), sessionKey, token,
+            PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.MaxNetworkSourceChars)); }
+        catch (Exception error) when (Session.SessionKey == sessionKey && !token.IsCancellationRequested && error is not OutOfMemoryException)
         { return new(readable, DiagramReadError: error.Message); }
     }
 
-    private async Task<string> ReadExportTextAsync(string id, string? sessionKey, CancellationToken token)
+    private async Task<string> ReadExportTextAsync(string id, string? sessionKey, CancellationToken token, int maxLength = int.MaxValue)
     {
         var text = new StringBuilder();
         int? total = null;
@@ -329,6 +332,7 @@ public sealed partial class McpProjectClient : IProjectClient
             var paging = page["meta"]?["paging"];
             var data = page["data"];
             total ??= (int?)paging?["total"];
+            if (total > maxLength) throw new InvalidDataException(Loc.Current["Project.DiagramTooLarge"]);
             if (Session.SessionKey != sessionKey || (string?)data?["export"]?["id"] != id || (int?)paging?["offset"] != offset
                 || total is null || (int?)paging?["total"] != total || data?["text"]?.GetValue<string>() is not { } chunk
                 || (int?)data["returned"] != chunk.Length || chunk.Length > total - offset)

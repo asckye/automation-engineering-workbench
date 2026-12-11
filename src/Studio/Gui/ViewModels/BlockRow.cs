@@ -16,7 +16,10 @@ public sealed class BlockRow(BlockInfo info) : ObservableObject
     public string Kind => Info.Kind.ToString();
     public string Number => Info.Number?.ToString() ?? "-";
     public string Language => Info.ProgrammingLanguage ?? "-";
-    public bool HasLadderOrFbd => Language.ToUpperInvariant() is "LAD" or "FBD" or "F-LAD" or "F-FBD";
+    public bool HasLadderOrFbd => IsLadderLanguage(Language);
+    // SimaticML and the block inventory name the safety languages F_LAD and F_FBD.
+    internal static bool IsLadderLanguage(string language)
+        => language.ToUpperInvariant() is "LAD" or "FBD" or "F_LAD" or "F_FBD" or "F-LAD" or "F-FBD";
     public string Subtitle => string.Join(" · ", new[] { Kind + (Info.Number == null ? "" : " " + Number), Info.ProgrammingLanguage }
         .Where(value => !string.IsNullOrWhiteSpace(value)));
     public string FileName => Name + (string.IsNullOrEmpty(Info.ProgrammingLanguage) ? "" : "." + Language.ToLowerInvariant());

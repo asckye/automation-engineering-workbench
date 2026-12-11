@@ -14,6 +14,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
 namespace TiaMcpServer.ModelContextProtocol
 {
     [McpServerToolType]
@@ -489,7 +490,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     BlockPath = blockPath,
                     Language = lang,
                     Readable = readable,
-                    NetworkSourceId = ActorScope.Actor == ActorScope.Workbench && (lang is "LAD" or "FBD") ? ParkNetworks(xml, blockPath) : null,
+                    NetworkSourceId = ActorScope.Actor == ActorScope.Workbench && (lang is "LAD" or "FBD" or "F_LAD" or "F_FBD")
+                        ? ParkNetworks(xml, blockPath) : null,
                     Message =
                         $"Logic of '{block.Name}' [{lang}] decoded. Series contacts joined with ' · ', parallel branches with ' + '; '⟨常量⟩' marks a contact wired to a literal constant (disabled/forced rung).",
                     Meta = ResponseMeta.Basic(DateTime.Now, true, ("language", lang))
@@ -510,12 +512,23 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         // The summary and the diagram must come from the same native export. Keep the block interface and
-        // other project metadata out of the optional, session-scoped diagram payload.
-        private static string ParkNetworks(string xml, string blockPath)
+        // other project metadata out of the optional, session-scoped diagram payload. The diagram is optional:
+        // a failure to park it omits networkSourceId and keeps the readable result.
+        private static string? ParkNetworks(string xml, string blockPath)
         {
-            var units = TiaMcp.Adapters.Contracts.SafeXml.ParseDocument(xml).Descendants().Where(node => node.Name.LocalName == "SW.Blocks.CompileUnit");
-            string source = new XElement("Document", units).ToString(SaveOptions.DisableFormatting);
-            return TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("DescribePlcBlockLogic", blockPath, source, 1).id;
+            try
+            {
+                var units = TiaMcp.Adapters.Contracts.SafeXml.ParseDocument(xml).Descendants().Where(node => node.Name.LocalName == "SW.Blocks.CompileUnit");
+                string source = new XElement("Document", units).ToString(SaveOptions.DisableFormatting);
+                // The Workbench does not draw a source above its limit; do not hold one for it.
+                if (source.Length > PlcProgramRenderer.MaxNetworkSourceChars) return null;
+                return ResponseExports.PutReadOnce("DescribePlcBlockLogic", blockPath, source, 1).entry.Id;
+            }
+            catch (Exception error) when (error is not OutOfMemoryException)
+            {
+                /* swallow(fail-open-guard): the Workbench falls back to the readable listing without networkSourceId. */
+                return null;
+            }
         }
         [McpServerTool(Name = "ImportPlcTagTablesFromDirectory"),
                 Description("[L2][PLC-Software][WRITE] Preview every regex-selected XML in ordinal filename order through the canonical " +

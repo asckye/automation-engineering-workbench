@@ -119,4 +119,58 @@ public sealed partial class ProjectPageInteractionTests
             Assert.Contains(diagram.Children.OfType<TextBlock>(), t => t.Text == "\"Gate\"" && (string?)t.ToolTip == "\"Gate\" · %M1.3");
         });
     }
+
+    [Fact]
+    public void Compact_cookbook_drawings_keep_every_label_inside_the_panel()
+    {
+        string file = Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify", "plc", "blocks", "MCPVerify_FC_LAD.xml");
+        var networks = ProjectLadderNetwork.FromXml(File.ReadAllText(file)).Where(n => n.HasDiagram).ToArray();
+        // The cookbook draws these on the 640-pixel rail with their output annotations beside it.
+        Assert.Contains(networks, n => (string?)n.Diagram!.Attribute("viewBox") != "0 0 640 " + (string?)n.Diagram!.Attribute("height"));
+        wpf.Run(() =>
+        {
+            foreach (var network in networks)
+            {
+                var panel = new ProjectLadderDiagram { DataContext = network };
+                var bounds = new Size(panel.Width, panel.Height);
+                panel.Measure(bounds);
+                panel.Arrange(new Rect(bounds));
+                foreach (var label in panel.Children.OfType<TextBlock>())
+                {
+                    var position = VisualTreeHelper.GetOffset(label);
+                    Assert.InRange(position.X, 0, panel.Width - label.ActualWidth);
+                    Assert.InRange(position.Y, 0, panel.Height - label.ActualHeight);
+                }
+            }
+        });
+    }
+
+    [Fact]
+    public void Safety_ladder_networks_are_drawn_from_their_F_LAD_export()
+    {
+        string file = Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify", "plc", "blocks", "MCPVerify_FC_LAD.xml");
+        var block = XDocument.Load(file);
+        foreach (var language in block.Descendants().Where(e => e.Name.LocalName == "ProgrammingLanguage" && e.Value == "LAD"))
+            language.Value = "F_LAD";
+        var networks = ProjectLadderNetwork.FromXml(block.ToString());
+        Assert.True(networks[1].HasDiagram);
+        Assert.Equal("F_LAD", networks[1].Language);
+        Assert.True(new BlockRow(new BlockInfo { Name = "Safety", ProgrammingLanguage = "F_LAD" }).HasLadderOrFbd);
+        Assert.True(new BlockRow(new BlockInfo { Name = "Safety", ProgrammingLanguage = "F_FBD" }).HasLadderOrFbd);
+    }
+
+    [Fact]
+    public void Blocks_over_the_atlas_network_budget_keep_their_listing()
+    {
+        string file = Path.Combine(McpOperatorFixture.RepositoryRoot, "templates", "mcp-full-e2e-verify", "plc", "blocks", "MCPVerify_FC_LAD.xml");
+        var block = XDocument.Load(file);
+        var unit = block.Descendants().First(e => e.Name.LocalName == "SW.Blocks.CompileUnit");
+        var units = block.Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit").Count();
+        for (int index = units; index <= PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.MaxNetworks; index++)
+            unit.AddAfterSelf(new XElement(unit));
+        var networks = ProjectLadderNetwork.FromXml(block.ToString());
+        Assert.Equal(PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.MaxNetworks + 1, networks.Count);
+        Assert.DoesNotContain(networks, n => n.HasDiagram);
+        Assert.Contains(networks[0].Rungs, r => r.Description.Contains("#OUT_AND"));
+    }
 }

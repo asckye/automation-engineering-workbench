@@ -468,7 +468,7 @@ namespace TiaMcp.Updater.Tests
             string outputDirectory = Path.Combine(variantRoot, "bin") + Path.DirectorySeparatorChar;
             var start = new ProcessStartInfo("dotnet") { WorkingDirectory = repository, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true };
-            foreach (string arg in new[] { "build", project, "-c", "Release", "-f", "net48", "-p:NuGetAudit=false", "-v:q",
+            foreach (string arg in new[] { "build", project, "-c", "Release", "-f", "net48", "-p:NuGetAudit=false", "-nodeReuse:false", "-v:q",
                 "-p:UpdaterTestSource=" + (testSource ? "true" : "false"), "-p:MSBuildProjectExtensionsPath=" + intermediates,
                 "-p:IntermediateOutputPath=" + intermediates, "-p:OutputPath=" + outputDirectory })
                 start.ArgumentList.Add(arg);

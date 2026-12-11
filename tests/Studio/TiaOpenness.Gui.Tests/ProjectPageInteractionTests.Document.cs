@@ -1,3 +1,4 @@
+extern alias PlcRendering;
 using System;
 using System.IO;
 using System.Linq;
@@ -349,5 +350,58 @@ public sealed partial class ProjectPageInteractionTests
             }
             finally { window.Close(); }
         });
+    }
+
+    [Fact]
+    public void A_malformed_network_source_keeps_the_block_listing()
+    {
+        wpf.Run(() =>
+        {
+            const string summary = "── 程序段 1 · N1  [LAD]\n   #OUT ( )  ⇐  #A\n";
+            var client = new FakeProjectClient { NetworkSource = "<Document><SW.Blocks.CompileUnit><FlgNet>",
+                LogicHandler = (_, _) => Task.FromResult(summary) };
+            client.Blocks.Single().ProgrammingLanguage = "LAD";
+            using var model = new MainViewModel(client, new FakeDialogService());
+            var editor = model.Engineering;
+            WpfContext.Complete(editor.LoadDevicesAsync("Line"));
+            editor.FocusedBlock = editor.Blocks.Single();
+            WpfContext.Complete(editor.ReadFocusedBlockAsync());
+            Assert.False(editor.SourceFailed);
+            Assert.Equal(summary, editor.SourceText);
+            var network = Assert.Single(editor.Networks);
+            Assert.False(network.HasDiagram);
+            Assert.Contains(network.Rungs, r => r.Description.Contains("#OUT") || r.Elements.Any(e => e.Operand == "#OUT"));
+        });
+    }
+
+    [Fact]
+    public async Task A_failing_network_page_read_keeps_the_listing()
+    {
+        var session = new DocumentSession((tool, _) => tool == "DescribePlcBlockLogic"
+            ? """{"networkSourceId":"diagram","readable":"LAD summary"}"""
+            : throw new IOException("The MCP pipe closed."));
+        using var client = new McpProjectClient(session);
+        var doc = await client.ReadBlockLogicAsync("PLC", "Example");
+        Assert.Equal("LAD summary", doc.Readable);
+        Assert.Null(doc.NetworkXml);
+        Assert.Equal("The MCP pipe closed.", doc.DiagramReadError);
+    }
+
+    [Fact]
+    public async Task An_oversized_network_source_stops_after_its_first_page()
+    {
+        var session = new DocumentSession((tool, _) => tool == "DescribePlcBlockLogic"
+            ? """{"networkSourceId":"diagram","readable":"LAD summary"}"""
+            : new JsonObject { ["export"] = new JsonObject { ["id"] = "diagram" }, ["text"] = "<Document>", ["returned"] = 10 }.ToJsonString());
+        session.Paging = (tool, _) => tool != "GetExportContent" ? null : new JsonObject {
+            ["mode"] = "offset", ["unit"] = "utf16", ["cursor"] = null, ["nextCursor"] = null, ["offset"] = 0, ["limit"] = 10,
+            ["nextOffset"] = 10, ["total"] = PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.MaxNetworkSourceChars + 1,
+            ["complete"] = false };
+        using var client = new McpProjectClient(session);
+        var doc = await client.ReadBlockLogicAsync("PLC", "Example");
+        Assert.Equal("LAD summary", doc.Readable);
+        Assert.Null(doc.NetworkXml);
+        Assert.Equal(Loc.Current["Project.DiagramTooLarge"], doc.DiagramReadError);
+        Assert.Equal(new[] { "DescribePlcBlockLogic", "GetExportContent" }, session.Calls.Select(call => call.Tool));
     }
 }
