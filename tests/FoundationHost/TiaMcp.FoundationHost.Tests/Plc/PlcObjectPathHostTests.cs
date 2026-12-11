@@ -6,8 +6,8 @@ using TiaMcp.FoundationHost;
 using Xunit;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class PlcObjectPathHostTests
 {

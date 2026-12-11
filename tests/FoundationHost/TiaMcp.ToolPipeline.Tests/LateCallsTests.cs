@@ -3,9 +3,9 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.EngineHost.Tests;
 

@@ -683,12 +683,12 @@ public sealed class CanonicalBatchToolsTests
         const string name = "ExportTechnologyObjectsToDirectory";
         using var files = new Files();
         string message = $"Technology object 'MCP_RC_Axis' is {reason}.";
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, args) => {
             Assert.Equal("MCP_RC_PLC", (string?)args["request"]?["SoftwarePath"]);
             return new JsonObject { ["MayHaveChanged"] = false, ["OutcomeUnknown"] = false, ["Failure"] = new JsonObject {
                 ["Code"] = "AdapterPreconditionException", ["Message"] = message, ["Evidence"] = new JsonObject { ["parameter"] = "export-plan" } } };
         }, () => true, () => "C:/Project.ap14");
-        var tools = new TiaMcpServer.ModelContextProtocol.PlcTechnologyTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcTechnologyTools(service);
         var source = new Target(name) { PreviewRefusal = tools.ExportTechnologyObjectsToDirectoryV4("MCP_RC_PLC", files.Directory) };
         var batch = new CanonicalBatchTools.BatchTool(Declaration(name), new Dictionary<string, McpServerTool> { [name] = source },
             "14sp1", () => Binding.DeepClone().AsObject());

@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed class OfflineLibraryAnalysisTests : IDisposable
 {

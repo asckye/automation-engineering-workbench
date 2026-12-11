@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public class ResponseExportAsDocuments : ResponseMessage
     {

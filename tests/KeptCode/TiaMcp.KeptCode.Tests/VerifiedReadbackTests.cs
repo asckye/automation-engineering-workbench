@@ -5,10 +5,10 @@ using System.Linq;
 using System.Xml.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.PlcWorker.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

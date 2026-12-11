@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using InvocationJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
 using TiaMcp.Shared;
 

@@ -15,7 +15,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Shared;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class PlcTestLibraryTools
     {

@@ -12,8 +12,9 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {

@@ -2,10 +2,10 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Dispatch
+namespace TiaMcp.ToolPipeline.Dispatch
 {
     internal static class ToolDispatchLanes
     {

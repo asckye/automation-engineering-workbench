@@ -18,7 +18,8 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcpServer.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed class HardwareProbeEvidence : List<string>
     {

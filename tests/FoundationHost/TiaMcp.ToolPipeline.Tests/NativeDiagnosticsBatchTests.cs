@@ -5,6 +5,7 @@ using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class PipelineTests
 {

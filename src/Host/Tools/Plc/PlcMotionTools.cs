@@ -7,10 +7,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class PlcMotionTools

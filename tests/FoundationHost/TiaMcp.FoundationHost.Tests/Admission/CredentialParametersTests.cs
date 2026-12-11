@@ -55,13 +55,13 @@ public sealed class CredentialParametersTests
         const string args = """{"action":"read","password":"fixture"}""";
         const string tool = "ManagePlcBlockWriteProtection";
         var refusal = Assert.Throws<ArgumentException>(() => EngineeringCredentialRules.ValidateBlockWritePassword("read", "fixture"));
-        var rejected = TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, refusal, false, args).StructuredContent!;
+        var rejected = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.TargetFailure(tool, refusal, false, args).StructuredContent!;
         Assert.Equal("The request argument was refused before operation.", (string?)rejected["error"]?["message"]);
         Assert.Equal("/password", (string?)rejected["error"]?["details"]?["parameter"]);
         Assert.Null(rejected["data"]!["evidence"]!["workerMessage"]);
 
         var io = new IOException("Fixture read failed.");
-        var failed = TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure(tool, io, true, args).StructuredContent!;
+        var failed = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.TargetFailure(tool, io, true, args).StructuredContent!;
         Assert.Equal(io.Message, (string?)failed["data"]?["evidence"]?["workerMessage"]);
     }
 

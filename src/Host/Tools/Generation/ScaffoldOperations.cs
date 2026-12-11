@@ -4,11 +4,11 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class ScaffoldOperations
     {
-        internal static void ApplyScaffoldPlcElements(TiaMcpServer.Siemens.Services.ProjectLifecyclePortService service, JsonNode root, string plcName,
+        internal static void ApplyScaffoldPlcElements(TiaMcp.ToolPipeline.Siemens.Services.ProjectLifecyclePortService service, JsonNode root, string plcName,
                 ResponseScaffold resp)
         {
             void Step(string name, string status, string? detail = null)
@@ -36,7 +36,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
-        internal static void CompileScaffoldPlc(TiaMcpServer.Siemens.Services.ProjectLifecyclePortService service, string plcName, ResponseScaffold resp)
+        internal static void CompileScaffoldPlc(TiaMcp.ToolPipeline.Siemens.Services.ProjectLifecyclePortService service, string plcName, ResponseScaffold resp)
         {
             void Step(string name, string status, string? detail = null)
                 => resp.Steps.Add(new ScaffoldStep { Step = name, Status = status, Detail = detail });
@@ -51,7 +51,8 @@ namespace TiaMcpServer.ModelContextProtocol
             catch (Exception ex) { Step("compile", "failed", ex.Message); resp.Ok = false; }
         }
 
-        internal static void ApplyScaffoldHmi(TiaMcpServer.Siemens.Services.ProjectLifecyclePortService service, JsonNode root, string plcName, string hmiName,
+        internal static void ApplyScaffoldHmi(TiaMcp.ToolPipeline.Siemens.Services.ProjectLifecyclePortService service, JsonNode root, string plcName,
+            string hmiName,
             string hmiSoftwarePathSpec, string connectionName, ResponseScaffold resp)
         {
             void Step(string name, string status, string? detail = null)

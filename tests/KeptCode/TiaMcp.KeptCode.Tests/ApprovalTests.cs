@@ -49,12 +49,14 @@ namespace TiaMcp.Engine.Tests
                 InfrastructureContractsTests.BatchProbes.Calls.Add(target + ":" + dryRun);
                 if (!dryRun && outcome == "throw") throw new InvalidOperationException("private fixture input");
                 if (!dryRun && outcome == "cancel") throw new OperationCanceledException("private fixture input");
-                if (!dryRun && outcome == "refusal") return TiaMcpServer.ModelContextProtocol.McpServer.V4Reject("CreateApprovalFixture",
+                if (!dryRun && outcome == "refusal") return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.V4Reject("CreateApprovalFixture",
                     new Error("Fixture rejected.", new PreconditionFailedDetails("fixture", null)));
-                if (!dryRun && outcome == "failure") return TiaMcpServer.ModelContextProtocol.McpServer.V4Result("CreateApprovalFixture", null,
+                if (!dryRun && outcome == "failure") return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.V4Result("CreateApprovalFixture", null,
                     new Error("Fixture failed.", new InternalErrorDetails(null)), Outcome.Failed, Execution.Completed, Completeness.None);
-                if (!dryRun && outcome == "unknown") return TiaMcpServer.ModelContextProtocol.McpServer.TargetFailure("CreateApprovalFixture", new IOException("Fixture I/O interruption; token=private-fixture-input"), true);
-                return TiaMcpServer.ModelContextProtocol.McpServer.V4Result("CreateApprovalFixture", new System.Text.Json.Nodes.JsonObject { ["target"] = target }, completed: !dryRun);
+                if (!dryRun && outcome == "unknown") return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.TargetFailure("CreateApprovalFixture",
+                    new IOException("Fixture I/O interruption; token=private-fixture-input"), true);
+                return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.V4Result("CreateApprovalFixture",
+                    new System.Text.Json.Nodes.JsonObject { ["target"] = target }, completed: !dryRun);
             }
         }
         public static class SessionApprovalProbe
@@ -71,7 +73,7 @@ namespace TiaMcp.Engine.Tests
                 bool confirmDiscard = false, string mode = "preview", bool confirm = false, string expectedPlanHash = "", string expectedProjectFile = "")
                 => Entered("CloseProject");
             private static global::ModelContextProtocol.Protocol.CallToolResult Entered(string name)
-            { Calls++; return TiaMcpServer.ModelContextProtocol.McpServer.V4Result(name, new System.Text.Json.Nodes.JsonObject { ["called"] = true }); }
+            { Calls++; return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.V4Result(name, new System.Text.Json.Nodes.JsonObject { ["called"] = true }); }
         }
         private static string Scratch() => Path.GetFullPath(Path.Combine("bin-build", "P6-44", "approval-tests", Guid.NewGuid().ToString("N")));
         private static PendingApproval Request(int seconds = 3) => PendingApproval.Create("engine", "21", "WriteFixture",
@@ -79,14 +81,14 @@ namespace TiaMcp.Engine.Tests
 
         private static Task<global::ModelContextProtocol.Protocol.CallToolResult> CallToolWithDecision(string name, string arguments)
         {
-            var previous = TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
-            TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (pending, _, _) =>
+            var previous = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests;
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (pending, _, _) =>
             {
                 Assert.Equal(name, pending.Tool);
                 return Task.FromResult(new ApprovalOutcome(pending, false, null));
             };
-            try { return Task.FromResult(TiaMcpServer.ModelContextProtocol.McpServer.CallTool(name, Args(arguments))); }
-            finally { TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous; }
+            try { return Task.FromResult(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool(name, Args(arguments))); }
+            finally { TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = previous; }
         }
 
         private static TiaMcp.Logic.V4.Inputs.ToolArguments Args(string json)

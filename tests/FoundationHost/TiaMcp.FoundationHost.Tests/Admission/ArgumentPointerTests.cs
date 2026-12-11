@@ -7,7 +7,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed class ArgumentPointerTests
 {

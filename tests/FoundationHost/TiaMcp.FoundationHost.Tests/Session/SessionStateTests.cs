@@ -8,8 +8,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Generation.Planning.Tests;
 using TiaMcp.Logic.Generation;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using GenerationSession = TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using GenerationSession = TiaMcp.ToolPipeline.ModelContextProtocol.GenerationExecutionSession;
 using Session = TiaMcp.FoundationHost.HostSession;
 using SessionTests = OperatorSessionTestsPlc;
 using ApprovalSettings = TiaMcp.Core.Protocol.Settings.ApprovalSettings;
@@ -21,18 +21,18 @@ public sealed class SessionStateTests
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
     public void Standalone_worker_does_not_borrow_another_hosts_HTTP_staging_state(string release)
     {
-        bool previous = TiaMcpServer.ModelContextProtocol.ImportStagingTools.HttpTransport;
+        bool previous = TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools.HttpTransport;
         using var worker = new WorkerClient(release, "unused-worker", "unused-api", false) { SharedSession = true };
         try
         {
-            TiaMcpServer.ModelContextProtocol.ImportStagingTools.HttpTransport = true;
+            TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools.HttpTransport = true;
             var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, WorkerRobustnessTests.ServerProxy>()) {
                 Params = new() { Name = "ConnectPortal" } };
             using var scope = ((IFoundationSessionWorker)worker).EnterRequest(request);
             Assert.Null(scope);
             Assert.Null(((IFoundationSessionWorker)worker).StagingOwner);
         }
-        finally { TiaMcpServer.ModelContextProtocol.ImportStagingTools.HttpTransport = previous; }
+        finally { TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools.HttpTransport = previous; }
     }
 
     [Fact]

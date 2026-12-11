@@ -1,8 +1,8 @@
-using IWorkerLane = TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane;
-using TiaMcpServer.ModelContextProtocol;
+using IWorkerLane = TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.IWorkerLane;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 

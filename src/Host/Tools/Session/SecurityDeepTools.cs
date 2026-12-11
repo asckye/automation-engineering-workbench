@@ -4,8 +4,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class SecurityDeepTools

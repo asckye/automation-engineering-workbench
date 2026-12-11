@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,10 +11,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public class ResponseImportBatch : ResponseMessage
     { public IEnumerable<string>? Imported { get; set; } public IEnumerable<ImportFailure>? Failed { get; set; } }
@@ -25,7 +23,7 @@ namespace TiaMcpServer.ModelContextProtocol
     { public bool? Ok { get; set; } public string? SoftwarePath { get; set; } public int? Count { get; set; } public TechnologyObjectInfo[]? Items { get; set; } }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public class ImportFailure
     {

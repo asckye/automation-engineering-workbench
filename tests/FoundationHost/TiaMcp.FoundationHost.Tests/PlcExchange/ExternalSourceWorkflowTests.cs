@@ -137,7 +137,7 @@ public sealed class ExternalSourceWriterTests
         try
         {
             var writer = typeof(TiaMcp.FoundationHost.EngineHostPipeline).Assembly
-                .GetType("TiaMcpServer.ModelContextProtocol.PlcOfflineTools", true)!;
+                .GetType("TiaMcp.ToolPipeline.ModelContextProtocol.PlcOfflineTools", true)!;
             writer.GetMethod("WritePlcSclSourceFile")!.Invoke(Activator.CreateInstance(writer), new object[] { source, path });
             using var input = File.OpenRead(path);
             var actual = PlcExternalSourceWorkflowPolicy.InputHash(input);

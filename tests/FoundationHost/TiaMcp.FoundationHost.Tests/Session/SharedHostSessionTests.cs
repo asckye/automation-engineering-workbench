@@ -174,7 +174,7 @@ public sealed class SharedHostSessionTests
                 Array.Empty<ModelContextProtocol.Server.McpServerTool>());
             using var registration = pipeline.RegisterStagingSession("staging-" + release);
             using var context = pipeline.EnterSession();
-            worker.StagingProvider = () => TiaMcpServer.ModelContextProtocol.McpServer.SharedStagingOwner;
+            worker.StagingProvider = () => TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SharedStagingOwner;
             var owner = worker.StagingProvider();
             TiaMcp.FoundationHost.FoundationTool Tool(string name) => new(
                 TiaMcp.FoundationHost.FoundationTools.Definitions.Single(d => d.Name == name), worker);
@@ -188,8 +188,8 @@ public sealed class SharedHostSessionTests
             Assert.Equal(owner.SessionId, (string?)stage["data"]?["sessionId"]);
             var foundation = (await Tool("ListStagedImportFiles").InvokeV4Async(Request("ListStagedImportFiles", new JsonObject()),
                 release, "list", CancellationToken.None)).StructuredContent!;
-            using var owned = TiaMcpServer.ModelContextProtocol.ImportStagingTools.UseOwnedSession(owner);
-            var host = new TiaMcpServer.ModelContextProtocol.ImportStagingTools().ListStagedImportFiles().StructuredContent!;
+            using var owned = TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools.UseOwnedSession(owner);
+            var host = new TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools().ListStagedImportFiles().StructuredContent!;
             Assert.Equal(host["data"]!.ToJsonString(), foundation["data"]!.ToJsonString());
             Assert.Equal("current", (string?)foundation["data"]?["batches"]?[0]?["ownerState"]);
             Assert.Null(worker.OperatorSnapshot()["pid"]);
@@ -227,7 +227,7 @@ public sealed class SharedHostSessionTests
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var context = pipeline.EnterSession();
         Assert.Null(worker.OperatorSnapshot()["pid"]);
-        var status = TiaMcpServer.ModelContextProtocol.McpServer.ReadOpennessWorkerStatus();
+        var status = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ReadOpennessWorkerStatus();
         Assert.Equal("NotStarted", (string?)status.Meta?["worker"]?["state"]);
         Assert.Null(worker.OperatorSnapshot()["pid"]);
         Assert.Null(status.Meta?["worker"]?["sessionLocked"]);
@@ -259,7 +259,8 @@ public sealed class SharedHostSessionTests
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, shared);
         services.ResetExports = pipeline.ResetExports;
 
-        worker.StagingProvider = () => { using var context = pipeline.EnterSession(); return TiaMcpServer.ModelContextProtocol.McpServer.SharedStagingOwner; };
+        worker.StagingProvider = () => { using var context = pipeline.EnterSession();
+            return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SharedStagingOwner; };
         using var context = pipeline.EnterSession();
         var definition = TiaMcp.FoundationHost.FoundationTools.Definitions.Single(d => d.Name == "GetSessionState");
         TiaMcp.FoundationHost.FoundationV4Tool Tool(string operation) => new(new TiaMcp.FoundationHost.FoundationTool(definition with { Operation = operation }, worker), release, null, sharedSession: true);
@@ -285,7 +286,7 @@ public sealed class SharedHostSessionTests
             var state = (await Tool("ReadState").InvokeAsync(Request())).StructuredContent!;
             Assert.True((bool?)state["ok"]);
             Assert.Single(state["data"]!["sessionState"]!["unsettled"]!.AsArray());
-            Assert.Single(TiaMcpServer.ModelContextProtocol.McpServer.Worker.Unsettled.Snapshot());
+            Assert.Single(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.Worker.Unsettled.Snapshot());
             var restarted = await services.Restart(true, CancellationToken.None);
             Assert.True((bool?)restarted["success"]);
             Assert.Null(restarted["requiresExplicitRebind"]);

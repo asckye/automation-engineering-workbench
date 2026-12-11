@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Port = TiaMcpServer.Siemens.Services.OptionalEngineeringPort;
-using Service = TiaMcpServer.Siemens.Services.SivarcService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Port = TiaMcp.ToolPipeline.Siemens.Services.OptionalEngineeringPort;
+using Service = TiaMcp.ToolPipeline.Siemens.Services.SivarcService;
 using Xunit;
 
 public sealed class SivarcGuardTests

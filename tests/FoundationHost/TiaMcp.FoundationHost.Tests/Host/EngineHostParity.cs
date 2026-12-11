@@ -8,9 +8,9 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Core.Protocol.Settings;
-using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
-using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using CatalogView = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using HostMcp = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
+using CatalogView = TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView;
 using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
 using IEngineWorker = TiaMcp.FoundationHost.IEngineWorker;
 using EngineReply = TiaMcp.FoundationHost.EngineReply;
@@ -67,11 +67,12 @@ internal sealed class EngineHostParity
             var all = JsonSerializer.Deserialize<Descriptor[]>(EngineFixture.CatalogJson(), global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!
                 .ToDictionary(d => d.Name, StringComparer.OrdinalIgnoreCase);
             if (complete)
-                foreach (var method in TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release))
+                foreach (var method in TiaMcp.ToolPipeline.ModelContextProtocol.PortedToolDeclarations.Methods(release))
                 {
                     var name = method.GetCustomAttribute<global::ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!;
                     if (all.ContainsKey(name)) continue;
-                    TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
+                    TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name, method,
+                        _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
                     all.Add(name, descriptor);
                 }
             All = all;
@@ -81,12 +82,12 @@ internal sealed class EngineHostParity
 
     private sealed class Scope : IDisposable
     {
-        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly bool context;
         private readonly bool approvalContext;
         internal Scope(bool approvalContext, bool complete = false, FoundationFixture? port = null)
         {
-            var type = typeof(EngineFixture).Assembly.GetType("TiaMcpServer.ModelContextProtocol.McpServer")!;
+            var type = typeof(EngineFixture).Assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer")!;
             string release = (string)type.GetProperty("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
             var worker = new Worker(port?.Worker);
@@ -96,8 +97,8 @@ internal sealed class EngineHostParity
             CatalogView catalog = port == null ? declared : new TiaMcp.FoundationHost.SharedToolCatalog(declared, shared, new HashSet<string>());
             var invoker = new Invoker(catalog, worker, lifetime, shared);
             if (EngineFixture.ExternalStagingStore is ImportStagingStore store)
-                invoker.SetLocalTarget(typeof(TiaMcpServer.ModelContextProtocol.ImportStagingTools),
-                    new TiaMcpServer.ModelContextProtocol.ImportStagingTools(store));
+                invoker.SetLocalTarget(typeof(TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools),
+                    new TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools(store));
             HostMcp.ConfigureToolBridge(catalog, invoker, () => false, new HashSet<string>());
             HostMcp.ApprovalWaitOverrideForTests = (pending, settings, token) =>
                 ((Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>>)type.GetProperty("ApprovalWaitOverrideForTests", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!)(pending, settings, token);

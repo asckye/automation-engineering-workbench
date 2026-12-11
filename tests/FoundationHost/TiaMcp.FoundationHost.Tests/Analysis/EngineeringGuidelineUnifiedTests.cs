@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]

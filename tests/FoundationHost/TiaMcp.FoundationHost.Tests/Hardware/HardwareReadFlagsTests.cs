@@ -2,9 +2,9 @@ extern alias adaptertests;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Xunit;
-using HardwareContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HardwareTools = TiaMcpServer.ModelContextProtocol.HardwareNetworkTools;
-using HardwareService = TiaMcpServer.Siemens.Services.HardwareNetworkPortService;
+using HardwareContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using HardwareTools = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools;
+using HardwareService = TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService;
 
 namespace TiaMcp.FoundationHost.Tests.Operator;
 
@@ -132,12 +132,12 @@ public sealed class HardwareReadFlagsTests
             .GetMethod("NativeFixture", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var fixture = (System.Runtime.CompilerServices.ITuple)factory.Invoke(null, new object[] { release, true })!;
         var engine = (adaptertests::TiaMcp.Adapters.PlcFoundationEngine)fixture[0]!;
-        var service = new TiaMcpServer.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService((operation, arguments) => {
             Assert.Equal("hardware-devices.HardwareReadHardwareFeatures", operation);
             return JsonSerializer.SerializeToNode(engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" },
                 (int)arguments["offset"]!, (int)arguments["limit"]!));
         }, () => true, () => "fixture");
-        var tools = new TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareServicesPortTools(service);
         var body = tools.GetHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }).StructuredContent!;
         Assert.True((bool?)body["data"]?["dataComplete"]);
         var unprobed = body["data"]!["records"]!.AsArray().Single(row => (string?)row?["feature"] == "AddressController");

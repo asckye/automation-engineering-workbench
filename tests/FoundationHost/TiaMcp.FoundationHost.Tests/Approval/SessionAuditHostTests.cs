@@ -271,7 +271,7 @@ public sealed class SensitiveArgumentDigestTests
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
     public void Approval_binds_values_in_the_digest_and_masks_only_declared_credentials(string release)
     {
-        var parameters = TiaMcpServer.ModelContextProtocol.PortedToolDeclarations.Methods(release)
+        var parameters = TiaMcp.ToolPipeline.ModelContextProtocol.PortedToolDeclarations.Methods(release)
             .SelectMany(method => method.GetParameters().Where(p => p.ParameterType == typeof(string) && CallJournalPayload.Sensitive(p.Name!))
                 .Select(p => (Tool: method.GetCustomAttribute<ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!, Parameter: p.Name!)))
             .Concat(FoundationTools.Definitions.Select(d => FoundationTools.ForRelease(d, release))

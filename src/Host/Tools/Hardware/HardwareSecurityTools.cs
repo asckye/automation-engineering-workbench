@@ -16,9 +16,9 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.Siemens;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class HardwareSecurityTools

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
-namespace TiaMcpServer.Siemens.Services
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed class ScreenItemContractFixture
     {

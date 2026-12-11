@@ -48,7 +48,7 @@ internal static class PilotToolChecks
         {
             var remaining = domain.Value.Where(name => !EngineSurface.IsHostTool(server, name)).ToArray();
             if (remaining.Length == 0) continue;
-            var type = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Key, true)!;
+            var type = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Key, true)!;
             check(type.IsSealed && type.GetCustomAttribute<McpServerToolTypeAttribute>() != null
                 && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 "Pilot tool type is a non-disposable instance class: " + domain.Key);

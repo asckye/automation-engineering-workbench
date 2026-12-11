@@ -1,6 +1,6 @@
 using System;
 using System.Text.Json.Nodes;
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed class AlarmsService : PlcB5PortService
     {

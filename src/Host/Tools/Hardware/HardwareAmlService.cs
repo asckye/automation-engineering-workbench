@@ -2,9 +2,9 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     // The managed service owns only wire conversion; Siemens objects stay in the adapter.
     internal sealed class HardwareAmlService

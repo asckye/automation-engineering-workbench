@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Logic.Testing;
 using Xunit;
-using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using Tools = TiaMcp.ToolPipeline.ModelContextProtocol.PlcTestLibraryTools;
 using TiaMcp.Logic.ModelContextProtocol;
 
 // Replies below use synthetic values with the real PlcSimAdvancedAdapter and TestSuiteAdapter field names/nesting.
@@ -92,7 +92,7 @@ public sealed class PlcTestLibraryTests : IDisposable
             using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
             using (pipeline.EnterSession())
             {
-                var invoker = (TiaMcp.FoundationHost.WorkerToolInvoker)TiaMcpServer.ModelContextProtocol.McpServer.ToolInvoker;
+                var invoker = (TiaMcp.FoundationHost.WorkerToolInvoker)TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ToolInvoker;
                 invoker.SetLocalTarget(typeof(Tools), Tool);
             }
             var tool = pipeline.Tools.Single(t => t.ProtocolTool.Name == "ManagePlcTestLibrary");
@@ -152,7 +152,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         trace["truncated"] = truncated;
         var response = new { ok = true, data = new { trace, steps = new[] { new { kind = "cycles", ok = true } }, verdict = "passed" },
             meta = new { dataComplete = true, writeOutcomeKnown = true } };
-        var result = TiaMcpServer.ModelContextProtocol.RuntimeToolContract.Map("RunPlcSimAdvancedTestScenario", response, false, true);
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.RuntimeToolContract.Map("RunPlcSimAdvancedTestScenario", response, false, true);
         var body = result.StructuredContent!.AsObject();
         Assert.Equal(completeness, (string?)body["meta"]!["completeness"]);
         Assert.True((bool?)body["ok"]);

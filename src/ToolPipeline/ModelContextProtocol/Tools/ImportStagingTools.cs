@@ -10,8 +10,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed class ImportStagingHostLifetime : IDisposable
     {

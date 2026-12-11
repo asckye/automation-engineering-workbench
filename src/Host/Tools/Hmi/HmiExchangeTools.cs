@@ -1,4 +1,3 @@
-using TiaMcpServer.Siemens.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
@@ -19,9 +18,10 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
 
     [McpServerToolType]

@@ -7,7 +7,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using PortalFailure = TiaMcpServer.Siemens.PortalException;
 using PortalCode = TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode;
 

@@ -5,7 +5,7 @@ using System.Reflection;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class PortedToolDeclarations
     {

@@ -9,7 +9,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
 
 public sealed class CanonicalParameterRound2Tests

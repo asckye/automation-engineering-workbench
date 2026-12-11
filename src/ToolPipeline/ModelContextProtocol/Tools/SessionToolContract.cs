@@ -8,8 +8,9 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Session implementations remain available to CLI/Studio. Only registered
     // entries use this boundary; readiness and diagnostic evidence stay in data.

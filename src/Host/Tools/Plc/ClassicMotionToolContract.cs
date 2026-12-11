@@ -13,7 +13,8 @@ using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts.Siemens;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcpServer.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // F3 adapter for this group's RunHmiStepTool results. Structural admission
     // belongs to the shared typed boundary; the services retain native validation.

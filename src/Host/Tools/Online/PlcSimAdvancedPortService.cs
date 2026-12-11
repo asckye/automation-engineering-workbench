@@ -1,9 +1,9 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Siemens.Services;
+namespace TiaMcp.ToolPipeline.Siemens.Services;
 
 internal sealed class PlcSimAdvancedPortService
 {

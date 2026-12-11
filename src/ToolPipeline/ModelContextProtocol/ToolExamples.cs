@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // One worked call per frequently used tool, placed next to its signature so callers can correct a refused call
     // without guessing parameters against TIA. The table is appended to protocol descriptions (McpServer.Profile.cs)

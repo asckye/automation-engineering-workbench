@@ -1,9 +1,9 @@
 using System.Text.Json.Nodes;
 using Xunit;
-using HardwareContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HardwareSecurityPortService = TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
-using SecurityToolContract = TiaMcpServer.ModelContextProtocol.SecurityToolContract;
-using ResponseMessage = TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using HardwareContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using HardwareSecurityPortService = TiaMcp.ToolPipeline.Siemens.Services.HardwareSecurityPortService;
+using SecurityToolContract = TiaMcp.ToolPipeline.ModelContextProtocol.SecurityToolContract;
+using ResponseMessage = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage;
 
 namespace TiaMcp.FoundationHost.Tests;
 

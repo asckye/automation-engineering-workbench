@@ -8,7 +8,7 @@ using TiaMcp.Logic.Generation;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -240,8 +240,8 @@ public sealed class CanonicalParameterRound3Tests
         {
             Last = request.Params; Cancellation = cancellationToken; Calls++;
             if (Reply != null) return ValueTask.FromResult(Reply(Last!));
-            using var heartbeat = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat.Begin(request);
-            HeartbeatAvailable = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat.CaptureSender() != null;
+            using var heartbeat = TiaMcp.ToolPipeline.ModelContextProtocol.ProgressHeartbeat.Begin(request);
+            HeartbeatAvailable = TiaMcp.ToolPipeline.ModelContextProtocol.ProgressHeartbeat.CaptureSender() != null;
             var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new { written = true }, null,
                 new Meta(DateTimeOffset.UtcNow, "21", ProtocolTool.Name, "test", Outcome.Succeeded, Execution.Completed, BehaviorPolicy.NotApplicable,
                         Completeness.Complete, null, Array.Empty<Warning>()))))!;

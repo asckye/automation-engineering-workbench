@@ -2,7 +2,7 @@ extern alias adaptertests;
 using System.Text.Json.Nodes;
 using Xunit;
 using Native = adaptertests::TiaMcp.Adapters.Contracts.Tests.WriteRollbackProductionTests;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class WritePreviewJournalRound2Tests

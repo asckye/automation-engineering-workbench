@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Suite = TiaMcp.Shared.TestSuitePortService;
 
 public sealed class TestSuiteOutcomeTests

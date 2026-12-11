@@ -6,11 +6,12 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed partial class PlcOrganisationPortService
     {

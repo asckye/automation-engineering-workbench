@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 // The fixture mutates process-wide release and approval state; run it alone.
@@ -39,8 +39,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
                     if (PortedFamilies.ForTool(name).Name is "F27" or "F28")
                     {
                         var request = FoundationTool.BindUnifiedRequest(name, Method(name), args);
-                        TiaMcpServer.Siemens.Services.UnifiedPortService.DecodeInputs(request);
-                        TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateInputs(request);
+                        TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.DecodeInputs(request);
+                        TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateInputs(request);
                     }
                 }
                 catch (Exception error) { errors.Add($"{release}/{name}/{operation}: {error.Message}"); }
@@ -401,7 +401,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
         int dispatches = 0;
-        var service = new TiaMcpServer.Siemens.Services.UnifiedEngineeringService(
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedEngineeringService(
             (_, _) => { dispatches++; throw new InvalidOperationException("No dispatch expected."); }, () => "C:/Fixture.ap21");
         var result = new Host.UnifiedEngineeringTools(service).ManageUnifiedEngineeringObjectV4("HMI_RT_1", "alarmClasses", "Alarm", action,
             dryRun: false, expectedPlanHash: hash, expectedProjectFile: project);
@@ -441,7 +441,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
         var received = new List<UnifiedRequest>();
-        var service = new TiaMcpServer.Siemens.Services.UnifiedEngineeringService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedEngineeringService((_, args) => {
             received.Add(args["request"]!.Deserialize<UnifiedRequest>()!);
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "native preview", ["Meta"] = new JsonObject {
                 ["success"] = true, ["operationSuccess"] = true, ["mayHaveChanged"] = !(bool)args["dryRun"]!, ["tagCount"] = 2 } } };
@@ -473,7 +473,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         int requested = 0;
         using var release = Host.HardwareContract.UseRelease("21");
-        var service = new TiaMcpServer.Siemens.Services.UnifiedHmiService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedHmiService((_, args) => {
             requested = (int)args["request"]!["Limit"]!;
             return new JsonObject { ["Value"] = new JsonArray(Enumerable.Range(0, Math.Min(requested, 6))
                 .Select(n => (JsonNode)JsonValue.Create("class: Siemens.Engineering.HmiUnified.Type" + n)!).ToArray()) };
@@ -608,13 +608,13 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         Assert.Equal("Overview", (string?)path[0]!["name"]);
         Assert.Equal("ScreenItems", (string?)path[1]!["property"]);
         Assert.Equal("StartButton", (string?)path[1]!["name"]);
-        TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.ObjectPathExample);
-        var unified = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress("{}"));
+        TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.ObjectPathExample);
+        var unified = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress("{}"));
         Assert.Contains(EngineeringInputValidation.ObjectPathExample, unified.Message);
         Assert.DoesNotContain("ScreenFolder", unified.Message);
         Assert.DoesNotContain("TagFolder", unified.Message);
-        TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.OptionalObjectPathExample, optional: true);
-        var optional = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress("{}", optional: true));
+        TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.OptionalObjectPathExample, optional: true);
+        var optional = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress("{}", optional: true));
         Assert.Contains("[] (the typed DCC/SiVArc root)", optional.Message);
         Assert.DoesNotContain("Screens", optional.Message);
     }
@@ -622,8 +622,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     [Fact]
     public void Malformed_branch_JSON_uses_the_branch_grammar_in_its_refusal_example()
     {
-        TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.BranchPathExample, branch: true);
-        var error = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress("{", branch: true));
+        TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress(EngineeringInputValidation.BranchPathExample, branch: true);
+        var error = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress("{", branch: true));
         Assert.Contains(EngineeringInputValidation.BranchPathExample, error.Message);
         Assert.DoesNotContain(EngineeringInputValidation.ObjectPathExample, error.Message);
     }
@@ -650,8 +650,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         Assert.Equal(0, worker.Calls);
     }
 
-    private static readonly Type[] AddressServices = { typeof(TiaMcpServer.Siemens.Services.UnifiedUiModelService), typeof(TiaMcpServer.Siemens.Services.UnifiedObjectServicesService),
-        typeof(TiaMcpServer.Siemens.Services.UnifiedEventsService), typeof(TiaMcpServer.Siemens.Services.MigrationReadService), typeof(TiaMcpServer.Siemens.Services.DccService), typeof(TiaMcpServer.Siemens.Services.OptionalEngineeringService) };
+    private static readonly Type[] AddressServices = { typeof(TiaMcp.ToolPipeline.Siemens.Services.UnifiedUiModelService),
+        typeof(TiaMcp.ToolPipeline.Siemens.Services.UnifiedObjectServicesService),
+        typeof(TiaMcp.ToolPipeline.Siemens.Services.UnifiedEventsService), typeof(TiaMcp.ToolPipeline.Siemens.Services.MigrationReadService),
+            typeof(TiaMcp.ToolPipeline.Siemens.Services.DccService), typeof(TiaMcp.ToolPipeline.Siemens.Services.OptionalEngineeringService) };
     private static readonly string[] AddressParameters = { "objectPathJson", "branchJson", "collectionPathJson", "tagPathJson", "durationPathJson" };
     public static IEnumerable<object[]> ServiceAddressCases => from type in AddressServices
         from method in type.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly)
@@ -687,7 +689,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     public void Properties_are_validated_before_dispatch_even_for_delete_preview(string properties)
     {
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.UnifiedUiModelService((_, _) => { calls++; throw new InvalidOperationException(); }, () => "fixture.ap21");
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedUiModelService((_, _) => { calls++; throw new InvalidOperationException(); },
+            () => "fixture.ap21");
         Assert.Throws<ArgumentException>(() => service.ManageUnifiedObjectParts("HMI", "[]", "delete", propertiesJson: properties));
         Assert.Throws<ArgumentException>(() => service.ManageUnifiedDynamization("HMI", "[]", "Visible", "delete", propertiesJson: properties));
         Assert.Throws<ArgumentException>(() => service.ManageUnifiedScreenLayout("HMI", "[]", "delete", propertiesJson: properties));
@@ -700,7 +703,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     [InlineData("[{\"property\":\"ScreenItems\"},{\"index\":0},{\"attribute\":\"Display name\"}]", true)]
     [InlineData("[{\"name\":\"Overview\",\"key\":\"Name\"}]", true)]
     public void Address_preflight_preserves_the_existing_object_and_branch_grammars(string raw, bool branch)
-        => TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateAddress(raw, branch);
+        => TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateAddress(raw, branch);
 
 
     [Theory]
@@ -726,7 +729,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
             }
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "fixture" } };
         }
-        var service = new TiaMcpServer.Siemens.Services.UnifiedHmiService(Call, () => "fixture.ap21");
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedHmiService(Call, () => "fixture.ap21");
         for (int i = 0; i < 2; i++)
         {
             if (ensureTag) service.EnsureUnifiedHmiTag("HMI", "/Hmi%20Tags/Diagnostic/Diag%20Info", "Ready", plcName: "PLC_Source", plcTag: "PlcReady", dryRun: false);
@@ -747,7 +750,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     public void Both_ensure_tools_refuse_invalid_paths_before_dispatch(string path)
     {
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.UnifiedHmiService((_, _) => { calls++; throw new InvalidOperationException(); },
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedHmiService((_, _) => { calls++; throw new InvalidOperationException(); },
             () => { calls++; throw new InvalidOperationException(); });
         AssertArgumentRefusal(() => service.EnsureUnifiedHmiTagTable("HMI", path));
         AssertArgumentRefusal(() => service.EnsureUnifiedHmiTag("HMI", path, "Ready", plcName: "PLC_Source", plcTag: "PlcReady"));

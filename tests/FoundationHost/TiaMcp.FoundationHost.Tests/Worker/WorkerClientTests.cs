@@ -199,7 +199,7 @@ public sealed class WorkerDispatchTests
         TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
         var lost = new IOException("Worker exited; native outcome is unknown.");
         lost.Data["foundationRequestSent"] = true; lost.Data["workerOutcomeUnknown"] = true;
-        var body = TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Run(tool, writes, () => throw lost).StructuredContent!;
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract.Run(tool, writes, () => throw lost).StructuredContent!;
         Xunit.Assert.Equal(writes ? "unknown" : "read-failed", (string?)body["meta"]?["outcome"]);
         Xunit.Assert.Equal(writes ? "unknown" : "read-only", (string?)body["meta"]?["execution"]);
         Xunit.Assert.Equal(writes, (string?)body["meta"]?["outcome"] == "unknown");
@@ -208,7 +208,7 @@ public sealed class WorkerDispatchTests
         // The same failure before the request was sent stays a pre-operation rejection.
         var unsent = new IOException("Worker exited before the request was sent.");
         unsent.Data["foundationRequestSent"] = false;
-        var refused = TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Run(tool, writes, () => throw unsent).StructuredContent!;
+        var refused = TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract.Run(tool, writes, () => throw unsent).StructuredContent!;
         Xunit.Assert.Equal("rejected-before-operation", (string?)refused["meta"]?["outcome"]);
     }
 
@@ -226,7 +226,7 @@ public sealed class WorkerDispatchTests
         Xunit.Assert.Equal(TiaMcp.WorkerChannel.ChannelLimits.RequestBytes, error.Data["workerLimitBytes"]);
         Xunit.Assert.False(worker.Faulted);
         var shared = TiaMcp.FoundationHost.FoundationV4Result.Failure("21", "ListPlcBlocks", "fixture", true, false, null, error).StructuredContent!;
-        var ported = TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Run("ListTestSuiteCases", false, () => throw error).StructuredContent!;
+        var ported = TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract.Run("ListTestSuiteCases", false, () => throw error).StructuredContent!;
         foreach (var body in new[] { shared, ported })
         {
             Xunit.Assert.Equal("LIMIT_EXCEEDED", (string?)body["error"]?["code"]);

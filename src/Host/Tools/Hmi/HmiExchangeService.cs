@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
-namespace TiaMcpServer.Siemens.Services {
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.Siemens.Services {
     internal sealed class HmiExchangeService : HmiPortService {
         public HmiExchangeService() { }
         internal HmiExchangeService(Func<string, JsonObject, JsonNode?> call, Func<string> identity) : base(call, identity) { }

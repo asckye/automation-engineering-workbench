@@ -5,9 +5,9 @@ using TiaMcp.Logic.V4.Domain;
 using ModelContextProtocol.Protocol;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.Siemens;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Typed Teamcenter Gateway option package (identical on V20 / V21). The engine keeps one active
     // TcGatewayConnectionInfo per session; the dataset and workflow tools present it to the gateway.

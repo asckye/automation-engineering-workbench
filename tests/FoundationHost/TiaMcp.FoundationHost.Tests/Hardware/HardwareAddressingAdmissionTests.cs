@@ -8,10 +8,10 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using AddressesTools = TiaMcpServer.ModelContextProtocol.AddressesTools;
-using AddressService = TiaMcpServer.ModelContextProtocol.IHardwareAddressingService;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HostResponse = TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using AddressesTools = TiaMcp.ToolPipeline.ModelContextProtocol.AddressesTools;
+using AddressService = TiaMcp.ToolPipeline.ModelContextProtocol.IHardwareAddressingService;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using HostResponse = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage;
 
 public sealed class HardwareAddressingAdmissionTests
 {
@@ -116,7 +116,7 @@ public sealed class HardwareAddressingAdmissionTests
 
     internal sealed class SessionFixture : IDisposable
     {
-        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly IDisposable scope;
         private readonly string previousRelease;
         internal SessionFixture(UnboundWorker worker, string release)
@@ -134,19 +134,19 @@ public sealed class HardwareAddressingAdmissionTests
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
         }
     }
-    private sealed class AddressCatalog : TiaMcpServer.ModelContextProtocol.IToolCatalogView
+    private sealed class AddressCatalog : TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView
     {
-        public IReadOnlyDictionary<string, TiaMcpServer.ModelContextProtocol.ToolDescriptor> All { get; }
-        public IReadOnlyDictionary<string, TiaMcpServer.ModelContextProtocol.ToolDescriptor> IncludingUnavailable => All;
-        public IReadOnlyList<TiaMcpServer.ModelContextProtocol.ToolDescriptor> Lite => All.Values.ToArray();
+        public IReadOnlyDictionary<string, TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor> All { get; }
+        public IReadOnlyDictionary<string, TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor> IncludingUnavailable => All;
+        public IReadOnlyList<TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor> Lite => All.Values.ToArray();
         public JsonArray BehaviorCapabilities => new();
-        public TiaMcpServer.ModelContextProtocol.ToolDescriptor? Find(string name, bool includeUnavailable = false) => All.GetValueOrDefault(name);
+        public TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor? Find(string name, bool includeUnavailable = false) => All.GetValueOrDefault(name);
         internal AddressCatalog()
         {
-            var descriptors = new Dictionary<string, TiaMcpServer.ModelContextProtocol.ToolDescriptor>();
+            var descriptors = new Dictionary<string, TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor>();
             foreach (var name in PortedFamilies.ForTool("GetDeviceAddressing").Tools)
             {
-                TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name,
+                TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name,
                     typeof(AddressesTools).GetMethod(name + "V4")!, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
                 descriptors.Add(name, descriptor);
             }

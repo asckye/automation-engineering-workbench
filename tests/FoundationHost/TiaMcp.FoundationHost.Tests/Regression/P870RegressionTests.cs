@@ -7,8 +7,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost.Tests;

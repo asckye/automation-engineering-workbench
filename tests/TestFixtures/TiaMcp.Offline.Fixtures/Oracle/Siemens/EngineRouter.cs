@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     /// <summary>
     /// Version-aware self-routing (Siemens-free — safe to JIT before any Openness assembly

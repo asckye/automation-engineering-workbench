@@ -14,7 +14,7 @@ using TiaMcp.Logic.Testing;
 using TiaMcp.Versioning;
 using TiaMcp.Core.Protocol.Locations;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
 internal sealed class CatalogCallHarness : IDisposable

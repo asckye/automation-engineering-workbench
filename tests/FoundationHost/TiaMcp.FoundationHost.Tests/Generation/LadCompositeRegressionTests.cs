@@ -165,7 +165,7 @@ public sealed class LadCompositeRegressionTests
         using var engineWorker = new WritePreviewCoverageTests.PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", engineWorker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        var engine = new TiaMcpServer.ModelContextProtocol.XmlBuilderTools();
+        var engine = new TiaMcp.ToolPipeline.ModelContextProtocol.XmlBuilderTools();
         var full = engine.ComposePlcLadFcBlockXmlV4(input.Value!).StructuredContent!;
         Assert.Equal("PRECONDITION_FAILED", (string?)full["error"]?["code"]);
         Assert.Equal("edge-contact-unverified", (string?)full["error"]?["details"]?["condition"]);

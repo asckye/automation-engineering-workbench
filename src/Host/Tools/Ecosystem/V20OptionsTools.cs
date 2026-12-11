@@ -6,7 +6,7 @@ using TiaMcp.Logic.V4.Domain;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcp.Shared;
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class V20OptionsTools

@@ -15,8 +15,9 @@ using System.Text.Json;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class ImportOrderTools

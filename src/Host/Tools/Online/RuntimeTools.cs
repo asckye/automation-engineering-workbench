@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Runtime (live-value) read-only tools. These use direct CPU protocols
     // (S7 / OPC UA), NOT TIA Openness — Openness is an engineering API and cannot

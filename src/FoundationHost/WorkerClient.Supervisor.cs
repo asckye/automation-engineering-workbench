@@ -1,6 +1,6 @@
-using McpServer = TiaMcpServer.ModelContextProtocol.McpServer;
-using ImportStagingTools = TiaMcpServer.ModelContextProtocol.ImportStagingTools;
-using ResponseGuardTool = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
+using McpServer = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using ImportStagingTools = TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingTools;
+using ResponseGuardTool = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseGuardTool;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;

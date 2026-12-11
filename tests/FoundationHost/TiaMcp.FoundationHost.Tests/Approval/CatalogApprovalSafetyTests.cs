@@ -11,7 +11,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Metadata = TiaMcp.Logic.ModelContextProtocol.ToolMetadata;
 using TiaMcp.Shared;
 

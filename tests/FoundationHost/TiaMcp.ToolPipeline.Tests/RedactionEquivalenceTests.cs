@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Engine.Tests.Redaction;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.EngineHost.Tests;
 

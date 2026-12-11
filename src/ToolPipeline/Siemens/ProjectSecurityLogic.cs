@@ -5,7 +5,7 @@ using System.Linq;
 using System.Security;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     // Pure validation/paging/tree logic for the ProjectSecurity family. No Siemens.Engineering dependency.
     internal static class ProjectSecurityLogic

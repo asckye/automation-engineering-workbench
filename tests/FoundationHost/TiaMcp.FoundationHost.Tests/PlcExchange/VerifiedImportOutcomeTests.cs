@@ -9,7 +9,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests;
 using TypeImportFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.ScopedImportOutcomeTests;
 using NativeException = adaptertests::Siemens.Engineering.EngineeringException;
@@ -433,8 +433,8 @@ public sealed class VerifiedImportOutcomeTests
         using var catalog = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker) {
                 Catalog = new TiaMcp.FoundationHost.FoundationCatalog("21", shared) });
-        using var calls = Host.InvocationJournal.BeginNativeCallScope();
-        Host.InvocationJournal.NativeCallStarted();
+        using var calls = TiaMcpServer.ModelContextProtocol.InvocationJournal.BeginNativeCallScope();
+        TiaMcpServer.ModelContextProtocol.InvocationJournal.NativeCallStarted();
         var failure = new InvalidOperationException("Fixture failure after dispatch.");
         var body = Host.McpServer.TargetFailure(tool, failure, true, arguments).StructuredContent!;
         Assert.Equal(preview ? "NATIVE_OPERATION_FAILED" : "OUTCOME_UNKNOWN", (string?)body["error"]?["code"]);

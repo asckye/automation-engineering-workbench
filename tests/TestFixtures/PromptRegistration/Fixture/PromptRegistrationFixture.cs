@@ -23,7 +23,7 @@ public static class PromptRegistrationFixture
             Check(ex.LoaderExceptions.Any(e => e is FileNotFoundException && e.Message.Contains("PromptTest.OptionalDependency")), "unexpected loader failure");
         }
         Check(scanFailed == !optionalPresent, "assembly scan must fail only when fake optional DLL is absent");
-        var promptType = assembly.GetType("TiaMcpServer.ModelContextProtocol.McpPrompts", throwOnError: true)!;
+        var promptType = assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpPrompts", throwOnError: true)!;
         var expected = promptType.GetMethods().Select(m => m.GetCustomAttribute<McpServerPromptAttribute>())
             .Where(a => a != null).Select(a => a!.Name!).OrderBy(n => n).ToArray();
         Check(expected.Length == 30 && expected.Distinct().Count() == 30, "30 unique production prompts must survive");
@@ -40,7 +40,7 @@ public static class PromptRegistrationFixture
             var builder = services.AddMcpServer();
             if (transportSite == "stdio") builder.WithStdioServerTransport();
             else builder.WithStreamServerTransport(Stream.Null, Stream.Null);
-            var registration = assembly.GetType("TiaMcpServer.ModelContextProtocol.McpPromptRegistration", true)!;
+            var registration = assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpPromptRegistration", true)!;
             registration.GetMethod("Configure", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object?[] { builder, roster, universe });
             await using var provider = services.BuildServiceProvider();
             var prompts = provider.GetServices<McpServerPrompt>().ToArray();

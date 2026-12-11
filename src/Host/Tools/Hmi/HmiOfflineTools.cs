@@ -16,10 +16,10 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using static TiaMcpServer.ModelContextProtocol.McpServer;
+using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class HmiOfflineTools

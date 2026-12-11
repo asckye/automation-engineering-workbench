@@ -10,7 +10,8 @@ using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcpServer.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class SecurityToolContract
     {

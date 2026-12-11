@@ -5,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Organisation = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]

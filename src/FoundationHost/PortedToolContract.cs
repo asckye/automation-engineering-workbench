@@ -8,8 +8,9 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens.Services;
 using OptionalPorts = TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.FoundationHost;
 

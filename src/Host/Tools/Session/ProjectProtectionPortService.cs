@@ -1,8 +1,8 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
-namespace TiaMcpServer.Siemens.Services;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.Siemens.Services;
 internal sealed class ProjectProtectionPortService
 {
     private readonly Func<string, JsonObject, JsonNode?> call;

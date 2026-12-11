@@ -2,7 +2,7 @@ using System.Text.Json;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class ProjectLifecycleAdmissionTests

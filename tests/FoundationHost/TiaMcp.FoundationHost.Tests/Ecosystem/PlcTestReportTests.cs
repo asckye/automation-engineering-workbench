@@ -5,8 +5,8 @@ using TiaMcp.Logic.Testing;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Tools = TiaMcp.ToolPipeline.ModelContextProtocol.PlcTestLibraryTools;
 using TiaMcp.Logic;
 using TiaMcp.Shared;
 

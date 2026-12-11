@@ -4,7 +4,7 @@ using TiaMcp.Generation.Tests;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 using Xunit.Abstractions;
-using Server = TiaMcpServer.ModelContextProtocol.McpServer;
+using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic;
 
 [Collection(BundleSelectionCollection.Name)]

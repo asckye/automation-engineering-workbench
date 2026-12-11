@@ -10,9 +10,9 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Adapters.Native.Hmi;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
 using TiaMcp.PlcWorker.Siemens.Services;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.Engine.Tests;
 
@@ -81,7 +81,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
     [InlineData("21")]
     public void Create_execution_refuses_before_the_importing_worker_is_called(string release)
     {
-        using var scope = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        using var scope = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease(release);
         var preview = Create(true);
         string token = (string)preview["token"]!;
         int dispatches = 0;
@@ -134,7 +134,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
         Assert.Equal(new[] { "Import" }, software.Scripts.Effects);
         Assert.Equal(5, software.Scripts.Modules.Count);
         Assert.DoesNotContain(software.Scripts.Modules, module => module.Name == "Status");
-        var reply = TiaMcpServer.ModelContextProtocol.UnifiedHmiContract.Map("SetUnifiedGlobalScript",
+        var reply = TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiContract.Map("SetUnifiedGlobalScript",
             new { Meta = result, Message = "Import did not create the module." }, writes: true, current: true).StructuredContent!;
         Assert.False((bool?)reply["ok"]);
         Assert.Equal("failed", (string?)reply["meta"]!["outcome"]);
@@ -163,7 +163,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
         Assert.Equal(true, result["mayHaveChanged"]);
         AssertManualCleanup(result);
         Assert.Equal(new[] { "Import" }, software.Scripts.Effects);
-        var reply = TiaMcpServer.ModelContextProtocol.UnifiedHmiContract.Map("SetUnifiedGlobalScript",
+        var reply = TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiContract.Map("SetUnifiedGlobalScript",
             new { Meta = result, Message = "Unverified import." }, writes: true, current: true).StructuredContent!;
         Assert.Equal("unknown", (string?)reply["meta"]!["outcome"]);
         Assert.Equal("OUTCOME_UNKNOWN", (string?)reply["error"]!["code"]);

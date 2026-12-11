@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -128,7 +128,7 @@ public sealed class ReleaseAdmissionRegressionTests
     {
         using var fixture = new HardwareAddressingAdmissionTests.SessionFixture(new HardwareAddressingAdmissionTests.UnboundWorker(), "15.1");
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, input) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, input) =>
         {
             Assert.True((bool?)input["confirm"]);
             Assert.Equal(expected, (string?)input["expectedProjectFile"]);

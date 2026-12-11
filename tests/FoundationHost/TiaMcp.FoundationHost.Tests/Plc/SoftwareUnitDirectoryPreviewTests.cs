@@ -5,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using Organisation = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
 using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class SoftwareUnitDirectoryPreviewTests

@@ -15,16 +15,17 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
-using static TiaMcpServer.ModelContextProtocol.McpServer;
+using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcpServer.ModelContextProtocol;
 #if TIA_ENGINE_HOST
 using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
 #else
 using ResponseExports = TiaMcp.Logic.ModelContextProtocol.ExportStore;
 #endif
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class ExportTools

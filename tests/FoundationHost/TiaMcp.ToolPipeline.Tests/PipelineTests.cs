@@ -16,6 +16,7 @@ using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper output)
 {

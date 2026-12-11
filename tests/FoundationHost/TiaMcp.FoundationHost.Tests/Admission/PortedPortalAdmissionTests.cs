@@ -8,7 +8,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
 using Xunit;
 
@@ -219,7 +219,7 @@ public sealed class PortedPortalAdmissionTests
     public void Safety_validation_uses_the_exact_nested_group_at_the_adapter(string tool)
     {
         using var worker = new SafetyPreviewWorker();
-        var service = new TiaMcpServer.Siemens.Services.SafetyValidationService(
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.SafetyValidationService(
             (operation, args) => worker.Call(operation, args, default).GetAwaiter().GetResult(), () => "fixture.ap21");
         var path = new JsonArray("Line A", "Test/Group");
         string group = path.ToJsonString();
@@ -293,7 +293,7 @@ public sealed class PortedPortalAdmissionTests
         Host.McpServer.ApprovalSessionKeyForTests = () => key;
         try
         {
-            using var journal = Host.InvocationJournal.BeginNativeCallScope();
+            using var journal = TiaMcpServer.ModelContextProtocol.InvocationJournal.BeginNativeCallScope();
             var arguments = refusal ? new JsonObject { ["hmiSoftwarePath"] = "HMI", ["tagTableName"] = "Tags", ["tagName"] = "Flag",
                 ["plcName"] = "", ["plcTag"] = "DB.Flag", ["dryRun"] = false }
                 : new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "NewGroup", ["dryRun"] = false };
@@ -301,7 +301,7 @@ public sealed class PortedPortalAdmissionTests
                 Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
             var result = await tool.InvokeAsync(request);
             result = Host.McpServer.ObserveSessionOutcome(name, result, true, "{}");
-            Assert.Equal(!refusal, Host.InvocationJournal.NativeCallIssued);
+            Assert.Equal(!refusal, TiaMcpServer.ModelContextProtocol.InvocationJournal.NativeCallIssued);
             Assert.Equal(refusal ? "rejected-before-operation" : "unknown", (string?)result.StructuredContent?["meta"]?["outcome"]);
             Assert.Equal(!refusal, (string?)result.StructuredContent?["meta"]?["outcome"] == "unknown");
             Assert.Equal(refusal ? 0 : 1, Host.McpServer.Worker.Unsettled.Snapshot().Count);
@@ -566,7 +566,7 @@ public sealed class PortedPortalAdmissionTests
         using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = new Catalog("21") });
         using var held = await worker.Acquire(CancellationToken.None);
         using var cancellation = new CancellationTokenSource();
-        var pending = TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire(name, cancellation.Token);
+        var pending = TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire(name, cancellation.Token);
         try
         {
             Assert.False(pending.IsCompleted);
@@ -580,10 +580,10 @@ public sealed class PortedPortalAdmissionTests
             {
                 held.Dispose();
                 using var acquired = await pending.WaitAsync(TestDeadlines.Hang);
-                TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(acquired);
+                TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Activate(acquired);
                 Assert.Equal(1, worker.Activations);
             }
-            using var local = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire("BuildDeviceAmlDocument", CancellationToken.None);
+            using var local = await TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire("BuildDeviceAmlDocument", CancellationToken.None);
             Assert.Equal(2, worker.Acquires);
         }
         finally
@@ -613,7 +613,7 @@ public sealed class PortedPortalAdmissionTests
             return new Lane(this);
         }
         public void Dispose() => serial.Dispose();
-        private sealed class Lane(QueuedWorker owner) : IDisposable, TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane
+        private sealed class Lane(QueuedWorker owner) : IDisposable, TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.IWorkerLane
         {
             private bool disposed;
             public void Activate() => owner.Activations++;

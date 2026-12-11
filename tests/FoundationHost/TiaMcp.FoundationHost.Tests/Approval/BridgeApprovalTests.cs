@@ -7,9 +7,9 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Pipeline = TiaMcp.FoundationHost;
-using Protocol = TiaMcpServer.ModelContextProtocol;
+using Protocol = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]

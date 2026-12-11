@@ -20,8 +20,9 @@ using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Contract boundary for alarms, OPC UA, technology objects and software units.
     // The services retain native execution; only their observed evidence is mapped here.

@@ -9,8 +9,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
-using ReadinessGuard = TiaMcpServer.Dispatch.OpennessReadinessGuard;
-using Server = TiaMcpServer.ModelContextProtocol.McpServer;
+using ReadinessGuard = TiaMcp.ToolPipeline.Dispatch.OpennessReadinessGuard;
+using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
 using TiaMcp.Shared;
 
@@ -408,7 +408,7 @@ public sealed class PackagedNoTiaReadinessTests
             var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>())
             { Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
             // As the MCP server's serialized-call wrapper does: a bridged target is invoked on the current call's server.
-            using var call = TiaMcpServer.ModelContextProtocol.McpServer.UseProgressRequest(request, CancellationToken.None);
+            using var call = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.UseProgressRequest(request, CancellationToken.None);
             var result = await tool.InvokeAsync(request);
             return result.StructuredContent?.AsObject() ?? JsonNode.Parse(((TextContentBlock)result.Content.Single()).Text)!.AsObject();
         }

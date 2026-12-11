@@ -10,7 +10,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class QualityAuditTools

@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal interface IHostToolServices
     {
@@ -39,7 +39,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }, McpServer.WorkerDispatchCancellation).GetAwaiter().GetResult()!.AsObject();
             if (response["Status"] != null)
             {
-                var error = new Siemens.PortalException(
+                var error = new TiaMcpServer.Siemens.PortalException(
                     (TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode)Enum.Parse(typeof(TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode),
                         (string)response["Status"]!), (string)response["Message"]!);
                 if (response["MayHaveChanged"] is JsonValue changed && changed.TryGetValue<bool>(out var mayHaveChanged) && !mayHaveChanged)

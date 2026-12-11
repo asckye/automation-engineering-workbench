@@ -234,7 +234,8 @@ public sealed class OperatorSessionTestsPlc
         var shared = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, "21", true, hostPorts: false);
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         // Same staging-owner wiring as the served host session (SharedReleaseHost.CreateSession).
-        worker.StagingProvider = () => { using var scope = pipeline.EnterSession(); return TiaMcpServer.ModelContextProtocol.McpServer.SharedStagingOwner; };
+        worker.StagingProvider = () => { using var scope = pipeline.EnterSession();
+            return TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SharedStagingOwner; };
         using var staging = pipeline.RegisterHttpSession("real-ai-id");
         var request = new RequestContext<CallToolRequestParams>(System.Reflection.DispatchProxy.Create<IMcpServer, ServerProxy>())
             { Params = new CallToolRequestParams { Name = "GetSessionState", Arguments = new Dictionary<string, JsonElement>() } };

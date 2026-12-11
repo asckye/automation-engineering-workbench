@@ -1,10 +1,10 @@
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using ModelContextProtocol.Protocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class HmiTagDeletionTools

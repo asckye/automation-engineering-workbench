@@ -7,11 +7,12 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Shared;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Logic.Runtime;
+using TiaMcp.ToolPipeline.Siemens.Services;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // A batch calls the existing services directly; only the outer tool participates in approval.
     internal sealed class PlcTestLibraryRunner

@@ -2,8 +2,8 @@ extern alias enginefixture;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using Xunit;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HostResponse = TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using HostResponse = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage;
 
 public sealed class HardwareAddressingParityTests
 {
@@ -51,9 +51,9 @@ public sealed class HardwareAddressingParityTests
              "After":{"IoType":"Input","StartAddress":2,"Length":1},"OutcomeUnknown":false,"MayHaveChanged":false}
             """)!.AsObject();
         if (olderWorker) worker.Remove("MayHaveChanged");
-        var service = new TiaMcpServer.ModelContextProtocol.HardwareAddressingService(
+        var service = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareAddressingService(
             (_, _) => worker, () => true, () => @"C:\Fixtures\Line.ap21");
-        var response = new TiaMcpServer.ModelContextProtocol.AddressesTools(service).SetDeviceItemIoAddress("PLC/IO", "Input", 8, false);
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.AddressesTools(service).SetDeviceItemIoAddress("PLC/IO", "Input", 8, false);
         var evidence = Assert.IsType<JsonObject>(response.Meta);
         Assert.Equal(changed, (bool?)evidence["mayHaveChanged"]);
         if (!olderWorker) Assert.False(evidence.ContainsKey("nextActions"));

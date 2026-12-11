@@ -13,11 +13,11 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens;
 
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class HardwareAmlTools

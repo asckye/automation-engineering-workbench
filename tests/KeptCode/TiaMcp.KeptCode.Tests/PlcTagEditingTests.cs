@@ -38,7 +38,9 @@ namespace TiaMcp.Engine.Tests
             check(Fails<ArgumentException>(() => PlcTagEditingLogic.Validate("read", "tag", "", "", "", "{}", true)), "plc tag: empty name refused");
 
             // 2.7.46 CallTool bridge binding rules (real project: ExportBlocks / ExportTypes unreachable, "" for keyword defaults, args as a JSON string)
-            check(TiaMcpServer.ModelContextProtocol.McpServer.IsInfrastructureParameter(typeof(IMcpServer)) && !TiaMcpServer.ModelContextProtocol.McpServer.IsInfrastructureParameter(typeof(string)), "bridge: infrastructure parameter detection by name");
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.IsInfrastructureParameter(typeof(IMcpServer))
+                && !TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.IsInfrastructureParameter(typeof(string)),
+                "bridge: infrastructure parameter detection by name");
 
         }
 

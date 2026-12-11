@@ -4,8 +4,8 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Engine.Tests.Shared;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.Engine.Tests;
 

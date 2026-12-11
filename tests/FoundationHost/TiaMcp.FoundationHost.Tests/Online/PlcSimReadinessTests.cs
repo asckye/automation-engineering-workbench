@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Argument = TiaMcp.FoundationHost.Argument;
 using TiaMcp.Shared;
 

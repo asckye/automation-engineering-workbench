@@ -1,4 +1,4 @@
-using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
+using DeclaredHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;

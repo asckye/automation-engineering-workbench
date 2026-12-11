@@ -2,7 +2,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class XmlBuildResults
     {

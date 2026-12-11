@@ -11,7 +11,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Foundation = TiaMcp.FoundationHost;
 using Xunit;
 

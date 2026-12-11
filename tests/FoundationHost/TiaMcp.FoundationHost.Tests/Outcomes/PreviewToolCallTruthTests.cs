@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -23,7 +23,7 @@ public sealed class PreviewToolCallTruthTests
     [Fact]
     public async Task Cached_session_is_named_when_no_project_is_bound()
     {
-        var report = await TiaMcpServer.ModelContextProtocol.CapabilitySelfTestLogic.Run(
+        var report = await TiaMcp.ToolPipeline.ModelContextProtocol.CapabilitySelfTestLogic.Run(
             () => true, Array.Empty<string>, () => throw new InvalidOperationException(),
             () => new() { IsConnected = true, Project = "-", Session = "Session1" }, () => false,
             (_, _) => throw new InvalidOperationException(), () => "", false, false, false, "", "");
@@ -37,9 +37,9 @@ public sealed class PreviewToolCallTruthTests
     {
         using var fixture = new PreviewHostFixture("21");
         using var session = fixture.Pipeline.EnterSession();
-        var response = new TiaMcpServer.ModelContextProtocol.ResponseMessage { Message = "GitHub API rate limit reached.",
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Message = "GitHub API rate limit reached.",
             Meta = new JsonObject { ["success"] = false, ["releaseApiUrl"] = "https://example.invalid/releases", ["httpStatus"] = 429 } };
-        var body = TiaMcpServer.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", response, false, false).StructuredContent!;
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", response, false, false).StructuredContent!;
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)body["error"]?["code"]);
         Assert.Equal("read-failed", (string?)body["meta"]?["outcome"]);
     }
@@ -49,9 +49,9 @@ public sealed class PreviewToolCallTruthTests
     {
         using var fixture = new PreviewHostFixture("21");
         using var session = fixture.Pipeline.EnterSession();
-        var response = new TiaMcpServer.ModelContextProtocol.ResponseMessage {
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage {
             Meta = new JsonObject { ["operationSuccess"] = false, ["status"] = "InvalidState", ["mayHaveChanged"] = false } };
-        var result = TiaMcpServer.ModelContextProtocol.SecurityToolContract.MapResult("CompareProjects", response, true, false);
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.SecurityToolContract.MapResult("CompareProjects", response, true, false);
         Assert.DoesNotContain("security", (string?)result.StructuredContent?["error"]?["message"], StringComparison.OrdinalIgnoreCase);
         Assert.Equal("security-state", (string?)result.StructuredContent?["error"]?["details"]?["condition"]);
     }
@@ -59,7 +59,7 @@ public sealed class PreviewToolCallTruthTests
     [Fact]
     public void Umc_consistency_requires_server_scope_and_the_v18_api()
     {
-        var invalid = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.SecurityDeepLogic
+        var invalid = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.SecurityDeepLogic
             .ValidateUmcRequest("user", "checkConsistency", "", "", "", "", "", false, true));
         Assert.Contains("kind=server", invalid.Message);
         Assert.Equal("UMC consistency/synchronization requires V18 or later.",
@@ -70,7 +70,7 @@ public sealed class PreviewToolCallTruthTests
     [Fact]
     public void Syslog_validation_uses_public_property_names()
     {
-        var fault = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.SecurityDeepLogic.ValidateSyslogRequest(
+        var fault = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.SecurityDeepLogic.ValidateSyslogRequest(
             "project", "update", "Station", new JsonObject(), "[]", "", 0, false, true));
         Assert.Contains("properties", fault.Message);
         Assert.DoesNotContain("propertiesJson", fault.Message);
@@ -93,7 +93,7 @@ public sealed class PreviewToolCallTruthTests
         using var fixture = new PreviewHostFixture("21");
         using var session = fixture.Pipeline.EnterSession();
         string id = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "fixture", "retained", 4).id;
-        var body = new TiaMcpServer.ModelContextProtocol.ExportTools().GetExport(id, limit: 20001).StructuredContent!;
+        var body = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools().GetExport(id, limit: 20001).StructuredContent!;
         var warnings = body["meta"]!["warnings"]!.AsArray();
         Assert.Equal(new[] { "PAGE_LIMIT_CAPPED", "UNVERIFIED_BEHAVIOR" }, warnings.Select(row => (string?)row?["code"]));
         var warning = Assert.Single(warnings, row => (string?)row?["code"] == "PAGE_LIMIT_CAPPED")!;
@@ -112,7 +112,7 @@ public sealed class PreviewToolCallTruthTests
     [Fact]
     public void Diagnostic_report_requires_a_suite_and_preserves_its_verdict()
     {
-        var tools = new TiaMcpServer.ModelContextProtocol.OfflineSuiteTools();
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.OfflineSuiteTools();
         string path = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + ".json");
         try
         {

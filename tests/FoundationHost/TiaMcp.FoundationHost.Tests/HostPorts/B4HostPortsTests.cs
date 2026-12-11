@@ -6,8 +6,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
-using WatchTools = TiaMcpServer.ModelContextProtocol.PlcWatchTools;
-using WatchService = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using WatchTools = TiaMcp.ToolPipeline.ModelContextProtocol.PlcWatchTools;
+using WatchService = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]

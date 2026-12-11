@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Xunit;
 
 public sealed class B6TransactionRoutingTests
@@ -47,8 +47,8 @@ public sealed class B6TransactionRoutingTests
             using var release = Host.HardwareContract.UseRelease("21");
             using var progress = Host.McpServer.UseProgressRequest(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
                 Params = new() { Name = "RunToolTransaction", Arguments = new Dictionary<string, JsonElement>() } }, CancellationToken.None);
-            using var lane = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire("RunToolTransaction", CancellationToken.None);
-            TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(lane);
+            using var lane = await TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire("RunToolTransaction", CancellationToken.None);
+            TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Activate(lane);
             var service = new Services
                 .EngineeringServicesPortService((op, args) => worker.Call(op, args, CancellationToken.None).GetAwaiter().GetResult(), () => "fixture.ap21");
             var calls = new[] {
@@ -225,7 +225,7 @@ public sealed class B6TransactionRoutingTests
             return Task.FromResult(new Engine.EngineReply(result, true, Binding, null, null));
         }
         public void Dispose() { }
-        private sealed class Lane(Worker owner) : IDisposable, TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane
+        private sealed class Lane(Worker owner) : IDisposable, TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.IWorkerLane
         {
             public void Activate() => owner.Active = true;
             public void Dispose() => owner.Active = false;

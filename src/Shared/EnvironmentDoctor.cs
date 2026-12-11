@@ -149,7 +149,8 @@ namespace TiaMcp.Shared.Runtime
         {
 #if TIA_ENGINE_HOST
             return System.Text.Json.JsonSerializer
-                .Deserialize<List<Check>>(TiaMcpServer.ModelContextProtocol.HostToolServices.Observe("environment", new System.Text.Json.Nodes.JsonObject())!
+                .Deserialize<List<Check>>(TiaMcp.ToolPipeline.ModelContextProtocol.HostToolServices.Observe("environment",
+                    new System.Text.Json.Nodes.JsonObject())!
                     .ToJsonString(), new System.Text.Json.JsonSerializerOptions { IncludeFields = true })!;
 #else
 

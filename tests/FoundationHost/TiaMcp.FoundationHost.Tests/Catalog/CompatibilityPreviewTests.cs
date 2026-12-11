@@ -4,7 +4,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Shared;
 
 public sealed class CompatibilityPreviewTests
@@ -12,7 +12,7 @@ public sealed class CompatibilityPreviewTests
     [Fact]
     public void CreateDevice_registers_the_method_classified_as_a_write()
     {
-        var methods = typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethods();
+        var methods = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools).GetMethods();
         var registered = Assert.Single(methods, method => method.GetCustomAttribute<McpServerToolAttribute>()?.Name == "CreateDevice");
         Assert.Equal("CreateDeviceV4", registered.Name);
         Assert.Equal("WRITE", TiaMcp.Logic.ModelContextProtocol.ToolMetadata.RuntimeOperation(registered.Name));
@@ -23,12 +23,12 @@ public sealed class CompatibilityPreviewTests
     {
         const string project = "C:/Projects/original.ap21";
         string hash = new string('b', 64);
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
             Assert.True((bool?)arguments["request"]?["DryRun"]);
             return new JsonObject { ["Message"] = "Move preview", ["Meta"] = new JsonObject {
                 ["planHash"] = hash, ["dryRun"] = true, ["operationSuccess"] = true, ["mayHaveChanged"] = false } };
         }, () => true, () => project);
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target");
         Assert.True((bool?)result.StructuredContent?["ok"]);
         var projection = TiaMcp.Logic.Generation.StepReviewRules.Project(result.StructuredContent!["data"]!.AsObject());
@@ -44,7 +44,7 @@ public sealed class CompatibilityPreviewTests
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
-        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(null!);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools(null!);
         var preview = tools.CreateDeviceFromRequest("article", "version", "Device");
         Assert.True((bool?)preview.StructuredContent?["ok"]);
         Assert.False(preview.StructuredContent!["data"]!["plannedChanges"]!.AsObject().ContainsKey("family"));

@@ -10,9 +10,9 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
-using TiaMcpServer.Siemens.Services;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Declarations and approval stay on the host; only the net48 worker loads the Siemens API.
     [McpServerToolType]

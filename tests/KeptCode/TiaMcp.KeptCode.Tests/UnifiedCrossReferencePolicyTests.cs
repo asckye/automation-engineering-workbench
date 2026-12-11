@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace Siemens.Engineering
 {

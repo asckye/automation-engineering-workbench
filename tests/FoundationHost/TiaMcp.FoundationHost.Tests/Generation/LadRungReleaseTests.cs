@@ -14,7 +14,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using Xunit;
 using Xunit.Abstractions;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LadRungReleaseTests(ITestOutputHelper output)

@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public sealed partial class OfflineSuiteTools
     {

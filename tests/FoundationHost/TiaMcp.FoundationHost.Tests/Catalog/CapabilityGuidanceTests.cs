@@ -46,9 +46,9 @@ public sealed class CapabilityGuidanceTests
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("19", worker,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.StartdriveService((_, _) => throw new InvalidOperationException("Unexpected call."),
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.StartdriveService((_, _) => throw new InvalidOperationException("Unexpected call."),
             () => throw new InvalidOperationException("Unexpected write identity."));
-        var result = new TiaMcpServer.ModelContextProtocol.StartdriveTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.StartdriveTools(service)
             .ReadDriveParameters(new[] { "Drive" }, new[] { "Axis" }, driveObjectIndex: 0, source: "read");
         var body = result.StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);

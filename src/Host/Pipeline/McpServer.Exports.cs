@@ -19,7 +19,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Core.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // ───────────────────────────────────────────────────────────────────────────
     //  大响应寄存的接线层 —— 判定与切片在零依赖的 ExportStore.cs（那份能单测）。

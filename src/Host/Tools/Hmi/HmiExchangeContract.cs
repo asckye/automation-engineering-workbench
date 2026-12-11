@@ -17,9 +17,10 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcpServer.ModelContextProtocol;
 
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Interpret this family's execution evidence without inferring success from message text.
     internal static class HmiExchangeContract

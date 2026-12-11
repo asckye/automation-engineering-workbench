@@ -1,5 +1,5 @@
-using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
-using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
+using HostMcp = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using UnifiedInputAdmission = TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;

@@ -90,23 +90,30 @@ namespace TiaMcp.Engine.Tests
                     "V20 library option retains native validation " + option);
                 check(ToolVersionPolicy.CallProblem("21", "ImportLibraryTypeDocuments", key => key == "importOptions" ? option : null).Length == 0, "V21 library option retains native validation " + option);
             }
-            TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls = 0;
-            bool isV20 = TiaMcpServer.Siemens.EngineRouter.CompiledTiaMajorVersion == 20;
-            var preflight = TiaMcpServer.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"action\":\"import\"}");
+            TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls = 0;
+            bool isV20 = TiaMcp.ToolPipeline.Siemens.EngineRouter.CompiledTiaMajorVersion == 20;
+            var preflight = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"action\":\"import\"}");
             check(preflight.Meta?["ok"]?.GetValue<bool?>() == true, "preflight agrees with compiled adapter action gate");
-            var imported = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"import\"}")));
+            var imported = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"import\"}")));
             check(imported.IsError != true, "bridge agrees with compiled adapter action gate");
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == 1, "supported import invokes mutation body once");
-            var read = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == 1, "supported import invokes mutation body once");
+            var read = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
             check(read.IsError != true, "mixed-action read remains callable in both builds");
-            int callsBeforeUnknown = TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls;
-            TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"futureAction\"}")));
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "unknown action cannot invoke body");
-            TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"ACTION\":\"read\",\"action\":\"import\"}")));
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "case-duplicate bridge selectors are rejected before dispatch");
-            check(TiaMcpServer.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"ACTION\":\"read\",\"action\":\"import\"}").Meta?["ok"]?.GetValue<bool?>() == false,
+            int callsBeforeUnknown = TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls;
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"futureAction\"}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "unknown action cannot invoke body");
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"ACTION\":\"read\",\"action\":\"import\"}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown,
+                "case-duplicate bridge selectors are rejected before dispatch");
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries",
+                "{\"ACTION\":\"read\",\"action\":\"import\"}").Meta?["ok"]?.GetValue<bool?>() == false,
                 "preflight refuses case-duplicate selectors");
-            var safety = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ListSafetyActivationTests", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
+            var safety = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ListSafetyActivationTests",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
             check((safety.IsError != true) != isV20, "whole-tool gate also applies to bridge");
             foreach (var key in new[] { "14", "15", "22", "" })
                 check(ToolVersionPolicy.ToolProblem(key, "Connect").Length > 0, key + " tool routing has no implicit adapter");
@@ -183,7 +190,7 @@ namespace TiaMcp.Engine.Tests
             check(ToolVersionPolicy.CallProblem("20", "ManagePlcDocuments", key => key == "objectKind" ? "type" : key == "action" ? "createFromMasterCopy" : null).Length == 0, "V20 PLC type master-copy route retained");
             foreach (string kind in new[] { "tagDefinition", "textDefinition" })
                 check(ToolVersionPolicy.CallProblem("20", "ManageSivarcBlockDefinition", key => key == "kind" ? kind : null).Length != 0, "V20 SiVArc definition withheld " + kind);
-            check(!isV20 || (string?)TiaMcpServer.ModelContextProtocol.McpServer.ResultBody(safety)?["error"]?["code"] == "UNSUPPORTED_CAPABILITY",
+            check(!isV20 || (string?)TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResultBody(safety)?["error"]?["code"] == "UNSUPPORTED_CAPABILITY",
                 "known unavailable tool is distinguished from unknown tool");
             try { OpennessReleaseContract.For("14sp1").RequireAssembly(typeof(TiaVersionCatalogTests).Assembly); check(false, "unbound legacy adapter cannot dispatch"); }
             catch (NotSupportedException) { check(true, "unbound legacy adapter cannot dispatch"); }

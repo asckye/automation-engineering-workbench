@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
-namespace TiaOpenness.Shared.Tests
+namespace TiaMcp.Core.Protocol.Tests
 {
     // Linked into the GUI suite to exercise both copies of the shared implementation.
     public sealed class DataLocationsTests : IDisposable

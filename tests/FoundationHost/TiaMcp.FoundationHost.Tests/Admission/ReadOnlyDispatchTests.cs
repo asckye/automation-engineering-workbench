@@ -3,9 +3,9 @@ using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using Xunit;
 using Fixture = BatchSoftwarePathTests.Fixture;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Journal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]

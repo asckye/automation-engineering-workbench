@@ -8,8 +8,8 @@ using System.Linq.Expressions;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace PlcExchangeTests
 {
@@ -19,7 +19,7 @@ namespace PlcExchangeTests
         public P707bNativeTests() => PlcExchangeTarget.ConfigureHost();
 #endif
         static P707bNativeTests() => RuntimeHelpers.RunClassConstructor(typeof(PlcExchangeContractsTests).TypeHandle);
-        private static Type EngineType(string name) => typeof(McpServer).Assembly.GetType("TiaMcpServer." + name, true)!;
+        private static Type EngineType(string name) => typeof(McpServer).Assembly.GetType(name, true)!;
         private static JsonObject Body(object result) => ((CallToolResult)result).StructuredContent!.AsObject();
         private static object Call(object target, string method, params object?[] args)
             => target.GetType().GetMethod(method)!.Invoke(target, args)!;
@@ -155,7 +155,7 @@ namespace PlcExchangeTests
             Assert.Equal(false, reply.Meta["apiCallSuccess"]);
             Assert.False(reply.OutcomeUnknown);
             Assert.Equal(0, fake.NativeCalls);
-            var map = typeof(McpServer).Assembly.GetType("TiaMcpServer.ModelContextProtocol.OptionalPackageContract", true)!
+            var map = typeof(McpServer).Assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract", true)!
                 .GetMethod("Map", BindingFlags.NonPublic | BindingFlags.Static)!;
             var body = Body(map.Invoke(null, new object?[] { request.Operation,
                 new ResponseMessage { Message = reply.Message, Meta = System.Text.Json.JsonSerializer.SerializeToNode(reply.Meta)!.AsObject() }, false, null,
@@ -177,7 +177,7 @@ namespace PlcExchangeTests
                 foreach (bool skip in new[] { true, false })
                 {
                     var (fake, service) = CfcFixture();
-                    var tool = Activator.CreateInstance(EngineType("ModelContextProtocol.CfcTools"), service)!;
+                    var tool = Activator.CreateInstance(EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.CfcTools"), service)!;
                     var body = Body(Call(tool, "ManageCfcChartProtection", "PLC_1", "Chart_1", action,
                         action == "change" || action == "remove" ? "private" : "", action == "add" || action == "change" ? "hash" : "", preview, "V2.0", skip));
                     Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
@@ -200,7 +200,7 @@ namespace PlcExchangeTests
                 foreach (bool skip in new[] { true, false })
                 {
                     var (fake, service) = CfcFixture();
-                    var tool = Activator.CreateInstance(EngineType("ModelContextProtocol.CfcTools"), service)!;
+                    var tool = Activator.CreateInstance(EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.CfcTools"), service)!;
                     var body = Body(Call(tool, "ExchangeCfcCharts", "PLC_1", action, Path.Combine(Path.GetTempPath(), "new.xml.zip"),
                         action == "exportInstructionData" ? "" : "V2.0", 0L, true, false, preview,
                         action == "selectiveExport" ? new[] { "Chart_1" } : Array.Empty<string>(), skip));
@@ -226,7 +226,7 @@ namespace PlcExchangeTests
                 .Record(evidence, state, modifiesProject, "native.log", Path.Combine(Path.GetTempPath(), "missing.aml"), new JsonArray("native message"));
             foreach (string contract in new[] { "HardwareContract", "PlcExchangeContract" })
             {
-                var map = EngineType("ModelContextProtocol." + contract).GetMethod("Map", BindingFlags.Static | BindingFlags.NonPublic)!;
+                var map = EngineType("TiaMcp.ToolPipeline.ModelContextProtocol." + contract).GetMethod("Map", BindingFlags.Static | BindingFlags.NonPublic)!;
                 var args = contract == "HardwareContract" ? new object?[] { "ExportDeviceAml", new ResponseMessage { Meta = evidence }, true, true }
                     : new object?[] { "ExportPlcBlockDocuments", new ResponseMessage { Meta = evidence }, true, true, null };
                 var body = Body(map.Invoke(null, args)!);
@@ -242,7 +242,8 @@ namespace PlcExchangeTests
         [InlineData("GetSessionState", true)]
         public void EngineFlushPolicyNeverDowngradesNativeBefore(string tool, bool nativeCallId)
         {
-            var method = EngineType("ModelContextProtocol.InvocationJournal").GetMethod("RequireDiskFlush", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var method = EngineType("TiaMcpServer.ModelContextProtocol.InvocationJournal").GetMethod("RequireDiskFlush",
+                BindingFlags.Static | BindingFlags.NonPublic)!;
             var row = new JsonObject { ["tool"] = tool, ["phase"] = "BEFORE" };
             if (nativeCallId) row["nativeCallId"] = "pending";
             object[] args = { row.ToJsonString(), false };
@@ -257,7 +258,8 @@ namespace PlcExchangeTests
             NativeResultState.Record(state, "Error", false, "native.log");
             state["targetFiles"] = new JsonArray(NativeResultState.FileRow(Path.Combine(Path.GetTempPath(), "missing.yaml")));
             var response = new ResponseMessage { Meta = new JsonObject { ["success"] = false, ["records"] = new JsonArray(state) } };
-            var map = EngineType("ModelContextProtocol.HmiInspectionContract").GetMethod("Map", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var map = EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.HmiInspectionContract").GetMethod("Map",
+                BindingFlags.Static | BindingFlags.NonPublic)!;
             var body = Body(map.Invoke(null, new object?[] { "GetUnifiedLibraryType", response, false, false, null, 0, null })!);
             Assert.Equal("NATIVE_OPERATION_FAILED", (string?)body["error"]?["code"]);
             Assert.Equal("Error", (string?)body["error"]?["details"]?["evidence"]?["nativeState"]);
@@ -272,7 +274,7 @@ namespace PlcExchangeTests
             foreach (bool skip in new[] { true, false })
             {
                 var (fake, service) = CfcFixture();
-                var tool = Activator.CreateInstance(EngineType("ModelContextProtocol.CfcTools"), service)!;
+                var tool = Activator.CreateInstance(EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.CfcTools"), service)!;
                 var body = Body(Call(tool, "ExchangeCfcCharts", "PLC_1", "import", Path.Combine(Path.GetTempPath(), "charts.xml.zip"),
                     "V2.0", 0L, true, false, preview, Array.Empty<string>(), skip));
                 Assert.NotEqual("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
@@ -284,17 +286,18 @@ namespace PlcExchangeTests
         [Fact]
         public void ProductionSaveAsRemainsApprovalGated()
         {
-            var method = EngineType("ModelContextProtocol.McpServer").GetMethod("ApprovalWrite", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var method = EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer").GetMethod("ApprovalWrite",
+                BindingFlags.Static | BindingFlags.NonPublic)!;
             Assert.True((bool)method.Invoke(null, new object[] { "SaveProjectCopy", "{\"newProjectPath\":\"C:/fixture/Copy\"}" })!);
         }
 
         private static object SaveAsTool(SaveAsFake fake)
         {
-            var service = Activator.CreateInstance(EngineType("Siemens.Services.ProjectLifecyclePortService"),
+            var service = Activator.CreateInstance(EngineType("TiaMcp.ToolPipeline.Siemens.Services.ProjectLifecyclePortService"),
                 BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] {
                     // A null release keeps the engine's own release, as the production constructor does.
                     (Func<string, JsonObject, JsonNode?>)fake.ProjectCall, (Func<bool>)(() => true), (Func<string>)(() => fake.Previous), null! }, null)!;
-            return Activator.CreateInstance(EngineType("ModelContextProtocol.ProjectLifecycleProjectTools"), service)!;
+            return Activator.CreateInstance(EngineType("TiaMcp.ToolPipeline.ModelContextProtocol.ProjectLifecycleProjectTools"), service)!;
         }
 
         [Theory]
@@ -305,7 +308,7 @@ namespace PlcExchangeTests
 #if TIA_PLC_EXCHANGE_TESTS
             var fake = new SaveAsFake();
 #else
-            var fake = (SaveAsFake)DispatchProxy.Create(EngineType("Siemens.IEngineeringSession"), typeof(SaveAsFake));
+            var fake = (SaveAsFake)DispatchProxy.Create(EngineType("TiaMcp.ToolPipeline.Siemens.IEngineeringSession"), typeof(SaveAsFake));
 #endif
             fake.MissingAfter = missingAfter;
             var body = Body(Call(SaveAsTool(fake), "SaveProjectCopyV4", Path.Combine(Path.GetTempPath(), "Copy")));
@@ -334,7 +337,7 @@ namespace PlcExchangeTests
 #if TIA_PLC_EXCHANGE_TESTS
             var fake = new SaveAsFake();
 #else
-            var fake = (SaveAsFake)DispatchProxy.Create(EngineType("Siemens.IEngineeringSession"), typeof(SaveAsFake));
+            var fake = (SaveAsFake)DispatchProxy.Create(EngineType("TiaMcp.ToolPipeline.Siemens.IEngineeringSession"), typeof(SaveAsFake));
 #endif
             fake.LocalSession = local;
             fake.MissingBefore = !local;
@@ -363,7 +366,8 @@ namespace PlcExchangeTests
                         Assert.False((bool)arguments["dryRun"]!);
                         Assert.True((bool)arguments["confirm"]!);
                         Assert.Equal(Previous, (string?)arguments["expectedProjectFile"]);
-                        EngineType("ModelContextProtocol.InvocationJournal").GetMethod("NativeCallStarted", BindingFlags.Static | BindingFlags.NonPublic)!
+                        EngineType("TiaMcpServer.ModelContextProtocol.InvocationJournal").GetMethod("NativeCallStarted",
+                            BindingFlags.Static | BindingFlags.NonPublic)!
                             .Invoke(null, null);
                         SaveCalls++;
                         return JsonValue.Create(true);
@@ -381,7 +385,8 @@ namespace PlcExchangeTests
                         return new JsonObject { ["identity"] = SaveCalls == 0 && MissingBefore || SaveCalls != 0 && MissingAfter ? null
                             : new JsonObject { ["projectPath"] = SaveCalls == 0 ? Previous : New } };
                     case "SaveAsProject":
-                        EngineType("ModelContextProtocol.InvocationJournal").GetMethod("NativeCallStarted", BindingFlags.Static | BindingFlags.NonPublic)!
+                        EngineType("TiaMcpServer.ModelContextProtocol.InvocationJournal").GetMethod("NativeCallStarted",
+                            BindingFlags.Static | BindingFlags.NonPublic)!
                             .Invoke(null, null);
                         SaveCalls++;
                         return true;

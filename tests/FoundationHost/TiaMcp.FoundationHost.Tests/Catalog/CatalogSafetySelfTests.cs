@@ -6,7 +6,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Xunit.Sdk;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Safety = CatalogApprovalSafetyTests;
 using TiaMcp.Shared;
 

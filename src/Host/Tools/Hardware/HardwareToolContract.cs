@@ -13,8 +13,9 @@ using TiaMcp.Logic.V4.Domain;
 using CpuSettings = TiaMcp.Logic.V4.Domain.CpuSettings;
 using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // This boundary belongs only to the device/AML/module/address contract group.
     internal static class HardwareContract

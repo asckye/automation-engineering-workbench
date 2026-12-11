@@ -5,8 +5,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Service = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Service = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
 using Xunit;
 
 public sealed class B3HostPortsTests
@@ -35,7 +35,7 @@ public sealed class B3HostPortsTests
     {
         using var host = new TiaMcp.FoundationHost.Tests.PreviewHostFixture("17");
         using var session = host.Pipeline.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService(
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcB5PortService(
             (_, _) => throw new InvalidOperationException("Unexpected dispatch"), () => "fixture.ap17");
         var result = new Host.PlcProDiagTools(service).ManagePlcSupervision("PLC", action).StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);

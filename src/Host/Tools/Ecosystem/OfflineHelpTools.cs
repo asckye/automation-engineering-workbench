@@ -13,7 +13,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Documentation;
 using TiaMcp.Core.Protocol.V4;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Offline search over the installed TIA Portal help (<install>\Help\<culture>\*.zip) and the user's <data>/manuals. The install
     // root is found without the Openness option; the index is built on demand within its per-call budget. Read-only; no TIA calls.

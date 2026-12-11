@@ -16,7 +16,7 @@ public sealed class UnifiedRuntimeSettingsNestedTests : IDisposable
         HmiValues.TraceWriter = (_, _) => { };
         UnifiedRequestValues.Decoder = text => {
             using var document = JsonDocument.Parse(text);
-            return TiaMcpServer.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
+            return TiaMcp.ToolPipeline.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
         };
     }
 

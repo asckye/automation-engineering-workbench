@@ -18,8 +18,8 @@ internal static class UnifiedHmiDomainShapeChecks
             (Name: "UnifiedEvents", Count: 1), (Name: "UnifiedHmiGroups", Count: 1)
         })
         {
-            var service = server.GetType("TiaMcpServer.Siemens.Services." + domain.Name + "Service", true)!;
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
+            var service = server.GetType("TiaMcp.ToolPipeline.Siemens.Services." + domain.Name + "Service", true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Name + "Tools", true)!;
             foreach (var type in new[] { service, tools })
                 check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                     type.Name + " is sealed and non-disposable");

@@ -7,9 +7,9 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 // ARCH-5C: release-derived descriptors, compiled schemas and ledger lookups are built once per process and shared read-only.
 // Sessions keep their own state; every consumer that rewrites a descriptor receives a private copy.

@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Native.Optional;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
 using EngineConfiguration = TiaMcp.FoundationHost.EngineHostConfiguration;
 
 public sealed class OptionalEngineeringBoundaryTests
@@ -39,9 +39,9 @@ public sealed class OptionalEngineeringBoundaryTests
         using var worker = new CredentialWorker();
         int nativeCalls = 0;
         var reply = OptionalAssemblyAdmission.Run("21", "Siemens.Engineering.Sivarc", () => { nativeCalls++; return new HardwareAddressingReply(); });
-        var responseType = Host.GetType("TiaMcpServer.ModelContextProtocol.ResponseMessage", true)!;
+        var responseType = Host.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage", true)!;
         object response = JsonSerializer.Deserialize(JsonSerializer.Serialize(reply), responseType)!;
-        var map = Host.GetType("TiaMcpServer.ModelContextProtocol." + contract, true)!.GetMethod("Map", All)!;
+        var map = Host.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + contract, true)!.GetMethod("Map", All)!;
         var arguments = map.GetParameters().Select(p => p.Name switch {
             "tool" => (object)tool, "response" => response, "writes" => writes, "current" => true,
             _ => p.HasDefaultValue ? p.DefaultValue : throw new InvalidOperationException(p.Name)
@@ -63,9 +63,9 @@ public sealed class OptionalEngineeringBoundaryTests
         using var selected = HostContract.UseRelease("21");
         var reply = OptionalEngineeringCapabilities.Refusal(new PlcSoftwareException("NotSupportedOnVersion", "Synthetic missing SiVArc session service."));
         Assert.NotNull(reply);
-        var responseType = Host.GetType("TiaMcpServer.ModelContextProtocol.ResponseMessage", true)!;
+        var responseType = Host.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage", true)!;
         object response = JsonSerializer.Deserialize(JsonSerializer.Serialize(reply), responseType)!;
-        var map = Host.GetType("TiaMcpServer.ModelContextProtocol." + contract, true)!.GetMethod("Map", All)!;
+        var map = Host.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + contract, true)!.GetMethod("Map", All)!;
         var arguments = map.GetParameters().Select(p => p.Name switch {
             "tool" => (object)tool, "response" => response, "writes" => writes, "current" => true,
             _ => p.HasDefaultValue ? p.DefaultValue : throw new InvalidOperationException(p.Name)
@@ -112,10 +112,10 @@ public sealed class OptionalEngineeringBoundaryTests
 
     private static CallToolResult Invoke(string family, string name, string json, CredentialWorker worker)
     {
-        var serviceType = Host.GetType("TiaMcpServer.Siemens.Services." + family + "Service", true)!;
+        var serviceType = Host.GetType("TiaMcp.ToolPipeline.Siemens.Services." + family + "Service", true)!;
         Func<string, JsonObject, JsonNode?> call = (module, arguments) => worker.Call(module, arguments, CancellationToken.None).GetAwaiter().GetResult();
         var service = Activator.CreateInstance(serviceType, All, null, new object[] { call, (Func<string>)(() => "C:/Projects/项目1.ap21") }, null)!;
-        var toolType = Host.GetType("TiaMcpServer.ModelContextProtocol." + family + "Tools", true)!;
+        var toolType = Host.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + family + "Tools", true)!;
         var tool = Activator.CreateInstance(toolType, All, null, new[] { service }, null)!;
         var method = toolType.GetMethods(All).Single(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name == name);
         var input = JsonNode.Parse(json)!.AsObject();

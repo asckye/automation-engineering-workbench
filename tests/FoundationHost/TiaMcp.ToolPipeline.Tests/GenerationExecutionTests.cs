@@ -4,11 +4,11 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Generation;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 using TiaMcp.Logic;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.EngineHost.Tests;
 
@@ -144,10 +144,10 @@ public sealed class GenerationExecutionTests : IDisposable
     {
         if (name is "CreateDevice" or "CreatePlcBlockGroup" or "MovePlcBlockToGroup")
         {
-            var owner = name == "CreateDevice" ? typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools)
-                : typeof(TiaMcpServer.ModelContextProtocol.PlcOrganisationTools);
+            var owner = name == "CreateDevice" ? typeof(TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools)
+                : typeof(TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools);
             string member = name == "MovePlcBlockToGroup" ? "MoveBlockToGroupV4" : name + "V4";
-            TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name, owner.GetMethod(member)!,
+            TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name, owner.GetMethod(member)!,
                 _ => throw new InvalidOperationException("Metadata only."), out var current, EngineHostConfiguration.ReleaseKey);
             return current;
         }

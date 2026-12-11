@@ -10,7 +10,7 @@ using TiaMcp.Logic.V4.Domain;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcp.Shared;
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Optional-package services retain the native calls and record typed failure evidence.
     [McpServerToolType]

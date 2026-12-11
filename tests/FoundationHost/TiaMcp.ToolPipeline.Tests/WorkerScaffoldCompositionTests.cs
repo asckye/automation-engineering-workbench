@@ -6,9 +6,9 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Tests;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.EngineHost.Tests;
 

@@ -5,11 +5,11 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using Xunit;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using AddressService = TiaMcpServer.ModelContextProtocol.HardwareAddressingService;
-using AddressesTools = TiaMcpServer.ModelContextProtocol.AddressesTools;
-using NetworkContract = TiaMcpServer.ModelContextProtocol.HardwareToolContract;
-using ResponseJsonReport = TiaMcpServer.ModelContextProtocol.ResponseJsonReport;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using AddressService = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareAddressingService;
+using AddressesTools = TiaMcp.ToolPipeline.ModelContextProtocol.AddressesTools;
+using NetworkContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareToolContract;
+using ResponseJsonReport = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseJsonReport;
 using ResponseMeta = TiaMcp.Logic.ModelContextProtocol.ResponseMeta;
 
 public sealed class DeviceItemPathFailureTests
@@ -22,10 +22,10 @@ public sealed class DeviceItemPathFailureTests
     public void Missing_item_is_not_found_with_the_tried_path(string release)
     {
         using var selected = HostContract.UseRelease(release);
-        var service = new TiaMcpServer.Siemens.Services.HardwareDevicesService((operation, _) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareDevicesService((operation, _) => {
             Assert.Equal("hardware-devices.HardwareDescribeItemAt", operation); return null;
         }, () => true, () => "C:/Fixture/Fixture.ap21");
-        var tool = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools(service);
         AssertFailure(tool.GetDeviceItemInfoV4("PLC_A/Missing"), "NOT_FOUND", "PLC_A/Missing");
     }
 

@@ -5,7 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace PlcExchangeTests;
 
@@ -85,7 +85,7 @@ internal static class PlcExchangeTarget
         decoder.SetValue(null, (Func<string, TiaMcp.Adapters.Contracts.UnifiedValue>)(text =>
         {
             using var document = JsonDocument.Parse(text);
-            return TiaMcpServer.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
+            return TiaMcp.ToolPipeline.Siemens.Services.UnifiedInputCodec.Decode(document.RootElement);
         }));
         return (string[])Adapter.GetType("TiaMcp.Adapters.Native.Hmi.UnifiedExchangeLogic", true)!
             .GetMethod("ParseExpectedNames", All)!.Invoke(null, [json, 500])!;

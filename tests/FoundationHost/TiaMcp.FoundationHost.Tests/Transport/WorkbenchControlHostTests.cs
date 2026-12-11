@@ -13,7 +13,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Taxonomy = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy;
-using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
+using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
 
 public sealed class WindowsWorkbenchTheoryAttribute : TheoryAttribute
 {
@@ -376,7 +376,7 @@ public sealed class WorkbenchControlHostTests
         Assert.Equal("INVALID_ARGUMENT", (string?)invalid.StructuredContent?["error"]?["code"]);
         Assert.True(server.Verified);
     }
-    private sealed class EmptyCatalog : TiaMcpServer.ModelContextProtocol.IToolCatalogView
+    private sealed class EmptyCatalog : TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView
     {
         public IReadOnlyDictionary<string, Descriptor> All { get; } = new Dictionary<string, Descriptor>();
         public IReadOnlyDictionary<string, Descriptor> IncludingUnavailable => All;
@@ -490,23 +490,23 @@ public sealed class WorkbenchControlHostTests
         using var engine = TiaMcp.FoundationHost.EngineHostConfiguration
             .Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
         TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-        TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
-        var error = TiaMcpServer.ModelContextProtocol.McpServer.ValidateBatch(new[] {
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
+        var error = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ValidateBatch(new[] {
             new TiaMcp.Logic.V4.Inputs
                 .ToolCall(WorkbenchControlTools.Names[index], new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(Arguments(index)))) },
                 preview, out _);
         Assert.Equal(ErrorCode.UnsupportedCapability, error!.Code);
         Assert.Equal("workbench-ui-batch", ((UnsupportedCapabilityDetails)error.Details).Capability);
     }
-    private sealed class NeverInvoker : TiaMcpServer.ModelContextProtocol.IToolInvoker
+    private sealed class NeverInvoker : TiaMcp.ToolPipeline.ModelContextProtocol.IToolInvoker
     {
         public Error
-            ? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out TiaMcpServer.ModelContextProtocol.IBoundToolCall? invocation)
+            ? Bind(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, out TiaMcp.ToolPipeline.ModelContextProtocol.IBoundToolCall? invocation)
             => throw new Exception("Batch binding is forbidden.");
-        public TiaMcpServer.ModelContextProtocol
+        public TiaMcp.ToolPipeline.ModelContextProtocol
             .ToolInvocationResult Invoke(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
             throw new Exception("Batch dispatch is forbidden.");
-        public Task<TiaMcpServer.ModelContextProtocol
+        public Task<TiaMcp.ToolPipeline.ModelContextProtocol
             .ToolInvocationResult> InvokeAsync(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, bool preview) =>
             throw new Exception("Batch dispatch is forbidden.");
         public Error? ValidateArguments(Descriptor tool, JsonElement arguments, JsonElement schema, bool typedFamiliesOnly = false) =>
@@ -523,11 +523,11 @@ public sealed class WorkbenchControlHostTests
         TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
         var tools = WorkbenchControlTools.Create(worker, "21").ToArray();
         var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
-        TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
         var plan = new TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.Plan { Operations = new JsonArray(new JsonObject {
             ["name"] = WorkbenchControlTools.Names[index], ["arguments"] = Arguments(index) }) };
         string token = context.BatchPlans.Add(plan, DateTime.UtcNow);
-        var result = TiaMcpServer.ModelContextProtocol.McpServer.ApplyToolBatch(token).StructuredContent!;
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ApplyToolBatch(token).StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)result["error"]?["code"]);
         Assert.Equal("workbench-ui-batch", (string?)result["error"]?["details"]?["capability"]);
         Assert.Equal("not-started", (string?)result["meta"]?["execution"]);

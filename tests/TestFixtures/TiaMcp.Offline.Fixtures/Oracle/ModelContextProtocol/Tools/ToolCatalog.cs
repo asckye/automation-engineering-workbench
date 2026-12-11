@@ -14,7 +14,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed class ToolCatalog : IToolCatalogView
     {
@@ -191,7 +191,7 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static bool UsesRegistrationMetadata => typeof(ToolCatalog).Assembly.GetName().Name is "TiaMcp.Engine.V20" or "TiaMcp.Engine.V21";
         private static readonly Lazy<ToolCatalog> engine = new Lazy<ToolCatalog>(() =>
             new ToolCatalog(UsesRegistrationMetadata
-                ? ToolTypeNames.Select(name => typeof(ToolCatalog).Assembly.GetType("TiaMcpServer.ModelContextProtocol." + name, throwOnError: true)!)
+                ? ToolTypeNames.Select(name => typeof(ToolCatalog).Assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + name, throwOnError: true)!)
                 : LoadableTypes(typeof(ToolCatalog).Assembly, "ToolCatalog").Where(type => type.GetCustomAttribute<McpServerToolTypeAttribute>() != null)));
 
         // A type whose optional dependency is absent must not take every tool down: tool types only

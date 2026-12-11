@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 
@@ -61,7 +61,7 @@ public sealed class UpdateFallbackTests
         Assert.False((bool?)result.Meta!["success"]);
         Assert.Null(result.Meta["latestVersion"]);
         Assert.NotNull(result.Meta["apiProblem"]);
-        var body = TiaMcpServer.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", result, false, false).StructuredContent!;
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.SessionToolContract.Map("CheckProductUpdate", result, false, false).StructuredContent!;
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)body["error"]?["code"]);
         Assert.Contains("rate limited, try later", (string?)body["error"]?["message"]);
         Assert.Contains("latest release is unknown", result.Message);

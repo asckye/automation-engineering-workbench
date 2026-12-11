@@ -123,7 +123,7 @@ public sealed class StlSourceAnalysisTests
         await Invalid(new { sourceText = "A #Bit", language = "STL" }, "language");
         string missing = Fixture("missing.awl");
         await Invalid(new { filePath = missing, language = "STL" }, "language");
-        var tools = new TiaMcpServer.ModelContextProtocol.PlcDocumentationTools();
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcDocumentationTools();
         var error = Assert.Throws<AdapterPreconditionException>(() => tools.LintPlcSclSource(filePath: missing, language: "STL"));
         Assert.Equal("language", error.ParamName);
     }

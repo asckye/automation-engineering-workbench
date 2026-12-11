@@ -5,12 +5,12 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Reflection;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Foundation = TiaMcp.FoundationHost;
 
 public sealed class HonestWriteOutcomeTests
@@ -861,7 +861,7 @@ public sealed class HonestWriteOutcomeTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
 
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcSoftwareReply {
                 Failure = new PlcSoftwareFailure { Code = nameof(AdapterPreconditionException), Message = "TIA Portal did not grant exclusive access." },
                 MayHaveChanged = false, OutcomeUnknown = false }));

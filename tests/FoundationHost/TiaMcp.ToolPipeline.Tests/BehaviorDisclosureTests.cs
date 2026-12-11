@@ -4,8 +4,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed class BehaviorDisclosureTests
 {

@@ -126,8 +126,10 @@ internal static class MotionProDiagClassicHmiShapeChecks
             (Name: "PlcMotion", Ported: true, Tools: new[] {
                 "GetMotionAxisConfiguration", "ManageMotionAxis", "ExchangeMotionCamData", "ConfigureMotionHardwareConnection" }) })
         {
-            var service = server.GetType("TiaMcpServer.Siemens.Services." + (domain.Name == "PlcProDiag" ? "PlcB5Port" : domain.Ported ? "PlcOrganisationPort" : domain.Name) + "Service", true)!;
-            var toolType = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
+            var service = server.GetType("TiaMcp.ToolPipeline.Siemens.Services." +
+                (domain.Name == "PlcProDiag" ? "PlcB5Port" : domain.Ported ? "PlcOrganisationPort" : domain.Name)
+                + "Service", true)!;
+            var toolType = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Name + "Tools", true)!;
             var registered = toolType.GetMethods(all).Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null)
                 .Select(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name ?? m.Name).OrderBy(name => name).ToArray();
             check(registered.SequenceEqual(domain.Tools.OrderBy(name => name)), domain.Name + " registers exactly the V4 names without aliases");
@@ -136,7 +138,7 @@ internal static class MotionProDiagClassicHmiShapeChecks
                     type.FullName + " is a non-disposable singleton class");
             foreach (var name in domain.Tools)
             {
-                check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
+                check(server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                     domain.Name + " tool needs no static CLI forwarder: " + name);
                 if (domain.Name == "PlcProDiag")
                 {

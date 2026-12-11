@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     // Pure validation/parsing for the Motion/ProDiag/classic HMI family; no Siemens.Engineering dependency.
     internal static class MotionProDiagClassicHmiLogic

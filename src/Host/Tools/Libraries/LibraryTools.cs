@@ -18,11 +18,11 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Contract boundary for library, SiVArc and version control tools.
     // The services retain native execution; only their observed evidence is mapped here.

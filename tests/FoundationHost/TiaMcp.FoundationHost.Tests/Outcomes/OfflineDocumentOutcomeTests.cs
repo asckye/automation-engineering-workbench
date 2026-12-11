@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Xunit;
 using Editing = TiaMcp.Logic.ModelContextProtocol.PlcDocumentEditing;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OfflineDocumentOutcomeTests
@@ -564,7 +564,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
         using var session = fixture.EnterSession();
         int imports = 0;
-        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
+        var port = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, _) => {
             imports++; throw new InvalidOperationException("Unexpected import.");
         }, () => failure == "before-dispatch" ? throw new IOException("Session unavailable before dispatch.") : true, () => "C:/fixture.ap15_1");
         string? candidate = null;
@@ -593,7 +593,7 @@ public sealed class OfflineDocumentOutcomeTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
         using var session = fixture.EnterSession();
-        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) =>
+        var port = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, _) =>
             throw new InvalidOperationException("Unexpected import."), () => true, () => "C:/fixture.ap15_1");
         string? candidate = null;
         var tool = new Host.PlcBuildTools(port) {
@@ -705,7 +705,7 @@ public sealed class OfflineDocumentOutcomeTests
         }
         else
         {
-            var service = new TiaMcpServer.Siemens.Services.HardwareAmlService((_, _) =>
+            var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareAmlService((_, _) =>
                 throw new InvalidOperationException("Unexpected native call."), () => false, () => "");
             var tool = new Host.HardwareAmlTools(service) { VerifyOutput = Fail };
             var device = new TiaMcp.Logic.V4.Hmi.AmlDeviceSpec("PLC", "System:Device.S71500", Array.Empty<TiaMcp.Logic.V4.Hmi.DeviceItemSpec>());
@@ -735,7 +735,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var session = fixture.EnterSession();
         int imports = 0;
         string? candidate = null;
-        var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, _) => {
+        var port = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, _) => {
             imports++; throw new InvalidOperationException("Unexpected import.");
         }, () => true, () => throw (failure switch {
             "cancel" => (Exception)new OperationCanceledException(),

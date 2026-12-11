@@ -103,10 +103,10 @@ internal static partial class Program
                 await Test("direct SDK dispatch guard returns V4: " + scenario, async () => {
                     // Each scenario is its own session: an unissued write exception leaves the reset observation false (P8-60).
                     var session = new object();
-                    Server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetProperty("ApprovalSessionKeyForTests", All)!
+                    Server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetProperty("ApprovalSessionKeyForTests", All)!
                         .SetValue(null, (Func<object?>)(() => session));
                     var fixture = new SdkGuardFixture(scenario == "write-exception", scenario == "legacy-result");
-                    var wrapper = Server.GetType("TiaMcpServer.ModelContextProtocol.SerializedCallTool", true)!;
+                    var wrapper = Server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.SerializedCallTool", true)!;
                     var tool = (ModelContextProtocol.Server.McpServerTool)Activator.CreateInstance(wrapper, All, null, new object[] { fixture }, null)!;
                     using var cancellation = new CancellationTokenSource();
                     if (scenario == "cancel-before-call") cancellation.Cancel();

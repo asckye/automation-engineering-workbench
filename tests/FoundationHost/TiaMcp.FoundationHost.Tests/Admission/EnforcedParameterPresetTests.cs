@@ -12,7 +12,7 @@ using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using Boundary = TiaMcp.FoundationHost.CanonicalParameterTool;
 using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class EnforcedParameterPresetTests
@@ -514,7 +514,7 @@ public sealed class EnforcedParameterPresetTests
     {
         using var fixture = new Fixture(release, Presets);
         using var session = fixture.Pipeline.EnterSession();
-        var usage = new TiaMcpServer.ModelContextProtocol.ToolUsageTools();
+        var usage = new TiaMcp.ToolPipeline.ModelContextProtocol.ToolUsageTools();
         var result = usage.GetToolUsage(toolName: "CompilePlcSoftware");
         Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
         var arguments = result.StructuredContent!["data"]!["example"]!["request"]!["params"]!["arguments"]!.AsObject();
@@ -551,7 +551,7 @@ public sealed class EnforcedParameterPresetTests
     {
         using var fixture = new Fixture("21", Presets);
         using var session = fixture.Pipeline.EnterSession();
-        var usage = new TiaMcpServer.ModelContextProtocol.ToolUsageTools();
+        var usage = new TiaMcp.ToolPipeline.ModelContextProtocol.ToolUsageTools();
         var result = usage.GetToolUsage(exampleId: "sequence/bulk-plc-objects", exampleKind: "sequence");
         Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
         var row = result.StructuredContent!["data"]!["examples"]!.AsArray().Single()!;
@@ -588,7 +588,7 @@ public sealed class EnforcedParameterPresetTests
         using var session = fixture.Pipeline.EnterSession();
         var descriptor = Context.Current.Catalog!.Find("CompilePlcSoftware")!;
         var capture = new Capture(descriptor.Name, descriptor.Tool.InputSchema);
-        var admission = new TiaMcpServer.ModelContextProtocol.InfrastructureInputTool(capture, descriptor);
+        var admission = new TiaMcp.ToolPipeline.ModelContextProtocol.InfrastructureInputTool(capture, descriptor);
         var request = Request(admission, new JsonObject { ["dryRun"] = true });
         var original = request.Params;
         var result = await Boundary.InvokeWithDefaults(admission, request, CancellationToken.None);

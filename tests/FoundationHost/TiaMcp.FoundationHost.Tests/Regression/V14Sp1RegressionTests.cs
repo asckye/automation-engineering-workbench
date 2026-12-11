@@ -6,7 +6,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using CaxProvider = adaptertests::Siemens.Engineering.Cax.CaxProvider;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class V14Sp1RegressionTests

@@ -9,7 +9,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.WorkerChannel;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Native task continuations keep their existing thread ownership. Only queued
     // notification writes are pumped by the worker's owner while it waits.

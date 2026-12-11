@@ -15,6 +15,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 [assembly: InternalsVisibleTo("TiaMcp.FoundationHost")]
 [assembly: InternalsVisibleTo("TiaMcp.ToolPipeline.Tests")]
@@ -326,7 +327,7 @@ namespace TiaMcp.FoundationHost
     }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {

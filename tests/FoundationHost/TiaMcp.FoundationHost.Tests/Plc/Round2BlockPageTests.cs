@@ -117,7 +117,7 @@ public sealed class Round2BlockPageTests : IDisposable
     {
         var payload = new JsonObject { ["success"] = false, ["analysisOnly"] = true };
         var original = payload.DeepClone();
-        Assert.Equal("Decode refused or failed.", TiaMcpServer.ModelContextProtocol.V21EcosystemTools.DecoderFailureMessage(payload));
+        Assert.Equal("Decode refused or failed.", TiaMcp.ToolPipeline.ModelContextProtocol.V21EcosystemTools.DecoderFailureMessage(payload));
         Assert.True(JsonNode.DeepEquals(original, payload));
     }
 
@@ -129,7 +129,7 @@ public sealed class Round2BlockPageTests : IDisposable
         using var session = fixture.EnterSession();
         string file = Path.Combine(fixture.Root, "invalid.xml");
         File.WriteAllText(file, "<Document/>");
-        var tools = new TiaMcpServer.ModelContextProtocol.V21EcosystemTools();
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.V21EcosystemTools();
         var reply = await tools.DecodePlcSimaticMl(file);
         Assert.Contains("Exactly one PLC block in a Document is required.", reply.Message);
     }

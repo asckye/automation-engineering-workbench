@@ -9,7 +9,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.Shared;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class OfflineToolExecution
     {

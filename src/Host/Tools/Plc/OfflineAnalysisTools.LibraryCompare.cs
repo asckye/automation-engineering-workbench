@@ -7,7 +7,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class OfflineAnalysisTools
     {

@@ -13,6 +13,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost
 {
@@ -118,7 +119,7 @@ namespace TiaMcp.FoundationHost
             if (presetError != null) return presetError;
             if (tool.Name == "GetNativeInvocationLog" && TiaMcp.Logic.ModelContextProtocol.NativeJournalReader.PagingError(arguments) is { } paging)
                 return paging;
-            var navigation = TiaMcpServer.Siemens.Services.UnifiedPortService.ValidateNavigation(tool.Name, schema, arguments);
+            var navigation = TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.ValidateNavigation(tool.Name, schema, arguments);
             if (navigation != null) return navigation;
             Error? Families(ToolDescriptor target, JsonElement input)
             {
@@ -217,7 +218,7 @@ namespace TiaMcp.FoundationHost
             if (result.Result.StructuredContent is not JsonObject body || (string?)body["error"]?["code"] != "INVALID_ARGUMENT") return result;
             var error = V4Json.Deserialize<Error>(body["error"]!.ToJsonString());
             var restricted = HostBehavior.RestrictArguments(tool.Name, tool.Tool.InputSchema, error, arguments.Json, body["data"] as JsonObject);
-            restricted = TiaMcpServer.Siemens.Services.UnifiedPortService.UnknownRuntimeChangeError(tool.Name, arguments.Json, error) ?? restricted;
+            restricted = TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.UnknownRuntimeChangeError(tool.Name, arguments.Json, error) ?? restricted;
             body["error"] = JsonNode.Parse(V4Json.Serialize(restricted));
             return new ToolInvocationResult(new CallToolResult { IsError = result.Result.IsError, StructuredContent = body,
                 Content = new[] { new TextContentBlock { Text = body.ToJsonString() } } }, result.NativeCallIssued);
@@ -245,8 +246,8 @@ namespace TiaMcp.FoundationHost
                 bool classifiedWrite = operation is "WRITE" or "ONLINE-WRITE";
                 worker.Unsettled.PrepareCall(tool.Name, input, McpServer.BoundProjectFile, operation, classifiedWrite);
                 var token = McpServer.WorkerDispatchCancellation;
-                using var lane = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire(tool.Name, token).ConfigureAwait(false);
-                TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(lane);
+                using var lane = await TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire(tool.Name, token).ConfigureAwait(false);
+                TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Activate(lane);
                 if (PresetProjectGuard.Check(tool.Name, JsonNode.Parse(arguments.Json.GetRawText())!.AsObject()) is { } queuedPresetError)
                     return new ToolInvocationResult(CanonicalParameterTool.Reject(McpServer.ReleaseKey, tool.Name, queuedPresetError), false);
                 string id = TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId ?? InvocationJournal.CorrelationId;

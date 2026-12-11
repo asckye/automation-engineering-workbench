@@ -7,9 +7,9 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
-using Service = TiaMcpServer.Siemens.Services.OnlineDownloadService;
+using Service = TiaMcp.ToolPipeline.Siemens.Services.OnlineDownloadService;
 
 public sealed class OnlinePortAdmissionTests
 {

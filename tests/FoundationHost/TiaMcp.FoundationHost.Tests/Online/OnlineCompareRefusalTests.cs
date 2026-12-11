@@ -1,5 +1,5 @@
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed class OnlineCompareRefusalTests
 {

@@ -4,10 +4,10 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 // RunReadOnlyToolBatch admission on the host catalog of every release (P8-82): the 47 reads the batch review opened
 // (bin-build/refactor/batch-flag-review.md section 3.1), the two admitted reads it closed (GetUnifiedCrossReferences,

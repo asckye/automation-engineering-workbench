@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
-using View = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
-using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using Parameter = TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor;
+using View = TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView;
+using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
+using Parameter = TiaMcp.ToolPipeline.ModelContextProtocol.ToolParameterDescriptor;
 
 // This descriptor lives only in the test assembly; the internal test entry replaces
 // the registered tool after the production registry has been built.
@@ -18,7 +18,7 @@ internal static class SessionFixtureTool
     {
         var descriptor = new Catalog(new EmptyView()).All[Name];
         var fixture = new PlcTool(worker, descriptor.Tool);
-        var wrapped = TiaMcpServer.ModelContextProtocol.McpServer.WrapTools(new[] { fixture }).Single();
+        var wrapped = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.WrapTools(new[] { fixture }).Single();
         return tools.Where(tool => tool.ProtocolTool.Name != Name).Append(wrapped).ToArray();
     }
     private sealed class EmptyView : View

@@ -25,13 +25,10 @@ public sealed class HistoricalNamespaceSources
         ["src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
         ["src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"] =
-            ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant (6B-1b gives the InvocationJournal part its own block)"),
+            ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant (the InvocationJournal part has its own block)"),
         ["src/Adapters.Contracts/Legacy/PortalException.cs"] =
             ("TiaMcpServer.Siemens", ["PortalException"], "D-B1: the full name is MCP error text (response-bytes-v20/v21.txt)"),
     };
-
-    // Homes that ARCH-6B-1b renames; this list only shrinks and 6B-1b empties it.
-    private static readonly string[] PendingHomes = ["src/Host/", "src/ToolPipeline/"];
 
     // Data strings that contain a historical word (ARCH-6-COMMON §2): AppDomain slots, legacy process names, the workbench User-Agent.
     private static readonly string[] DataStrings =
@@ -75,13 +72,12 @@ public sealed class HistoricalNamespaceSources
     }
 
     [Fact]
-    public void Only_the_kept_types_and_the_pending_homes_declare_a_historical_namespace()
+    public void Only_the_kept_types_declare_a_historical_namespace()
     {
         var offenders = new List<string>();
         foreach (var file in Sources("*.cs"))
             foreach (var (ns, types) in Blocks(File.ReadAllText(Path.Combine(Root, file))).Where(block => Historical(block.Namespace)))
             {
-                if (PendingHomes.Any(home => file.StartsWith(home, StringComparison.Ordinal))) continue;
                 if (Allowed.TryGetValue(file, out var allowed) && allowed.Namespace == ns && types.All(allowed.Types.Contains)) continue;
                 offenders.Add(file + " declares " + ns + " { " + string.Join(", ", types) + " }");
             }
@@ -98,8 +94,7 @@ public sealed class HistoricalNamespaceSources
             Assert.False(string.IsNullOrWhiteSpace(allowed.Reason), file + " needs a reason");
             var declared = Blocks(File.ReadAllText(path)).Where(block => block.Namespace == allowed.Namespace).SelectMany(block => block.Types).ToArray();
             foreach (var type in allowed.Types) Assert.Contains(type, declared);
-            if (!PendingHomes.Any(home => file.StartsWith(home, StringComparison.Ordinal)))
-                Assert.All(declared, type => Assert.Contains(type, allowed.Types));
+            Assert.All(declared, type => Assert.Contains(type, allowed.Types));
         }
     }
 

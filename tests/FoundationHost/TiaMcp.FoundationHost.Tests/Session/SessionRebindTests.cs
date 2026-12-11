@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;

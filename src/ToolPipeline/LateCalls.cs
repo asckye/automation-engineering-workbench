@@ -1,6 +1,5 @@
 using System;
 using System.Buffers;
-using TiaMcpServer.ModelContextProtocol;
 using Matcher = TiaMcp.Shared.CallJournalPayload.CredentialMatcher;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +11,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -250,7 +250,7 @@ public sealed class LateCalls
     }
     private static JsonObject OutcomeSummary(CallToolResult result, JsonObject running)
     {
-        var body = TiaMcpServer.ModelContextProtocol.McpServer.ResultBody(result)!;
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResultBody(result)!;
         var data = new JsonObject { ["tool"] = body["meta"]?["tool"]?.DeepClone() ?? running["tool"]?.DeepClone(),
             ["outcome"] = body["meta"]?["outcome"]?.DeepClone(),
             ["utc"] = body["meta"]?["timestamp"]?.DeepClone() ?? running["sinceUtc"]?.DeepClone(),
@@ -378,7 +378,7 @@ public sealed class LateCalls
         {
             var body = result.StructuredContent as JsonObject;
             if (result.StructuredContent == null && result.Content is [TextContentBlock text] && text.Text.AsSpan().TrimStart().StartsWith("{"))
-                body = TiaMcpServer.ModelContextProtocol.McpServer.ResultBody(result) as JsonObject;
+                body = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResultBody(result) as JsonObject;
             var meta = body?["meta"] as JsonObject;
             string ordinaryId = (string?)meta?["requestId"] ?? id;
             string ordinaryTool = (string?)meta?["tool"] ?? tool;

@@ -37,7 +37,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     [Fact]
     public void Part_A_declared_parameters_have_descriptions_and_preview_provenance()
     {
-        var declarations = typeof(TiaMcpServer.ModelContextProtocol.PlcOrganisationTools).Assembly.GetTypes()
+        var declarations = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools).Assembly.GetTypes()
             .SelectMany(type => type.GetMethods()).Select(method => new {
                 Method = method, Tool = method.GetCustomAttribute<McpServerToolAttribute>()?.Name
             }).Where(row => row.Tool != null && DescribedPartAParameters.ContainsKey(row.Tool)).ToDictionary(row => row.Tool!);
@@ -196,7 +196,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     {
         var response = new { imported = Array.Empty<string>(), failed = new[] { new { path = "C:/exports/Axis.xml", error = "I/O failed" } },
             meta = new JsonObject { ["operationSuccess"] = false, ["mayHaveChanged"] = false, ["mayHaveWrittenFiles"] = started } };
-        var result = TiaMcpServer.ModelContextProtocol.EngineeringToolContract.Map("ExportTechnologyObjectsToDirectory", response, true);
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.EngineeringToolContract.Map("ExportTechnologyObjectsToDirectory", response, true);
         Assert.Equal(outcome, (string?)result.StructuredContent?["meta"]?["outcome"]);
         Assert.Equal(reset, (string?)result.StructuredContent?["meta"]?["outcome"] == "unknown");
     }
@@ -306,7 +306,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void Tag_update_preview_reports_the_bound_address_or_value(string kind, string field, string? expected)
     {
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, args) => {
             calls++;
             var request = args["request"]!;
             Assert.True((bool?)request["DryRun"]);
@@ -316,7 +316,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
             if (field == "Comment") Assert.Equal("Ready for operation", (string?)request["Comments"]?[0]?["Text"]);
             return new JsonObject { ["Message"] = "preview", ["Meta"] = new JsonObject { ["operationSuccess"] = true, ["mayHaveChanged"] = false } };
         }, () => true, () => "fixture.ap21");
-        var tool = new TiaMcpServer.ModelContextProtocol.PlcReadModifyTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcReadModifyTools(service);
         var properties = field == "addressOrValue" ? null : new AttributeMap<Scalar>(new Dictionary<string, Scalar> {
             [field] = new Scalar(JsonSerializer.SerializeToElement(expected ?? "Ready for operation")) });
         var result = tool.ManagePlcTagDefinitionV4("PLC_1", "Default tag table", "Ready", kind, "update",
@@ -407,13 +407,13 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void A_lost_move_worker_keeps_the_original_without_claiming_a_recovery_copy()
     {
         string? attempted = null;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             Assert.True((bool?)arguments["dryRun"]);
             Assert.True((bool?)arguments["request"]!["DryRun"]);
             attempted = (string?)arguments["request"]!["FilePath"];
             throw new IOException("Fixture worker unavailable");
         }, () => true, () => "C:/Project.ap21");
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service).MoveBlockToGroupV4("PLC", "Source/Motor", "Target");
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service).MoveBlockToGroupV4("PLC", "Source/Motor", "Target");
         Assert.True(result.IsError); Assert.NotNull(attempted);
         Assert.Contains("plc-move-", attempted, StringComparison.Ordinal);
         Assert.Null(result.StructuredContent?["data"]?["evidence"]?["recoveryExportPath"]);
@@ -427,12 +427,12 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void Move_failure_after_import_retains_the_worker_recovery_and_source_evidence(string stage, bool retained)
     {
         const string path = "C:/recovery/original.xml";
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
             new JsonObject { ["MayHaveChanged"] = true, ["Failure"] = new JsonObject { ["Code"] = "IOException", ["Message"] = "fixture failure",
                 ["Evidence"] = new JsonObject {
                     ["stage"] = stage, ["recoveryExportPath"] = path, ["originalRetained"] = retained, ["nativeMutationIssued"] = true } } },
             () => true, () => "C:/Project.ap21");
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target", true, false, true, new string('a', 64), "C:/Project.ap21");
         Assert.True(result.IsError); Assert.Equal("unknown", (string?)result.StructuredContent?["meta"]?["outcome"]);
         Assert.Equal(path, (string?)result.StructuredContent?["data"]?["evidence"]?["recoveryExportPath"]);
@@ -445,12 +445,12 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void Move_restoration_results_and_the_only_recovery_copy_cross_the_worker_boundary(bool restored)
     {
         const string path = "C:/recovery/original.xml";
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
             new JsonObject { ["MayHaveChanged"] = true, ["Failure"] = new JsonObject { ["Code"] = "IOException", ["Message"] = "target import failed",
                 ["Evidence"] = new JsonObject { ["stage"] = "import", ["recoveryExportPath"] = path, ["mayHaveChanged"] = true,
                     ["restoreAttempted"] = true, ["restored"] = restored, ["recoveryOnlyCopy"] = !restored, ["nativeMutationIssued"] = true } } },
             () => true, () => "C:/Project.ap21");
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target", true, false, true, new string('a', 64), "C:/Project.ap21");
         Assert.True(result.IsError); Assert.Equal(restored, (bool?)result.StructuredContent?["data"]?["evidence"]?["restored"]);
         Assert.True((bool?)result.StructuredContent?["data"]?["evidence"]?["mayHaveChanged"]);
@@ -464,13 +464,13 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     [Fact]
     public void Move_admission_refusals_keep_their_typed_precondition()
     {
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
             new JsonObject {
                 ["MayHaveChanged"] = false, ["Failure"] = new JsonObject {
                     ["Code"] = "AdapterPreconditionException", ["Message"] = "The block is inconsistent." }
             },
             () => true, () => "C:/Project.ap21");
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service).MoveBlockToGroupV4("PLC", "Motor", "Target");
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service).MoveBlockToGroupV4("PLC", "Motor", "Target");
         Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("rejected-before-operation", (string?)result.StructuredContent?["meta"]?["outcome"]);
     }
@@ -483,14 +483,14 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void Move_apply_refusals_without_an_approval_precheck_do_not_lock_the_session(string code, string message, string expected)
     {
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
             calls++; Assert.False((bool?)arguments["dryRun"]);
             return new JsonObject { ["MayHaveChanged"] = false, ["OutcomeUnknown"] = false, ["Failure"] = new JsonObject {
                 ["Code"] = code, ["Message"] = message, ["Evidence"] = new JsonObject {
                     ["nativeExceptionType"] = code, ["nativeMessage"] = message, ["deleteStarted"] = false } } };
         }, () => true, () => "C:/Project.ap21");
         // Direct apply models the disabled-approval path: there is no preview/precheck invocation.
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target", false, false, true, new string('a', 64), "C:/Project.ap21");
         Assert.Equal(1, calls);
         Assert.Equal(expected, (string?)result.StructuredContent?["error"]?["code"]);
@@ -508,7 +508,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public async Task Disabled_approval_move_apply_keeps_the_registered_session_usable(string code, string message, string expected)
     {
         using var worker = new MoveRefusalWorker(code, message);
-        var method = typeof(TiaMcpServer.ModelContextProtocol.PlcOrganisationTools).GetMethod("MoveBlockToGroupV4")!;
+        var method = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools).GetMethod("MoveBlockToGroupV4")!;
         var tool = new FoundationV4Tool(new FoundationTool(worker, "21", method, "MovePlcBlockToGroup"), "21",
             () => new(false, 1), (pending, settings, _) => {
                 Assert.False(settings.Enabled); return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, true, null)); });
@@ -548,11 +548,11 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public void Lost_apply_worker_keeps_the_attempted_recovery_path_for_a_possible_delete()
     {
         string? attempted = null;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, args) => {
             attempted = (string?)args["request"]?["FilePath"];
             throw new IOException("Worker disconnected after request dispatch.");
         }, () => true, () => "C:/Project.ap21");
-        var result = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(service)
             .MoveBlockToGroupV4("PLC", "Motor", "Target", true, false, true, new string('a', 64), "C:/Project.ap21");
         Assert.Equal("OUTCOME_UNKNOWN", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("unknown", (string?)result.StructuredContent?["meta"]?["outcome"]);
@@ -565,15 +565,15 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     [InlineData("18")][InlineData("19")][InlineData("20")][InlineData("21")]
     public void Native_technology_batch_forwards_preview_and_reviewed_apply_without_static_session_state(string release)
     {
-        using var selectedRelease = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        using var selectedRelease = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease(release);
         const string project = "C:/Project.ap21";
         string hash = new string('c', 64); var calls = new List<JsonObject>();
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((_, arguments) => {
             calls.Add(arguments.DeepClone().AsObject());
             return new JsonObject { ["Batch"] = new JsonObject { ["Imported"] = new JsonArray(), ["Failed"] = new JsonArray(),
                 ["Meta"] = new JsonObject { ["operationSuccess"] = true, ["planHash"] = hash, ["mayHaveChanged"] = false } } };
         }, () => true, () => project);
-        var tools = new TiaMcpServer.ModelContextProtocol.PlcTechnologyTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcTechnologyTools(service);
         Assert.True((bool?)tools.ExportTechnologyObjectsToDirectoryV4("PLC", "C:/Exports").StructuredContent?["ok"]);
         Assert.True((bool?)calls[0]["request"]?["DryRun"]);
         Assert.True((bool?)tools.ExportTechnologyObjectsToDirectoryV4("PLC", "C:/Exports", dryRun: false,

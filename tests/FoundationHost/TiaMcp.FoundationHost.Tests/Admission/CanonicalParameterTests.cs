@@ -269,16 +269,16 @@ public sealed class CanonicalParameterTests
     private sealed class ReleaseScope : IDisposable
     {
         private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        private readonly string profile = TiaMcpServer.ModelContextProtocol.McpServer.ResolvedProfile();
+        private readonly string profile = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResolvedProfile();
         internal ReleaseScope(string release)
         {
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-            TiaMcpServer.ModelContextProtocol.McpServer.SetProfileOverride("full");
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SetProfileOverride("full");
         }
         public void Dispose()
         {
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
-            TiaMcpServer.ModelContextProtocol.McpServer.SetProfileOverride(profile);
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SetProfileOverride(profile);
         }
     }
 

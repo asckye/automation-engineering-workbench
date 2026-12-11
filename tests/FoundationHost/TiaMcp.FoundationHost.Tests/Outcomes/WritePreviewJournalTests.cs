@@ -10,8 +10,8 @@ public sealed class WritePreviewJournalTests
     {
         using var worker = new PlanWorker();
         using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
-        var result = TiaMcpServer.ModelContextProtocol.HardwareContract.Run("SetDeviceItemAttribute", () =>
-            new TiaMcpServer.ModelContextProtocol.ResponseMessage { Message = "setter refused", Meta = new JsonObject {
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.Run("SetDeviceItemAttribute", () =>
+            new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Message = "setter refused", Meta = new JsonObject {
                 ["success"] = false, ["operationSuccess"] = false, ["rollbackCompleted"] = true,
                 ["mayHaveChanged"] = false, ["cleanupRequired"] = new JsonArray() } }, true, false);
         Assert.Equal("failed", (string?)result.StructuredContent!["meta"]!["outcome"]);
@@ -38,11 +38,11 @@ public sealed class WritePreviewJournalTests
         using var worker = new PlanWorker();
         using var scope = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker));
-        var reply = new TiaMcpServer.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
+        var reply = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
             ["operationSuccess"] = false, ["mayHaveChanged"] = false, ["status"] = "NotFound", ["parameter"] = parameter,
             ["target"] = "MissingTag", ["missingDeviceTarget"] = "MissingTag"
         } };
-        var result = TiaMcpServer.ModelContextProtocol.UnifiedHmiContract.Map(tool, reply, true, true).StructuredContent!;
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiContract.Map(tool, reply, true, true).StructuredContent!;
         Assert.Equal("NOT_FOUND", (string?)result["error"]?["code"]);
         Assert.Equal("MissingTag", (string?)result["error"]?["details"]?["target"]);
         Assert.Equal("rejected-before-operation", (string?)result["meta"]?["outcome"]);
@@ -53,7 +53,7 @@ public sealed class WritePreviewJournalTests
     public void Button_action_executes_in_one_worker_request_so_creation_and_script_share_rollback()
     {
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.UnifiedHmiService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedHmiService((operation, arguments) => {
             calls++;
             Assert.Equal("hmi-unified.ExecuteUnifiedHmi", operation);
             Assert.Equal("EnsureUnifiedHmiButtonAction", (string?)arguments["request"]?["Operation"]);

@@ -10,7 +10,7 @@ using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockRunningTests

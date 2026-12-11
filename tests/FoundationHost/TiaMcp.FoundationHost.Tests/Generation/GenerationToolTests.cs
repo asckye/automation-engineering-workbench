@@ -120,7 +120,7 @@ public sealed class GenerationToolTests : IDisposable
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
             new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new PortedPortalAdmissionTests.Catalog("20") });
-        var session = new TiaMcpServer.ModelContextProtocol.GenerationExecutionSession(() => root,
+        var session = new TiaMcp.ToolPipeline.ModelContextProtocol.GenerationExecutionSession(() => root,
             (_, _, _) => throw new InvalidOperationException("Validation must finish before project reads."));
         var tool = new FoundationV4Tool(new GenerationTool(name, "20", () => store, session), "20");
         using var diagnostics = new GenerationFailureDiagnostics();

@@ -11,9 +11,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class EngineeringDiagnosticsTools

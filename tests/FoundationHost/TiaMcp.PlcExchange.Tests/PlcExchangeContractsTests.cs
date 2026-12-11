@@ -12,9 +12,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace PlcExchangeTests
 {
@@ -149,7 +149,7 @@ namespace PlcExchangeTests
             };
         }
         private static readonly Assembly Engine = typeof(McpServer).Assembly;
-        private static Type Type(string name) => Engine.GetType("TiaMcpServer.ModelContextProtocol." + name, true)!;
+        private static Type Type(string name) => Engine.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + name, true)!;
 #if TIA_PLC_EXCHANGE_TESTS
         // PlcExternalSourcesTools is engine-only: the kept host registers those four names as
         // shared tools, which RegistersOneV4NameWithoutAlias checks in the host catalog.
@@ -160,15 +160,16 @@ namespace PlcExchangeTests
         private static readonly string[] PortedNames = { "CreatePlcInstanceDb", "GeneratePlcSourceFromBlocks", "ManagePlcTagDefinition",
             "ListPlcSystemGroups", "ManagePlcExternalSources", "GetPlcCrossReferences" };
         private static Dictionary<string, MethodInfo> Entries() => Owners.SelectMany(n => Type(n).GetMethods())
-            .Concat(new[] { "PlcReadModifyTools", "PlcOrganisationTools" }.SelectMany(n => HostType("TiaMcpServer.ModelContextProtocol." + n).GetMethods())
+            .Concat(new[] { "PlcReadModifyTools",
+                "PlcOrganisationTools" }.SelectMany(n => HostType("TiaMcp.ToolPipeline.ModelContextProtocol." + n).GetMethods())
                 .Where(m => PortedNames.Contains(m.GetCustomAttribute<McpServerToolAttribute>()?.Name, StringComparer.Ordinal)))
-            .Concat(HostType("TiaMcpServer.ModelContextProtocol.EngineeringServicesTools").GetMethods()
+            .Concat(HostType("TiaMcp.ToolPipeline.ModelContextProtocol.EngineeringServicesTools").GetMethods()
                 .Where(m => new[] { "ExportProjectTexts", "ImportProjectTexts", "CompareLibraries" }
                     .Contains(m.GetCustomAttribute<McpServerToolAttribute>()?.Name, StringComparer.Ordinal)))
-            .Concat(HostType("TiaMcpServer.ModelContextProtocol.ExportTools").GetMethods())
-            .Concat(HostType("TiaMcpServer.ModelContextProtocol.PlcOfflineTools").GetMethods()
+            .Concat(HostType("TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools").GetMethods())
+            .Concat(HostType("TiaMcp.ToolPipeline.ModelContextProtocol.PlcOfflineTools").GetMethods()
                 .Where(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name == "WritePlcSclSourceFile"))
-            .Concat(HostType("TiaMcpServer.ModelContextProtocol.ProjectLifecycleInspectionTools").GetMethods()
+            .Concat(HostType("TiaMcp.ToolPipeline.ModelContextProtocol.ProjectLifecycleInspectionTools").GetMethods()
                 .Where(m => m.GetCustomAttribute<McpServerToolAttribute>()?.Name == "ArchiveSavedProject"))
             .Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null)
             .ToDictionary(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name!, m => m);
@@ -197,7 +198,7 @@ namespace PlcExchangeTests
         public void Native_reference_read_and_requested_delete_preview_dispatch_without_consent()
         {
             var requests = new List<JsonObject>();
-            var port = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+            var port = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
                 var request = arguments["request"]!.AsObject();
                 requests.Add(request);
                 Assert.EndsWith(".ExecutePlcOrganisation", operation);
@@ -208,10 +209,10 @@ namespace PlcExchangeTests
                 return new JsonObject { ["Data"] = new JsonObject { ["dryRun"] = true, ["resolvedBlockPath"] = "Group/Target",
                     ["crossReferenceQueried"] = true, ["crossReferenceAvailable"] = true, ["crossReferenceCount"] = 1 } };
             }, () => true, () => "C:/Project/Example");
-            var query = new TiaMcpServer.ModelContextProtocol.PlcReadModifyTools(port);
+            var query = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcReadModifyTools(port);
             var read = Body(query.GetCrossReferencesV4("PLC", "Group/Target"));
             Assert.True((bool?)read["ok"], read.ToJsonString());
-            var delete = new TiaMcpServer.ModelContextProtocol.PlcOrganisationTools(port);
+            var delete = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools(port);
             var preview = Body(delete.DeletePlcBlockV4("PLC", "Group/Target", dryRun: true, crossReferences: true));
             Assert.True((bool?)preview["ok"], preview.ToJsonString());
             Assert.Equal(new[] { "GetPlcCrossReferences", "DeletePlcBlock" }, requests.Select(request => (string?)request["Operation"]));
@@ -225,7 +226,7 @@ namespace PlcExchangeTests
         [InlineData("UnifiedObjectServicesTools", "GetUnifiedCrossReferencesV4")]
         public void Native_query_descriptions_explain_the_default_and_V21_exit_risk(string owner, string name)
         {
-            var method = HostType("TiaMcpServer.ModelContextProtocol." + owner).GetMethod(name)!;
+            var method = HostType("TiaMcp.ToolPipeline.ModelContextProtocol." + owner).GetMethod(name)!;
             var description = method.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()!.Description;
             Assert.Contains("Enabled by default", description);
             Assert.DoesNotContain("opt-in", description, StringComparison.OrdinalIgnoreCase);

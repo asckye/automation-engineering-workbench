@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Services = TiaMcpServer.Siemens.Services;
-using Siemens = TiaMcpServer.Siemens;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
+using Siemens = TiaMcp.ToolPipeline.Siemens;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]

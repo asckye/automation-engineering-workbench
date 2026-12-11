@@ -10,7 +10,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Core.Protocol.V4;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class GenerationTools
     {

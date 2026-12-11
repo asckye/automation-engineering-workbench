@@ -4,7 +4,7 @@ using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class ProvenOutcomeTests
@@ -34,7 +34,7 @@ public sealed class ProvenOutcomeTests
         string parameter = typed == "PRECONDITION_FAILED" ? "outputPath" : "softwarePath";
         var evidence = new JsonObject { ["v4FailureCode"] = typed, ["parameter"] = parameter };
         if (condition != null) evidence["condition"] = condition;
-        var service = new TiaMcpServer.Siemens.Services.HmiExchangeService((_, _) => new JsonObject {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.HmiExchangeService((_, _) => new JsonObject {
             ["Failure"] = new JsonObject { ["Code"] = code, ["Message"] = "native import refused",
                 ["Evidence"] = evidence.DeepClone() },
             ["MayHaveChanged"] = mayHaveChanged, ["OutcomeUnknown"] = outcomeUnknown }, () => "fixture.ap21");

@@ -23,7 +23,7 @@ public sealed class DataBlockStartValueToolTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
-        var catalog = TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors();
+        var catalog = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.AllToolDescriptors();
         var descriptor = catalog["ConvertEngineeringTable"];
         var schema = JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject();
         Assert.Contains("dataBlockStartValues", schema["properties"]!["kind"]!.ToJsonString());

@@ -7,7 +7,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 // The net48 engine harness delegates its moved host checks to this net10 process.
 // The normal registered test runner still executes every test in this assembly.

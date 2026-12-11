@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     public sealed class V21EcosystemTools

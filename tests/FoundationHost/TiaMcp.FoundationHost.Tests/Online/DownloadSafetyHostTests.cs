@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Shared;
 
 public sealed class DownloadSafetyHostTests
@@ -58,9 +58,9 @@ public sealed class DownloadSafetyHostTests
     [InlineData("{\"Value\":{\"Ok\":false,\"Errors\":42}}")]
     public void Unknown_download_without_a_typed_value_propagates_the_original_worker_failure(string? evidence)
     {
-        using var release = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
+        using var release = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease("21");
         var failure = new WorkerOperationException("The write outcome is unknown.", -32603, "unknown", evidence);
-        var service = new TiaMcpServer.Siemens.Services.OnlineDownloadService((_, _) => throw failure, () => BoundWorker.Project);
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.OnlineDownloadService((_, _) => throw failure, () => BoundWorker.Project);
         Assert.Same(failure, Assert.Throws<WorkerOperationException>(() => service.DownloadToPlc("PLC_1")));
     }
 
@@ -479,7 +479,7 @@ public sealed class DownloadSafetyHostTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
         JsonNode? request = null;
-        var service = new TiaMcpServer.Siemens.Services.OnlineDownloadService((operation, arguments) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.OnlineDownloadService((operation, arguments) =>
         {
             Assert.Equal("plc-online.ExecuteOnline", operation);
             request = arguments["request"]!.DeepClone();

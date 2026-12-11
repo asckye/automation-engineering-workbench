@@ -247,11 +247,11 @@ public sealed class HostCatalogTests : IDisposable
         var universe = Data.Releases.Keys.SelectMany(key => ToolUsageCatalog.ProfileEntries(key))
             .Select(row => (string)row!["currentName"]!).ToHashSet(StringComparer.Ordinal);
         var (host, _, _) = Build(release);
-        var requirements = TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Requirements(universe);
+        var requirements = TiaMcp.ToolPipeline.ModelContextProtocol.McpPromptRegistration.Requirements(universe);
         Assert.Equal(30, requirements.Count);
         Assert.All(requirements.Values, tools => Assert.Contains("GetToolUsage", tools));
         var services = new ServiceCollection();
-        TiaMcpServer.ModelContextProtocol.McpPromptRegistration.Configure(services.AddMcpServer(), host.All.Keys, universe);
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpPromptRegistration.Configure(services.AddMcpServer(), host.All.Keys, universe);
         using var provider = services.BuildServiceProvider();
         var actual = provider.GetServices<McpServerPrompt>().Select(prompt => prompt.ProtocolPrompt.Name).OrderBy(name => name, StringComparer.Ordinal);
         var expected = requirements.Where(pair => pair.Value.All(host.All.ContainsKey)).Select(pair => pair.Key).OrderBy(name => name, StringComparer.Ordinal);

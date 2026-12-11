@@ -22,8 +22,9 @@ using ModelContextProtocol.Server;
 using VciResult = TiaMcp.Adapters.Contracts.VersionControlResult;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class LibraryToolContract
     {

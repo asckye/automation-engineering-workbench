@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using Xunit;
 using Metadata = TiaMcp.Logic.ModelContextProtocol.ToolMetadata;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelper output)
@@ -33,11 +33,11 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var requests = new List<TiaMcp.Adapters.Contracts.PlcB5Request>();
-        var service = new TiaMcpServer.Siemens.Services.OpcUaService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.OpcUaService((_, args) => {
             requests.Add(args["request"]!.Deserialize<TiaMcp.Adapters.Contracts.PlcB5Request>()!);
             return new JsonObject { ["Ok"] = true, ["Meta"] = new JsonObject { ["operationSuccess"] = true, ["success"] = true } };
         }, () => project);
-        var tool = new TiaMcpServer.ModelContextProtocol.OpcUaTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.OpcUaTools(service);
         var preview = tool.ManageOpcUaInterfaceV4("PLC", "Server", "delete").StructuredContent!;
         Assert.True((bool?)preview["ok"], preview.ToJsonString());
         string hash = (string)preview["data"]!["planHash"]!;
@@ -74,13 +74,13 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var received = new List<TiaMcp.Adapters.Contracts.UnifiedRequest>();
-        var service = new TiaMcpServer.Siemens.Services.RuntimeSettingsService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.RuntimeSettingsService((_, args) => {
             received.Add(args["request"]!.Deserialize<TiaMcp.Adapters.Contracts.UnifiedRequest>()!);
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "native runtime preview", ["Meta"] = new JsonObject {
                 ["success"] = true, ["operationSuccess"] = true, ["token"] = "native-token",
                 ["mayHaveChanged"] = !(bool)args["dryRun"]! } } };
         }, () => "C:/Projects/original.ap21");
-        var tool = new TiaMcpServer.ModelContextProtocol.RuntimeSettingsTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.RuntimeSettingsTools(service);
         var changes = TiaMcp.Core.Protocol.V4.V4Json.Deserialize<TiaMcp.Logic.V4.Inputs.AttributeMap<TiaMcp.Logic.V4.Inputs.Scalar>>(
             nested ? "{\"MaxLoginRuntimeSettings.MaxLoginErrors\":5}" : "{\"GMPEnabled\":true}");
         var preview = tool.UpdateUnifiedRuntimeSettingsV4("HMI", "Fixture", changes);
@@ -129,16 +129,16 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        using var releaseState = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease(release);
+        using var releaseState = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease(release);
         int previews = 0, executions = 0;
-        var service = new TiaMcpServer.Siemens.Services.GlobalScriptEditService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.GlobalScriptEditService((_, args) => {
             if ((bool)args["dryRun"]!) previews++; else executions++;
             Assert.Equal(action, (string?)args["request"]?["Action"]);
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "native fixture", ["Meta"] = new JsonObject {
                 ["success"] = true, ["operationSuccess"] = true, ["apiCallSuccess"] = true, ["token"] = "native-token",
                 ["mayHaveChanged"] = !(bool)args["dryRun"]! } } };
         }, () => "C:/Projects/original.ap21");
-        var tool = new TiaMcpServer.ModelContextProtocol.GlobalScriptEditTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.GlobalScriptEditTools(service);
         const string code = "export function Status() { return 1; }";
         var preview = tool.UpdateUnifiedGlobalScriptV4("HMI", "Fixture", "Status", code, action: action);
         Assert.True((bool?)preview.StructuredContent?["ok"], preview.StructuredContent!.ToJsonString());
@@ -333,11 +333,11 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         const string name = "ManageUnifiedEngineeringObject";
         using var worker = new BatchPreviewWorker();
         var calls = new List<(string Name, bool Preview)>();
-        var service = new TiaMcpServer.Siemens.Services.UnifiedEngineeringService((_, args) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedEngineeringService((_, args) => {
             calls.Add(((string)args["request"]!["Name"]!, (bool)args["dryRun"]!));
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "Alarm", ["Meta"] = new JsonObject { ["operationSuccess"] = true } } };
         }, () => (string)worker.Binding!["identity"]!["projectPath"]!);
-        var tool = McpServerTool.Create(new TiaMcpServer.ModelContextProtocol.UnifiedEngineeringTools(service).ManageUnifiedEngineeringObjectV4);
+        var tool = McpServerTool.Create(new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedEngineeringTools(service).ManageUnifiedEngineeringObjectV4);
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, new[] { tool });
         using var session = pipeline.EnterSession();
         var operations = new[] { "Jam", "Overflow" }.Select(alarm => new { name, arguments = new {
@@ -738,7 +738,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             string file = Path.Combine(source, "Main.xml");
             File.WriteAllText(file, "<Document><Hmi.Screen.Screen><AttributeList><Name>Main</Name></AttributeList></Hmi.Screen.Screen></Document>");
             int checks = 0;
-            var service = new TiaMcpServer.Siemens.Services.HmiExchangeService((_, arguments) => {
+            var service = new TiaMcp.ToolPipeline.Siemens.Services.HmiExchangeService((_, arguments) => {
                 checks++;
                 Assert.True((bool?)arguments["dryRun"]);
                 Assert.Equal("/Missing", (string?)arguments["request"]?["FolderPath"]);
@@ -746,7 +746,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                     ["Failure"] = new JsonObject { ["Code"] = directoryImport ? "NotFound" : "NotSupportedOnVersion",
                         ["Message"] = directoryImport ? "HMI folder not found: /Missing" : "A Classic HMI target is required." } };
             }, () => "Line.ap21");
-            var tools = new TiaMcpServer.ModelContextProtocol.HmiExchangeTools(service);
+            var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HmiExchangeTools(service);
             var result = directoryImport ? tools.ImportHmiScreensFromDirectoryV4("HMI", "/Missing", source)
                 : tools.ImportHmiScreenV4("HMI", "/Missing", file);
             var body = result.StructuredContent!;
@@ -812,7 +812,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.ReflectionPortService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
             calls++;
             Assert.True((bool?)arguments["dryRun"]);
             Assert.False((bool?)arguments["request"]?["AllowWrite"]);
@@ -821,7 +821,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             return new JsonObject { ["Observation"] = new JsonObject { ["Message"] = "read",
                 ["Meta"] = new JsonObject { ["success"] = true, ["invocationAttempted"] = true } } };
         }, () => throw new InvalidOperationException("A read must not request a write identity."));
-        var tools = new TiaMcpServer.ModelContextProtocol.ReflectionTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.ReflectionTools(service);
         var args = new[] { new TiaMcp.Logic.V4.Inputs.NativeValue(JsonSerializer.SerializeToElement("Name")) };
         var result = tool == "InvokeObject"
             ? tools.InvokeObjectV4("Project", "", "GetAttribute", args, dryRun: dryRun, allowWrite: false)
@@ -869,7 +869,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        var tools = new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(null!);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools(null!);
         var rejected = tools.EnsureSubnet("PLC/CPU", "PROFIBUS", "PN");
         var asyncRejected = await Host.RunWritePreviewAsync("EnsureSubnet", true,
             new { anchorDeviceItemPath = "PLC/CPU", subnetType = "PROFIBUS", subnetName = "PN" },
@@ -900,7 +900,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        var result = new TiaMcpServer.ModelContextProtocol.HardwareNetworkTools(null!).EnsureSubnet("PLC/CPU", subnetType, "PN");
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools(null!).EnsureSubnet("PLC/CPU", subnetType, "PN");
         Assert.True((bool?)result.StructuredContent!["ok"]);
         Assert.False((bool?)result.StructuredContent["data"]!["targetVerified"]);
         Assert.Matches("^[0-9a-f]{64}$", (string)result.StructuredContent["data"]!["planHash"]!);
@@ -1096,7 +1096,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.ReflectionPortService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
             calls++;
             Assert.True((bool?)arguments["dryRun"]);
             Assert.False((bool?)arguments["request"]?["AllowWrite"]);
@@ -1104,7 +1104,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             Assert.False(arguments.ContainsKey("confirm"));
             return new JsonObject { ["Observation"] = new JsonObject { ["Message"] = "read", ["Meta"] = new JsonObject { ["success"] = true } } };
         }, () => throw new InvalidOperationException("A read must not request a write identity."));
-        var result = new TiaMcpServer.ModelContextProtocol.ReflectionTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.ReflectionTools(service)
             .InvokeServiceV4("Project", "", "PlcChecksumProvider", "GetAttributeInfos");
         Assert.True((bool?)result.StructuredContent!["ok"]);
         Assert.Equal(1, calls);
@@ -1117,14 +1117,14 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
-        var service = new TiaMcpServer.Siemens.Services.StartdriveService((_, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.StartdriveService((_, arguments) => {
             calls++;
             Assert.True((bool?)arguments["dryRun"]);
             Assert.False((bool?)arguments["request"]?["IsWrite"]);
             Assert.False(arguments.ContainsKey("confirm"));
             return new JsonObject { ["Message"] = "read", ["Meta"] = new JsonObject { ["success"] = true } };
         }, () => throw new InvalidOperationException("A read must not request the bound write identity."));
-        var result = new TiaMcpServer.ModelContextProtocol.StartdriveTools(service)
+        var result = new TiaMcp.ToolPipeline.ModelContextProtocol.StartdriveTools(service)
             .ManageOnlineDriveFunctions(new[] { "Drive" }, new[] { "Axis" });
         Assert.True((bool?)result.StructuredContent!["ok"]);
         Assert.True((bool?)result.StructuredContent["data"]!["dryRun"]);
@@ -1141,7 +1141,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int reflectionCalls = 0, driveCalls = 0;
-        var reflection = new TiaMcpServer.Siemens.Services.ReflectionPortService((_, arguments) => {
+        var reflection = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
             reflectionCalls++;
             Assert.True((bool?)arguments["dryRun"]);
             Assert.False((bool?)arguments["request"]?["AllowWrite"]);
@@ -1149,15 +1149,15 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             Assert.Equal("GetAttributeInfos", (string?)arguments["request"]?["MethodName"]);
             return new JsonObject { ["Observation"] = new JsonObject { ["Message"] = "read", ["Meta"] = new JsonObject { ["success"] = true } } };
         }, () => throw new InvalidOperationException("A read must not request the bound write identity."));
-        var drives = new TiaMcpServer.Siemens.Services.StartdriveService((_, arguments) => {
+        var drives = new TiaMcp.ToolPipeline.Siemens.Services.StartdriveService((_, arguments) => {
             driveCalls++;
             Assert.True((bool?)arguments["dryRun"]);
             Assert.False((bool?)arguments["request"]?["IsWrite"]);
             Assert.False(arguments.ContainsKey("confirm"));
             return new JsonObject { ["Message"] = "read", ["Meta"] = new JsonObject { ["success"] = true } };
         }, () => throw new InvalidOperationException("A read must not request the bound write identity."));
-        var reflected = new TiaMcpServer.ModelContextProtocol.ReflectionTools(reflection).InvokeObjectV4("Project", "", "GetAttributeInfos");
-        var online = new TiaMcpServer.ModelContextProtocol.StartdriveTools(drives).ManageOnlineDriveFunctions(new[] { "Drive" }, new[] { "Axis" });
+        var reflected = new TiaMcp.ToolPipeline.ModelContextProtocol.ReflectionTools(reflection).InvokeObjectV4("Project", "", "GetAttributeInfos");
+        var online = new TiaMcp.ToolPipeline.ModelContextProtocol.StartdriveTools(drives).ManageOnlineDriveFunctions(new[] { "Drive" }, new[] { "Axis" });
         Assert.True((bool?)reflected.StructuredContent!["ok"]);
         Assert.True((bool?)online.StructuredContent!["ok"]);
         Assert.Equal(1, reflectionCalls);
@@ -1212,7 +1212,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         Assert.Equal(0, calls);
     }
 
-    private static TiaMcpServer.Siemens.Services.HardwareDevicesService HardwarePreviewService(Action read) =>
+    private static TiaMcp.ToolPipeline.Siemens.Services.HardwareDevicesService HardwarePreviewService(Action read) =>
         new((operation, _) => {
             Assert.Equal("hardware-devices.HardwareDescribeItemAt", operation);
             read();
@@ -1232,7 +1232,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var session = pipeline.EnterSession();
         int reads = 0;
         var service = HardwarePreviewService(() => reads++);
-        var tools = new TiaMcpServer.ModelContextProtocol.HardwareDevicesTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools(service);
         var readOnly = tools.SetDeviceItemAttributeV4("MCP_RC_PLC/MCP_RC_PLC", "OrderNumber", "6ES7 515-2AM02-0AB1").StructuredContent!;
         Assert.True((bool?)readOnly["ok"]);
         Assert.True((bool?)readOnly["data"]!["applyBlocked"]);
@@ -1318,7 +1318,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker();
         using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
-        var tools = new TiaMcpServer.ModelContextProtocol.ExportTools();
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools();
         string id = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "A", "retained", 4).id;
         Assert.True((bool?)tools.DeleteExport(id).StructuredContent!["ok"]);
         Assert.Null(TiaMcp.FoundationHost.SessionExportStore.Get(id));
@@ -1349,7 +1349,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             string Park(string target)
             {
                 var response = Host.V4Result("GetSessionState", new JsonObject { ["value"] = target });
-                var parked = TiaMcpServer.ModelContextProtocol.ResponseGuardTool.Shrink(
+                var parked = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseGuardTool.Shrink(
                     response, "GetSessionState", target, force: true);
                 return (string)parked.StructuredContent!["data"]!["export"]!["id"]!;
             }
@@ -1357,7 +1357,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             using (TiaMcp.FoundationHost.EngineHostConfiguration.Enter(current))
             {
                 currentId = Park("current");
-                var tools = new TiaMcpServer.ModelContextProtocol.ExportTools();
+                var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools();
                 Assert.Equal(1, (int?)tools.ClearExports(0).StructuredContent!["data"]!["deleted"]);
                 Assert.Equal(0, (int?)tools.ClearExports(0).StructuredContent!["data"]!["deleted"]);
                 Assert.Null(TiaMcp.FoundationHost.SessionExportStore.Get(currentId));
@@ -1366,7 +1366,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             using (TiaMcp.FoundationHost.EngineHostConfiguration.Enter(other))
             {
                 Assert.NotNull(TiaMcp.FoundationHost.SessionExportStore.Get(otherId));
-                Assert.False(new TiaMcpServer.ModelContextProtocol.ExportTools().GetExport(otherId).IsError ?? false);
+                Assert.False(new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools().GetExport(otherId).IsError ?? false);
             }
         }
         finally
@@ -1521,7 +1521,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         bool tagImport = name == "ImportHmiTagTable";
         var screenChecks = new List<JsonObject>();
         if (name == "CreateVersionControlWorkspace")
-            services[0] = new TiaMcpServer.Siemens.Services.VersionControlPortService((operation, args) => {
+            services[0] = new TiaMcp.ToolPipeline.Siemens.Services.VersionControlPortService((operation, args) => {
                 Assert.Equal("version-control.ExecuteVersionControl", operation);
                 Assert.True((bool?)args["dryRun"]);
                 Assert.True((bool?)args["request"]?["DryRun"]);
@@ -1531,13 +1531,13 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                 return new JsonObject { ["Message"] = "Workspace name is available.", ["Meta"] = new JsonObject { ["success"] = true } };
             }, () => "C:/Projects/original.ap21");
         else if (screenImport || tagImport)
-            services[0] = new TiaMcpServer.Siemens.Services.HmiExchangeService((operation, args) => {
+            services[0] = new TiaMcp.ToolPipeline.Siemens.Services.HmiExchangeService((operation, args) => {
                 Assert.Equal("hmi-generic.ExecuteHmi", operation);
                 screenChecks.Add(args);
                 return new JsonObject();
             }, () => "C:/Projects/original.ap21");
         else if (name == "ImportTechnologyObject")
-            services[0] = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, args) => {
+            services[0] = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, args) => {
                 Assert.Equal("plc-technology.ExecutePlcOrganisation", operation);
                 Assert.Equal(name, (string?)args["request"]?["Operation"]);
                 Assert.True((bool?)args["dryRun"]);
@@ -1615,7 +1615,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var session = pipeline.EnterSession();
         const string project = "C:/Projects/original.ap21";
         var imports = new List<string>();
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             Assert.Equal("plc-software.ExecutePlcOrganisation", operation);
             var request = arguments["request"]!;
             Assert.Equal("importBlockDirectory", (string?)request["Action"]);
@@ -1623,7 +1623,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             imports.Add(File.ReadAllText(staged));
             return new JsonObject { ["Batch"] = new JsonObject { ["Imported"] = new JsonArray("MCPVerify_FC_LAD"), ["Failed"] = new JsonArray() } };
         }, () => true, () => project);
-        var tool = new TiaMcpServer.ModelContextProtocol.PlcReadModifyTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcReadModifyTools(service);
         string repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string fixture = Path.Combine(repo, "bin-build", "seed-plan-" + Guid.NewGuid().ToString("N"));
         string root = Path.Combine(fixture, "reference");

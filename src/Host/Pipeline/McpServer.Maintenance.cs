@@ -13,7 +13,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // engine maintenance - the session state PreviewToolCall reads, and CheckForUpdate.
     // The offline suite links this file only to exercise root lookup; session and HTTP operations are not invoked.

@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
 
 // Ported from ResponseGoldenTests.CaptureBatch: legacy verdicts never cross the
@@ -27,7 +27,7 @@ public sealed class B1BatchGoldenTests
         } };
         if (name != "missing-verdict") data["Meta"]!["success"] = succeeded;
         Assert.Null(Invoke("ResultSucceeded", data));
-        var target = new TiaMcpServer.ModelContextProtocol.ResponseMessage { Message = name, Meta = data["Meta"]!.DeepClone().AsObject() };
+        var target = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Message = name, Meta = data["Meta"]!.DeepClone().AsObject() };
         var rejection = Assert.Throws<TargetInvocationException>(() => Invoke("ToolResult", target));
         Assert.True(rejection.InnerException is JsonException or InvalidDataException);
         var factory = typeof(Host).GetMethods(flags).Single(m => m.Name == "V4Result" && m.GetParameters().Length == 8);

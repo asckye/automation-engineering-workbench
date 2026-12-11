@@ -19,7 +19,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 
 
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class XmlBuilderTools
