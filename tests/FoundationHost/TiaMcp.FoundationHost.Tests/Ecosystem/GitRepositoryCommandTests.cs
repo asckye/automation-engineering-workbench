@@ -304,6 +304,15 @@ public sealed class GitRepositoryCommandTests
     [InlineData("gitFile", NetworkValue)]
     [InlineData("alternates", NetworkValue)]
     [InlineData("alternates", BackslashNetworkValue)]
+    [InlineData("alternates", @"\??\UNC\127.0.0.1\sec-a3-absent\x")]
+    [InlineData("alternates", "/??/UNC/127.0.0.1/sec-a3-absent/x")]
+    [InlineData("include", @"\??\GLOBALROOT\Device\Mup\127.0.0.1\sec-a3-absent\x")]
+    [InlineData("alternates", "//./C:/../UNC/127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("optionalExcludesFile", NetworkValue)]
+    [InlineData("optionalAttributesFile", NetworkValue)]
+    [InlineData("orderFile", NetworkValue)]
+    [InlineData("mailmapFile", NetworkValue)]
+    [InlineData("decoyInnerGitFolder", NetworkValue)]
     public async Task Repository_data_naming_a_network_path_is_refused(string place, string value)
     {
         using var temp = new TempRepository();
@@ -316,6 +325,33 @@ public sealed class GitRepositoryCommandTests
         Assert.Contains(value, text);
         Assert.Contains("network paths in repository data are not supported", text);
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
+    }
+
+    // A junction needs no privilege to create; Git would follow it like a symbolic link, which may lead to a share.
+    [Fact]
+    public async Task Junction_inside_the_git_folder_is_refused()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string target = Path.Combine(temp.Directory, "elsewhere");
+        System.IO.Directory.CreateDirectory(target);
+        string link = Path.Combine(temp.Root, ".git", "linked");
+        var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe"))
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string argument in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(argument);
+        using (var mklink = Process.Start(start)!)
+        {
+            string errors = await mklink.StandardError.ReadToEndAsync();
+            Assert.True(mklink.WaitForExit(30000) && mklink.ExitCode == 0, errors);
+        }
+        try
+        {
+            var result = await Call(temp.Root, "status");
+            Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+            Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.Contains("symbolic link or junction (" + link + ")", (string?)result.StructuredContent?["error"]?["message"]);
+        }
+        finally { System.IO.Directory.Delete(link); }
     }
 
     [Theory]
@@ -370,6 +406,21 @@ public sealed class GitRepositoryCommandTests
                     System.IO.Directory.CreateDirectory(Path.Combine(other, "info"));
                     File.WriteAllText(Path.Combine(git, "objects", "info", "alternates"), "# borrowed\n\n" + other.Replace('\\', '/') + "\n");
                     break;
+                case "optionalExcludesFile": File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(":(optional)" + value) + "\n"); break;
+                case "optionalAttributesFile":
+                    File.AppendAllText(config, "[core]\n\tattributesFile = " + Quoted(":(optional)" + value) + "\n");
+                    break;
+                case "orderFile": File.AppendAllText(config, "[diff]\n\torderFile = " + Quoted(value) + "\n"); break;
+                case "mailmapFile": File.AppendAllText(config, "[mailmap]\n\tfile = " + Quoted(value) + "\n"); break;
+                case "decoyInnerGitFolder":
+                    // Git passes over sub/.git (its HEAD is not valid) and uses the outer repository, whose config names the path.
+                    File.AppendAllText(config, "[include]\n\tpath = " + Quoted(value) + "\n");
+                    string decoy = Path.Combine(root, "sub", ".git");
+                    System.IO.Directory.CreateDirectory(Path.Combine(decoy, "objects"));
+                    System.IO.Directory.CreateDirectory(Path.Combine(decoy, "refs"));
+                    File.WriteAllText(Path.Combine(decoy, "HEAD"), "not a head\n");
+                    System.IO.Directory.CreateDirectory(Path.Combine(root, "sub", "deeper"));
+                    return Path.Combine(root, "sub", "deeper");
                 case "devicePath":
                     File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(@"\\?\" + Path.Combine(root, "absent-excludes")) + "\n");
                     break;

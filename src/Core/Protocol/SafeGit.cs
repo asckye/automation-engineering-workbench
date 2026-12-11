@@ -10,13 +10,13 @@ namespace TiaMcp.Core.Protocol
 {
     // One Git entry point for repositories that may come from outside (customer archives, VCI workspaces). The prefix
     // neutralises repository-local fsmonitor, hooks, signing and signature display (gpg.program), external diff and
-    // textconv, and switches automatic maintenance and gc off, so a commit starts no background maintenance. Clean/process
-    // filters, config-defined hooks (hook.<name>.command, not covered by core.hooksPath), gc hooks (gc.recentObjectsHook),
-    // the commands Git LFS reads from the repository and partial-clone settings cannot be switched off per call, so a
-    // repository that defines them in its own config is refused before any other Git command. A repository whose Git data
-    // (.git file, commondir, config and its includes, alternates) names a network path is refused before Git reads it.
-    // Every invocation also runs with GIT_NO_LAZY_FETCH=1, so a missing object is never fetched through a
-    // repository-chosen transport command.
+    // textconv and the mailmap, and switches automatic maintenance and gc off, so a commit starts no background maintenance.
+    // Clean/process filters, config-defined hooks (hook.<name>.command, not covered by core.hooksPath), gc hooks
+    // (gc.recentObjectsHook), the commands Git LFS reads from the repository and partial-clone settings cannot be switched
+    // off per call, so a repository that defines them in its own config is refused before any other Git command. A
+    // repository whose Git data (.git file, commondir, config and its includes, alternates) names a network path, or that
+    // holds a symbolic link or junction, is refused before Git reads it. Every invocation also runs with
+    // GIT_NO_LAZY_FETCH=1, so a missing object is never fetched through a repository-chosen transport command.
     public static class SafeGit
     {
         // Hooks point at an absolute directory that is never created: a relative value such as NUL resolves against the working
@@ -27,7 +27,7 @@ namespace TiaMcp.Core.Protocol
         private static readonly string[] Prefix = { "--no-pager", "-c", "color.ui=false", "-c", "core.quotepath=false",
             "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + NoHooks, "-c", "commit.gpgsign=false",
             "-c", "log.showSignature=false", "-c", "safe.bareRepository=explicit", "-c", "maintenance.auto=false",
-            "-c", "gc.auto=0" };
+            "-c", "gc.auto=0", "-c", "log.mailmap=false" };
 
         /// <summary>Environment for every Git child: a promisor (partial-clone) repository never fetches missing objects.</summary>
         public static readonly IReadOnlyDictionary<string, string> Environment = new Dictionary<string, string>
@@ -145,160 +145,301 @@ namespace TiaMcp.Core.Protocol
                "are not supported in repositories with submodules.";
 
         /// <summary>
-        /// Null when no value read from the repository's Git data names a network path; otherwise the text to show. Git opens
-        /// such a path when it reads the repository, which connects to that server, so this runs before any Git command in
-        /// the repository and starts none there. Read in order: the <c>gitdir:</c> line of a <c>.git</c> file found walking up
-        /// from <paramref name="root"/>, the git dir's <c>commondir</c>, then include.path, includeIf.*.path, core.worktree,
-        /// core.excludesFile and core.attributesFile from the common <c>config</c>, the git dir's <c>config.worktree</c> and
-        /// every existing file they include (each read alone with <c>git config --file &lt;path&gt; --no-includes --null
-        /// --list</c> in an empty temporary folder), and last <c>objects/info/alternates</c> with the alternates of each local
-        /// alternate. <paramref name="root"/> itself is the operator's choice and may be a network folder. Any failure to read
-        /// refuses.
+        /// Null when the repository's Git data names only local paths and holds no link; otherwise the text to show. Git opens
+        /// the paths it reads from that data, and opening a network path connects to that server, so this runs before any Git
+        /// command in the repository and starts none there. Every value is classified by its text alone before anything on
+        /// disk is touched: only X:\ paths, relative paths and the device forms \\?\X:\, \\.\X:\ and \\?\Volume{...} without
+        /// .. segments are local; every other value that starts with a separator (\\host, //host, \??\, \\?\UNC\, \\.\pipe)
+        /// is refused. Checked for every .git from <paramref name="root"/> up to the drive root (Git skips a .git folder it
+        /// does not accept, so a nearer one cannot hide a farther one): the gitdir: line of a .git file, the git dir's
+        /// commondir, include.path, includeIf.*.path, core.worktree, core.excludesFile, core.attributesFile, diff.orderFile
+        /// and mailmap.file in the common config, the git dir's config.worktree and every file they include (each read alone
+        /// with <c>git config --file &lt;path&gt; --no-includes --null --list</c> in an empty temporary folder),
+        /// objects/info/alternates with the alternates of each local alternate, and that no entry of a git dir or object
+        /// store, and no folder on the way to one, is a symbolic link or junction. <paramref name="root"/> and its parent
+        /// folders are the operator's choice and may be a network folder. Any failure to read refuses.
         /// </summary>
         public static async Task<string?> NetworkPathRefusal(string root, string executable = "git")
         {
-            string source = root;
-            string? scratch = null;
+            using var check = new RepositoryDataCheck(Path.GetFullPath(root), executable);
             try
             {
-                string? gitDir = null;
-                for (var folder = new DirectoryInfo(Path.GetFullPath(root)); folder != null && gitDir == null; folder = folder.Parent)
+                await check.Run().ConfigureAwait(false);
+                return null;
+            }
+            catch (DataRefused refused)
+            {
+                return refused.Message;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
+                or NotSupportedException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                return "Refused: the repository's Git data could not be read to rule out network paths (" + check.Source + ": " +
+                    error.Message + "). Fix the repository or use a local copy.";
+            }
+        }
+
+        private enum PathForm { Relative, Local, Refused }
+
+        // Lexical only: nothing on disk is touched, so classifying a value never opens it.
+        private static PathForm Classify(string value)
+        {
+            string path = value.Trim().Replace('/', '\\');
+            if (path.Length >= 2 && IsDriveLetter(path[0]) && path[1] == ':') return PathForm.Local;
+            if (path.Length == 0 || path[0] != '\\') return PathForm.Relative;
+            if (!IsDevicePath(path)) return PathForm.Refused;
+            // \\.\ paths are normalised by Windows, so \\.\C:\..\UNC\host reaches a server; no device form may carry "..".
+            string device = path.Substring(4);
+            if (HasParentSegment(device)) return PathForm.Refused;
+            bool drive = device.Length >= 2 && IsDriveLetter(device[0]) && device[1] == ':' && (device.Length == 2 || device[2] == '\\');
+            return drive || device.StartsWith("Volume{", StringComparison.OrdinalIgnoreCase) ? PathForm.Local : PathForm.Refused;
+        }
+
+        private static bool IsDevicePath(string path)
+        {
+            string normalized = path.Replace('/', '\\');
+            return normalized.StartsWith("\\\\?\\", StringComparison.Ordinal) || normalized.StartsWith("\\\\.\\", StringComparison.Ordinal);
+        }
+
+        private static bool HasParentSegment(string path) => path.Replace('/', '\\').Split('\\').Any(segment => segment.Trim() == "..");
+
+        private static bool IsDriveLetter(char c) => c is >= 'A' and <= 'Z' or >= 'a' and <= 'z';
+
+        private sealed class DataRefused : Exception
+        {
+            internal DataRefused(string message) : base(message) { }
+        }
+
+        // One walk over the repository data; refusals are thrown as DataRefused and become the returned text.
+        private sealed class RepositoryDataCheck : IDisposable
+        {
+            // Git's own limits: includes nest at most 10 deep, alternates at most 5.
+            private const int MaxIncludeDepth = 10;
+            private const int MaxAlternateDepth = 5;
+            private static readonly string[] PathKeys =
+                { "core.worktree", "core.excludesfile", "core.attributesfile", "diff.orderfile", "mailmap.file" };
+
+            private readonly string root;
+            private readonly string executable;
+            private readonly HashSet<string> trusted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            private readonly HashSet<string> verified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            private readonly HashSet<string> scanned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            private string? scratch;
+            private Dictionary<string, string>? environment;
+            private bool deviceBase;
+
+            internal string Source { get; private set; }
+
+            internal RepositoryDataCheck(string root, string executable)
+            {
+                this.root = root;
+                this.executable = executable;
+                Source = root;
+                for (var folder = new DirectoryInfo(root); folder != null; folder = folder.Parent) trusted.Add(Key(folder.FullName));
+            }
+
+            internal async Task Run()
+            {
+                for (var folder = new DirectoryInfo(root); folder != null; folder = folder.Parent)
                 {
                     string dotGit = Path.Combine(folder.FullName, ".git");
-                    if (File.Exists(dotGit))
+                    Source = dotGit;
+                    var attributes = Attributes(dotGit);
+                    if (attributes == null) continue;
+                    RefuseLink(dotGit, attributes.Value);
+                    string gitDir = dotGit;
+                    if ((attributes.Value & FileAttributes.Directory) == 0)
                     {
-                        source = dotGit;
                         string? line = File.ReadAllLines(dotGit, Encoding.UTF8)
                             .FirstOrDefault(text => text.StartsWith("gitdir:", StringComparison.Ordinal));
-                        if (line == null) return null;
-                        string value = line.Substring("gitdir:".Length).Trim();
-                        if (IsNetworkPath(value)) return Network(value, dotGit);
-                        gitDir = Path.GetFullPath(Path.Combine(folder.FullName, value));
+                        if (line == null) continue;
+                        gitDir = Join(folder.FullName, line.Substring("gitdir:".Length).Trim(), dotGit + " (gitdir)");
                     }
-                    // Git passes over a .git folder that is not a repository and keeps walking up.
-                    else if (IsGitDirectory(dotGit)) gitDir = dotGit;
+                    await CheckGitDirectory(gitDir).ConfigureAwait(false);
                 }
-                if (gitDir == null) return null;
+            }
+
+            private async Task CheckGitDirectory(string gitDir)
+            {
+                if (!scanned.Add(Key(gitDir))) return;
+                deviceBase |= IsDevicePath(gitDir);
+                RefuseLinkedFolders(gitDir);
+                if (!Directory.Exists(gitDir)) return;
+                ScanForLinks(gitDir);
 
                 string common = gitDir;
                 string commonDir = Path.Combine(gitDir, "commondir");
                 if (File.Exists(commonDir))
                 {
-                    source = commonDir;
+                    Source = commonDir;
                     string value = (File.ReadAllLines(commonDir, Encoding.UTF8).FirstOrDefault() ?? "").Trim();
-                    if (IsNetworkPath(value)) return Network(value, commonDir);
-                    if (value.Length > 0) common = Path.GetFullPath(Path.Combine(gitDir, value));
-                }
-
-                var configs = new[] { Path.Combine(common, "config"), Path.Combine(gitDir, "config.worktree") }
-                    .Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                if (configs.Count > 0)
-                {
-                    scratch = Path.Combine(Path.GetTempPath(), "safegit-" + Guid.NewGuid().ToString("N"));
-                    Directory.CreateDirectory(scratch);
-                    // No repository is discovered from the empty folder, so Git reads only the named file.
-                    var environment = new Dictionary<string, string>
+                    if (value.Length > 0)
                     {
-                        ["GIT_CEILING_DIRECTORIES"] = Path.GetDirectoryName(scratch)!
-                    };
-                    foreach (var item in Environment) environment[item.Key] = item.Value;
-                    foreach (string config in configs)
-                    {
-                        source = config;
-                        if (await ConfigNetworkPath(config, 0, executable, scratch, environment).ConfigureAwait(false) is { } refusal)
-                            return refusal;
+                        common = Join(gitDir, value, commonDir);
+                        deviceBase |= IsDevicePath(common);
+                        RefuseLinkedFolders(common);
+                        if (Directory.Exists(common)) ScanForLinks(common);
                     }
                 }
 
-                source = Path.Combine(common, "objects", "info", "alternates");
-                return AlternatesNetworkPath(Path.Combine(common, "objects"), 0);
-            }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException
-                or NotSupportedException or InvalidOperationException or System.ComponentModel.Win32Exception)
-            {
-                return NetworkUnreadable(source, error.Message);
-            }
-            finally
-            {
-                if (scratch != null)
+                foreach (string config in new[] { Path.Combine(common, "config"), Path.Combine(gitDir, "config.worktree") })
                 {
-                    try { Directory.Delete(scratch, true); }
-                    catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-                    { /* swallow(cleanup): an empty temporary folder left behind does not change the verdict */ }
+                    Source = config;
+                    if (File.Exists(config)) await CheckConfig(config, 0).ConfigureAwait(false);
+                }
+                CheckAlternates(Path.Combine(common, "objects"), 0);
+            }
+
+            private async Task CheckConfig(string file, int depth)
+            {
+                if (depth > MaxIncludeDepth) throw new IOException("includes nest deeper than " + MaxIncludeDepth);
+                string folder = Scratch();
+                var result = await LocalProcess.Run(executable, Arguments(new[] { "config", "--file", file, "--no-includes", "--null",
+                    "--list" }), folder, null, 30, environment: environment).ConfigureAwait(false);
+                if (!result.DataComplete) throw new IOException(file + ": git config did not finish");
+                if (result.ExitCode != 0) throw new IOException(file + ": git config exit " + result.ExitCode + ": " + FirstLine(result.Stderr));
+                // --null: key LF value NUL, or key NUL for a key without a value; the final NUL leaves one empty token.
+                var entries = result.Stdout.Split('\0');
+                if (entries[entries.Length - 1].Length != 0) throw new IOException(file + ": unexpected git config output");
+                foreach (string entry in entries.Take(entries.Length - 1))
+                {
+                    int newline = entry.IndexOf('\n');
+                    if (newline < 0) continue;
+                    string key = entry.Substring(0, newline), value = entry.Substring(newline + 1);
+                    // Every includeIf counts, matched or not: whether a condition matches can change with the environment.
+                    bool include = key == "include.path" || key.StartsWith("includeif.", StringComparison.Ordinal)
+                        && key.EndsWith(".path", StringComparison.Ordinal);
+                    if (!include && Array.IndexOf(PathKeys, key) < 0) continue;
+                    // A path setting may be marked optional; an include path takes the prefix literally, as Git does.
+                    if (!include && value.StartsWith(":(optional)", StringComparison.Ordinal)) value = value.Substring(":(optional)".Length);
+                    string where = key + " in " + file;
+                    if (value.StartsWith("~/", StringComparison.Ordinal) || value.StartsWith("~\\", StringComparison.Ordinal))
+                    {
+                        // The operator's own home folder; an included file there is read like any other.
+                        string home = Home();
+                        if (!include || Classify(home) != PathForm.Local) continue;
+                        string target = Path.GetFullPath(Path.Combine(home, value.Substring(2)));
+                        if (Classify(target) != PathForm.Local || HasParentSegment(value) && IsDevicePath(home)) throw Network(value, where);
+                        await ReadInclude(target, depth).ConfigureAwait(false);
+                        continue;
+                    }
+                    var form = Classify(value);
+                    if (form == PathForm.Refused || form == PathForm.Relative && deviceBase && HasParentSegment(value))
+                        throw Network(value, where);
+                    if (include) await ReadInclude(Join(Path.GetDirectoryName(file)!, value, where), depth).ConfigureAwait(false);
                 }
             }
-        }
 
-        // Git's own limits: includes nest at most 10 deep, alternates at most 5.
-        private const int MaxIncludeDepth = 10;
-        private const int MaxAlternateDepth = 5;
-
-        private static async Task<string?> ConfigNetworkPath(string file, int depth, string executable, string scratch,
-            IReadOnlyDictionary<string, string> environment)
-        {
-            if (depth > MaxIncludeDepth) return NetworkUnreadable(file, "includes nest deeper than " + MaxIncludeDepth);
-            var result = await LocalProcess.Run(executable, Arguments(new[] { "config", "--file", file, "--no-includes", "--null",
-                "--list" }), scratch, null, 30, environment: environment).ConfigureAwait(false);
-            if (!result.DataComplete) return NetworkUnreadable(file, "git config did not finish");
-            if (result.ExitCode != 0) return NetworkUnreadable(file, "git config exit " + result.ExitCode + ": " + FirstLine(result.Stderr));
-            // --null: key LF value NUL, or key NUL for a key without a value; the final NUL leaves one empty token.
-            var entries = result.Stdout.Split('\0');
-            if (entries[entries.Length - 1].Length != 0) return NetworkUnreadable(file, "unexpected git config output");
-            foreach (string entry in entries.Take(entries.Length - 1))
+            private async Task ReadInclude(string target, int depth)
             {
-                int newline = entry.IndexOf('\n');
-                if (newline < 0) continue;
-                string key = entry.Substring(0, newline), value = entry.Substring(newline + 1);
-                // Every includeIf counts, matched or not: whether a condition matches can change with the environment.
-                bool include = key == "include.path" || key.StartsWith("includeif.", StringComparison.Ordinal)
-                    && key.EndsWith(".path", StringComparison.Ordinal);
-                if (!include && key is not ("core.worktree" or "core.excludesfile" or "core.attributesfile")) continue;
-                if (IsNetworkPath(value)) return Network(value, key + " in " + file);
-                if (!include || value.Length == 0) continue;
-                string target = value.StartsWith("~/", StringComparison.Ordinal) || value.StartsWith("~\\", StringComparison.Ordinal)
-                    ? Path.Combine(Home(), value.Substring(2))
-                    : Path.Combine(Path.GetDirectoryName(file)!, value);
-                target = Path.GetFullPath(target);
-                if (File.Exists(target)
-                    && await ConfigNetworkPath(target, depth + 1, executable, scratch, environment).ConfigureAwait(false) is { } nested)
-                    return nested;
+                RefuseLinkedFolders(target);
+                if (File.Exists(target)) await CheckConfig(target, depth + 1).ConfigureAwait(false);
             }
-            return null;
-        }
 
-        private static string? AlternatesNetworkPath(string objects, int depth)
-        {
-            string file = Path.Combine(objects, "info", "alternates");
-            if (depth > MaxAlternateDepth || !File.Exists(file)) return null;
-            foreach (string raw in File.ReadAllLines(file, Encoding.UTF8))
+            private void CheckAlternates(string objects, int depth)
             {
-                string line = raw.Trim();
-                if (line.Length == 0 || line[0] == '#') continue;
-                if (line[0] == '"' && !TryUnquote(line, out line)) return NetworkUnreadable(file, "malformed quoted line " + raw);
-                if (IsNetworkPath(line)) return Network(line, file);
-                if (AlternatesNetworkPath(Path.GetFullPath(Path.Combine(objects, line)), depth + 1) is { } nested) return nested;
+                string file = Path.Combine(objects, "info", "alternates");
+                if (depth > MaxAlternateDepth || !File.Exists(file)) return;
+                Source = file;
+                foreach (string raw in File.ReadAllLines(file, Encoding.UTF8))
+                {
+                    string line = raw.Trim();
+                    if (line.Length == 0 || line[0] == '#') continue;
+                    if (line[0] == '"' && !TryUnquote(line, out line)) throw new IOException(file + ": malformed quoted line " + raw);
+                    string alternate = Join(objects, line, file);
+                    RefuseLinkedFolders(alternate);
+                    if (!Directory.Exists(alternate)) continue;
+                    if (scanned.Add(Key(alternate))) ScanForLinks(alternate);
+                    CheckAlternates(alternate, depth + 1);
+                    Source = file;
+                }
             }
-            return null;
-        }
 
-        /// <summary>
-        /// True for a value that, with / and \ alike, starts with two separators (\\host\share, //host/share), except the
-        /// device forms of a local drive or volume (\\?\C:\, \\.\C:\, \\?\Volume{...}\); \\?\UNC\ and \\.\UNC\ are network.
-        /// </summary>
-        internal static bool IsNetworkPath(string value)
-        {
-            string path = value.Trim().Replace('/', '\\');
-            if (!path.StartsWith("\\\\", StringComparison.Ordinal)) return false;
-            if (!path.StartsWith("\\\\?\\", StringComparison.Ordinal) && !path.StartsWith("\\\\.\\", StringComparison.Ordinal))
-                return true;
-            string device = path.Substring(4);
-            bool drive = device.Length >= 2 && char.IsLetter(device[0]) && device[1] == ':';
-            return !drive && !device.StartsWith("Volume{", StringComparison.OrdinalIgnoreCase);
-        }
+            // Lexical: the value is classified before the joined path is used, and a device-form base cannot be left with "..".
+            private string Join(string folder, string value, string where)
+            {
+                var form = Classify(value);
+                if (form == PathForm.Refused || form == PathForm.Relative && IsDevicePath(folder) && HasParentSegment(value))
+                    throw Network(value, where);
+                string joined = Path.GetFullPath(Path.Combine(folder, value));
+                if (Classify(folder) == PathForm.Local && Classify(joined) != PathForm.Local) throw Network(value, where);
+                return joined;
+            }
 
-        private static bool IsGitDirectory(string path)
-            => File.Exists(Path.Combine(path, "HEAD")) && (File.Exists(Path.Combine(path, "commondir"))
-               || Directory.Exists(Path.Combine(path, "objects")) && Directory.Exists(Path.Combine(path, "refs")));
+            // Every folder on the way to a path outside the operator's chosen root chain, from the top, without following one.
+            private void RefuseLinkedFolders(string path)
+            {
+                var chain = new List<string>();
+                for (var item = new DirectoryInfo(path); item != null; item = item.Parent)
+                {
+                    if (trusted.Contains(Key(item.FullName))) break;
+                    chain.Add(item.FullName);
+                }
+                for (int i = chain.Count - 1; i >= 0; i--)
+                {
+                    if (!verified.Add(Key(chain[i]))) continue;
+                    var attributes = Attributes(chain[i]);
+                    if (attributes == null) return;
+                    RefuseLink(chain[i], attributes.Value);
+                }
+            }
+
+            private static void ScanForLinks(string folder)
+            {
+                var pending = new Stack<DirectoryInfo>();
+                pending.Push(new DirectoryInfo(folder));
+                while (pending.Count > 0)
+                    foreach (var entry in pending.Pop().EnumerateFileSystemInfos())
+                    {
+                        RefuseLink(entry.FullName, entry.Attributes);
+                        if (entry is DirectoryInfo child) pending.Push(child);
+                    }
+            }
+
+            private static void RefuseLink(string path, FileAttributes attributes)
+            {
+                if ((attributes & FileAttributes.ReparsePoint) == 0) return;
+#if !NETFRAMEWORK
+                // Cloud-file placeholders are reparse points too; only links redirect to another place.
+                FileSystemInfo item = (attributes & FileAttributes.Directory) != 0 ? new DirectoryInfo(path) : new FileInfo(path);
+                if (item.LinkTarget == null) return;
+#endif
+                throw new DataRefused("Refused: the repository's Git data contains a symbolic link or junction (" + path + "), " +
+                    "which Git would follow; links in repository data are not supported; use a local copy.");
+            }
+
+            private static FileAttributes? Attributes(string path)
+            {
+                try { return File.GetAttributes(path); }
+                catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { return null; }
+            }
+
+            private string Scratch()
+            {
+                if (scratch != null) return scratch;
+                scratch = Path.Combine(Path.GetTempPath(), "safegit-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(scratch);
+                // No repository is discovered from the empty folder, so Git reads only the named file.
+                environment = new Dictionary<string, string> { ["GIT_CEILING_DIRECTORIES"] = Path.GetDirectoryName(scratch)! };
+                foreach (var item in SafeGit.Environment) environment[item.Key] = item.Value;
+                return scratch;
+            }
+
+            private static string Key(string path) => path.TrimEnd('\\', '/');
+
+            private static DataRefused Network(string value, string source)
+                => new DataRefused("Refused: the repository's Git data names the network or device path " + value + " (" + source +
+                    "). Git would open it when it reads the repository; network paths in repository data are not supported; " +
+                    "use a local copy.");
+
+            public void Dispose()
+            {
+                if (scratch == null) return;
+                try { Directory.Delete(scratch, true); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                { /* swallow(cleanup): an empty temporary folder left behind does not change the verdict */ }
+            }
+        }
 
         private static string Home()
         {
@@ -340,14 +481,6 @@ namespace TiaMcp.Core.Protocol
         }
 
         private static bool IsOctal(char c) => c >= '0' && c <= '7';
-
-        private static string Network(string value, string source)
-            => "Refused: the repository's Git data names the network path " + value + " (" + source + "). Git would open it " +
-               "when it reads the repository; network paths in repository data are not supported; use a local copy.";
-
-        private static string NetworkUnreadable(string source, string reason)
-            => "Refused: the repository's Git data could not be read to rule out network paths (" + source + ": " + reason +
-               "). Fix the repository or use a local copy.";
 
         private static string Unreadable(string reason)
             => "Refused: the repository's Git configuration could not be read to rule out repository-defined filters, Git LFS " +
