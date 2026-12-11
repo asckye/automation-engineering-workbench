@@ -40,10 +40,12 @@ namespace TiaMcp.Engine.Tests.Shared
         {
             for (int attempt = 0; ; attempt++)
             {
-                string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                string scratch = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "fixture-write-" + Guid.NewGuid().ToString("N"));
+                string temporary = Path.Combine(scratch, Path.GetFileName(path));
                 try
                 {
                     if (File.Exists(path) && File.ReadAllText(path) == content) return;
+                    Directory.CreateDirectory(scratch);
                     File.WriteAllText(temporary, content);
                     if (File.Exists(path)) File.Replace(temporary, path, null);
                     else File.Move(temporary, path);
@@ -54,7 +56,7 @@ namespace TiaMcp.Engine.Tests.Shared
                     // Another process is reading or replacing the file; its content is checked again.
                     System.Threading.Thread.Sleep(10);
                 }
-                finally { if (File.Exists(temporary)) File.Delete(temporary); }
+                finally { if (Directory.Exists(scratch)) Directory.Delete(scratch, true); }
             }
         }
     }
