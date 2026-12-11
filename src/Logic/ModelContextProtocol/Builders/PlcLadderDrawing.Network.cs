@@ -4,9 +4,11 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
+using TiaMcp.Adapters.Contracts;
 using TiaGitAddIn.Models.Lad;
 using TiaGitAddIn.Models.Sact;
 using TiaGitAddIn.Services;
+using TiaGitAddIn.Services.SimaticMl;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -40,6 +42,9 @@ namespace TiaMcpServer.ModelContextProtocol
             "FillBlockI", "MoveBlockI", "Chars_TO_Strg", "RCV_PTP",
             "Scale_X", "Norm_X", "TON", "TOF", "TP", "TONR", "CTU", "CTD", "CTUD", "PBox", "NBox"
         };
+
+        internal static string NetworkSvg(NetworkSourceDefinition network, Func<string, string?> callLink, ISet<string>? unknownParts = null)
+            => NetworkSvg(SafeXml.ParseElement(network.RawXml!), callLink, unknownParts, out _);
 
         internal static string NetworkSvg(XElement xml, Func<string, string?> callLink, ISet<string>? unknownParts, out bool compact)
         {
