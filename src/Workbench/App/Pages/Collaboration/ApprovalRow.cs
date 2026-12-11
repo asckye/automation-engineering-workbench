@@ -130,6 +130,42 @@ public sealed class ApprovalRow(ApprovalRequest request, CollaborationViewModel 
             return Loc.Current.T(Request.RiskAction == "delete" ? "Approval.DeleteConsequence" : "Approval.OnlineConsequence", Request.Project);
         }
     }
+    // The host marks every shortened part of the card; this line stays visible while the parameter details are collapsed.
+    public string TruncationNote
+    {
+        get
+        {
+            var args = TargetParameters;
+            if (Flag(args, "displayUnavailable")) return Loc.Current["Approval.DisplayUnavailable"];
+            if (Flag(args, "displayTruncated")) return Loc.Current.T("Approval.TruncatedCard", ShortHash(Field(args, "sha256")));
+            var markers = new List<System.Text.Json.Nodes.JsonObject>();
+            CollectTruncation(DisplayParameters, markers);
+            var marker = markers.FirstOrDefault(m => m["shown"] != null && m["total"] != null) ?? markers.FirstOrDefault();
+            if (marker == null) return "";
+            string note = marker["shown"] is System.Text.Json.Nodes.JsonValue shown && shown.TryGetValue<int>(out var count)
+                && marker["total"] is System.Text.Json.Nodes.JsonValue total && total.TryGetValue<int>(out var all)
+                ? Loc.Current.T("Approval.TruncatedItems", count, all, ShortHash(Field(marker, "sha256")))
+                : Loc.Current["Approval.TruncatedDepth"];
+            return markers.Count == 1 ? note : note + Loc.Current.T("Approval.TruncatedMore", markers.Count - 1);
+        }
+    }
+    public bool HasTruncation => TruncationNote.Length > 0;
+    // Masked values carry no hash; the card states how many values the host hid.
+    public string MaskedNote => TargetParameters?["$masked"] is System.Text.Json.Nodes.JsonValue masked && masked.TryGetValue<int>(out var count)
+        && count > 0 ? Loc.Current.T("Approval.MaskedValues", count) : "";
+    public bool HasMaskedValues => MaskedNote.Length > 0;
+    private static bool Flag(System.Text.Json.Nodes.JsonObject? obj, string key)
+        => obj?[key] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<bool>(out var set) && set;
+    private static string ShortHash(string hash) => hash.Length > 12 ? hash[..12] : hash;
+    private static void CollectTruncation(System.Text.Json.Nodes.JsonNode? node, List<System.Text.Json.Nodes.JsonObject> markers)
+    {
+        if (node is System.Text.Json.Nodes.JsonArray items)
+            foreach (var item in items) CollectTruncation(item, markers);
+        if (node is not System.Text.Json.Nodes.JsonObject fields) return;
+        if (fields["$truncated"] is System.Text.Json.Nodes.JsonObject marker) markers.Add(marker);
+        foreach (var field in fields)
+            if (field.Key != "$truncated") CollectTruncation(field.Value, markers);
+    }
     public IReadOnlyList<KeyValuePair<string, string>> DestructiveFields
     {
         get
@@ -255,7 +291,8 @@ public sealed class ApprovalRow(ApprovalRequest request, CollaborationViewModel 
             nameof(PhysicalDownload), nameof(ContextChange), nameof(ContextProtection), nameof(ProtectionLabel), nameof(ContextTarget),
             nameof(DetailTitle), nameof(ComparisonTitle), nameof(ShowOperationDetails), nameof(FeedSummary),
             nameof(AddedLinesLabel), nameof(RemovedLinesLabel), nameof(HasSourceComparison), nameof(Change), nameof(Safeguard),
-            nameof(DecisionHint), nameof(DenyLabel), nameof(DestructiveFields), nameof(TimerLabel),
+            nameof(DecisionHint), nameof(DenyLabel), nameof(DestructiveFields), nameof(TruncationNote), nameof(HasTruncation),
+            nameof(MaskedNote), nameof(HasMaskedValues), nameof(TimerLabel),
             nameof(Pending), nameof(CanDecide), nameof(Tone), nameof(State), nameof(Note),
             nameof(HasNote), nameof(IsGenerationPlan), nameof(IsToolRequest),
             nameof(GenerationDifferences), nameof(GenerationSteps), nameof(SourceChanges),
