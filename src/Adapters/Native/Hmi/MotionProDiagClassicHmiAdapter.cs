@@ -19,9 +19,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
+using Policy = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
 namespace TiaMcp.Adapters.Native.Hmi
 {
-    using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
     internal sealed class MotionProDiagClassicHmiAdapter
     {
         private readonly HmiSession _session;
@@ -71,7 +71,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));
             if (!file.Exists) throw new FileNotFoundException("Import input not found.");
             var options = (ImportOptions)HmiScalar.ConvertValue(HmiValues.Value(importOptions), typeof(ImportOptions))!;
-            if (writing) Logic.RequireImportConfirmation(options.ToString(), confirmDelete);
+            if (writing) Policy.RequireImportConfirmation(options.ToString(), confirmDelete);
             var signature = new[] { typeof(FileInfo), typeof(ImportOptions) };
             if (composition.GetType().GetMethod("Import", signature) == null)
                 throw new NotSupportedException("Native Import(FileInfo, ImportOptions) unavailable on " + composition.GetType().FullName + ".");
@@ -109,7 +109,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 
         public HmiMessage ReadClassicHmiScripts(string softwarePath, string folderPath = "", int offset = 0, int limit = 100)
             => RunTool("ListClassicHmiScripts", meta => {
-                Logic.RequirePagination(offset, limit);
+                Policy.RequirePagination(offset, limit);
                 var hmi = _session.ExactClassicHmi(softwarePath);
                 var parts = EngineeringInputValidation.HmiFolderParts(folderPath);
                 var root = ClassicScriptFolder(hmi, parts);
@@ -143,7 +143,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             => RunTool("ManageClassicHmiScript", meta => {
                 var exportOption = (ExportOptions)Enum.Parse(typeof(ExportOptions), HmiExchangePolicy.ExportOption(exportOptions));
                 meta["exportOptions"] = exportOptions;
-                Logic.RequireAction(action, Logic.ScriptActions);
+                Policy.RequireAction(action, Policy.ScriptActions);
                 bool write = action != "read" && action != "export";
                 bool writing = write && !dryRun;
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
@@ -157,7 +157,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                     return ClassicImport(PlcGroupOperations.Get(folder, "VBScripts"), filePath, importOptions, confirmDelete, meta, writing,
                             "Hmi.RuntimeScripting.VBScript");
                 }
-                var (folderPath, name) = Logic.SplitObjectPath(scriptPath);
+                var (folderPath, name) = Policy.SplitObjectPath(scriptPath);
                 var parent = ClassicScriptFolder(hmi, folderPath);
                 if (action == "createFolder" || action == "deleteFolder")
                 {
@@ -227,7 +227,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             => RunTool("ManageClassicHmiCycle", meta => {
                 var exportOption = (ExportOptions)Enum.Parse(typeof(ExportOptions), HmiExchangePolicy.ExportOption(exportOptions));
                 meta["exportOptions"] = exportOptions;
-                Logic.RequireAction(action, Logic.CycleActions); Logic.RequirePagination(offset, limit);
+                Policy.RequireAction(action, Policy.CycleActions); Policy.RequirePagination(offset, limit);
                 bool write = action != "read" && action != "export";
                 bool writing = write && !dryRun;
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
@@ -248,7 +248,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                     ClassicPage(meta, PlcGroupOperations.Items(cycles).ToArray(), offset, limit, c => ClassicRow(c));
                     return "Classic HMI cycles listed with advertised attributes; live pagination.";
                 }
-                Logic.RequireName(cycleName, "cycleName");
+                Policy.RequireName(cycleName, "cycleName");
                 var cycle = PlcGroupOperations.Find(cycles, cycleName) ?? throw new PlcSoftwareException("NotFound", "Exact cycle not found: " + cycleName);
                 bool system = cycle.GetType().GetProperty("IsSystemObject")?.GetValue(cycle) as bool? == true;
                 meta["isSystemObject"] = system;
@@ -274,13 +274,13 @@ namespace TiaMcp.Adapters.Native.Hmi
             => RunTool("ManageClassicHmiTextGraphicList", meta => {
                 var exportOption = (ExportOptions)Enum.Parse(typeof(ExportOptions), HmiExchangePolicy.ExportOption(exportOptions));
                 meta["exportOptions"] = exportOptions;
-                Logic.RequireAction(action, Logic.ListActions); Logic.RequirePagination(offset, limit);
-                if (!Logic.ListKinds.ContainsKey(listKind)) throw new ArgumentException("listKind must be text/graphic.");
+                Policy.RequireAction(action, Policy.ListActions); Policy.RequirePagination(offset, limit);
+                if (!Policy.ListKinds.ContainsKey(listKind)) throw new ArgumentException("listKind must be text/graphic.");
                 bool write = action is "createEntry" or "deleteEntry" or "import" or "delete" or "setAttributes";
                 bool writing = write && !dryRun;
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
                 var hmi = _session.ExactClassicHmi(softwarePath);
-                var (property, expectedType) = Logic.ListKinds[listKind];
+                var (property, expectedType) = Policy.ListKinds[listKind];
                 var lists = PlcGroupOperations.Get(hmi, property);
                 meta["softwarePath"] = softwarePath; meta["listKind"] = listKind; meta["listName"] = listName; meta["action"] = action; meta["dryRun"] = dryRun;
                 meta["mayHaveChanged"] = false; meta["mayHaveWrittenFiles"] = false;
@@ -298,7 +298,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                     ClassicPage(meta, PlcGroupOperations.Items(lists).ToArray(), offset, limit, l => ClassicRow(l));
                     return "Classic HMI " + listKind + " lists listed with advertised attributes; live pagination.";
                 }
-                Logic.RequireName(listName, "listName");
+                Policy.RequireName(listName, "listName");
                 var list = PlcGroupOperations.Find(lists, listName)
                     ?? throw new PlcSoftwareException("NotFound", "Exact " + listKind + " list not found: " + listName);
                 if (list.GetType().FullName != expectedType) throw new NotSupportedException("Unexpected native list type: " + list.GetType().FullName);
@@ -338,7 +338,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                         throw new InvalidOperationException("Created entry Name readback differs.");
                     return "List entry created through the official dynamic composition; no save/compile/download.";
                 }
-                _session.Attributes(attributesJson, false); Logic.RequireName(entryName, "entryName");
+                _session.Attributes(attributesJson, false); Policy.RequireName(entryName, "entryName");
                 var entry = HmiDynamic.FindByName(composition, entryName);
                 meta["before"] = ClassicRow(entry);
                 if (writing && !confirmDelete) throw new ArgumentException("confirmDelete=true is required to delete an entry.", nameof(confirmDelete));
@@ -354,7 +354,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 
         public HmiMessage ReadClassicHmiGlobalization(string softwarePath, int offset = 0, int limit = 100)
             => RunTool("GetClassicHmiGlobalization", meta => {
-                Logic.RequirePagination(offset, limit);
+                Policy.RequirePagination(offset, limit);
                 _session.ExactClassicHmi(softwarePath);
                 var graphics = _session.ClassicGraphics();
                 meta["softwarePath"] = softwarePath; meta["provider"] = "Project graphics";
@@ -365,9 +365,9 @@ namespace TiaMcp.Adapters.Native.Hmi
 
         public HmiMessage ReadClassicHmiFaceplates(string kind = "faceplate", string libraryName = "", string folderPath = "", int offset = 0, int limit = 100)
             => RunTool("ListClassicHmiFaceplates", meta => {
-                Logic.RequirePagination(offset, limit);
-                if (kind != "all" && !Logic.LibraryTypeKinds.ContainsKey(kind)) throw new ArgumentException("kind must be faceplate/vbScript/cScript/all.");
-                var wanted = kind == "all" ? Logic.LibraryTypeKinds.Values.ToArray() : new[] { Logic.LibraryTypeKinds[kind] };
+                Policy.RequirePagination(offset, limit);
+                if (kind != "all" && !Policy.LibraryTypeKinds.ContainsKey(kind)) throw new ArgumentException("kind must be faceplate/vbScript/cScript/all.");
+                var wanted = kind == "all" ? Policy.LibraryTypeKinds.Values.ToArray() : new[] { Policy.LibraryTypeKinds[kind] };
                 var library = _session.ExactOpenEngineeringLibrary(libraryName);
                 var parts = EngineeringInputValidation.HmiFolderParts(folderPath);
                 var root = _session.EngineeringLibraryFolder(library, folderPath, "TypeFolder");
@@ -376,7 +376,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                 {
                     if (depth > 64) throw new InvalidOperationException("Library folder depth exceeds 64.");
                     foreach (var type in PlcGroupOperations.Items(PlcGroupOperations.Get(folder, "Types")))
-                        if (wanted.Any(w => Logic.LibraryTypeMatches(type.GetType(), w))) {
+                        if (wanted.Any(w => Policy.LibraryTypeMatches(type.GetType(), w))) {
                             if (found.Count >= 10000) throw new InvalidOperationException("More than 10000 matching types; narrow folderPath."); found
                                 .Add((path + (HmiDynamic.Name(type) ?? ""), type));
                         }

@@ -14,11 +14,11 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
+using Policy = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
-    using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
     public sealed partial class PlcOrganisationAdapter
     {
         public PlcSeedHmiReply ImportTechnologyObjectsFromDirectory(string softwarePath, string folderPath, string dir, string regexName = "", bool overwrite =

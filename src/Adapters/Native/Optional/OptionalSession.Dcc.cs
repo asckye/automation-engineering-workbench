@@ -20,9 +20,9 @@ using Siemens.Engineering.MC.Drives;
 using Siemens.Engineering.MC.Drives.Dcc;
 using Siemens.Engineering.MC.Drives.Dcc.DccExceptions;
 
+using Policy = TiaMcp.Adapters.Native.Optional.DccPolicy;
 namespace TiaMcp.Adapters.Native.Optional
 {
-    using Logic = TiaMcp.Adapters.Native.Optional.DccPolicy;
     // Shared resolution and rows used by the DCC and Startdrive services.
     internal sealed partial class OptionalSession
     {

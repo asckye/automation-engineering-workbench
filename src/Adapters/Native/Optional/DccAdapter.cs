@@ -20,9 +20,9 @@ using Siemens.Engineering.MC.Drives;
 using Siemens.Engineering.MC.Drives.Dcc;
 using Siemens.Engineering.MC.Drives.Dcc.DccExceptions;
 
+using Policy = TiaMcp.Adapters.Native.Optional.DccPolicy;
 namespace TiaMcp.Adapters.Native.Optional
 {
-    using Logic = TiaMcp.Adapters.Native.Optional.DccPolicy;
     // Typed SINAMICS DCC option package (V21 Siemens.Engineering.DCC.dll, V20 inside Siemens.Engineering.dll).
     // DriveControlChartContainer is a service of the DriveObject (null when the drive does not support DCC); charts nest through
     // Subcharts, blocks come from DCB libraries (DcbLibrary / DcbBlockType), pins connect pin-to-pin or to chart interfaces and can be
@@ -218,7 +218,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     return "DCC chart container read (charts with subcharts, partitions, interfaces" + (includeBlocks ? ", blocks" : "")
                         + (includePins ? ", pins" : "") + ", DCB libraries, execution sequence); no modification.";
                 }
-                var chart = ExactDccChart(container, Logic.ChartParts(chartPath));
+                var chart = ExactDccChart(container, Policy.ChartParts(chartPath));
                 meta["chart"] = ChartRow(chart, 1, maxDepth, includeBlocks, includePins);
                 Safe(meta, "runSequence", () => SequenceRows(chart.GetRunSequence()));
                 return "DCC chart read (attributes, partitions, interfaces, blocks / subcharts to maxDepth, run sequence); no modification.";
@@ -230,7 +230,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 bool confirmDelete = false, int sequenceIndex = -1)
             => _session.RunHmiStepTool("ManageDccChart", meta => DccStep(meta, () =>
             {
-                var r = Logic
+                var r = Policy
                     .ValidateChartRequest(chartName, action, filePath, importOptions, propertiesJson, confirmDelete, dryRun,
                         sequenceIndex);   // sequenceIndex alone is a valid update.
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
@@ -310,7 +310,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 bool confirmDelete = false, int sequenceIndex = -1, bool dryRun = true)
             => _session.RunHmiStepTool("ManageDccBlock", meta => DccStep(meta, () =>
             {
-                var r = Logic.ValidateBlockRequest(chartPath, blockName, action, blockType, libraryName, propertiesJson, confirmDelete, dryRun, sequenceIndex);
+                var r = Policy.ValidateBlockRequest(chartPath, blockName, action, blockType, libraryName, propertiesJson, confirmDelete, dryRun, sequenceIndex);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 var chart = ExactDccChart(ExactDccContainer(drive), r.ChartPath);
@@ -377,7 +377,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 int arrayIndex = -1, ushort driveObjectNumber = 0, int driveObjectIndex = -1, bool dryRun = true)
             => _session.RunHmiStepTool("ManageDccPin", meta => DccStep(meta, () =>
             {
-                var r = Logic
+                var r = Policy
                     .ValidatePinRequest(chartPath, blockName, pinName, action, propertiesJson, partnerJson, setAsSignal, parameterNumber, arrayIndex, dryRun);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
@@ -428,7 +428,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     .IsPublished;
                 return "DCC pin " + action + " executed and read back; no save, download or online drive command.";
             }));
-        private static bool Matches(IEngineeringObject? endpoint, Logic.PinRequest r) => endpoint switch
+        private static bool Matches(IEngineeringObject? endpoint, Policy.PinRequest r) => endpoint switch
         {
             DccChartInterface i => r.PartnerInterface.Length > 0 && i.Name == r.PartnerInterface,
             DccPin p => r.PartnerInterface.Length == 0 && p.Name == r.PartnerPin && (p.Parent as DccBlock)?.Name == r.PartnerBlock,
@@ -440,7 +440,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 int driveObjectIndex = -1, bool confirmDelete = false, bool dryRun = true)
             => _session.RunHmiStepTool("ManageDccChartInterface", meta => DccStep(meta, () =>
             {
-                var r = Logic.ValidateInterfaceRequest(chartPath, interfaceName, action, sourceBlock, sourcePin, propertiesJson, confirmDelete, dryRun);
+                var r = Policy.ValidateInterfaceRequest(chartPath, interfaceName, action, sourceBlock, sourcePin, propertiesJson, confirmDelete, dryRun);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 var chart = ExactDccChart(ExactDccContainer(drive), r.ChartPath);
@@ -483,7 +483,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 bool dryRun = true)
             => _session.RunHmiStepTool("ManageDccChartPartition", meta => DccStep(meta, () =>
             {
-                var r = Logic.ValidatePartitionRequest(chartPath, partitionName, action, propertiesJson, confirmDelete, dryRun);
+                var r = Policy.ValidatePartitionRequest(chartPath, partitionName, action, propertiesJson, confirmDelete, dryRun);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 var chart = ExactDccChart(ExactDccContainer(drive), r.ChartPath);
@@ -519,7 +519,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 ushort driveObjectNumber = 0, int driveObjectIndex = -1, string filePath = "", bool dryRun = true)
             => _session.RunHmiStepTool("ManageDcbLibraries", meta => DccStep(meta, () =>
             {
-                bool write = Logic.ValidateLibraryRequest(action, filePath, dryRun);
+                bool write = Policy.ValidateLibraryRequest(action, filePath, dryRun);
                 meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
                 if (action == "read")
                 {
