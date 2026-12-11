@@ -1057,6 +1057,42 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
     public Task Unknown_repair_retains_the_aggregate_for_GetCallResult_and_audit(string release) => Repair(release, true, false, lostCompile: true);
 
     [Fact]
+    public async Task A_forwarded_repair_batch_reports_and_audits_the_forwarding_call_request_id()
+    {
+        const string name = "RepairAndReimportPlcBlock";
+        const string release = "21";
+        using var worker = new Worker(release);
+        worker.Reply = (op, args) => CatalogWorkerReplies.Create(op, args, release, worker.Project);
+        var before = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
+        try
+        {
+            new ApprovalSettings(false, 1).Save(ApprovalSettings.SettingsPath);
+            using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker);
+            using var session = fixture.EnterSession();
+            var audit = new AuditLog(fixture.Root);
+            using var auditScope = AuditInvocation.UseLog(audit);
+            var args = new JsonObject { ["softwarePath"] = "PLC", ["importPath"] = CatalogExampleFiles.BlockXml, ["compileAfter"] = false };
+            var preview = (await fixture.Call(name, args)).StructuredContent!;
+            Assert.True((bool?)preview["ok"], preview.ToJsonString());
+            args["expectedPlanHash"] = (string?)preview["data"]?["planHash"];
+            args["expectedProjectFile"] = worker.Project;
+            args["dryRun"] = false;
+            args["confirm"] = true;
+            var body = (await fixture.Call("CallTool", new { name, arguments = args })).StructuredContent!;
+            Assert.True((bool?)body["ok"], body.ToJsonString());
+            string id = (string)body["meta"]!["requestId"]!;
+            // The forwarding call's journal pair carries the same id: the batch inside did not switch to a request of its own.
+            string journal = Path.Combine(TiaOpenness.Shared.DataLocations.Current.DiagnosticsDirectory,
+                "calls-" + TiaOpenness.Shared.DataLocations.ProcessKey + ".jsonl");
+            Assert.Contains(File.ReadAllLines(journal).Select(line => JsonNode.Parse(line)!),
+                row => (string?)row["tool"] == "CallTool" && (string?)row["phase"] == "RETURNED" && (string?)row["id"] == id);
+            Assert.Single(audit.Read().Where(row => row.Event == "end" && row.Tool == name && row.RequestId == id));
+            Assert.True(audit.Verify().Passed);
+        }
+        finally { before.Save(ApprovalSettings.SettingsPath); }
+    }
+
+    [Fact]
     public void Unknown_repair_with_only_an_unsettled_record_reports_no_completed_stage()
     {
         using var worker = new Worker("21");

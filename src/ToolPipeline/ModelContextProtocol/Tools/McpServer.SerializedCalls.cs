@@ -164,7 +164,9 @@ namespace TiaMcpServer.ModelContextProtocol
     internal sealed class AuditCallTool : McpServerTool
     {
         private readonly McpServerTool inner;
-        internal AuditCallTool(McpServerTool inner) { this.inner = inner; }
+        private readonly bool wrapsOwnAudit;
+        // wrapsOwnAudit: the inner tool audits the request itself; this record then keeps its own id outside the request.
+        internal AuditCallTool(McpServerTool inner, bool wrapsOwnAudit = false) { this.inner = inner; this.wrapsOwnAudit = wrapsOwnAudit; }
         public override Tool ProtocolTool => inner.ProtocolTool;
         public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken =
                 default)
@@ -194,8 +196,9 @@ namespace TiaMcpServer.ModelContextProtocol
             bool disabled = McpServer.ApprovalDisabled(ProtocolTool.Name,
                 System.Text.Json.JsonSerializer.Serialize(request?.Params?.Arguments ?? new Dictionary<string, System.Text.Json.JsonElement>()));
             string? correlation = null;
-            using var audit = TiaOpenness.Shared.AuditInvocation.Begin(write,
-                McpServer.InvocationHostTag, McpServer.ReleaseKey, ProtocolTool.Name, correlation);
+            using var audit = wrapsOwnAudit
+                ? TiaOpenness.Shared.AuditInvocation.BeginWrapper(write, McpServer.InvocationHostTag, McpServer.ReleaseKey, ProtocolTool.Name)
+                : TiaOpenness.Shared.AuditInvocation.Begin(write, McpServer.InvocationHostTag, McpServer.ReleaseKey, ProtocolTool.Name, correlation);
             using var nativeCalls = InvocationJournal.BeginNativeCallScope();
             var result = await inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
             result = McpServer

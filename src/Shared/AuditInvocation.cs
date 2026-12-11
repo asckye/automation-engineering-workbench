@@ -18,6 +18,7 @@ namespace TiaOpenness.Shared
         private AuditLog? log;
         private readonly string requestId, host, release, tool, actor;
         private readonly AuditInvocation? previous;
+        private readonly IDisposable identity;
         private bool completed, requestWritten, started;
         private static readonly AsyncLocal<AuditInvocation?> Current = new AsyncLocal<AuditInvocation?>();
         private static readonly AsyncLocal<AuditLog?> LogOverride = new AsyncLocal<AuditLog?>();
@@ -27,7 +28,8 @@ namespace TiaOpenness.Shared
         {
             var previous = Generation.Value;
             Generation.Value = new[] { planId, stepId, runId, parentRequestId, toolHash ?? "", requestId };
-            return new GenerationScope(() => Generation.Value = previous);
+            var identity = RequestIdentity.Use(requestId);
+            return new GenerationScope(() => { identity.Dispose(); Generation.Value = previous; });
         }
         private sealed class GenerationScope : IDisposable
         {
@@ -43,19 +45,32 @@ namespace TiaOpenness.Shared
             internal PreviewScope() { PreviewDepth.Value = previous + 1; }
             public void Dispose() => PreviewDepth.Value = previous;
         }
-        private AuditInvocation(AuditLog? log, string requestId, string host, string release, string tool, string actor)
+        private AuditInvocation(AuditLog? log, string requestId, string host, string release, string tool, string actor, bool joinsRequest = true)
         {
             this.log = log; this.requestId = requestId; this.host = host; this.release = release; this.tool = tool; this.actor = actor; previous = Current
-                .Value; Current.Value = this;
+                .Value; Current.Value = this; identity = joinsRequest ? RequestIdentity.Use(requestId) : NoIdentity.Instance;
+        }
+        private sealed class NoIdentity : IDisposable
+        {
+            internal static readonly NoIdentity Instance = new NoIdentity();
+            public void Dispose() { }
         }
         internal string RequestId => requestId;
-        internal static string? CurrentRequestId => Generation.Value?[5] ?? Current.Value?.requestId;
+        internal static string? CurrentRequestId => RequestIdentity.Current;
         internal static AuditLog? CurrentLog => Current.Value?.log ?? LogOverride.Value;
         internal static AuditInvocation
             ? Begin(bool write, string host, string release, string tool, string? requestId = null, AuditLog? log = null, string? actor = null)
         {
             if (!write || PreviewDepth.Value > 0) return null;
-            return new AuditInvocation(log ?? CurrentLog, requestId ?? Guid.NewGuid().ToString("N"), host, release, tool, actor ?? ActorScope.Actor);
+            return new AuditInvocation(log ?? CurrentLog, requestId ?? RequestIdentity.Current ?? Guid.NewGuid().ToString("N"), host, release, tool,
+                actor ?? ActorScope.Actor);
+        }
+        // A wrapper record around a tool that audits its own request: it has its own id and does not become the ambient request,
+        // so the tool inside keeps the caller's request id (a batch item or a forwarded call).
+        internal static AuditInvocation? BeginWrapper(bool write, string host, string release, string tool)
+        {
+            if (!write || PreviewDepth.Value > 0) return null;
+            return new AuditInvocation(CurrentLog, Guid.NewGuid().ToString("N"), host, release, tool, ActorScope.Actor, joinsRequest: false);
         }
         internal static IDisposable UseLog(AuditLog log)
         {
@@ -134,6 +149,7 @@ namespace TiaOpenness.Shared
         {
             End("unknown");
             if (ReferenceEquals(Current.Value, this)) Current.Value = previous;
+            identity.Dispose();
         }
     }
 }

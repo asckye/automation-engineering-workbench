@@ -152,8 +152,9 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var op in plan.Operations.OfType<JsonObject>())
             {
                 string name = (string)op["name"]!;
+                // Each item is its own request: its journal, audit, approval, worker call and meta.requestId use this id, not the batch's.
                 string requestId = Guid.NewGuid().ToString("N");
-                using var correlation = InvocationJournal.UseCorrelation(requestId);
+                using var identity = TiaOpenness.Shared.RequestIdentity.Use(requestId);
                 using var diagnostics = NativeFailureDiagnostics.Begin(requestId, JsonSerializer.SerializeToElement(op["arguments"]));
                 CallToolResult result;
                 bool issued = false;

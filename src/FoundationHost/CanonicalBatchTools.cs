@@ -36,7 +36,7 @@ internal static class CanonicalBatchTools
             if (Names.Contains(tools[i].ProtocolTool.Name, StringComparer.Ordinal))
             {
                 var batch = new BatchTool(tools[i].ProtocolTool, roster, release, identity, unsettled);
-                tools[i] = new AuditCallTool(new FoundationV4Tool(batch, release));
+                tools[i] = new AuditCallTool(new FoundationV4Tool(batch, release), wrapsOwnAudit: true);
             }
     }
 
@@ -76,7 +76,9 @@ internal static class CanonicalBatchTools
                 default)
         {
             var args = JsonSerializer.SerializeToNode(request.Params?.Arguments ?? new Dictionary<string, JsonElement>(StringComparer.Ordinal))!.AsObject();
-            string id = NativeFailureDiagnostics.RequestId ?? Guid.NewGuid().ToString("N");
+            // The batch audits the caller's request (a batch item or a forwarded call); its wrapper record keeps a separate id.
+            string id = TiaOpenness.Shared.RequestIdentity.Current ?? Guid.NewGuid().ToString("N");
+            using var requestScope = TiaOpenness.Shared.RequestIdentity.Use(id);
             AuditInvocation? audit = null;
             var invalid = schema.Validate(JsonSerializer.SerializeToElement(args), "arguments");
             if (invalid != null) return Reject(invalid);

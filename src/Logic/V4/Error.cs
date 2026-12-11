@@ -61,7 +61,8 @@ namespace TiaMcp.Logic.V4
     public static class NativeFailureDiagnostics
     {
         private static readonly AsyncLocal<Scope?> Current = new AsyncLocal<Scope?>();
-        public static string? RequestId => Current.Value?.RequestId;
+        // Only inside a native-failure scope; there it is the ambient request id.
+        public static string? RequestId => Current.Value == null ? null : TiaOpenness.Shared.RequestIdentity.Current ?? Current.Value.RequestId;
         public static IDisposable Begin(string requestId, JsonElement arguments) => new Scope(requestId, arguments);
         public static string RedactSecrets(string text) => Current.Value?.Secrets is { Count: > 0 } secrets ? ReplaceSecrets(text, secrets) : text;
 
@@ -82,14 +83,16 @@ namespace TiaMcp.Logic.V4
             private readonly Scope? previous = Current.Value;
             internal readonly string RequestId;
             internal readonly HashSet<string> Secrets = new HashSet<string>(StringComparer.Ordinal);
+            private readonly IDisposable identity;
             internal Scope(string requestId, JsonElement arguments)
             {
                 RequestId = requestId;
+                identity = TiaOpenness.Shared.RequestIdentity.Use(requestId);
                 if (previous != null) Secrets.UnionWith(previous.Secrets);
                 Collect(arguments, Secrets, false);
                 Current.Value = this;
             }
-            public void Dispose() => Current.Value = previous;
+            public void Dispose() { Current.Value = previous; identity.Dispose(); }
         }
 
         private static bool Credential(string name) => JournalPayload.Sensitive(name);

@@ -58,8 +58,8 @@ internal interface IFoundationSessionWorker : IFoundationWorker
 internal static class FoundationWorkerRequest
 {
     private static readonly AsyncLocal<Scope?> Current = new();
-    internal static string CorrelationId => Current.Value?.Id ?? TiaOpenness.Shared.AuditInvocation.CurrentRequestId
-        ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentCallId ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
+    // The ambient request id; Use sets it for the worker call.
+    internal static string CorrelationId => TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId;
     internal static string? ToolName => Current.Value?.Name ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentTool;
     internal static Scope Use(string id, string name) => Current.Value = new Scope(id, name, Current.Value);
 
@@ -78,10 +78,11 @@ internal static class FoundationWorkerRequest
 
     internal sealed class Scope(string id, string name, Scope? previous) : IDisposable
     {
+        private readonly IDisposable identity = TiaOpenness.Shared.RequestIdentity.Use(id);
         internal string Id => id;
         internal string Name => name;
         internal bool StatusUnavailable { get; set; }
-        public void Dispose() => Current.Value = previous;
+        public void Dispose() { Current.Value = previous; identity.Dispose(); }
     }
 
     internal static async Task<bool> RefreshAfterReply(Func<Task> refresh, Action invalidate)

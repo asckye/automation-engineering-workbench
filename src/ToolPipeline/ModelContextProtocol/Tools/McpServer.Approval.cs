@@ -60,9 +60,9 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 string? project = (string?)Worker.Binding?["identity"]?["projectPath"] ?? (string?)Worker.Binding?["projectPath"];
                 string? digest = TiaMcp.FoundationHost.WriteDigest.ForOutcome(name, args, project);
-                RecordUnsettled((string?)body["meta"]?["requestId"] ?? InvocationJournal.CorrelationId, name, digest);
-                Worker.LateResults.RecordUnknown((string?)body["meta"]?["requestId"] ?? InvocationJournal.CorrelationId,
-                    name, digest, result);
+                string requestId = (string?)body["meta"]?["requestId"] ?? InvocationJournal.CorrelationId;
+                RecordUnsettled(requestId, name, digest);
+                Worker.LateResults.RecordUnknown(requestId, name, digest, result);
             }
             string? targetName = name;
             if (name == "CallTool") targetName = args["name"] is JsonValue requested && requested.TryGetValue<string>(out var target)

@@ -155,6 +155,7 @@ public sealed class StagedGenerationTests
         internal readonly PlanningFixture Planner;
         internal readonly Session Session;
         internal int Approvals, StepWaits;
+        internal List<(string Name, bool Preview, string? RequestId)> RequestIds { get; } = new();
         internal PendingApproval? LastApproval;
         internal string? Mutation, Failure;
         internal bool ApprovalDisabled = true, Stale, ExtraEffect, PreviewRefused, ReadFailure, Cancelled;
@@ -251,6 +252,7 @@ public sealed class StagedGenerationTests
         }
         private CallToolResult Call(string name, JsonObject args, Func<CallToolResult?>? check)
         {
+            RequestIds.Add((name, (bool?)args["dryRun"] == true, AuditInvocation.CurrentRequestId));
             if (plcPreset && !presetRead && PresetReadNames.Contains(name))
                 return Host.DispatchGenerationStep(name, new ToolArguments(JsonSerializer.SerializeToElement(args)), check ?? (() => null));
             if (name == "GetSessionState")
@@ -491,6 +493,27 @@ public sealed class StagedGenerationTests
         Assert.Equal("write", projectOnly.LastApproval!.Risk);
         Assert.DoesNotContain(projectOnly.LastApproval.Operations, op => op.Tool.StartsWith("Delete", StringComparison.Ordinal));
         Assert.Equal(0, projectOnly.Worker.Writes);
+    }
+
+    [Fact]
+    public void Each_step_preview_and_write_runs_under_the_request_id_its_run_record_names()
+    {
+        using var f = new Fixture("21");
+        var plan = f.Plan();
+        var tools = plan["steps"]!.AsArray().Select(step => (string)step!["tool"]!).ToHashSet(StringComparer.Ordinal);
+        f.RequestIds.Clear();
+        var result = f.Apply(plan);
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        var events = result["data"]!["events"]!.AsArray();
+        string[] Ids(string kind) => events.Where(e => (string?)e!["event"] == kind).Select(e => (string)e!["requestId"]!).ToArray();
+        var steps = f.RequestIds.Where(c => tools.Contains(c.Name)).ToArray();
+        // Each preview has its own id, distinct from the step it reviews.
+        Assert.NotEmpty(Ids("step-preview"));
+        Assert.Equal(Ids("step-preview"), steps.Where(c => c.Preview).Select(c => c.RequestId));
+        var writes = steps.Where(c => !c.Preview).Select(c => c.RequestId!).ToArray();
+        Assert.Equal(Ids("step-start").Length, writes.Distinct().Count());
+        Assert.Subset(Ids("step-start").ToHashSet(), writes.ToHashSet());
+        Assert.Empty(Ids("step-preview").Intersect(Ids("step-start")));
     }
 
     [Theory, MemberData(nameof(Releases))]
