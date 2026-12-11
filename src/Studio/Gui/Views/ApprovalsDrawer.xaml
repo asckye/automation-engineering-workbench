@@ -222,6 +222,12 @@
                           </StackPanel>
                         </Border>
                       </StackPanel>
+                      <TextBlock Text="{Binding TruncationNote}" Margin="16,8,16,0" TextWrapping="Wrap" Style="{StaticResource Primer.Muted}"
+                        AutomationProperties.Name="{Binding TruncationNote}"
+                        Visibility="{Binding HasTruncation, Converter={StaticResource BoolToVisibility}}"/>
+                      <TextBlock Text="{Binding MaskedNote}" Margin="16,8,16,0" TextWrapping="Wrap" Style="{StaticResource Primer.Muted}"
+                        AutomationProperties.Name="{Binding MaskedNote}"
+                        Visibility="{Binding HasMaskedValues, Converter={StaticResource BoolToVisibility}}"/>
                       <DockPanel Margin="16,8">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding Request.PlanHash}" ToolTip="{Binding Request.PlanHash}" MaxWidth="100"
                           Style="{StaticResource Primer.Mono.textFaint}" Margin="8,0,0,0"/>

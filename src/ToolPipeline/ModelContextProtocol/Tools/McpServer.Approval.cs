@@ -158,6 +158,9 @@ namespace TiaMcpServer.ModelContextProtocol
             if (fenced != null) return fenced;
             if (OnlinePlanRefusal(name, args) is Error expired) return V4Reject(name, expired);
             var settings = EffectiveApprovalSettings(name, arguments, candidate);
+            if (settings.Enabled && candidate.HasValue && PendingApproval.OnlineWriteDisplayRefusal(name, args) is { } hidden)
+                return V4Reject(name, new Error(hidden.Message,
+                    new InvalidArgumentDetails("/" + InvalidArgumentDetails.Segment(hidden.Parameter), Array.Empty<string>())));
             // A write that will wait for approval refuses a missing or unreadable caller file first, so no approval is
             // requested. Other calls validate inside their journaled lane (isolated host/child journals stay correlated).
             JsonArray? layoutInputs = null;

@@ -11,12 +11,20 @@ public static class FeatureJson
 {
     public static string Redact(string json) => TiaOpenness.Shared.CallJournalPayload.Redact(json);
 
-    internal static JsonNode? ApprovalParameters(string json)
+    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, out _);
+
+    // masked counts the values this screen hides in addition to those the host already masked. A card that carries the
+    // host's numeric "$masked" marker is an online-write card the host checked: the host alone decides what it masks, and
+    // the approver sees every value the host shows. Other cards, generation plans with online steps included, keep the
+    // screen masking.
+    internal static JsonNode? ApprovalParameters(string json, out int masked)
     {
+        masked = 0;
         try
         {
             var node = JsonNode.Parse(json);
-            MaskCredentials(node);
+            if (!(node is JsonObject card && card["$masked"] is JsonValue marker && marker.TryGetValue<int>(out _)))
+                masked = MaskCredentials(node);
             return node;
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException)
@@ -26,16 +34,24 @@ public static class FeatureJson
         }
     }
 
-    private static void MaskCredentials(JsonNode? node)
+    private static int MaskCredentials(JsonNode? node)
     {
+        int masked = 0;
         if (node is JsonArray items)
-            foreach (var item in items) MaskCredentials(item);
-        if (node is not JsonObject fields) return;
+            foreach (var item in items) masked += MaskCredentials(item);
+        if (node is not JsonObject fields) return masked;
         foreach (var field in fields.ToArray())
         {
-            if (IsCredential(field.Key)) fields[field.Key] = SensitiveNames.Bullet;
-            else MaskCredentials(field.Value);
+            if (!IsCredential(field.Key)) masked += MaskCredentials(field.Value);
+            else
+            {
+                // A value the host already masked (the bullet, or "Bearer" and the bullet) is counted by the host.
+                if (!(field.Value is JsonValue value && value.TryGetValue<string>(out var text)
+                    && text.Contains(SensitiveNames.Bullet, StringComparison.Ordinal))) masked++;
+                fields[field.Key] = SensitiveNames.Bullet;
+            }
         }
+        return masked;
     }
 
     private static bool IsCredential(string name)
