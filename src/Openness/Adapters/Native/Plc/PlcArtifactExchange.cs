@@ -119,6 +119,17 @@ namespace TiaMcp.Adapters.Native.Plc
             return all.Select(b => ((object?)b.Parent, b.Name));
         }
 
+        // The existing objects an artifact named `name` replaces in its group, matched without regard to letter case as
+        // RequireImportTarget and the XML import path match them. The group is enumerated: Find does not promise that match.
+        private TargetState[] ReadImportTarget(PlcBlockGroup group, string groupPath, string name)
+            => TargetStatePolicy.Replaced(group.Blocks, b => b.Name, new[] { name }).SelectMany(b => ReplacedTargetState(b, groupPath)).ToArray();
+
+        private static TargetState[] ReadImportTarget(PlcTypeGroup group, string groupPath, string name)
+            => TargetStatePolicy.Replaced(group.Types, t => t.Name, new[] { name }).SelectMany(t => ReplacedTargetState(t, groupPath)).ToArray();
+
+        private static TargetState[] ReadImportTarget(PlcTagTableGroup group, string groupPath, string name)
+            => TargetStatePolicy.Replaced(group.TagTables, t => t.Name, new[] { name }).SelectMany(t => ReplacedTargetState(t, groupPath)).ToArray();
+
         private static void RequireKind(PreparedImport prepared, bool block, bool type, string parameter)
         {
             bool isType = prepared.Kind == "PlcStruct", isTable = prepared.Kind == "PlcTagTable";

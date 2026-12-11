@@ -342,11 +342,18 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
         return path;
     }
 
-    private void Exists(string kind)
+    private void Exists(string kind, string name = "Existing")
     {
-        if (kind == "block") engine.Plc.BlockGroup.Blocks.Add(new Block { Name = "Existing", Parent = engine.Plc.BlockGroup });
-        else if (kind == "type") engine.Plc.TypeGroup.Types.Add(new PlcType { Name = "Existing" });
-        else engine.Plc.TagTableGroup.TagTables.Add(new TagTable { Name = "Existing" });
+        if (kind == "block") engine.Plc.BlockGroup.Blocks.Add(new Block { Name = name, Parent = engine.Plc.BlockGroup });
+        else if (kind == "type") engine.Plc.TypeGroup.Types.Add(new PlcType { Name = name });
+        else engine.Plc.TagTableGroup.TagTables.Add(new TagTable { Name = name });
+    }
+
+    private void Rename(string kind, string name)
+    {
+        if (kind == "block") engine.Plc.BlockGroup.Blocks.Single().Name = name;
+        else if (kind == "type") engine.Plc.TypeGroup.Types.Single().Name = name;
+        else engine.Plc.TagTableGroup.TagTables.Single().Name = name;
     }
 
     private int Count(string kind) => kind == "type" ? engine.Plc.TypeGroup.Types.Count : imports;
@@ -403,5 +410,35 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
         var other = new PlcSoftwareReply();
         Assert.False(engine.Artifacts.DispatchArtifactImport(new PlcSoftwareRequest { Operation = "SeedProjectFromReference",
             Action = Read(kind), DryRun = true }, true, other));
+    }
+
+    [Theory, InlineData("block"), InlineData("type"), InlineData("tagtable")]
+    public void A_case_variant_target_needs_the_preview_target_half(string kind)
+    {
+        Exists(kind, "EXISTING");
+        int before = Count(kind);
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch(Build, Import(kind), false));
+        Assert.True(refusal.IsArgument);
+        Assert.Equal("expectedPlanHash", refusal.ParamName);
+        Assert.Equal(before, Count(kind));
+
+        var preview = Dispatch(Build, Read(kind), true);
+        var states = Assert.IsType<TargetState[]>(preview.Data!["TargetState"]);
+        Assert.Equal("EXISTING", Assert.Single(states).Name);
+        string hash = new string('a', 32) + (string)preview.Data["StateDigest"]!;
+        Assert.True(Dispatch(Build, Import(kind), false, hash).Found);
+        Assert.NotEqual(before, Count(kind));
+    }
+
+    [Theory, InlineData("block"), InlineData("type"), InlineData("tagtable")]
+    public void A_case_variant_target_changed_after_the_preview_is_stale(string kind)
+    {
+        Exists(kind, "EXISTING");
+        string hash = new string('a', 32) + (string)Dispatch(Build, Read(kind), true).Data!["StateDigest"]!;
+        Rename(kind, "existinG");
+        int before = Count(kind);
+        var stale = Assert.Throws<AdapterPreconditionException>(() => Dispatch(Build, Import(kind), false, hash));
+        Assert.Equal("target-changed", stale.Condition);
+        Assert.Equal(before, Count(kind));
     }
 }

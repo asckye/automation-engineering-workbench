@@ -78,13 +78,10 @@ namespace TiaMcp.Adapters.Native.Plc
     // Stand-in for PlcArtifactTargets.cs: an existing object is reported by identity only (no dates or blockers in this fixture).
     public sealed partial class PlcOrganisationAdapter
     {
-        private static TargetState[] Existing(bool found, string kind, string groupPath, string name) =>
-            found ? new[] { new TargetState(kind, name, groupPath, null, fingerprintStatus: "fixture") } : Array.Empty<TargetState>();
-        private TargetState[] ReadImportTarget(PlcBlockGroup group, string groupPath, string name) =>
-            Existing(group.Blocks.Find(name) != null, "FC", groupPath, name);
-        private static TargetState[] ReadImportTarget(PlcTypeGroup group, string groupPath, string name) =>
-            Existing(group.Types.Find(name) != null, "UDT", groupPath, name);
-        private static TargetState[] ReadImportTarget(PlcTagTableGroup group, string groupPath, string name) =>
-            Existing(group.TagTables.Find(name) != null, "TagTable", groupPath, name);
+        private static TargetState[] Existing(string kind, string groupPath, string name) =>
+            new[] { new TargetState(kind, name, groupPath, null, fingerprintStatus: "fixture") };
+        private TargetState[] ReplacedTargetState(PlcBlock block, string groupPath) => Existing("FC", groupPath, block.Name);
+        private static TargetState[] ReplacedTargetState(PlcType type, string groupPath) => Existing("UDT", groupPath, type.Name);
+        private static TargetState[] ReplacedTargetState(PlcTagTable table, string groupPath) => Existing("TagTable", groupPath, table.Name);
     }
 }

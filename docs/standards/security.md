@@ -232,6 +232,10 @@
 - 实现：`src/Core/Shared/NativeExportPolicy.cs`、`src/Openness/Adapters/Native/Plc/PlcExchangeOperations.Software.cs`、`src/Openness/Adapters/Native/Plc/PlcArtifactExchange.cs`、`src/Openness/Adapters/Native/Plc/PlcArtifactTargets.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`SingleImportGuardTests.cs`，`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ArtifactPlanDispatchTests.cs`，`tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ArtifactReplacementPlanTests.cs`。
 
+- `BuildAndImportPlcArtifact` 按不区分大小写的名称读取被替换的对象，与覆盖判断一致；只差大小写的同名对象同样列入预览的 `targetState`，覆盖须提供计划哈希。
+- 实现：`src/Core/Shared/NativeExportPolicy.cs`、`src/Adapters/Native/Plc/PlcExchangeOperations.Software.cs`、`src/Adapters/Native/Plc/PlcArtifactExchange.cs`、`src/Adapters/Native/Plc/PlcArtifactTargets.cs`。
+- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`SingleImportGuardTests.cs`，`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs`（`ArtifactPlanDispatchTests`），`tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ArtifactReplacementPlanTests.cs`。
+
 ## 6 已知缺口与已决定未实现的事项
 
 | 项目 | 现状 | 处理 |

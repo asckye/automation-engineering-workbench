@@ -7,14 +7,14 @@ using ExportPolicy = TiaMcp.Shared.NativeExportPolicy;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
-    // The state of the existing object a generated artifact would replace (BuildAndImportPlcArtifact), read with the single-file XML
-    // import rules: a block or type that cannot be backed up is compared by its dates and its blocked reason.
+    // The state of an existing object a generated artifact would replace (BuildAndImportPlcArtifact), read with the single-file XML
+    // import rules: a block or type that cannot be backed up is compared by its dates and its blocked reason. Each state carries the
+    // existing object's own name.
     public sealed partial class PlcOrganisationAdapter
     {
-        private TargetState[] ReadImportTarget(PlcBlockGroup group, string groupPath, string name)
+        private TargetState[] ReplacedTargetState(PlcBlock block, string groupPath)
         {
-            var block = group.Blocks.Find(name);
-            if (block == null) return Array.Empty<TargetState>();
+            string name = block.Name;
             return ImportTargetState(groupPath, name, () => PlcImportTargetState.Read(block, groupPath, name),
                 reason => PlcImportTargetState.Blocked(block, groupPath, name, reason),
                 () => ExportPolicy.BlockRecoveryBlocker(_session.ReleaseKey,
@@ -22,18 +22,16 @@ namespace TiaMcp.Adapters.Native.Plc
                     () => block.IsConsistent, () => block.IsKnowHowProtected));
         }
 
-        private static TargetState[] ReadImportTarget(PlcTypeGroup group, string groupPath, string name)
+        private static TargetState[] ReplacedTargetState(PlcType type, string groupPath)
         {
-            var type = group.Types.Find(name);
-            if (type == null) return Array.Empty<TargetState>();
+            string name = type.Name;
             return ImportTargetState(groupPath, name, () => PlcImportTargetState.Read(type, groupPath, name),
                 reason => PlcImportTargetState.Blocked(type, groupPath, name, reason), () => ExportPolicy.ExportBlocker(type.IsConsistent));
         }
 
-        private static TargetState[] ReadImportTarget(PlcTagTableGroup group, string groupPath, string name)
+        private static TargetState[] ReplacedTargetState(PlcTagTable table, string groupPath)
         {
-            var table = group.TagTables.Find(name);
-            if (table == null) return Array.Empty<TargetState>();
+            string name = table.Name;
             return ImportTargetState(groupPath, name, () => PlcImportTargetState.Read(table, groupPath, name), null, null);
         }
 
