@@ -356,12 +356,9 @@ namespace TiaMcp.Updater.Tests
         {
             using (var f = new Fixture())
             {
-                string repository = Fixture.FindRepositoryRoot();
-                Fixture.BuildUpdater(repository, false);
-                Fixture.BuildUpdater(repository, true);
-                string oldUpdater = Path.Combine(repository, "bin-build/updater-test/TiaMcp.Updater.exe");
+                string nextUpdater = f.BuildUpdater(testSource: false);
+                string oldUpdater = f.BuildUpdater(testSource: true);
                 string oldConfig = oldUpdater + ".config";
-                string nextUpdater = Path.Combine(repository, "bin-build/updater/TiaMcp.Updater.exe");
                 byte[] oldBytes = File.ReadAllBytes(oldUpdater), nextBytes = File.ReadAllBytes(nextUpdater);
                 Directory.CreateDirectory(Path.Combine(f.Root, "runtime", "tools"));
                 File.Copy(oldUpdater, Path.Combine(f.Root, "runtime/tools/TiaMcp.Updater.exe"), true);
@@ -369,7 +366,7 @@ namespace TiaMcp.Updater.Tests
 
                 string source = Path.Combine(f.Root, "fake-release");
                 Directory.CreateDirectory(source);
-                Fixture.WriteLocalPackage(source, nextUpdater, Path.Combine(repository, "bin-build/updater/TiaMcp.Updater.exe.config"));
+                Fixture.WriteLocalPackage(source, nextUpdater, nextUpdater + ".config");
 
                 Fixture.RunBuiltUpdater(Path.Combine(f.Root, "runtime/tools/TiaMcp.Updater.exe"), f.Root, source, omitInstallRoot: true);
                 Fixture.WaitForInstall(f.Root, "4.0.0", "new-launcher", nextBytes);
@@ -473,7 +470,7 @@ namespace TiaMcp.Updater.Tests
         public Fixture(bool sourceCheckout = false, bool longPath = false)
         {
             _parent = Path.Combine(Path.GetTempPath(), "p651-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(_parent);
-            Root = _parent;
+            Root = Path.Combine(_parent, "install");
             if (longPath)
                 foreach (int n in new[] { 48, 48, 48, 48, 48 }) { Root = Path.Combine(Root, new string('x', n)); Directory.CreateDirectory(Root); }
             Directory.CreateDirectory(Path.Combine(Root, "manifest")); Directory.CreateDirectory(Path.Combine(Root, "runtime/tools")); Directory.CreateDirectory(Path.Combine(Root, "runtime/v21")); Directory.CreateDirectory(Path.Combine(Root, "runtime/v20")); Directory.CreateDirectory(Path.Combine(Root, "scripts/operations")); Directory.CreateDirectory(Path.Combine(Root, "data/config"));
@@ -520,17 +517,28 @@ namespace TiaMcp.Updater.Tests
             throw new DirectoryNotFoundException("Could not find the repository root from the test output directory.");
         }
 
-        internal static void BuildUpdater(string repository, bool testSource)
+        internal string BuildUpdater(bool testSource)
         {
+            string repository = FindRepositoryRoot();
             string project = Path.Combine(repository, "src/Updater/TiaMcp.Updater.csproj");
-            string arguments = "build \"" + project + "\" -c Release -f net48 -p:NuGetAudit=false" + (testSource ? " -p:UpdaterTestSource=true" : "") + " -v:q";
-            var start = new ProcessStartInfo("dotnet", arguments) { WorkingDirectory = repository, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+            // Concurrent shards compile into obj before MSBuild copies the executable to its output directory.
+            string variantRoot = Path.Combine(_parent, testSource ? "test-source" : "production");
+            string intermediates = Path.Combine(variantRoot, "obj") + Path.DirectorySeparatorChar;
+            string outputDirectory = Path.Combine(variantRoot, "bin") + Path.DirectorySeparatorChar;
+            var start = new ProcessStartInfo("dotnet") { WorkingDirectory = repository, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true };
+            foreach (string arg in new[] { "build", project, "-c", "Release", "-f", "net48", "-p:NuGetAudit=false", "-v:q",
+                "-p:UpdaterTestSource=" + (testSource ? "true" : "false"), "-p:MSBuildProjectExtensionsPath=" + intermediates,
+                "-p:IntermediateOutputPath=" + intermediates, "-p:OutputPath=" + outputDirectory })
+                start.ArgumentList.Add(arg);
             using (Process process = Process.Start(start))
             {
                 string output = process.StandardOutput.ReadToEnd(), error = process.StandardError.ReadToEnd();
                 process.WaitForExit();
                 Assert.True(process.ExitCode == 0, "Updater build failed: " + output + Environment.NewLine + error);
             }
+            Assert.True(File.Exists(Path.Combine(intermediates, "TiaMcp.Updater.exe")), "Expected the compiler output in the fixture's private obj directory.");
+            return Path.Combine(outputDirectory, "TiaMcp.Updater.exe");
         }
 
         internal static void AddDeliveryLayout(Action<string, string> add, Action<string, string> addFile)

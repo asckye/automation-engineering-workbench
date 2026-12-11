@@ -343,10 +343,9 @@ public sealed class StagedReplacementTests
     public void Recovery_executable_accepts_the_documented_command_while_the_manifest_is_missing()
     {
         using var f = new Fixture();
-        string repo = Fixture.FindRepositoryRoot();
-        Fixture.BuildUpdater(repo, true);
+        string built = f.BuildUpdater(testSource: true);
         MoveManifestAsInterruptedSwitch(f);
-        string image = UpdaterFileStaging.CopyTo(Path.Combine(repo, "bin-build/updater-test/TiaMcp.Updater.exe"), Path.Combine(f.Root, ".staged"));
+        string image = UpdaterFileStaging.CopyTo(built, Path.Combine(f.Root, ".staged"));
         string source = Path.Combine(f.Root, "data");
         Fixture.WriteLocalPackage(source, image, image + ".config");
         var expectedUpdater = File.ReadAllBytes(image);
@@ -573,10 +572,8 @@ public sealed class StagedReplacementTests
     public void Installed_updater_runs_a_check_at_its_original_path_after_an_interrupted_update()
     {
         using var f = new Fixture();
-        string repo = Fixture.FindRepositoryRoot();
-        Fixture.BuildUpdater(repo, true);
+        string built = f.BuildUpdater(testSource: true);
         var image = Path.Combine(f.Root, "runtime/tools/TiaMcp.Updater.exe");
-        var built = Path.Combine(repo, "bin-build/updater-test/TiaMcp.Updater.exe");
         File.Copy(built, image, true);
         File.Copy(built + ".config", image + ".config", true);
         var original = f.CurrentInventory();
