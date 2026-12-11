@@ -360,7 +360,7 @@ public sealed class FoundationRecoveryTests
     public async Task Discovery_and_isolated_project_calls_start_a_new_generation_after_disconnect(string release)
     {
         string extension = release == "14sp1" ? "14" : release == "15.1" ? "15_1" : release;
-        string inputPath = Path.Combine(AppContext.BaseDirectory, "review-open-" + Guid.NewGuid().ToString("N") + ".ap" + extension);
+        string inputPath = Path.Combine(Path.GetTempPath(), "review-open-" + Guid.NewGuid().ToString("N") + ".ap" + extension);
         File.WriteAllText(inputPath, "Offline project fixture for the synthetic worker.");
         try
         {

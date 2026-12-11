@@ -113,7 +113,7 @@ public sealed class PreviewToolCallTruthTests
     public void Diagnostic_report_requires_a_suite_and_preserves_its_verdict()
     {
         var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.OfflineSuiteTools();
-        string path = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + ".json");
+        var scratch = Directory.CreateTempSubdirectory("diagnostic-report-"); string path = Path.Combine(scratch.FullName, "suite.json");
         try
         {
             File.WriteAllText(path, """{"ok":true,"items":[]}""");
@@ -124,7 +124,7 @@ public sealed class PreviewToolCallTruthTests
             Assert.False((bool?)report["suiteOk"]);
             Assert.DoesNotContain(report["recommendedNextActions"]!.AsArray(), item => item!.ToString().Contains("离线发布套件已通过"));
         }
-        finally { File.Delete(path); }
+        finally { scratch.Delete(true); }
     }
 
     [Fact]

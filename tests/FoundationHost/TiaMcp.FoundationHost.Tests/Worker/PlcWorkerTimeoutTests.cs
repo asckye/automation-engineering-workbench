@@ -689,7 +689,7 @@ public sealed class PlcWorkerRobustnessTests
         private readonly string release;
         private readonly string fixtureDirectory = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "plc-timeout-" + Guid.NewGuid().ToString("N")[..8]);
-        internal readonly string Log = Path.Combine(AppContext.BaseDirectory, "plc-timeout-" + Guid.NewGuid().ToString("N") + ".jsonl");
+        internal readonly string Log = Path.Combine(Path.GetTempPath(), "plc-timeout-" + Guid.NewGuid().ToString("N") + ".jsonl");
         private readonly string? previousLog = Environment.GetEnvironmentVariable("TIA_FIXTURE_LOG");
         private readonly string? previousFault = Environment.GetEnvironmentVariable("TIA_FIXTURE_FAULT");
         private readonly string? previousOverrides = Environment.GetEnvironmentVariable("TIA_MCP_WORKER_TIMEOUTS");

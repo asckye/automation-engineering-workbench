@@ -176,7 +176,7 @@ public sealed class PlcBlockImportAdmissionTests
             var document = SimaticMlImportWindow.Load(bytes);
             Assert.Contains(document.Descendants(), e => e.Name.LocalName == "StructuredText" && e.HasElements);
             SimaticMlImportWindow.RequireBlockProgram(release, document, "importPath");
-            string file = Path.Combine(AppContext.BaseDirectory, "FC-" + Guid.NewGuid().ToString("N") + ".xml");
+            var scratch = Directory.CreateTempSubdirectory("plc-import-"); string file = Path.Combine(scratch.FullName, "FC.xml");
             try
             {
                 File.WriteAllText(file, xml, new UTF8Encoding(bom));
@@ -186,7 +186,7 @@ public sealed class PlcBlockImportAdmissionTests
                 Assert.Equal("FC_Ready", Assert.Single(engine.Plc.BlockGroup.Blocks).Name);
                 Assert.Equal(Before, File.ReadAllText(file));
             }
-            finally { File.Delete(file); }
+            finally { scratch.Delete(true); }
         }
     }
 
@@ -200,7 +200,7 @@ public sealed class PlcBlockImportAdmissionTests
         var document = SimaticMlImportWindow.Load(bytes);
         Assert.DoesNotContain(document.Descendants(), e => e.Name.LocalName == "ProgrammingLanguage");
         SimaticMlImportWindow.RequireBlockProgram("14sp1", document, "importPath");
-        string file = Path.Combine(AppContext.BaseDirectory, "declaration-" + Guid.NewGuid().ToString("N") + ".xml");
+        var scratch = Directory.CreateTempSubdirectory("plc-import-"); string file = Path.Combine(scratch.FullName, "declaration.xml");
         try
         {
             File.WriteAllBytes(file, bytes);
@@ -216,7 +216,7 @@ public sealed class PlcBlockImportAdmissionTests
                 Assert.Equal("Tags", Assert.Single(engine.Plc.TagTableGroup.TagTables).Name);
             }
         }
-        finally { File.Delete(file); }
+        finally { scratch.Delete(true); }
     }
 
     [Theory, InlineData(false), InlineData(true)]
