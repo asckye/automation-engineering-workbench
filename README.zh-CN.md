@@ -5,7 +5,7 @@
 面向 Siemens TIA Portal Openness 的 **Windows 桌面工作台与 MCP 服务**，精确覆盖 **V14 SP1、V15.1 及 V16–V21** 共八个版本。无论你只是接手陌生老工程查故障、核对 IO 点表，还是结合 AI 编程助手批量生成程序、做免硬件虚拟调试或跨代技改迁移，都可以在同一套默认受工作台人工审批与哈希链审计保护的环境中完成。
 
 > [!NOTE]
-> **名称与版本说明**：原名 **TIA Portal Openness MCP**。可执行文件 `TiaOpenness.exe`、Claude Code 插件 ID `tia-portal-openness-mcp` 和 MCP 服务名 `tia-portal` 保持不变以兼容已有配置，旧仓库链接由 GitHub 自动重定向。本页对应 4.x 源码（当前版本：[v4.4.3](docs/releases/v4.4.3.md)，GitHub **Latest**）。3.3 更新器不推送 4.x，请按[从 3.3 迁移到 4.0](docs/guides/migrate-3.3-to-4.0.md)并排安装；已下载发布包以包内文档为准。
+> **名称与版本说明**：原名 **TIA Portal Openness MCP**。可执行文件 `TiaOpenness.exe`、Claude Code 插件 ID `tia-portal-openness-mcp` 和 MCP 服务名 `tia-portal` 保持不变以兼容已有配置，旧仓库链接由 GitHub 自动重定向。本页对应 4.x 源码（当前版本：[v4.4.4](docs/releases/v4.4.4.md)，GitHub **Latest**）。3.3 更新器不推送 4.x，请按[从 3.3 迁移到 4.0](docs/guides/migrate-3.3-to-4.0.md)并排安装；已下载发布包以包内文档为准。
 
 ![AI MCP 客户端与工作台项目页共享 FoundationHost 会话，由匹配版本的隔离 PLC worker 操作 TIA Portal](docs/assets/architecture.zh-CN.svg)
 
@@ -39,7 +39,7 @@
 单一中英双语桌面窗口（`TiaOpenness.exe`）提供 **项目**（含程序块与版本控制）、**协作**（待批请求与 AI 调用记录）、**MCP**、**客户端**、**检查**、**审计**、**日志** 七个活动页及 **设置** 面板。工程师既可附着 AI 正在使用的共享会话协同把关，也可不启动任何 AI 客户端独立操作工程。
 
 > [!IMPORTANT]
-> 从 [Releases](https://github.com/asckye/automation-engineering-workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录。试用预发布版请选择标有 **Pre-release** 的条目；正式版位于 **Latest** 下，文件名为 `TIA_MCP_v<版本>_<日期>.zip`（如 `TIA_MCP_v4.4.3_<日期>.zip`）。GitHub 自动生成的 `Source code` 压缩包不含运行二进制。可执行文件尚未代码签名，首次启动时 Windows SmartScreen 可能提示警告。
+> 从 [Releases](https://github.com/asckye/automation-engineering-workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录。试用预发布版请选择标有 **Pre-release** 的条目；正式版位于 **Latest** 下，文件名为 `TIA_MCP_v<版本>_<日期>.zip`（如 `TIA_MCP_v4.4.4_<日期>.zip`）。GitHub 自动生成的 `Source code` 压缩包不含运行二进制。可执行文件尚未代码签名，首次启动时 Windows SmartScreen 可能提示警告。
 
 4.x 交付包不携带西门子 TIA Portal 程序集，运行时从本机已安装的 TIA Openness 目录加载；3.x 历史发布附件保持原样。交付包内含运行程序、用户文档、工程模板、Claude Code 插件与生态资源；源码、构建脚本与门禁工具保留在本仓库。
 
@@ -95,10 +95,10 @@
 
 ## 开发和维护
 
-仓库仅维护 `master` 分支，运行二进制通过 GitHub Releases 分发而不纳入 Git 跟踪。配置好文档规定的官方 SDK 目录与固定版本伴随 Python 环境后，可在干净工作树根目录按 `Version.props` 当前版本（`4.4.3`）构建并打包全部八个版本：
+仓库仅维护 `master` 分支，运行二进制通过 GitHub Releases 分发而不纳入 Git 跟踪。配置好文档规定的官方 SDK 目录与固定版本伴随 Python 环境后，可在干净工作树根目录按 `Version.props` 当前版本（`4.4.4`）构建并打包全部八个版本：
 
 ```powershell
-dotnet run --project build-tools/release -- prepare -Version 4.4.3 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
+dotnet run --project build-tools/release -- prepare -Version 4.4.4 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
 ```
 
 `-BuildOnly` 仅编译并生成八版交付目录，不执行完整发布门禁，也不封存正式候选包。
