@@ -577,7 +577,7 @@ namespace TiaMcp.Logic.V4
         {
             var compile = NotDone;
             if (data?["compile"] is JsonObject report)
-                compile = string.Equals(Text(report, "state"), "Success", StringComparison.OrdinalIgnoreCase) ? Done : Failed;
+                compile = NativeResultState.CompileSucceeded(Text(report, "state"), (int?)report["errorCount"]) ? Done : Failed;
             var write = primary == Partial && compile == Failed && data?["failed"] is null or JsonArray { Count: 0 } ? Done : primary;
             return new Stages(write, NotDone, compile, NotDone, NotDone, NotDone);
         }

@@ -196,7 +196,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             {
                 failed += import.Failed?.Count() ?? 0;
                 succeeded = (import.ImportedBlocks?.Count() ?? 0) + (import.ImportedTypes?.Count() ?? 0) + (import.ImportedTagTables?.Count() ?? 0);
-                if (import.Compile != null && !string.Equals(import.Compile.State, "Success", StringComparison.OrdinalIgnoreCase)) failed++;
+                if (import.Compile != null && !NativeResultState.CompileSucceeded(import.Compile.State, import.Compile.ErrorCount)) failed++;
                 success = failed == 0 && Flag(evidence, "offlineBuildOk") == true;
             }
             if (response is ResponseXmlBuild xml && xml.Xml != null && xml.Xml.Length > 1048576)

@@ -24,6 +24,10 @@ namespace TiaMcp.Logic.V4
             if (targetPath != null) evidence["targetFile"] = FileRow(targetPath);
         }
 
+        // Success, Information and Warning count as a successful compile; Error, Unknown and unexpected states do not.
+        public static bool CompileSucceeded(string? state, int? errorCount)
+            => NativeResultStates.Succeeded(NativeResultStates.Compiler, state) && (errorCount ?? 0) == 0;
+
         public static JsonObject FileRow(string path)
         {
             var file = new FileInfo(path);
