@@ -358,12 +358,12 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
 
     private int Count(string kind) => kind == "type" ? engine.Plc.TypeGroup.Types.Count : imports;
 
-    private PlcSoftwareReply Dispatch(string operation, string action, bool dryRun, string expectedPlanHash = "")
+    private PlcSoftwareReply Dispatch(string operation, string action, bool dryRun, string expectedPlanHash = "", bool overwrite = true)
     {
         var reply = new PlcSoftwareReply();
         var request = new PlcSoftwareRequest { Operation = operation, Action = action, SoftwarePath = "PLC", GroupPath = "", Name = "Existing",
             FilePath = action.StartsWith("import", StringComparison.Ordinal) ? File(action switch { "importBlock" => "block", "importType" => "type",
-                _ => "tagtable" }) : "", Overwrite = true, DryRun = dryRun, ExpectedPlanHash = expectedPlanHash };
+                _ => "tagtable" }) : "", Overwrite = overwrite, DryRun = dryRun, ExpectedPlanHash = expectedPlanHash };
         Assert.True(engine.Artifacts.DispatchArtifactImport(request, dryRun, reply));
         return reply;
     }
@@ -405,7 +405,10 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
     {
         Exists(kind);
         int before = Count(kind);
-        Assert.True(Dispatch("RepairAndReimportPlcBlock", Import(kind), false).Found);
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch("RepairAndReimportPlcBlock", Import(kind), false));
+        Assert.Equal("expectedPlanHash", refusal.ParamName);
+        Assert.Equal(before, Count(kind));
+        Assert.True(Dispatch("SeedProjectFromReference", Import(kind), false).Found);
         Assert.NotEqual(before, Count(kind));
         var other = new PlcSoftwareReply();
         Assert.False(engine.Artifacts.DispatchArtifactImport(new PlcSoftwareRequest { Operation = "SeedProjectFromReference",
@@ -440,5 +443,45 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
         var stale = Assert.Throws<AdapterPreconditionException>(() => Dispatch(Build, Import(kind), false, hash));
         Assert.Equal("target-changed", stale.Condition);
         Assert.Equal(before, Count(kind));
+    }
+
+    [Theory]
+    [InlineData("RepairAndReimportPlcBlock", "block")]
+    [InlineData("RepairAndReimportPlcBlock", "type")]
+    [InlineData("RepairAndReimportPlcBlock", "tagtable")]
+    [InlineData("ImportPlcTagTablesFromDirectory", "block")]
+    [InlineData("ImportPlcTagTablesFromDirectory", "type")]
+    [InlineData("ImportPlcTagTablesFromDirectory", "tagtable")]
+    public void An_overwrite_without_a_plan_is_refused_before_the_import(string operation, string kind)
+    {
+        int before = Count(kind);
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch(operation, Import(kind), false));
+        Assert.True(refusal.IsArgument);
+        Assert.Equal("expectedPlanHash", refusal.ParamName);
+        Assert.Equal(before, Count(kind));
+    }
+
+    [Fact]
+    public void Seed_overwrites_a_type_without_a_plan()
+    {
+        Exists("type");
+        Assert.True(Dispatch("SeedProjectFromReference", "importType", false).Found);
+        Assert.Equal(2, Count("type"));
+    }
+
+    [Theory]
+    [InlineData(Build, "block")]
+    [InlineData(Build, "type")]
+    [InlineData(Build, "tagtable")]
+    [InlineData("RepairAndReimportPlcBlock", "block")]
+    [InlineData("RepairAndReimportPlcBlock", "type")]
+    [InlineData("RepairAndReimportPlcBlock", "tagtable")]
+    [InlineData("ImportPlcTagTablesFromDirectory", "tagtable")]
+    [InlineData("SeedProjectFromReference", "type")]
+    public void A_new_object_imports_without_overwrite_for_every_operation(string operation, string kind)
+    {
+        int before = Count(kind);
+        Assert.True(Dispatch(operation, Import(kind), false, overwrite: false).Found);
+        Assert.NotEqual(before, Count(kind));
     }
 }
