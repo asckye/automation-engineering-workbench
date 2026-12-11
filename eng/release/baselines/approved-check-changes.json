@@ -22523,6 +22523,23 @@
           "identifier": "TiaMcp.SourceContracts.Tests.PlcServiceLookupSources/Unified_theme_summary_uses_verified_screen_writes( ):d0f7f9efbba184ee961401d76292174c8d0c5c762bcb1cdc8af5ea9b8c4a523a:1"
         }
       ]
+    },
+    {
+      "task": "ISSUE-29",
+      "maintainerDate": "2026-12-11",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour) and the 2026-12-11 decision to resolve GitHub issue #29: the root worker operation set gains the host-internal ReleaseClosedProject; both pins stay exact (one name appended) and a new check asserts it is not an MCP tool",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/LifecycleContractTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "LifecycleContractTests/Run( Action < bool , string > check ):1d01c8e46d488097af1839bf026a0a221d703574357066a66bcdc13d4bdd5c82:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Only_root_session_rows_and_engine_probes_name_the_foundation_engine( ):01024add0c6a44615b5c3e9878ee0590a90e274ad5e91a1fec69e187697dc355:1"
+        }
+      ]
     }
   ]
 }
