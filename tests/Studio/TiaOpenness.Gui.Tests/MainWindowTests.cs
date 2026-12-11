@@ -340,6 +340,22 @@ public class MainWindowTests(WpfContext wpf)
         });
     }
 
+    [Theory]
+    [InlineData("Information", true)]
+    [InlineData("Warning", true)]
+    [InlineData("Error", false)]
+    public void Compile_summary_counts_non_error_states_as_compiled(string state, bool compiled)
+    {
+        wpf.Run(() =>
+        {
+            FakeProjectClient client = null!;
+            var model = ProjectPageTestSupport.Model(configure: fixture => client = fixture);
+            client.CompileResult = new() { State = state, ErrorCount = compiled ? 0 : 1, WarningCount = 0 };
+            model.Engineering.Compile.Execute(null); WpfContext.Drain();
+            Assert.Equal(compiled, model.Engineering.CompileSummary.StartsWith(Loc.Current["Project.Compiled"], StringComparison.Ordinal));
+        });
+    }
+
     [Fact]
     public void Status_counts_are_bound_to_completed_compile_and_current_verified_head()
     {

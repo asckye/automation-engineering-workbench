@@ -200,7 +200,8 @@ public sealed partial class EngineeringViewModel
         get
         {
             if (LastCompile is not { } result) return Loc.Current["Pages.CompileHint"];
-            string state = result.State is "Success" or "Warning" && result.ErrorCount == 0 ? Loc.Current["Project.Compiled"] : result.State ?? "";
+            string state = TiaMcp.Logic.V4.NativeResultState.CompileSucceeded(result.State, result.ErrorCount)
+                ? Loc.Current["Project.Compiled"] : result.State ?? "";
             string errors = result.ErrorCount == 1 ? Loc.Current["Project.OneError"] : Loc.Current.T("Project.Errors", result.ErrorCount);
             string warnings = result.WarningCount == 1 ? Loc.Current["Project.OneWarning"] : Loc.Current.T("Project.Warnings", result.WarningCount);
             return string.Join(" · ", state, errors, warnings);
