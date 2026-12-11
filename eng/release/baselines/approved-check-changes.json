@@ -19485,6 +19485,18 @@
           "identifier": "TiaOpenness.Gui.Tests.ProjectPageInteractionTests/Project_page_draws_the_receive_call_and_all_three_processing_paths( ):7fd1310f81c41e2ec4550c8c41f44104ee2456b573a59d1cb4040d86fcfa87e0:1"
         }
       ]
+    },
+    {
+      "task": "LAD-TIA-LOOK-2",
+      "maintainerDate": "2026-12-11",
+      "reason": "维护者 2026-12-11 批准（“修成一致”）：VendorGate 入口引脚标签按声明大小写显示为 Start，该断言的预期文本 START 改为 Start，使其继续检查入口标签被清空，断言未删除或放宽",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcProgramRendererTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcProgramRendererTests/Routing_parts_join_branches_without_boxes_and_pre_enters_the_visible_boolean_pin( ):cf785699763eb39f87671351d34227e3add1f55550a05d93e1972965a3fbf421:1"
+        }
+      ]
     }
   ]
 }
