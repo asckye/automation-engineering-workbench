@@ -53,8 +53,8 @@ internal sealed class HostDoctorProbe : IHostDoctorProbe, IDisposable
         try
         {
             var identity = AssemblyName.GetAssemblyName(dll);
-            if (identity.Version != new Version(release.ApiVersion)
-                || !string.Equals(identity.Name, Path.GetFileNameWithoutExtension(release.ApiAssembly), StringComparison.Ordinal))
+            // The same identity rule as server readiness (FoundationPassiveDiagnostics.ApiMatchesRelease).
+            if (!release.MatchesApiAssembly(identity))
                 return (false, apiDirectory, dll, "Openness API version mismatch: selected " + release.DisplayName + ", assembly " + identity.FullName + ".");
             return (true, apiDirectory, dll, null);
         }

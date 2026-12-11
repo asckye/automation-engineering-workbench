@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using System.IO;
+using System.Reflection;
 using System.Threading;
 
 namespace TiaMcp.Versioning
@@ -30,6 +31,13 @@ namespace TiaMcp.Versioning
         public string ApiFolder { get { return Key == "14sp1" ? "V14 SP1" : "V" + Key; } }
         public string InstallFolder { get { return "Portal V" + (Key == "14sp1" ? "14" : Key == "15.1" ? "15_1" : Key); } }
         public string ApiAssembly { get { return Key == OpennessApi.SplitAssemblyRelease ? "Siemens.Engineering.Base.dll" : "Siemens.Engineering.dll"; } }
+        // The one Openness API identity rule (server readiness and doctor): assembly name and AssemblyVersion, never the file version.
+        // A V21.1 installation ships the V21 compatibility API as 21.0.0.0 with file version 2101; its native V21.1 API is 21.1.0.0.
+        public bool MatchesApiAssembly(AssemblyName identity)
+        {
+            return identity != null && identity.Version != null && identity.Version == new Version(ApiVersion)
+                && string.Equals(identity.Name, Path.GetFileNameWithoutExtension(ApiAssembly), StringComparison.Ordinal);
+        }
         public string FindApiDirectory(string root)
         {
             if (string.IsNullOrWhiteSpace(root)) return null;

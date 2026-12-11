@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.IO;
-using System.Diagnostics;
+using System.Reflection;
 using System.Security.Principal;
 using ModelContextProtocol.Server;
 using TiaMcp.Versioning;
@@ -128,20 +128,16 @@ internal static class FoundationPassiveDiagnostics
 
     private static bool ApiMatchesRelease(TiaVersionDescriptor release, string apiDirectory)
     {
-        string assemblyPath = Path.Combine(apiDirectory, release.ApiAssembly);
-        string? fileVersion = FileVersionInfo.GetVersionInfo(assemblyPath).FileVersion;
-        if (!string.IsNullOrWhiteSpace(fileVersion))
+        // The doctor's identity rule (TiaVersionDescriptor.MatchesApiAssembly), never the file version: a V21.1 installation's V21
+        // compatibility API is 21.0.0.0 with file version 2101. Reading the identity does not load the assembly; only a file whose
+        // identity cannot be read falls back to the release named by its folder.
+        try { return release.MatchesApiAssembly(AssemblyName.GetAssemblyName(Path.Combine(apiDirectory, release.ApiAssembly))); }
+        catch (Exception ex) when (ex is BadImageFormatException or IOException)
         {
-            string versionPrefix = fileVersion.Split('.')[0];
-            if (int.TryParse(versionPrefix, System.Globalization.NumberStyles.None,
-                System.Globalization.CultureInfo.InvariantCulture, out int encodedVersion) && encodedVersion >= 1000)
-            {
-                int expectedVersion = release.MajorVersion * 100 + (release.Key == "15.1" ? 1 : 0);
-                return encodedVersion == expectedVersion;
-            }
+            /* swallow(env-probe): an unreadable identity leaves the folder name as the only release evidence. */
+            string? folderRelease = ApiFolderRelease(apiDirectory);
+            return folderRelease == null || folderRelease == release.Key;
         }
-        string? folderRelease = ApiFolderRelease(apiDirectory);
-        return folderRelease == null || folderRelease == release.Key;
     }
 
     private static string? ApiFolderRelease(string apiDirectory)
