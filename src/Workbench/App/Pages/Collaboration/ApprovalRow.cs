@@ -118,7 +118,7 @@ public sealed class ApprovalRow(ApprovalRequest request, CollaborationViewModel 
     private System.Text.Json.Nodes.JsonNode? _displayParameters;
     private int _screenMasked;
     private System.Text.Json.Nodes.JsonNode? DisplayParameters
-        => _displayParameters ??= FeatureJson.ApprovalParameters(Request.ParametersJson, Request.RiskAction == "online", out _screenMasked);
+        => _displayParameters ??= FeatureJson.ApprovalParameters(Request.ParametersJson, out _screenMasked);
     private System.Text.Json.Nodes.JsonObject? TargetParameters => DisplayParameters as System.Text.Json.Nodes.JsonObject;
     private static string Field(System.Text.Json.Nodes.JsonObject? obj, string key) =>
         obj?[key] is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<string>(out var text) ? text : "";

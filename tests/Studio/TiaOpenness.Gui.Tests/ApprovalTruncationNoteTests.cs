@@ -125,9 +125,15 @@ public sealed class ApprovalTruncationNoteTests(WpfContext wpf)
             Assert.Contains("resetToken\": 1", row.Parameters, StringComparison.Ordinal);
             Assert.Contains("plain-fixture-value", row.Parameters, StringComparison.Ordinal);
             Assert.False(row.HasMaskedValues);
-            var online = new ApprovalRow(Request(new JsonObject { ["steps"] = new JsonArray(write.DeepClone()) }), model.CollaborationPage);
+            var online = new ApprovalRow(Request(marked), model.CollaborationPage);
             Assert.Contains("plain-fixture-value", online.Parameters, StringComparison.Ordinal);
             Assert.False(online.HasMaskedValues);
+            // A generation plan with an online step is marked online but carries no host marker: the screen still masks.
+            var plan = new ApprovalRow(Request(new JsonObject { ["steps"] = new JsonArray(write.DeepClone()) }) with
+                { GenerationPlan = "{\"steps\":[],\"conflicts\":[],\"skipped\":[],\"unavailable\":[]}" }, model.CollaborationPage);
+            Assert.True(plan.IsGenerationPlan);
+            Assert.DoesNotContain("plain-fixture-value", plan.Parameters, StringComparison.Ordinal);
+            Assert.True(plan.HasMaskedValues);
             var counted = new ApprovalRow(Request(new JsonObject { ["$masked"] = 2, ["password"] = "••••" }), model.CollaborationPage);
             Assert.Equal(Loc.Current.T("Approval.MaskedValues", 2), counted.MaskedNote);
         });

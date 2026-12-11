@@ -11,18 +11,19 @@ public static class FeatureJson
 {
     public static string Redact(string json) => TiaMcp.Shared.CallJournalPayload.Redact(json);
 
-    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, false, out _);
+    internal static JsonNode? ApprovalParameters(string json) => ApprovalParameters(json, out _);
 
-    // masked counts the values this screen hides in addition to those the host already masked. On an online-write card
-    // (hostAuthority, or the host's "$masked" marker) the host alone decides what is masked: the approver sees every value
-    // the host shows, because the host refuses an online write whose card would hide a value.
-    internal static JsonNode? ApprovalParameters(string json, bool hostAuthority, out int masked)
+    // masked counts the values this screen hides in addition to those the host already masked. A card that carries the
+    // host's numeric "$masked" marker is an online-write card the host checked: the host alone decides what it masks, and
+    // the approver sees every value the host shows. Other cards, generation plans with online steps included, keep the
+    // screen masking.
+    internal static JsonNode? ApprovalParameters(string json, out int masked)
     {
         masked = 0;
         try
         {
             var node = JsonNode.Parse(json);
-            if (!hostAuthority && !(node is JsonObject card && card["$masked"] is JsonValue marker && marker.TryGetValue<int>(out _)))
+            if (!(node is JsonObject card && card["$masked"] is JsonValue marker && marker.TryGetValue<int>(out _)))
                 masked = MaskCredentials(node);
             return node;
         }
