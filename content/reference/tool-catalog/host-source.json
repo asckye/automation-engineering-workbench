@@ -8742,7 +8742,7 @@
       "path": "src/Shared/PlcBuildTools.cs",
       "owner": "PlcBuildTools",
       "domain": "PLC-Software",
-      "signature": "public CallToolResult PlcBuildAndImportV4(\n            [Description(\"softwarePath: PLC software path, e.g. 'PLC_1'. Required only when dryRun=false.\")] string softwarePath,\n            [Description(\"kind: udt|tagtable|globaldb|fc|fb\")] string kind,\n            [Description(\"spec: PlcArtifactSpec(kind). Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.\")] PlcArtifactSpec spec,\n            [Description(\"typeGroupPath: PLC data type group path for kind=udt.\")] string typeGroupPath = \"\",\n            [Description(\"tagFolderPath: PLC tag table group path for kind=tagtable.\")] string tagFolderPath = \"\",\n            [Description(\"blockGroupPath: PLC block group path for kind=globaldb|fc.\")] string blockGroupPath = \"\",\n            [Description(\"compileAfter: compile PLC after import when dryRun=false.\")] bool compileAfter = true,\n            [Description(\"dryRun: true writes temporary candidate XML and returns the import plan without importing/compiling.\")] bool dryRun = true,\n            [Description(\"overwrite: false (default) refuses an existing object of the same name before the import; true replaces it (Siemens.Engineering.ImportOptions.Override).\")] bool overwrite = false)",
+      "signature": "public CallToolResult PlcBuildAndImportV4(\n            [Description(\"softwarePath: PLC software path, e.g. 'PLC_1'. Required only when dryRun=false.\")] string softwarePath,\n            [Description(\"kind: udt|tagtable|globaldb|fc|fb\")] string kind,\n            [Description(\"spec: PlcArtifactSpec(kind). Supply the structured value directly; exact camelCase fields, no null or JSON string encoding.\")] PlcArtifactSpec spec,\n            [Description(\"typeGroupPath: PLC data type group path for kind=udt.\")] string typeGroupPath = \"\",\n            [Description(\"tagFolderPath: PLC tag table group path for kind=tagtable.\")] string tagFolderPath = \"\",\n            [Description(\"blockGroupPath: PLC block group path for kind=globaldb|fc.\")] string blockGroupPath = \"\",\n            [Description(\"compileAfter: compile PLC after import when dryRun=false.\")] bool compileAfter = true,\n            [Description(\"dryRun: true writes temporary candidate XML and returns the import plan without importing/compiling.\")] bool dryRun = true,\n            [Description(\"overwrite: false (default) refuses an existing object of the same name before the import; true replaces it (Siemens.Engineering.ImportOptions.Override).\")] bool overwrite = false,\n            [Description(\"expectedPlanHash: data.evidence.planHash of a dryRun=true, overwrite=true preview of the same call; required when dryRun=false replaces an existing object.\")] string expectedPlanHash = \"\")",
       "parameters": {
         "softwarePath": {
           "type": "string",
@@ -8794,6 +8794,12 @@
           "default": "false",
           "description": "overwrite: false (default) refuses an existing object of the same name before the import; true replaces it (Siemens.Engineering.ImportOptions.Override).",
           "value": false
+        },
+        "expectedPlanHash": {
+          "type": "string",
+          "default": "\"\"",
+          "description": "expectedPlanHash: data.evidence.planHash of a dryRun=true, overwrite=true preview of the same call; required when dryRun=false replaces an existing object.",
+          "value": ""
         }
       }
     },
