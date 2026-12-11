@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -15,6 +16,75 @@ namespace TiaOpenness.Gui.Tests;
 
 public sealed partial class ProjectPageInteractionTests
 {
+    [Fact]
+    public void Selecting_a_live_LAD_block_shows_the_graph_and_keeps_its_original_summary_tab()
+    {
+        wpf.Run(() =>
+        {
+            var file = Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify", "plc", "blocks", "MCPVerify_FC_LAD.xml");
+            const string summary = "── 程序段 2 · N2-并联  [LAD]\n   #OUT_OR ( )  ⇐  (#A + #B)\n";
+            var client = new FakeProjectClient { NetworkSource = File.ReadAllText(file), LogicHandler = (_, _) => Task.FromResult(summary) };
+            client.Blocks.Single().ProgrammingLanguage = "LAD";
+            using var model = new MainViewModel(client, new FakeDialogService());
+            var editor = model.Engineering;
+            WpfContext.Complete(editor.LoadDevicesAsync("Line"));
+            editor.FocusedBlock = editor.Blocks.Single();
+            WpfContext.Complete(editor.ReadFocusedBlockAsync());
+            Assert.True(editor.Networks[1].HasDiagram);
+            Assert.Equal("Network 2", editor.Networks[1].NumberLabel);
+            Assert.Equal(summary, editor.SourceText);
+            Assert.Equal(Loc.Current["Project.LadText"], editor.LogicModeLabel);
+            Assert.Empty(editor.Xml);
+        });
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task Operator_reads_network_pages_without_another_native_export_and_keeps_summary_on_broken_page(bool broken)
+    {
+        const string xml = "<Document><SW.Blocks.CompileUnit/></Document>";
+        var session = new DocumentSession((tool, args) => {
+            if (tool == "DescribePlcBlockLogic") return """{"networkSourceId":"diagram","readable":"LAD summary"}""";
+            Assert.Equal("GetExportContent", tool);
+            Assert.Equal("diagram", args["exportId"]);
+            int offset = (int)args["offset"]!;
+            string part = offset == 0 ? xml[..10] : xml[10..];
+            return new JsonObject { ["export"] = new JsonObject { ["id"] = "diagram" }, ["text"] = part, ["returned"] = part.Length }.ToJsonString();
+        });
+        session.Paging = (tool, data) => {
+            if (tool != "GetExportContent") return null;
+            bool first = (int?)data["returned"] == 10;
+            return new JsonObject { ["mode"] = "offset", ["unit"] = "utf16", ["cursor"] = null, ["nextCursor"] = null,
+                ["limit"] = 100, ["offset"] = first ? 0 : broken ? 11 : 10,
+                ["nextOffset"] = first ? 10 : null, ["total"] = xml.Length, ["complete"] = !first };
+        };
+        using var client = new McpProjectClient(session);
+        var doc = await client.ReadBlockLogicAsync("PLC", "Example");
+        Assert.Equal("LAD summary", doc.Readable);
+        Assert.Equal(broken ? null : xml, doc.NetworkXml);
+        Assert.Equal(broken, doc.DiagramReadError != null);
+        Assert.Equal(new[] { "DescribePlcBlockLogic", "GetExportContent", "GetExportContent" }, session.Calls.Select(call => call.Tool));
+        Assert.DoesNotContain("<Document>", Assert.Single(client.Receipts).Json);
+    }
+
+    [Fact]
+    public async Task Large_logic_summaries_are_read_back_from_the_same_parked_response()
+    {
+        const string original = """{"schemaVersion":4,"ok":true,"data":{"readable":"entire LAD summary"}}""";
+        var session = new DocumentSession((tool, args) => {
+            if (tool == "DescribePlcBlockLogic") return """{"continuation":{"name":"GetExportContent"},"export":{"id":"long-summary"}}""";
+            Assert.Equal("GetExportContent", tool);
+            Assert.Equal("long-summary", args["exportId"]);
+            Assert.Equal(0, args["offset"]);
+            return new JsonObject { ["export"] = new JsonObject { ["id"] = "long-summary" },
+                ["text"] = original, ["returned"] = original.Length }.ToJsonString();
+        });
+        session.Paging = (tool, _) => tool != "GetExportContent" ? null : new JsonObject {
+            ["mode"] = "offset", ["unit"] = "utf16", ["cursor"] = null, ["nextCursor"] = null, ["offset"] = 0,
+            ["limit"] = original.Length, ["nextOffset"] = null, ["total"] = original.Length, ["complete"] = true };
+        using var client = new McpProjectClient(session);
+        Assert.Equal("entire LAD summary", await client.DescribeBlockLogicAsync("PLC", "Main"));
+    }
+
     [Fact]
     public async Task Reading_source_uses_the_exact_encoded_path_and_only_the_logic_read()
     {

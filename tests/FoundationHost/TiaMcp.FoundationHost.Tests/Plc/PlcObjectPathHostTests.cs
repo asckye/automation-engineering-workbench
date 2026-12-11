@@ -107,6 +107,34 @@ public sealed class PlcObjectPathHostTests
         Assert.Equal(expected, reason);
     }
 
+    [Theory, InlineData(true), InlineData(false)]
+    public void Logic_read_uses_one_export_and_only_parks_networks_for_the_operator(bool workbench)
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        using var actor = workbench ? TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel") : null;
+        const string unit = "<SW.Blocks.CompileUnit><AttributeList><ProgrammingLanguage>LAD</ProgrammingLanguage>"
+            + "<NetworkSource><FlgNet><Parts/><Wires/></FlgNet></NetworkSource></AttributeList></SW.Blocks.CompileUnit>";
+        int exports = 0;
+        var service = new Services.PlcOrganisationPortService((_, arguments) => {
+            exports++;
+            var directory = (string)arguments["request"]!["FilePath"]!;
+            File.WriteAllText(Path.Combine(directory, "Example.xml"), "<Document><Interface/><ObjectList>" + unit + "</ObjectList></Document>");
+            return JsonSerializer.SerializeToNode(new { Data = new { Name = "Example", ProgrammingLanguage = "LAD", Warnings = Array.Empty<string>() } });
+        }, () => true, () => "fixture.ap16");
+        var result = new Host.PlcReadModifyTools(service).DescribeBlockLogicV4("PLC", "Example").StructuredContent!;
+        Assert.Equal(1, exports);
+        Assert.True((bool?)result["ok"]);
+        Assert.Contains("程序段 1", (string?)result["data"]!["readable"]);
+        var id = (string?)result["data"]!["networkSourceId"];
+        if (!workbench) { Assert.Null(id); return; }
+        var xml = System.Xml.Linq.XElement.Parse(Engine.SessionExportStore.Get(id)!.Content);
+        Assert.Equal("SW.Blocks.CompileUnit", Assert.Single(xml.Elements()).Name.LocalName);
+        Assert.NotNull(xml.Descendants("FlgNet").SingleOrDefault());
+        Assert.Empty(xml.Descendants("Interface"));
+    }
+
     [Theory, InlineData("14sp1", true), InlineData("15.1", false)]
     public void Describe_block_logic_reports_the_native_export_limit(string release, bool interfaceOnly)
     {

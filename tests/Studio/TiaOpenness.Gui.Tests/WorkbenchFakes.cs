@@ -119,6 +119,9 @@ internal sealed class FakeProjectClient : IProjectClient, IStudioClient
         return BlockHandler?.Invoke(deviceId) ?? Task.FromResult(Blocks);
     }
     public Func<string, string, Task<string>>? LogicHandler { get; set; }
+    public string? NetworkSource { get; set; }
+    public async Task<ProjectBlockLogic> ReadBlockLogicAsync(string softwarePath, string blockPath, CancellationToken token = default)
+        => new(await DescribeBlockLogicAsync(softwarePath, blockPath, token), NetworkSource);
     public Task<string> DescribeBlockLogicAsync(string softwarePath, string blockPath, CancellationToken token = default)
     {
         Record("DescribePlcBlockLogic", softwarePath, blockPath);
