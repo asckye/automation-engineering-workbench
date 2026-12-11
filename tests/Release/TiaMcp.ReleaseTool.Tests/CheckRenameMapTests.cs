@@ -76,6 +76,17 @@ public sealed class CheckRenameMapTests
     }
 
     [Fact]
+    public void Several_names_mapped_onto_one_target_reject_every_entry()
+    {
+        var output = new StringWriter();
+        Assert.Empty(CheckRenames.Verify([new("T", "2026-12-11", "T.md", "Mode.Strict", "Mode.Any"),
+            new("U", "2026-12-11", "U.md", "Lenient", "Any"), new("V", "2026-12-11", "V.md", "src/A", "src/C/"),
+            new("V", "2026-12-11", "V.md", "src/B", "src/C")], "base", _ => throw new InvalidOperationException("git is not needed"), output));
+        Assert.Equal(4, output.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Count(line => line.Contains("several names map to the same target", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void A_duplicate_from_with_different_targets_rejects_every_entry()
     {
         var output = new StringWriter();

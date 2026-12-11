@@ -132,13 +132,20 @@ internal static class CheckRenames
     }
 
     // Keeps only renames proven by the history between the merge base and HEAD; every rejected entry is reported.
-    // The scan reads the working tree, so renames are refused while any tracked or untracked .cs file differs from HEAD.
+    // The scan reads the working tree, so renames are refused while any tracked or untracked .cs file differs from HEAD
+    // or any tracked .cs file is marked skip-worktree or assume-unchanged.
     internal static CheckChangeRename[] Verify(IEnumerable<CheckChangeRename> requested, string common,
         Func<string[], CommandResult> git, TextWriter rejections)
     {
         var rows = requested.Distinct().ToArray();
         var targets = rows.GroupBy(row => row.From ?? "", StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Select(row => row.To).Distinct(StringComparer.Ordinal).Count(),
+                StringComparer.Ordinal);
+        // Several names mapped onto one target would merge distinct assertions; the target is compared the way it is verified.
+        static string Target(string to) => to.Contains('/') ? to.TrimEnd('/') : to.Split('.')[^1];
+        var sources = rows.Where(row => !string.IsNullOrWhiteSpace(row.From) && !string.IsNullOrWhiteSpace(row.To))
+            .GroupBy(row => Target(row.To), StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Select(row => row.From).Distinct(StringComparer.Ordinal).Count(),
                 StringComparer.Ordinal);
         var identifiers = new Dictionary<(string Revision, string Name), bool>();
         var assertionMembers = new Dictionary<(string Revision, string Name), bool>();
@@ -151,30 +158,55 @@ internal static class CheckRenames
             ProcessRunner.RequireSuccess(result, "Rename verification");
             return result.StandardOutput;
         }
-        // True when a .cs file at the revision that contains the text has a syntax node passing the test.
-        bool Search(string revision, string text, bool word, Func<SyntaxNode, bool> test)
+        var files = new Dictionary<(string Revision, string Text, bool Word), HashSet<string>>();
+        var parsed = new Dictionary<(string Revision, string Path), SyntaxNode>();
+        var escaped = new Dictionary<string, HashSet<string>>();
+        // .cs files at the revision whose text contains the literal (as a whole word when asked); Git only prefilters.
+        HashSet<string> Files(string revision, string text, bool word)
         {
+            if (files.TryGetValue((revision, text, word), out var known)) return known;
             var grep = git(["grep", "-l", "-z", .. word ? new[] { "-w" } : [], "-F", "-e", text, revision, "--", "*.cs"]);
             if (grep.ExitCode != 1) ProcessRunner.RequireSuccess(grep, "Rename verification");
-            return grep.ExitCode == 0 && grep.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries)
+            return files[(revision, text, word)] = grep.ExitCode != 0 ? [] : grep.StandardOutput
+                .Split('\0', StringSplitOptions.RemoveEmptyEntries)
                 .Select(entry => entry.StartsWith(revision + ":", StringComparison.Ordinal) ? entry[(revision.Length + 1)..] : entry)
-                .Any(path => test(CSharpSyntaxTree.ParseText(Run("show", revision + ":" + path)).GetRoot()));
+                .ToHashSet(StringComparer.Ordinal);
+        }
+        SyntaxNode Syntax(string revision, string path)
+        {
+            if (!parsed.TryGetValue((revision, path), out var root))
+                parsed[(revision, path)] = root = CSharpSyntaxTree.ParseText(Run("show", revision + ":" + path)).GetRoot();
+            return root;
+        }
+        // Identifiers spelled with Unicode escapes (\u0053trict) do not match a text search for their value.
+        HashSet<string> Escaped(string revision)
+        {
+            if (escaped.TryGetValue(revision, out var known)) return known;
+            return escaped[revision] = Files(revision, "\\u", false).Union(Files(revision, "\\U", false))
+                .SelectMany(path => Syntax(revision, path).DescendantTokens())
+                .Where(token => token.IsKind(SyntaxKind.IdentifierToken) && token.Text.Contains('\\')).Select(token => token.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
         }
         bool Identifier(string revision, string name)
         {
             if (identifiers.TryGetValue((revision, name), out bool known)) return known;
-            return identifiers[(revision, name)] = Search(revision, name, true, root => root.DescendantTokens()
-                .Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == name));
+            return identifiers[(revision, name)] = Files(revision, name, true).Any(path => Syntax(revision, path).DescendantTokens()
+                .Any(token => token.IsKind(SyntaxKind.IdentifierToken) && token.ValueText == name)) || Escaped(revision).Contains(name);
         }
+        // Calls may be split across lines (Assert\n    .Near(...)), so files are prefiltered by the word and by "Assert".
         bool AssertionMember(string revision, string name)
         {
             if (assertionMembers.TryGetValue((revision, name), out bool known)) return known;
-            return assertionMembers[(revision, name)] = Search(revision, "Assert." + name, false, root => root.DescendantNodes()
-                .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>()
-                .Any(call => call.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax access &&
-                    access.Name.Identifier.ValueText == name && AssertionReceivers.Contains(access.Expression.ToString().Split('.')[^1])));
+            return assertionMembers[(revision, name)] = Files(revision, name, true).Intersect(Files(revision, "Assert", false))
+                .Any(path => Syntax(revision, path).DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>()
+                    .Any(call => call.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax access &&
+                        access.Name.Identifier.ValueText == name &&
+                        AssertionReceivers.Contains(access.Expression.ToString().Split('.')[^1].Trim())));
         }
-        bool Dirty() => dirty ??= Run("status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "*.cs").Length > 0;
+        // git status hides skip-worktree and assume-unchanged files; ls-files -v tags them S or with a lowercase letter.
+        bool Dirty() => dirty ??= Run("status", "--porcelain=v1", "-z", "--untracked-files=all", "--", "*.cs").Length > 0 ||
+            Run("ls-files", "-v", "-z", "--", "*.cs").Split('\0', StringSplitOptions.RemoveEmptyEntries)
+                .Any(entry => entry[0] == 'S' || char.IsLower(entry[0]));
         bool Under(string path, string prefix) => path == prefix.TrimEnd('/') ||
             path.StartsWith(prefix.TrimEnd('/') + "/", StringComparison.Ordinal);
         bool PathAt(string revision, string prefix)
@@ -208,6 +240,7 @@ internal static class CheckRenames
             if (string.IsNullOrWhiteSpace(row.From) || string.IsNullOrWhiteSpace(row.To)) return "empty name";
             if (row.From == row.To) return "from equals to";
             if (targets[row.From] > 1) return "duplicate from with different targets";
+            if (sources[Target(row.To)] > 1) return "several names map to the same target";
             var segments = Regex.Split(row.From + " " + row.To, "[^A-Za-z0-9_]+").Where(part => part.Length > 0).Distinct().ToArray();
             if (segments.Any(AssertionNames.Contains)) return "names an assertion API";
             bool path = row.From.Contains('/');

@@ -183,6 +183,82 @@ public sealed class CheckRenameHistoryTests
     }
 
     [Fact]
+    public void Several_names_mapped_onto_one_target_are_rejected()
+    {
+        using var history = new History();
+        const string test = """
+            using Xunit;
+            public sealed class ModeTests
+            {
+                [Fact] public void First() { Assert.Equal(Mode.Strict, Modes.First()); }
+                [Fact] public void Second() { Assert.Equal(Mode.Lenient, Modes.Second()); }
+            }
+            """;
+        const string modes = "public static class Modes { public static Mode First() => default; public static Mode Second() => default; }\n";
+        history.Write("src/Mode.cs", "public enum Mode { Strict, Lenient }\n" + modes);
+        history.Write("tests/ModeTests.cs", test);
+        string basis = history.Commit("Base");
+        history.Write("src/Mode.cs", "public enum Mode { Any }\n" + modes);
+        history.Write("tests/ModeTests.cs", test.Replace("Mode.Strict", "Mode.Any", StringComparison.Ordinal)
+            .Replace("Mode.Lenient", "Mode.Any", StringComparison.Ordinal));
+        history.Commit("Merge the modes");
+        history.Approve("""[{"from":"Mode.Strict","to":"Mode.Any"},{"from":"Lenient","to":"Any"}]""");
+        Assert.Equal(["assertion-removed ModeTests/First( )", "assertion-removed ModeTests/Second( )"], history.Findings(basis));
+    }
+
+    [Fact]
+    public void A_member_called_on_an_assertion_receiver_across_two_lines_is_rejected()
+    {
+        using var history = new History();
+        const string helper = "public static class Assert { public static void Near(double a, double b) { } }\n";
+        const string test = "public sealed class RangeTests { [Xunit.Fact] public void Close() { Assert\n        .Near(1.0, Value.Read()); } }\n";
+        history.Write("tests/Assert.cs", helper);
+        history.Write("tests/RangeTests.cs", test);
+        string basis = history.Commit("Base");
+        history.Write("tests/Assert.cs", helper.Replace("Near", "Within", StringComparison.Ordinal));
+        history.Write("tests/RangeTests.cs", test.Replace("Near", "Within", StringComparison.Ordinal));
+        history.Commit("Loosen the helper");
+        history.Approve("""[{"from":"Near","to":"Within"}]""");
+        Assert.Equal(["assertion-removed RangeTests/Close( )"], history.Findings(basis));
+    }
+
+    [Fact]
+    public void An_old_name_still_present_at_head_through_unicode_escapes_is_rejected()
+    {
+        using var history = new History();
+        const string test = """
+            using Xunit;
+            public sealed class LevelTests
+            {
+                [Fact] public void Default() { Assert.Equal(Level.Strict, Levels.Current()); }
+            }
+            """;
+        const string levels = "public static class Levels { public static Level Current() => default; }\n";
+        history.Write("src/Level.cs", "public enum Level { Strict }\n" + levels);
+        history.Write("tests/LevelTests.cs", test);
+        string basis = history.Commit("Base");
+        history.Write("src/Level.cs", "public enum Level { \\u0053trict, Relaxed }\n" + levels);
+        history.Write("tests/LevelTests.cs", test.Replace("Level.Strict", "Level.Relaxed", StringComparison.Ordinal));
+        history.Commit("Relax the default");
+        history.Approve("""[{"from":"Strict","to":"Relaxed"}]""");
+        Assert.Equal(["assertion-removed LevelTests/Default( )"], history.Findings(basis));
+    }
+
+    [Theory]
+    [InlineData("--skip-worktree")]
+    [InlineData("--assume-unchanged")]
+    public void Renames_are_refused_while_a_cs_file_is_hidden_from_git_status(string flag)
+    {
+        using var history = new History();
+        string basis = RenameReply(history);
+        history.Approve("""[{"from":"EngineReply","to":"HostWorkerReply"}]""");
+        history.Git("update-index", flag, "src/HostWorkerReply.cs");
+        Assert.Equal(["assertion-removed ReplyTests/Typed( )", "test-removed ReplyTests/OldName( )"], history.Findings(basis));
+        history.Git("update-index", flag.Replace("--", "--no-", StringComparison.Ordinal), "src/HostWorkerReply.cs");
+        Assert.Empty(history.Findings(basis));
+    }
+
+    [Fact]
     public void A_second_recording_on_an_uncommitted_draft_keeps_only_renames_supplied_again()
     {
         using var history = new History();
