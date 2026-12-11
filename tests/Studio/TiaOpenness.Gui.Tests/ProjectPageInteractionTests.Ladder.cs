@@ -86,7 +86,7 @@ public sealed partial class ProjectPageInteractionTests
             var moves = labels.Where(t => t.Text == "MOVE").OrderBy(t => VisualTreeHelper.GetOffset(t).Y).ToArray();
             Assert.Equal(2, moves.Length);
             var convert = Assert.Single(labels, t => t.Text == "Chars_TO_Strg");
-            var strg = Assert.Single(labels, t => t.Text == "STRG");
+            var strg = Assert.Single(labels, t => t.Text == "Strg");
             Assert.True(VisualTreeHelper.GetOffset(gate).X < VisualTreeHelper.GetOffset(moves[0]).X);
             Assert.True(VisualTreeHelper.GetOffset(moves[1]).Y < VisualTreeHelper.GetOffset(convert).Y);
             Assert.True(VisualTreeHelper.GetOffset(strg).X > VisualTreeHelper.GetOffset(convert).X);
@@ -97,6 +97,27 @@ public sealed partial class ProjectPageInteractionTests
                 Assert.InRange(position.Y, 0, panel.Height - label.ActualHeight);
             }
             DesktopCapture.Save(panel, "project-ladder-receive-branches");
+        });
+    }
+
+    [Fact]
+    public void Project_page_shows_the_declared_pin_names_and_the_conversion_destination_type()
+    {
+        string file = Path.Combine(McpOperatorFixture.RepositoryRoot, "tests", "KeptCode", "TiaMcp.KeptCode.Tests",
+            "Fixtures", "PlcRender", "ReceiveBranches.xml");
+        var networks = ProjectLadderNetwork.FromXml(File.ReadAllText(file));
+        string[] Texts(int network, string id, string kind) => networks[network].Diagram!.Descendants()
+            .Single(e => (string?)e.Attribute("data-uid") == id).Elements()
+            .Where(e => (string?)e.Attribute("class") == kind).Select(e => e.Value).OrderBy(v => v, System.StringComparer.Ordinal).ToArray();
+        Assert.Contains("EN_R", Texts(0, "10", "pin-name"));
+        Assert.Equal(new[] { "Chars", "Cnt", "EN", "ENO", "Strg", "pChars" }, Texts(1, "17", "pin-name"));
+        Assert.Equal(new[] { "String" }, Texts(1, "17", "instruction-type"));
+        wpf.Run(() =>
+        {
+            var panel = new ProjectLadderDiagram { DataContext = networks[1] };
+            var labels = panel.Children.OfType<TextBlock>().Select(t => t.Text).ToArray();
+            foreach (string text in new[] { "Chars", "pChars", "Cnt", "Strg", "String" }) Assert.Contains(text, labels);
+            Assert.DoesNotContain("Variant → String", labels);
         });
     }
 

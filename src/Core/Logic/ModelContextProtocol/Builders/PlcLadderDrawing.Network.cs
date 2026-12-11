@@ -43,6 +43,9 @@ namespace TiaMcp.Logic.ModelContextProtocol
             "Scale_X", "Norm_X", "TON", "TOF", "TP", "TONR", "CTU", "CTD", "CTUD", "PBox", "NBox"
         };
 
+        // Instructions whose TIA box names only the destination type below the title.
+        private static readonly HashSet<string> DestinationTypeOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Chars_TO_Strg" };
+
         internal static string NetworkSvg(NetworkSourceDefinition network, Func<string, string?> callLink, ISet<string>? unknownParts = null)
             => NetworkSvg(SafeXml.ParseElement(network.RawXml!), callLink, unknownParts, out _);
 
@@ -77,9 +80,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     "PBox" => "P_TRIG", "NBox" => "N_TRIG", "FillBlockI" => "FILL_BLK", "MoveBlockI" => "MOVE_BLK",
                     "Chars_TO_Strg" => "Chars_TO_Strg", _ => BoxInstructions.Contains(node.Name) ? node.Name.ToUpperInvariant() : node.Name
                 };
-                node.Preset = string
-                    .Join(" → ", element.Descendants().Where(e => e.Name.LocalName == "TemplateValue" && (string?)e.Attribute("Type") == "Type")
-                        .Select(e => e.Value).Distinct());
+                var types = element.Descendants().Where(e => e.Name.LocalName == "TemplateValue" && (string?)e.Attribute("Type") == "Type").ToArray();
+                // TIA heads a destination-typed conversion box with its destination type only.
+                var destination = DestinationTypeOnly.Contains(node.Name) && !node.IsCall
+                    ? types.FirstOrDefault(e => (string?)e.Attribute("Name") == "DstType") : null;
+                node.Preset = destination?.Value ?? string.Join(" → ", types.Select(e => e.Value).Distinct());
                 if (!node.IsCall && node.IsBox && !BoxInstructions.Contains(node.Name)) unknownParts?.Add(node.Name);
                 var parameters = element.Descendants().Where(e => e.Name.LocalName == "Parameter").ToArray();
                 var pinNames = DefaultPins(node).Concat(parameters.Select(e => (string?)e.Attribute("Name") ?? ""))
@@ -91,9 +96,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     string section = (string?)declaration?.Attribute("Section") ?? "";
                     var pin = new DiagramPin { Name = name, Output = section == "Output" || section == "Return"
                         || (section.Length == 0 && IsOutputPin(node.Name, name)), Type = (string?)declaration?.Attribute("Type") ?? "" };
-                    pin.Label = name.Equals("pre", StringComparison.OrdinalIgnoreCase) ? "" : !node.IsCall || name
-                        .Equals("en", StringComparison.OrdinalIgnoreCase) || name.Equals("eno", StringComparison.OrdinalIgnoreCase) ? name.ToUpperInvariant()
-                        : name;
+                    pin.Label = name.Equals("pre", StringComparison.OrdinalIgnoreCase) ? "" : PinLabel(node, name);
                     // A vendor pin without declaration or standard terminal name has no proven data direction.
                     if (section.Length == 0 && node.IsBox && !BoxInstructions.Contains(node.Name) && !pin.Output
                         && !name.Equals("en", StringComparison.OrdinalIgnoreCase) && !name.Equals("pre", StringComparison.OrdinalIgnoreCase)
@@ -339,7 +342,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             switch (node.Name.ToUpperInvariant())
             {
                 case "FILLBLOCKI": case "MOVEBLOCKI": return new[] { "en", "eno", "in", "count", "out" };
-                case "CHARS_TO_STRG": return new[] { "en", "eno", "chars", "pChars", "cnt", "strg" };
+                case "CHARS_TO_STRG": return new[] { "en", "eno", "Chars", "pChars", "Cnt", "Strg" };
                 case "RCV_PTP": return new[] { "en", "eno", "EN_R", "PORT", "BUFFER", "NDR", "ERROR", "STATUS", "LENGTH" };
                 case "PBOX": case "NBOX": return new[] { "in", "out" };
                 case "TON": case "TOF": case "TP": return new[] { "IN", "PT", "Q", "ET" };
@@ -366,6 +369,15 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 pins.Add("out");
             }
             return pins;
+        }
+
+        // TIA shows an instruction's declared parameter names. The default pin lists above carry that casing; an export name that is
+        // not all lower case is already declared. Remaining lower-case instruction names (en, in, out1, count …) are declared in upper case.
+        private static string PinLabel(DiagramNode node, string name)
+        {
+            if (node.IsCall) return name.Equals("en", StringComparison.OrdinalIgnoreCase) || name.Equals("eno", StringComparison.OrdinalIgnoreCase)
+                ? name.ToUpperInvariant() : name;
+            return name.Any(char.IsUpper) ? name : name.ToUpperInvariant();
         }
 
         private static DiagramPin? EntryPin(DiagramNode node)

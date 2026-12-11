@@ -642,13 +642,30 @@ namespace TiaMcp.Engine.Tests
                 int bend = (edge.Item1 + edge.Item2) / 2;
                 Connected(edge.Item1, edge.Item3, bend); Connected(edge.Item2, edge.Item3, bend);
             }
-            Assert.Equal("end", (string?)Label(convert, "pin-name", "STRG").Attribute("text-anchor"));
+            Assert.Equal("end", (string?)Label(convert, "pin-name", "Strg").Attribute("text-anchor"));
             Assert.True((int)Label(convert, "pin-value", "#Text").Attribute("x")! > Bounds(convert).right);
-            Assert.Equal("start", (string?)Label(convert, "pin-name", "CHARS").Attribute("text-anchor"));
+            Assert.Equal("start", (string?)Label(convert, "pin-name", "Chars").Attribute("text-anchor"));
             var output = Label(fill, "pin-value", "#StorageAreaForIncomingCharacters[0]");
             var source = Label(copy, "pin-value", "#SerialReceiveBufferCharacters[3]");
             int LongestLine(XElement e) => e.HasElements ? e.Elements().Max(t => t.Value.Length) : e.Value.Length;
             Assert.True((int)output.Attribute("x")! + 7 * LongestLine(output) < (int)source.Attribute("x")! - 7 * LongestLine(source));
+        }
+
+        [Fact]
+        public void Serial_receive_boxes_show_the_declared_pin_names_and_the_conversion_destination_type()
+        {
+            var drawings = Svgs(RenderFixture("tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/ReceiveBranches.xml", out _));
+            string[] Texts(XElement network, string id, string kind) => network.Descendants()
+                .Single(e => (string?)e.Attribute("data-uid") == id).Elements()
+                .Where(e => (string?)e.Attribute("class") == kind).Select(e => e.Value).OrderBy(v => v, StringComparer.Ordinal).ToArray();
+            string[] Sorted(params string[] values) => values.OrderBy(v => v, StringComparer.Ordinal).ToArray();
+
+            Assert.Equal(Sorted("EN", "ENO", "EN_R", "PORT", "BUFFER", "NDR", "ERROR", "STATUS", "LENGTH"), Texts(drawings[0], "10", "pin-name"));
+            Assert.Equal(Sorted("EN", "ENO", "Chars", "pChars", "Cnt", "Strg"), Texts(drawings[1], "17", "pin-name"));
+            Assert.Equal(new[] { "String" }, Texts(drawings[1], "17", "instruction-type"));
+            Assert.Equal(Sorted("EN", "ENO", "IN", "COUNT", "OUT"), Texts(drawings[1], "11", "pin-name"));
+            Assert.Equal(Sorted("EN", "ENO", "IN", "OUT1"), Texts(drawings[1], "14", "pin-name"));
+            Assert.Equal(new[] { "UInt" }, Texts(drawings[1], "10", "instruction-type"));
         }
 
         [Fact]
