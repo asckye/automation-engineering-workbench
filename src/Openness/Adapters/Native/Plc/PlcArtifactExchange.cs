@@ -138,12 +138,12 @@ namespace TiaMcp.Adapters.Native.Plc
                         + (block ? "block" : type ? "PLC data type" : "PLC tag table") + ".", parameter);
         }
 
-        // Operations that may overwrite through the single-artifact imports without a replacement plan.
-        private static readonly HashSet<string> PlanlessOverwrite = new HashSet<string>(StringComparer.Ordinal)
+        // The (operation, action) pairs that may overwrite through the single-artifact imports without a replacement plan.
+        private static readonly HashSet<(string Operation, string Action)> PlanlessOverwrite = new HashSet<(string, string)>
         {
-            // Overwrite by this operation does not yet recheck the replaced PLC types and blocks; README footnote 2 and
+            // Overwrite by this operation does not yet recheck the replaced PLC types; README footnote 2 and
             // docs/standards/security.md say so.
-            "SeedProjectFromReference"
+            ("SeedProjectFromReference", "importType")
         };
 
         // The worker's single-artifact actions (PlcOrganisationOperations): imports and the BuildAndImportPlcArtifact target read. Only
@@ -153,7 +153,7 @@ namespace TiaMcp.Adapters.Native.Plc
         {
             string? plan = request.Operation == "BuildAndImportPlcArtifact" ? request.ExpectedPlanHash : null;
             if (request.Action is "importBlock" or "importType" or "importTagTable" && request.Overwrite && plan == null
-                && !PlanlessOverwrite.Contains(request.Operation))
+                && !PlanlessOverwrite.Contains((request.Operation, request.Action)))
                 throw TargetStatePolicy.PreviewRequired();
             switch (request.Action)
             {
@@ -170,7 +170,7 @@ namespace TiaMcp.Adapters.Native.Plc
             }
         }
 
-        // expectedPlanHash null: callers without a replacement plan (the worker admits an overwrite only for SeedProjectFromReference).
+        // expectedPlanHash null: callers without a replacement plan (the worker admits an overwrite only for a SeedProjectFromReference type).
         // BuildAndImportPlcArtifact passes its value, so a replacing import needs the target half of its preview hash.
         public bool ImportBlock(string softwarePath, string groupPath, string importPath, bool overwrite, string? expectedPlanHash = null)
         {

@@ -408,6 +408,13 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
         var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch("RepairAndReimportPlcBlock", Import(kind), false));
         Assert.Equal("expectedPlanHash", refusal.ParamName);
         Assert.Equal(before, Count(kind));
+        if (kind != "type")
+        {
+            Assert.Equal("expectedPlanHash",
+                Assert.Throws<AdapterPreconditionException>(() => Dispatch("SeedProjectFromReference", Import(kind), false)).ParamName);
+            Assert.Equal(before, Count(kind));
+            return;
+        }
         Assert.True(Dispatch("SeedProjectFromReference", Import(kind), false).Found);
         Assert.NotEqual(before, Count(kind));
         var other = new PlcSoftwareReply();
@@ -456,6 +463,17 @@ public sealed class ArtifactPlanDispatchTests : IDisposable
     {
         int before = Count(kind);
         var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch(operation, Import(kind), false));
+        Assert.True(refusal.IsArgument);
+        Assert.Equal("expectedPlanHash", refusal.ParamName);
+        Assert.Equal(before, Count(kind));
+    }
+
+    [Theory, InlineData("block"), InlineData("tagtable")]
+    public void Seed_overwrite_of_a_block_or_tag_table_without_a_plan_is_refused(string kind)
+    {
+        Exists(kind);
+        int before = Count(kind);
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => Dispatch("SeedProjectFromReference", Import(kind), false));
         Assert.True(refusal.IsArgument);
         Assert.Equal("expectedPlanHash", refusal.ParamName);
         Assert.Equal(before, Count(kind));
