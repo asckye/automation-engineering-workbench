@@ -25,8 +25,11 @@ namespace TiaMcp.Logic.V4
         }
 
         // Success, Information and Warning count as a successful compile; Error, Unknown and unexpected states do not.
+        // The state is matched case-insensitively against the compiler enum names.
         public static bool CompileSucceeded(string? state, int? errorCount)
-            => NativeResultStates.Succeeded(NativeResultStates.Compiler, state) && (errorCount ?? 0) == 0;
+            => NativeResultStates.Succeeded(NativeResultStates.Compiler, NativeResultStates.States(NativeResultStates.Compiler)
+                .FirstOrDefault(name => string.Equals(name, state, StringComparison.OrdinalIgnoreCase)))
+            && (errorCount ?? 0) == 0;
 
         public static JsonObject FileRow(string path)
         {

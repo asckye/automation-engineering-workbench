@@ -125,6 +125,7 @@ public sealed class WriteStagesContractTests
     [InlineData("Information", 0, 0, "succeeded", StageState.Done)]
     [InlineData("Success", 0, 0, "succeeded", StageState.Done)]
     [InlineData("Unknown", 0, 0, "partial", StageState.Failed)]
+    [InlineData("warning", 0, 1, "succeeded", StageState.Done)]
     [InlineData("Warning", 2, 1, "partial", StageState.Failed)]
     public void Build_import_maps_non_error_compiler_states(string state, int errors, int warnings, string outcome, StageState compile)
     {
