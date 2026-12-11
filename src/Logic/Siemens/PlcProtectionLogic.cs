@@ -1,5 +1,5 @@
 using TiaMcp.Adapters.Contracts;
-namespace TiaMcpServer.Siemens;
+namespace TiaMcp.Logic.Siemens;
 internal static class PlcProtectionLogic
 {
     internal static readonly string[] AccessLevels = PlcProtectionRules.AccessLevels;

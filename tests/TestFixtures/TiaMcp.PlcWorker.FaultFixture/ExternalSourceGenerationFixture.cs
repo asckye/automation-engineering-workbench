@@ -60,7 +60,7 @@ namespace TiaMcp.Adapters
     }
 }
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class NativeInputPolicy
     {

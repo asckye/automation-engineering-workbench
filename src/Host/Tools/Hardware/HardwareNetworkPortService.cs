@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.Siemens.Services
 {

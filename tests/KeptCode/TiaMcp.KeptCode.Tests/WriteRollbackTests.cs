@@ -450,11 +450,11 @@ public sealed class WriteRollbackTests(ITestOutputHelper output)
             string candidate = xml.Replace("Original", "Changed");
             void Export(string path) => File.WriteAllText(path, xml);
             var preview = new JsonObject();
-            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport
+            TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport
                 .Execute(candidate, "PLC/Main", directory, true, "", Export, _ => throw new InvalidOperationException(), () => { }, preview);
             var failed = new JsonObject(); int imports = 0;
             Assert
-                .Throws<InvalidOperationException>(() => TiaMcpServer.ModelContextProtocol.PlcVerifiedImport
+                .Throws<InvalidOperationException>(() => TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport
                     .Execute(candidate, "PLC/Main", directory, false, (string)preview["token"]!, Export,
                 _ => { imports++; throw new InvalidOperationException("native outcome unconfirmed"); }, () => { }, failed));
             Assert.Equal(1, imports);

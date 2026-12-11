@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Contracts.Models;
 using TiaMcp.Core.Protocol.Locations;
-using PlcProgramRenderer = TiaMcpServer.ModelContextProtocol.PlcProgramRenderer;
+using PlcProgramRenderer = TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer;
 
 namespace TiaOpenness.Gui.Services.Stubs;
 

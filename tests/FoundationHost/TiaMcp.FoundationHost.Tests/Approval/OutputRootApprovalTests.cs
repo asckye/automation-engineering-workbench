@@ -5,11 +5,11 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Security;
 using TiaMcp.Logic.V4;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Shared;
 
 public sealed class OutputRootApprovalTests
 {
@@ -502,7 +502,7 @@ public sealed class OutputRootApprovalTests
             File.WriteAllText(Path.Combine(source, "manifest.json"),
                 "{\"mver\":\"1.2.0\",\"control\":{\"identity\":{\"name\":\"Test\",\"displayname\":\"Test\",\"version\":\"1.0\","
                     + "\"type\":\"guid://551BF148-2F0D-4293-8E10-C9C3A1A6A073\"}}}");
-            var inspect = TiaMcpServer.ModelContextProtocol.UnifiedCwcPackage.Run(source, "inspect", "", true, "");
+            var inspect = TiaMcp.Logic.ModelContextProtocol.UnifiedCwcPackage.Run(source, "inspect", "", true, "");
             Refused(await fixture.Call("ManageUnifiedCwcPackage", new { action = "build", directory = source, dryRun = false,
                 outputPath = Path.Combine(root, (string)inspect["suggestedFileName"]!),
                 expectedPackageHash = (string)inspect["packageFingerprint"]! }), "denied");

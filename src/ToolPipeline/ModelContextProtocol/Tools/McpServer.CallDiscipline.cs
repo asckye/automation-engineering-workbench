@@ -10,6 +10,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -19,17 +20,17 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static JsonArray RuntimeProfileEntries()
         {
 #if TIA_ENGINE_HOST
-            return TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(ReleaseKey);
+            return TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey);
 #else
-            return TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(ReleaseKey, engineSource: true);
+            return TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey, engineSource: true);
 #endif
         }
         // Contract identity is independent of which release initializes this type.
         // The selected catalog still owns version availability and admission.
         private static readonly HashSet<string> V4ToolNames = new HashSet<string>(
             TiaMcp.Adapters.Contracts.ReleaseRange.All.SelectMany(release =>
-                Enumerable.Concat(TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(release),
-                    (IEnumerable<JsonNode?>)TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(release, engineSource: true)))
+                Enumerable.Concat(TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(release),
+                    (IEnumerable<JsonNode?>)TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(release, engineSource: true)))
                 .Where(row => (int?)row!["envelopeVersion"] == 4).Select(row => (string)row!["currentName"]!), StringComparer.Ordinal);
         internal static bool IsInfrastructureV4(string name) => V4ToolNames.Contains(name);
         internal static void AssertV4Tool(string name)
@@ -74,7 +75,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (!(node is JsonObject value)) return;
                 if (value["description"] is JsonValue description && description.TryGetValue<string>(out var text) && text.Contains("[["))
-                    value["description"] = TiaOpenness.Shared.ToolUsageCatalog.ReleaseDescription(text, release);
+                    value["description"] = TiaMcp.Logic.ToolUsageCatalog.ReleaseDescription(text, release);
                 if (value.TryGetPropertyValue("default", out var fallback) && fallback == null) value.Remove("default");
                 foreach (string key in new[] { "properties", "$defs", "patternProperties", "dependentSchemas" })
                     if (value[key] is JsonObject map) foreach (var child in map) Visit(child.Value);
@@ -190,7 +191,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (declaration.Name == "InvokeUnifiedOpenPipe")
                 return arguments.TryGetProperty("request", out var request) && request.ValueKind == JsonValueKind.Object
                     && request.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
-                    && TiaMcpServer.Runtime.RuntimeChannelsLogic.IsReadOnlyOpenPipeMessage(message.GetString()!);
+                    && TiaMcp.Logic.Runtime.RuntimeChannelsLogic.IsReadOnlyOpenPipeMessage(message.GetString()!);
             if (declaration.InputSchema.ValueKind != JsonValueKind.Object || !declaration.InputSchema.TryGetProperty("properties", out var properties)
                 || !properties.TryGetProperty("action", out var schema)) return false;
             if (!arguments.TryGetProperty("action", out var action) && !schema.TryGetProperty("default", out action)) return false;

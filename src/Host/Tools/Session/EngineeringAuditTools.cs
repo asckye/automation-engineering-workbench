@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens;
 
 using TiaMcpServer.Siemens.Services;
 

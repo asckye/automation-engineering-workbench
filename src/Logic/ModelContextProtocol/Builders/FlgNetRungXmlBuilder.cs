@@ -5,7 +5,7 @@ using System.Linq;
 using System.Xml.Linq;
 using TiaMcp.Logic.V4.Construction;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal sealed class FlgNetFormat
     {

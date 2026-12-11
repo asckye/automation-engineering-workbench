@@ -12,6 +12,7 @@ using Siemens.Engineering.SW.WatchAndForceTables;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcp.Adapters.Native.Security
 {
     internal sealed class HardwareSecurityAdapter

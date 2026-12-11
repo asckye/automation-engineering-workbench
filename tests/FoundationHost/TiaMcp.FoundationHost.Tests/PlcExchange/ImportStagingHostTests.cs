@@ -6,9 +6,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Adapters;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ImportStagingHostTests : IDisposable
 {

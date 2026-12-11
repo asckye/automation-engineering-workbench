@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Versioning;
 
-namespace TiaOpenness.Shared;
+namespace TiaMcp.Logic;
 
 // Project a served call onto the same native capability tables used at admission.
 public static class ReleaseCapabilityQuery
@@ -45,7 +45,7 @@ public static class ReleaseCapabilityQuery
         if (selector.Length == 0) return false;
         var fixedInputs = new JsonObject { [selector] = operation };
         bool Refused() => Reason(name, release, fixedInputs, operationOnly: true) != null
-            || TiaMcpServer.Siemens.ToolVersionPolicy.CallProblem(release, name, key => (string?)fixedInputs[key]).Length != 0;
+            || TiaMcp.Logic.Siemens.ToolVersionPolicy.CallProblem(release, name, key => (string?)fixedInputs[key]).Length != 0;
         if (discriminator.Length == 0) return Refused();
         if (contexts == null || contexts.Count == 0) return false;
         foreach (var context in contexts)

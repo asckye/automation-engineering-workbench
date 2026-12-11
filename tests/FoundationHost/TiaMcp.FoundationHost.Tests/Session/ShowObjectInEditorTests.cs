@@ -1,9 +1,10 @@
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 public sealed class ShowObjectInEditorTests
 {

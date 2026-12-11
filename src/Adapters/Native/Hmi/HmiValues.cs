@@ -62,7 +62,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         }
         internal static HmiObject Basic(bool success, params (string Key, object? Value)[] values)
         {
-            var meta = new HmiObject(LegacyResponseMetadata.Basic(TiaMcpServer.ModelContextProtocol.ResponseClock.Now, success));
+            var meta = new HmiObject(LegacyResponseMetadata.Basic(TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now, success));
             foreach (var value in values) meta[value.Key] = value.Value;
             return meta;
         }

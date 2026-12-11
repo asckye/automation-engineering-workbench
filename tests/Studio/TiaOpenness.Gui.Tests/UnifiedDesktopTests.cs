@@ -4,11 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Themes;
 using TiaOpenness.Gui.ViewModels;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

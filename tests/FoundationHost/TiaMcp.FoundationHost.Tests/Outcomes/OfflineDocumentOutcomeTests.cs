@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using Xunit;
-using Editing = TiaMcpServer.ModelContextProtocol.PlcDocumentEditing;
+using Editing = TiaMcp.Logic.ModelContextProtocol.PlcDocumentEditing;
 using Host = TiaMcpServer.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -476,7 +476,7 @@ public sealed class OfflineDocumentOutcomeTests
         File.WriteAllText(provenance, "{");
         const string tool = "GetOpennessGuidance";
         var result = Host.OfflineContracts.Run(tool, () => Host.OfflineToolExecution.RunOfflineAnalysisTool(tool, meta => {
-            meta["data"] = TiaMcpServer.ModelContextProtocol.EcosystemFiles.Guidance(fixture.Root, "", "", 0, 1);
+            meta["data"] = TiaMcp.Logic.ModelContextProtocol.EcosystemFiles.Guidance(fixture.Root, "", "", 0, 1);
             return "Guidance loaded.";
         }));
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)result.StructuredContent?["error"]?["code"]);
@@ -490,7 +490,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var session = fixture.EnterSession();
         const string tool = "GetV21EcosystemCatalog", resource = "TiaMcp.V21Ecosystem.json";
         var result = Host.OfflineContracts.Run(tool, () => Host.OfflineToolExecution.RunOfflineAnalysisTool(tool, meta => {
-            meta["data"] = TiaMcpServer.ModelContextProtocol.EcosystemFiles.ParseBundledObject("{", resource);
+            meta["data"] = TiaMcp.Logic.ModelContextProtocol.EcosystemFiles.ParseBundledObject("{", resource);
             return "Catalog loaded.";
         }));
         Assert.Equal("RESOURCE_UNAVAILABLE", (string?)result.StructuredContent?["error"]?["code"]);
@@ -533,7 +533,7 @@ public sealed class OfflineDocumentOutcomeTests
         string input = Path.Combine(fixture.Root, "Fixture.xml");
         string output = Path.Combine(fixture.Root, tool == "RenderPlcVisualDiff" ? "report.html" : "report.md");
         const string aliases = """[{"source":["Sensor"],"destination":["DB","Reading"],"title":"Reading"}]""";
-        File.WriteAllText(input, TiaMcpServer.ModelContextProtocol.PlcAliasAlarmBuilder.Build("FC_Map", 100, aliases));
+        File.WriteAllText(input, TiaMcp.Logic.ModelContextProtocol.PlcAliasAlarmBuilder.Build("FC_Map", 100, aliases));
         string? verifiedPath = null;
         JsonObject FailVerification(FileInfo file)
         {

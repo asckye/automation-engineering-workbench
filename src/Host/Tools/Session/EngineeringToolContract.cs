@@ -18,8 +18,8 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -54,7 +54,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var cause = ex;
                 while (cause.InnerException != null) cause = cause.InnerException;
                 if (writes && cause is (PortalException or ArgumentException or NotSupportedException) && !HostBehavior.ProvenRefusal(ex))
-                    return PlcToolContract.ClassifiedFailure(tool, ex, TiaOpenness.Shared.HostFailureKind.Unknown, writes, true);
+                    return PlcToolContract.ClassifiedFailure(tool, ex, TiaMcp.Shared.HostFailureKind.Unknown, writes, true);
                 if (writes && cause is ArgumentException argument)
                     return Result(tool, null, new Error(McpServer.InvalidInput("").Message, McpServer.ArgumentDetails(tool, argument.ParamName)),
                         Outcome.RejectedBeforeOperation, Completeness.None);
@@ -66,7 +66,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     ErrorDetails details = portal.Code == PortalErrorCode.NotFound ? new NotFoundDetails(null)
                         : portal.Code == PortalErrorCode.InvalidParams
-                            ? McpServer.ArgumentDetails(tool, TiaOpenness.Shared.HostFailurePolicy.Parameter(portal))
+                            ? McpServer.ArgumentDetails(tool, TiaMcp.Shared.HostFailurePolicy.Parameter(portal))
                         : portal.Code == PortalErrorCode.NotSupportedOnVersion ? new UnsupportedCapabilityDetails(HardwareContract.ReleaseKey, tool, null)
                         : new PreconditionFailedDetails("engineering-session", null);
                     return Result(tool, null,

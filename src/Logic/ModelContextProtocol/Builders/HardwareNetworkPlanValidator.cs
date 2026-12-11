@@ -3,7 +3,7 @@ using System.Linq;
 using System.Net;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// 硬件/网络计划的离线校验器。

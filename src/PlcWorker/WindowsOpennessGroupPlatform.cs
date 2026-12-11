@@ -7,7 +7,7 @@ using System.Security.Principal;
 using System.Runtime.Versioning;
 #endif
 
-namespace TiaMcpServer.Siemens;
+namespace TiaMcp.PlcWorker.Siemens;
 
 #if !NETFRAMEWORK
 [SupportedOSPlatform("windows")]

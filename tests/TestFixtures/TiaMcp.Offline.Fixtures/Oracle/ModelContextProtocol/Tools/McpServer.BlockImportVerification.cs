@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using TiaMcpServer.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

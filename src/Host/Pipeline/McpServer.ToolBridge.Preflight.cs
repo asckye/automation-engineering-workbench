@@ -11,6 +11,7 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -236,7 +237,7 @@ namespace TiaMcpServer.ModelContextProtocol
             bool readOnly = CatalogView.Find(canonical)?.Tool.Annotations?.ReadOnlyHint == true || ToolTaxonomy.IsSessionReader(canonical);
             bool changesState = !readOnly && !report.DryRunEffective;
             var precautions = PreflightLogic.Precautions(op.Operation, tag.Domain, report, readOnly, specs, canonical).ToList();
-            var usageNotes = TiaOpenness.Shared.ToolUsageCatalog.Notes(canonical);
+            var usageNotes = TiaMcp.Logic.ToolUsageCatalog.Notes(canonical);
             bool nativeParameterRead = (bool?)usageNotes["nativeReadsPossible"] == true;
             if (usageNotes["precaution"] is JsonValue note) precautions.Add(note.GetValue<string>());
             if (usageNotes["nativeReadsPossible"] != null) meta["nativeReadsPossible"] = usageNotes["nativeReadsPossible"]!.DeepClone();

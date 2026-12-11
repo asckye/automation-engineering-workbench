@@ -114,7 +114,7 @@ namespace TiaOpenness.Core.Environment
             RegistryKey? root;
             try
             {
-                root = TiaOpenness.Shared.OpennessEnvironment.OpenLocalMachineKey(view, OpennessKey);
+                root = TiaMcp.Shared.OpennessEnvironment.OpenLocalMachineKey(view, OpennessKey);
             }
             catch (Exception) /* swallow(env-probe): an inaccessible registry view leaves the other registry view and filesystem discovery available */
             {

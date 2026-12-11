@@ -9,8 +9,8 @@ using TiaMcp.BehaviorParity;
 using TiaMcp.FoundationHost;
 using TiaMcp.Adapters;
 using TiaMcp.Logic.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class BehaviorParityTests
 {

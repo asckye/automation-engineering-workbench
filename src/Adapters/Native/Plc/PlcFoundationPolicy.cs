@@ -33,10 +33,10 @@ namespace TiaMcp.Adapters
         {
             // Openness receives the FileInfo as constructed: V14 SP1 refuses a caller spelling with forward slashes
             // ("The argument 'path' cannot be a specific path"), so pass the normalized full path.
-            var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
+            var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
             if (!file.Exists || !file.Extension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
                 throw new AdapterPreconditionException("An existing Openness XML file is required.", "importPath");
-            using (var stream = TiaOpenness.Shared.NativeInputPolicy.OpenRead(file.FullName, "importPath"))
+            using (var stream = TiaMcp.Shared.NativeInputPolicy.OpenRead(file.FullName, "importPath"))
             using (var reader = SafeXml.Open(stream))
             {
                 try { document = XDocument.Load(reader); }
@@ -95,7 +95,7 @@ namespace TiaMcp.Adapters
 
         internal static FileInfo XmlOutput(string path, string parameter = "exportPath")
         {
-            var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+            var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
             if (file.Exists && parameter == "exportDirectory")
                 throw new AdapterPreconditionException("A file from a previous export already exists in the selected directory. "
                     + "Choose a fresh exportDirectory; existing files are preserved.", parameter);

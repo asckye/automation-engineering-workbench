@@ -14,7 +14,7 @@ using System.Linq;
 using System.Reflection;
 
 #if !TIA_ADAPTER_INTERNAL_VERSIONING
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Adapters
 #else
 namespace TiaMcp.Adapters.Native.Hmi
 #endif

@@ -287,7 +287,7 @@ internal static class CatalogGenerator
         }
         foreach (var parameter in arguments)
         {
-            var pattern = TiaMcpServer.ModelContextProtocol.ToolMetadata.Parameter(name, parameter.Key)?.Pattern;
+            var pattern = TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Parameter(name, parameter.Key)?.Pattern;
             if (pattern == null) continue;
             Require(parameter.Value is JsonValue scalar && scalar.TryGetValue<string>(out var text) && Regex.IsMatch(text, pattern),
                 "Call example violates the declared pattern: " + name + "/" + parameter.Key);

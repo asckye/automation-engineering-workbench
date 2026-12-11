@@ -12,7 +12,7 @@ using TiaMcp.Core.Protocol;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class ApprovalPrecheck
     {

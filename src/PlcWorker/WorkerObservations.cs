@@ -5,8 +5,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.Runtime;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.PlcWorker.Siemens;
+using TiaMcp.Shared.Runtime;
 
 namespace TiaMcp.PlcWorker;
 

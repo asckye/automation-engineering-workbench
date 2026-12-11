@@ -5,10 +5,11 @@ using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Runtime;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Services = TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.Runtime;
 
 public sealed class TraceTagCauseLiveChannelTests
 {

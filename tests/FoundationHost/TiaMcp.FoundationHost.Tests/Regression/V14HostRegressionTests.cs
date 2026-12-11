@@ -1,11 +1,12 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Runtime;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
-using Builders = TiaMcpServer.ModelContextProtocol;
+using Builders = TiaMcp.Logic.ModelContextProtocol;
 using Services = TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -200,7 +201,7 @@ public sealed class V14HostRegressionTests
     [Fact]
     public void Runbook_commands_select_the_session_release()
     {
-        var runbook = TiaMcpServer.ModelContextProtocol.ReleaseRunbookBuilder.Build(new JsonObject {
+        var runbook = TiaMcp.Logic.ModelContextProtocol.ReleaseRunbookBuilder.Build(new JsonObject {
             ["workspaceRoot"] = @"C:\Workspace", ["suiteDirectory"] = @"C:\Reports" }, new JsonObject(), "14sp1");
         var commands = runbook["quickStartCommands"]!.AsArray().Select(command => (string)command!).ToArray();
         Assert.StartsWith("dotnet build", commands[0]);

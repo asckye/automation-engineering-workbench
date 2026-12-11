@@ -8,11 +8,11 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Siemens;
-using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
-using static TiaMcpServer.ModelContextProtocol.PlcBlockCouplingAnalyzer;
+using static TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
+using static TiaMcp.Logic.ModelContextProtocol.PlcBlockCouplingAnalyzer;
+using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>Opt-in offline hints after Siemens programming and WinCC Unified guidelines; never part of qualityPassed.</summary>
     internal sealed class EngineeringGuidelineAudit

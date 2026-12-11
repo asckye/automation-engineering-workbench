@@ -50,17 +50,17 @@ internal static class UnifiedNativeFixture
         public Func<string, string, Dictionary<string, object?>>? AnalyzeUnifiedScript { get; }
         internal Codecs(Assembly server)
         {
-            var files = server.GetType("TiaMcpServer.Siemens.Services.UnifiedScriptFileCodec", true)!;
+            var files = server.GetType("TiaMcp.PlcWorker.Siemens.Services.UnifiedScriptFileCodec", true)!;
             ReadUnifiedScriptPair = (Func<string, string, UnifiedScriptPair>)Delegate.CreateDelegate(typeof(Func<string, string, UnifiedScriptPair>), files.GetMethod("ReadPair", All)!);
             ComposeUnifiedScriptPair = (Func<string, string, string, UnifiedScriptPair>)Delegate.CreateDelegate(
                 typeof(Func<string, string, string, UnifiedScriptPair>), files.GetMethod("ComposePair", All)!);
             RequireUnifiedPlainFile = (Action<string, string>)Delegate.CreateDelegate(typeof(Action<string, string>), files.GetMethod("RequirePlainFile", All)!);
             ValidateUnifiedScript = (Action<string>)Delegate.CreateDelegate(typeof(Action<string>), files.GetMethod("ValidateScript", All)!);
-            var documents = server.GetType("TiaMcpServer.Siemens.Services.UnifiedDocumentCodec", true)!;
+            var documents = server.GetType("TiaMcp.PlcWorker.Siemens.Services.UnifiedDocumentCodec", true)!;
             DecodeUnifiedDocument = (Func<string, string, string, IEnumerable<Dictionary<string, object?>>>)Delegate.CreateDelegate(
                 typeof(Func<string, string, string, IEnumerable<Dictionary<string, object?>>>), documents.GetMethod("Document", All)!);
             var logic = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(server.Location)!, "TiaMcp.Logic.dll"));
-            var analyze = logic.GetType("TiaMcpServer.Siemens.JavaScriptEvidence", true)!.GetMethod("Analyze", All)!;
+            var analyze = logic.GetType("TiaMcp.Logic.Siemens.JavaScriptEvidence", true)!.GetMethod("Analyze", All)!;
             AnalyzeUnifiedScript = (code, path) => (Dictionary<string, object?>)Plain(
                 JsonSerializer.SerializeToElement(analyze.Invoke(null, new object[] { code, path })))!;
         }

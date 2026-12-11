@@ -14,7 +14,7 @@ public sealed class HardwareAddressingTests
     {
         var engine = new PlcFoundationEngine("21");
         engine.ConfigureFixture();
-        engine.ProjectLifecycle.ProjectConnectionCreated!(new Siemens.Engineering.TiaPortal());
+        engine.ProjectLifecycle.ProjectConnectionCreated!(new global::Siemens.Engineering.TiaPortal());
         var project = engine.NewProject("Fixture");
         engine.ProjectLifecycle.ProjectRetrieved!(project);
         var station = new Device { Name = "Station" };

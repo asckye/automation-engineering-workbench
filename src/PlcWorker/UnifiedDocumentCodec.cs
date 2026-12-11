@@ -5,7 +5,7 @@ using System.IO;
 using System.Xml;
 using System.Xml.Linq;
 using YamlDotNet.RepresentationModel;
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.PlcWorker.Siemens.Services
 {
     internal static class UnifiedDocumentCodec
     {

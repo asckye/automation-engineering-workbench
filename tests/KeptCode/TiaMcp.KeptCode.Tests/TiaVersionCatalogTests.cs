@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using TiaMcp.Engine.Tests.Shared;
@@ -7,7 +6,9 @@ using System.Linq;
 using System.Text.Json;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Versioning;
-using TiaMcpServer.Siemens;
+using TiaMcp.Adapters;
+using TiaMcp.Logic;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -246,36 +247,37 @@ namespace TiaMcp.Engine.Tests
             check(Capability.IsSupported(TiaFeature.DocumentExport, 20) && Capability.IsSupported(TiaFeature.DocumentExport, 21), "existing document export gates unchanged");
             check(!Capability.IsSupported((TiaFeature)999, 21), "unregistered feature fails closed");
             CheckDoctorVersions(check, keys);
-            check(TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(20, 20, _ => throw new Exception("must not look up matching engine")).Ok, "doctor accepts matching existing engine");
-            check(!TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => null).Ok, "doctor reports missing V20 sibling");
-            check(TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => "sibling.exe").Ok, "doctor preserves existing V20 sibling discovery");
-            TiaMcpServer.Runtime.OpennessReadiness.MarkUnavailable(
+            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(20, 20, _ => throw new Exception("must not look up matching engine")).Ok,
+                "doctor accepts matching existing engine");
+            check(!TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => null).Ok, "doctor reports missing V20 sibling");
+            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => "sibling.exe").Ok, "doctor preserves existing V20 sibling discovery");
+            TiaMcp.Shared.Runtime.OpennessReadiness.MarkUnavailable(
                 "TIA Portal V20 or its Openness API files were not found.",
                 "Install TIA Portal V20 with the Openness option, or set TiaPortalLocation to its installation folder; run `tia doctor` for details.",
                 "Install TIA Portal V20 with the Openness option, or set TiaPortalLocation to its installation folder; run `tia doctor` for details.");
-            check(TiaMcpServer.Runtime.OpennessReadiness.FixZh?.Contains("请安装") == true
-                && TiaMcpServer.Runtime.OpennessReadiness.FixZh?.Contains("Install TIA Portal") == false,
+            check(TiaMcp.Shared.Runtime.OpennessReadiness.FixZh?.Contains("请安装") == true
+                && TiaMcp.Shared.Runtime.OpennessReadiness.FixZh?.Contains("Install TIA Portal") == false,
                 "startup readiness normalizes English duplicate repair text to Chinese");
-            TiaMcpServer.Runtime.OpennessReadiness.MarkReady(false);
-            check(TiaMcpServer.Runtime.OpennessReadiness.FixZh?.Contains("请") == true
-                && TiaMcpServer.Runtime.OpennessReadiness.FixZh != TiaMcpServer.Runtime.OpennessReadiness.FixEn,
+            TiaMcp.Shared.Runtime.OpennessReadiness.MarkReady(false);
+            check(TiaMcp.Shared.Runtime.OpennessReadiness.FixZh?.Contains("请") == true
+                && TiaMcp.Shared.Runtime.OpennessReadiness.FixZh != TiaMcp.Shared.Runtime.OpennessReadiness.FixEn,
                 "V20/V21 Openness readiness keeps Chinese group repair guidance");
-            check(TiaMcpServer.Runtime.OpennessReadiness.Guidance(true).Contains(TiaMcpServer.Runtime.OpennessReadiness.FixZh!),
+            check(TiaMcp.Shared.Runtime.OpennessReadiness.Guidance(true).Contains(TiaMcp.Shared.Runtime.OpennessReadiness.FixZh!),
                 "Chinese readiness guidance uses the Chinese repair text");
-            TiaMcpServer.Runtime.OpennessReadiness.MarkReady(true);
+            TiaMcp.Shared.Runtime.OpennessReadiness.MarkReady(true);
         }
 
         private static void CheckDoctorVersions(Action<bool, string> check, string[] keys)
         {
             foreach (var (key, detected) in keys.Zip(Enumerable.Range(14, keys.Length)))
             {
-                var matching = TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(detected, detected,
+                var matching = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(detected, detected,
                     _ => throw new InvalidOperationException("matching release searched for a sibling"));
                 check(matching.Ok && matching.Gating && matching.FixEn == null && matching.FixZh == null, "doctor accepts matching release " + key);
 
                 int compiled = detected == 21 ? 20 : 21;
                 var lookups = new List<string>();
-                var missing = TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
+                var missing = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
                     requested => { lookups.Add(requested); return null; });
                 check(!missing.Ok && missing.Gating && lookups.SequenceEqual(new[] { key }), "doctor checks the exact missing sibling " + key);
                 string command = $"TiaMcp.FoundationHost.exe doctor --release-key {key}";
@@ -283,7 +285,7 @@ namespace TiaMcp.Engine.Tests
                     && missing.FixZh == $"请运行 `{command}` 检查 TIA Openness 安装并查看修复步骤。", "doctor gives the exact release command " + key);
 
                 lookups.Clear();
-                var found = TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
+                var found = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
                     requested => { lookups.Add(requested); return "host.exe"; });
                 check(found.Ok && found.Gating && lookups.SequenceEqual(new[] { key }) && found.FixEn == null && found.FixZh == null,
                     "doctor accepts the exact available sibling " + key);
@@ -291,7 +293,7 @@ namespace TiaMcp.Engine.Tests
             foreach (var (compiled, detected) in new[] { (21, 22), (22, 21) })
             {
                 int lookups = 0;
-                var diagnostic = TiaMcpServer.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected, _ => { lookups++; return "fake.exe"; });
+                var diagnostic = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected, _ => { lookups++; return "fake.exe"; });
                 check(!diagnostic.Ok && diagnostic.Gating && lookups == 0,
                     $"doctor denies unsupported version without searching sibling: {compiled}/{detected}");
                 check(diagnostic.FixEn == "Select a supported release with TiaMcp.FoundationHost.exe doctor --release-key <key>."

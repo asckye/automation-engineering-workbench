@@ -6,8 +6,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Adapters;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class DeviceApplyAdmissionTests
 {

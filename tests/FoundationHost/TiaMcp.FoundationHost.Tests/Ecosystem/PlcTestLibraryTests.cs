@@ -5,9 +5,9 @@ using TiaMcp.Logic.V4.Inputs;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Logic.Testing;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // Replies below use synthetic values with the real PlcSimAdvancedAdapter and TestSuiteAdapter field names/nesting.
 [Collection(BundleSelectionCollection.Name)]
@@ -639,7 +639,7 @@ public sealed class PlcTestLibraryTests : IDisposable
         Assert.Equal("object", schema.GetProperty("properties").GetProperty("testCase").GetProperty("type").GetString());
         Assert.Equal(PlcTestCaseDocument.IdPattern, schema.GetProperty("properties").GetProperty("testCase").GetProperty("properties")
             .GetProperty("id").GetProperty("pattern").GetString());
-        var described = TiaOpenness.Shared.ToolUsageCatalog.Describe("ManagePlcTestLibrary", release, "full-engine", tool.ProtocolTool.Description!,
+        var described = TiaMcp.Logic.ToolUsageCatalog.Describe("ManagePlcTestLibrary", release, "full-engine", tool.ProtocolTool.Description!,
             JsonNode.Parse(schema.GetRawText())!.AsObject(), operation: "save", roster: fixture.Tools.Select(t => t.ProtocolTool.Name));
         Assert.Equal("save", (string?)described["example"]?["request"]?["params"]?["arguments"]?["action"]);
         var invalidCase = JsonNode.Parse(Scenario)!;
@@ -795,7 +795,7 @@ public sealed class PlcTestLibraryTests : IDisposable
             IReadOnlyList<ModelContextProtocol.Server.McpServerTool>? roster = null;
             // Production gives GetToolUsage the merged host catalog, including host-only F01 tools.
             var shared = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => roster!,
-                exampleProfile: name => TiaOpenness.Shared.ToolUsageCatalog.ExampleSource(name, release), hostPorts: false);
+                exampleProfile: name => TiaMcp.Logic.ToolUsageCatalog.ExampleSource(name, release), hostPorts: false);
             pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
             roster = Tools;
         }

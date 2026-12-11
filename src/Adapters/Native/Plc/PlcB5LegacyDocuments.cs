@@ -26,6 +26,7 @@ using Documents = TiaMcp.Adapters.Native.Plc.PlcDocumentPrimitives;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
@@ -178,9 +179,9 @@ namespace TiaMcp.Adapters.Native.Plc
             var list = _session.GetBlocks(softwarePath, regexName)?.ToArray()
                 ?? throw new PortalException("InvalidState", "No project is open; document export did not run.");
 
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 domains.PlcOrganisation.B5ContainerPath(_session.GetSoftwareContainer(softwarePath)), true);
-            TiaOpenness.Shared.NativeExportPolicy.RequireConsistent("blocks", list.Where(x => !Documents.IsConsistent(x)).Select(Documents.Name), "groupPath");
+            TiaMcp.Shared.NativeExportPolicy.RequireConsistent("blocks", list.Where(x => !Documents.IsConsistent(x)).Select(Documents.Name), "groupPath");
 
             for (int i = 0; i < list.Count(); i++)
             {
@@ -237,7 +238,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     try
                     {
                         exchange.StartWrite("document-export");
-                        result = Documents.Export(block, new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(targetDir)), Documents.Name(block));
+                        result = Documents.Export(block, new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(targetDir)), Documents.Name(block));
                     }
                     catch (EngineeringNotSupportedException ex)
                     {
@@ -312,7 +313,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 throw new PortalException("NotFound", $"PLC software '{softwarePath}' not found. Use GetProjectTree for the exact PLC name.");
             }
 
-            var dir = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+            var dir = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
             if (!dir.Exists)
             {
                 throw new PortalException("InvalidParams", $"Import directory does not exist: {importPath}");
@@ -475,7 +476,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
             if (IsProjectNull()) return null;
             if (Version < OpennessApi.PlcDocuments.FirstMajor) return null;
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 _session.SelectPlc(softwarePath).ExactPath, true);
 
             var softwareContainer = _session.GetSoftwareContainer(softwarePath);
@@ -485,7 +486,7 @@ namespace TiaMcp.Adapters.Native.Plc
             var group = string.IsNullOrWhiteSpace(groupPath) ? Documents.BlockGroup(plcSoftware)
                 : _session.GetPlcBlockGroupByPath(softwarePath, groupPath)
                     ?? throw new PortalException("NotFound", $"Group path '{groupPath}' not found under PLC '{softwarePath}'. No import attempted.");
-            var dir = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+            var dir = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
             if (!dir.Exists)
                 throw new PortalException("InvalidParams", $"Import directory does not exist: {importPath}. No import attempted.");
             var rx = string.IsNullOrWhiteSpace(regexName) ? null : new Regex(regexName, RegexOptions.Compiled);

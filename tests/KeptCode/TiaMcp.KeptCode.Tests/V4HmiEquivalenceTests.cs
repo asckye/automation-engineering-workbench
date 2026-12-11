@@ -10,13 +10,13 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Hmi;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 using Xunit;
 using AdapterHmiObject = TiaMcp.Adapters.Native.Hmi.HmiObject;
 using AdapterRequestValues = TiaMcp.Adapters.Native.Hmi.UnifiedRequestValues;
 using AdapterMultilingualText = TiaMcp.Adapters.Native.Hmi.UnifiedMultilingualText;
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

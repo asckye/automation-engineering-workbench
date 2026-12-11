@@ -4,8 +4,8 @@ using System.Reflection.Emit;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Libraries;
 using TiaMcp.Adapters.Reflection;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Adapters.Contracts.Tests
 {
@@ -122,7 +122,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         {
             var tag = new Named("Start");
             var table = new Table { Name = "Nested", Tags = new[] { tag } };
-            var hmi = new Siemens.Engineering.Hmi.HmiTarget { TagFolder = new Folder {
+            var hmi = new global::Siemens.Engineering.Hmi.HmiTarget { TagFolder = new Folder {
                 Folders = new[] { new Folder { Folders = new[] { new Folder { TagTables = new[] { table } } } } } } };
             var found = ReflectionScreenTraversal.FindTagTable(hmi, "Nested");
             Assert.Same(table, found);

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

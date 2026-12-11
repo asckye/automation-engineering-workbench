@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Shared;
 

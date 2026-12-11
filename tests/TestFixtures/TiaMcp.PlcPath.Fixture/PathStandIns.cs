@@ -157,7 +157,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public object? Messages => ReadMessages();
     }
 }
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class NativeInputPolicy
     {
@@ -348,7 +348,7 @@ namespace Siemens.Engineering.Online { }
 namespace Siemens.Engineering.SW.Types { public sealed class PlcTypeUserGroup : PlcTypeGroup { } }
 namespace Siemens.Engineering.SW.Tags { public sealed class PlcTagTableUserGroup : PlcTagTableGroup { } }
 namespace Siemens.Engineering.SW.ExternalSources { public sealed class PlcExternalSourceUserGroup { } }
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static class PortalFailureClassifier
     {

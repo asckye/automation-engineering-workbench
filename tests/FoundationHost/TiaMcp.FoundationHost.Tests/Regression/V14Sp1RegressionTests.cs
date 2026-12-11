@@ -116,10 +116,10 @@ public sealed class V14Sp1RegressionTests
         var tool = new Host.RuntimeTools(_ => new JsonObject(), true, (ip, rack, slot, addresses, expected) => {
             readCalls++;
             Assert.Equal(new[] { requested[1], requested[3], requested[4] }, addresses);
-            var result = new TiaMcpServer.Runtime.S7ReadResult { Ok = true };
+            var result = new TiaMcp.OnlineChannels.Runtime.S7ReadResult { Ok = true };
             foreach (string address in addresses)
             {
-                var item = TiaMcpServer.Runtime.S7LiveReader.ParseSpec(address);
+                var item = TiaMcp.OnlineChannels.Runtime.S7LiveReader.ParseSpec(address);
                 item.Value = item.Type == "BOOL" ? true : 42;
                 result.Items.Add(item);
             }
@@ -148,7 +148,7 @@ public sealed class V14Sp1RegressionTests
             (_, _, _, addresses, _) => {
                 reads++;
                 Assert.Equal(new[] { "MW12" }, addresses);
-                return new TiaMcpServer.Runtime.S7ReadResult { Error = "Connect failed." };
+                return new TiaMcp.OnlineChannels.Runtime.S7ReadResult { Error = "Connect failed." };
             });
         var body = tool.ReadPlcLiveValuesS7V4("127.0.0.1", new[] { "MW12", "DB1.DBX0.9" }, devicePath: "MCP_RC_PLC").StructuredContent!;
         var rows = body["data"]!["items"]!.AsArray();

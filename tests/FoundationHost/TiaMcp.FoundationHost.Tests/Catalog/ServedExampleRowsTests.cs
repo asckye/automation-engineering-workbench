@@ -3,9 +3,9 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class ServedExampleRowsTests
 {

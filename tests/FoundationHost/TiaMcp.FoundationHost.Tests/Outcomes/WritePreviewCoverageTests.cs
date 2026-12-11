@@ -5,7 +5,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using Xunit;
-using Metadata = TiaMcpServer.ModelContextProtocol.ToolMetadata;
+using Metadata = TiaMcp.Logic.ModelContextProtocol.ToolMetadata;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -775,9 +775,9 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         var hashed = new JsonObject { ["releaseKey"] = release, ["tool"] = "EnsureSubnet",
             ["arguments"] = JsonSerializer.SerializeToNode(args), ["inputFiles"] = new JsonArray(),
             ["targetIdentity"] = worker.Identity.DeepClone(), ["hostLifetime"] = (string?)typeof(Host).Assembly
-                .GetType("TiaOpenness.Shared.CallJournalPayload")!
+                .GetType("TiaMcp.Shared.CallJournalPayload")!
                 .GetProperty("PlanHostLifetime", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null) };
-        Assert.Equal(TiaOpenness.Shared.PendingApproval.Hash(TiaOpenness.Shared.PendingApproval.Canonical(hashed)), (string?)data["planHash"]);
+        Assert.Equal(TiaMcp.Shared.PendingApproval.Hash(TiaMcp.Shared.PendingApproval.Canonical(hashed)), (string?)data["planHash"]);
         Assert.Equal(0, worker.Calls);
     }
 
@@ -1012,12 +1012,12 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         Assert.DoesNotContain("weak-secret", preview.ToJsonString());
         var unkeyed = new JsonObject { ["releaseKey"] = "21", ["tool"] = tool, ["arguments"] = arguments.DeepClone(),
             ["inputFiles"] = new JsonArray(), ["targetIdentity"] = worker.Identity.DeepClone() };
-        unkeyed["hostLifetime"] = (string?)typeof(Host).Assembly.GetType("TiaOpenness.Shared.CallJournalPayload")!
+        unkeyed["hostLifetime"] = (string?)typeof(Host).Assembly.GetType("TiaMcp.Shared.CallJournalPayload")!
             .GetProperty("PlanHostLifetime", BindingFlags.NonPublic | BindingFlags.Static)?.GetValue(null);
-        Assert.NotEqual(TiaOpenness.Shared.PendingApproval.Hash(TiaOpenness.Shared.PendingApproval.Canonical(unkeyed)), hash);
+        Assert.NotEqual(TiaMcp.Shared.PendingApproval.Hash(TiaMcp.Shared.PendingApproval.Canonical(unkeyed)), hash);
         unkeyed.Remove("hostLifetime");
         unkeyed.Remove("inputFiles");
-        Assert.NotEqual(TiaOpenness.Shared.PendingApproval.Hash(TiaOpenness.Shared.PendingApproval.Canonical(unkeyed)), hash);
+        Assert.NotEqual(TiaMcp.Shared.PendingApproval.Hash(TiaMcp.Shared.PendingApproval.Canonical(unkeyed)), hash);
         if (field == "nested") arguments[field]!["value"] = "another-secret";
         else arguments[field] = value.Replace("weak-secret", "another-secret", StringComparison.Ordinal);
         Assert.NotEqual(hash, (string?)Preview()["planHash"]);
@@ -1063,7 +1063,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             try
             {
                 var assembly = context.LoadFromAssemblyPath(typeof(Host).Assembly.Location);
-                var payload = assembly.GetType("TiaOpenness.Shared.CallJournalPayload", throwOnError: true)!;
+                var payload = assembly.GetType("TiaMcp.Shared.CallJournalPayload", throwOnError: true)!;
                 var protectedArguments = (JsonNode?)payload.GetMethod("ProtectPlanArguments", BindingFlags.NonPublic | BindingFlags.Static)!
                     .Invoke(null, new object[] { new JsonObject { ["password"] = "weak-secret" } });
                 var lifetime = (string)payload.GetProperty("PlanHostLifetime", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!;
@@ -1372,8 +1372,8 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         finally
         {
             current.Exports.Dispose(); other.Exports.Dispose();
-            TiaMcpServer.ModelContextProtocol.ExportStore.Delete(currentId);
-            TiaMcpServer.ModelContextProtocol.ExportStore.Delete(otherId);
+            TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(currentId);
+            TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(otherId);
             TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
         }
     }

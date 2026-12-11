@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 

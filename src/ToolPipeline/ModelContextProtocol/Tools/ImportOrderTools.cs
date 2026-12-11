@@ -13,7 +13,8 @@ using System;
 using System.ComponentModel;
 using System.Text.Json;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

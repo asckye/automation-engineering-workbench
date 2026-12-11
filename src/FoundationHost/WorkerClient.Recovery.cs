@@ -127,7 +127,7 @@ internal sealed partial class WorkerClient
             attach = restart || !attachedProcessId.HasValue;
             if (!restart && !rebind) return;
             if (CallRunning || UnansweredRequest) throw Busy();
-            if (restart && process is { HasExited: false } && ownsPortal && !TiaOpenness.Shared.ProcessLossPolicy.IsConfirmedLoss(portalLostReason))
+            if (restart && process is { HasExited: false } && ownsPortal && !TiaMcp.Shared.ProcessLossPolicy.IsConfirmedLoss(portalLostReason))
                 throw RecoveryRefusal("worker-owns-portal", "This worker started the TIA instance it uses. Stopping it would close TIA. "
                     + "Save in TIA, then call RestartOpennessWorker.");
             target = rebindTarget;

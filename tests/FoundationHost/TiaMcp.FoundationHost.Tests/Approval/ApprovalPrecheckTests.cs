@@ -5,9 +5,9 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ApprovalPrecheckTests
 {
@@ -59,7 +59,7 @@ public sealed class ApprovalPrecheckTests
         && new FoundationTool(d,new Worker()).IsNative && new FoundationTool(d,new Worker()).IsWrite).Select(d=>new object[]{d.Name});
 
     public static IEnumerable<object[]> WriteFamilies => FoundationTools.Definitions
-        .Where(d => new FoundationTool(d, new Worker()).IsWrite || TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(d.Name)?.Operation
+        .Where(d => new FoundationTool(d, new Worker()).IsWrite || TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(d.Name)?.Operation
             is "FILE" or "EXECUTE" or "SESSION").Select(d => new object[] { d.Name, d.ResponseMember ?? "session" });
 
     [Theory]

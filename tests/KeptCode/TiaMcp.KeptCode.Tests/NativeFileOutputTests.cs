@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcp.Engine.Tests
 {
     internal static class NativeFileOutputTests

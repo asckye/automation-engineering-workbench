@@ -511,7 +511,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
         var method = typeof(TiaMcpServer.ModelContextProtocol.PlcOrganisationTools).GetMethod("MoveBlockToGroupV4")!;
         var tool = new FoundationV4Tool(new FoundationTool(worker, "21", method, "MovePlcBlockToGroup"), "21",
             () => new(false, 1), (pending, settings, _) => {
-                Assert.False(settings.Enabled); return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, true, null)); });
+                Assert.False(settings.Enabled); return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, true, null)); });
         var args = new JsonObject { ["softwarePath"] = "PLC", ["blockName"] = "Motor", ["targetGroupPath"] = "Target",
             ["autoCreateGroup"] = false, ["dryRun"] = false, ["confirm"] = true,
             ["expectedPlanHash"] = new string('a', 64), ["expectedProjectFile"] = "C:/Project.ap21" };

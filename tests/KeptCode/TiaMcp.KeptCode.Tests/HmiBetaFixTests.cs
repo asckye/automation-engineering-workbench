@@ -564,13 +564,13 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void Base_namespace_admission_is_an_explicit_container_allow_list()
         {
             var types = UnifiedScreenItemLogic.ItemTypes(typeof(HmiBetaFixTests).Assembly);
-            Assert.Contains(typeof(Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWebControlContainer), types);
-            Assert.Contains(typeof(Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWidgetContainer), types);
-            Assert.DoesNotContain(typeof(Siemens.Engineering.HmiUnified.UI.Base.HmiUnlistedItem), types);
+            Assert.Contains(typeof(global::Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWebControlContainer), types);
+            Assert.Contains(typeof(global::Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWidgetContainer), types);
+            Assert.DoesNotContain(typeof(global::Siemens.Engineering.HmiUnified.UI.Base.HmiUnlistedItem), types);
             var schema = UnifiedScreenItemLogic.PropertySchema(typeof(Window).GetProperty("Flags")!, 0);
             Assert.Equal(true, schema["flags"]);
             Assert.Equal(false, UnifiedScreenItemLogic.PropertySchema(typeof(PlainProperty).GetProperty("Value")!, 0)["flags"]);
-            var description = UnifiedScreenItemLogic.TypeDescription(typeof(Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWidgetContainer));
+            var description = UnifiedScreenItemLogic.TypeDescription(typeof(global::Siemens.Engineering.HmiUnified.UI.Base.HmiCustomWidgetContainer));
             Assert.Equal("System.String", description["eventTypeType"]);
             Assert.Equal(true, description["eventTypesRequireBinding"]);
             Assert.Empty(Assert.IsType<HmiArray>(description["eventTypes"]));
@@ -687,8 +687,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [Fact]
         public void Exact_screen_paths_refuse_ambiguity_and_never_scan_unrelated_groups()
         {
-            var first = new Siemens.Engineering.HmiUnified.UI.Screens.HmiScreen { Name = "Overview" };
-            var second = new Siemens.Engineering.HmiUnified.UI.Screens.HmiScreen { Name = "Overview" };
+            var first = new global::Siemens.Engineering.HmiUnified.UI.Screens.HmiScreen { Name = "Overview" };
+            var second = new global::Siemens.Engineering.HmiUnified.UI.Screens.HmiScreen { Name = "Overview" };
             var root = new ScreenGroup { Screens = [first], ScreenGroups = [new ScreenGroup { Name = "Nested", Screens = [second] }] };
             Assert.Same(first, HmiExactAccess.Screen(root, "/Overview"));
             Assert.Same(second, HmiExactAccess.Screen(root, "/Nested/Overview"));

@@ -7,7 +7,7 @@ using DeclaredToolMetadata = TiaMcpServer.ModelContextProtocol.DeclaredToolMetad
 using ProgressHeartbeat = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
 using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
 using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
-using SchemaHintsLogic = TiaMcpServer.ModelContextProtocol.SchemaHintsLogic;
+using SchemaHintsLogic = TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
 using System.Text.Json.Nodes;
@@ -30,8 +30,8 @@ internal sealed class FoundationV4Tool : McpServerTool
     private readonly string release;
     private readonly Tool tool;
     private readonly Func<TiaMcp.Core.Protocol.Settings.ApprovalSettings>? approvalSettings;
-    private readonly Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
-        CancellationToken, Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait;
+    private readonly Func<TiaMcp.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
+        CancellationToken, Task<TiaMcp.Shared.ApprovalOutcome>>? approvalWait;
     private readonly Func<JsonObject>? readinessForTest;
     private readonly bool sharedSession;
     private readonly bool declaredPortInputAndPaging;
@@ -49,8 +49,8 @@ internal sealed class FoundationV4Tool : McpServerTool
 
     internal FoundationV4Tool(McpServerTool inner, string release,
         Func<TiaMcp.Core.Protocol.Settings.ApprovalSettings>? approvalSettings = null,
-        Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
-            CancellationToken, Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait = null,
+        Func<TiaMcp.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings,
+            CancellationToken, Task<TiaMcp.Shared.ApprovalOutcome>>? approvalWait = null,
         Func<JsonObject>? readinessForTest = null, bool sharedSession = false)
     {
         if (inner is OfflineXmlTool xmlTool) inner = xmlTool.ForRelease(release);
@@ -181,7 +181,7 @@ internal sealed class FoundationV4Tool : McpServerTool
     {
         var (hasDryRun, defaultPreview) = PreviewPolicy(tool);
         if (HostBehavior.IsPreview(arguments, defaultPreview)) return false;
-        string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
+        string operation = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
         if (write || operation is "FILE" or "EXECUTE" || tool.Name is "ConnectOnlinePlc" or "DisconnectOnlinePlc") return true;
         return inner is not (FoundationTool or GenerationTool) && operation is ("WRITE" or "ONLINE-WRITE")
             && HostBehavior.ApprovalWrite(tool.Name, arguments, classifiedWrite: true, hasDryRun, defaultPreview);
@@ -213,14 +213,14 @@ internal sealed class FoundationV4Tool : McpServerTool
         bool write = IsApprovalWrite(arguments);
         var settings = approvalSettings?.Invoke() ?? TiaMcp.Core.Protocol.Settings.ApprovalSettings
             .Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-        TiaOpenness.Shared.ApprovalOutcome? approval = null;
+        TiaMcp.Shared.ApprovalOutcome? approval = null;
         string id = Meta.Correlate(TiaMcp.Core.Protocol.Audit.AuditInvocation.CurrentRequestId
             ?? (sharedSession
                 ? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId : null));
         using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.Begin(write, InvocationHost.InvocationHostTag, release, tool.Name, id);
         var result = await InvokeCoreAsync(request, cancellationToken, settings, value => approval = value, id, audit, write);
         var body = result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null");
-        if (body != null && approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval,
+        if (body != null && approval != null) await TiaMcp.Shared.ApprovalClient.Complete(approval,
             (string?)body["error"]?["code"] == "CANCELLED" ? "unknown" : (string?)body["meta"]?["outcome"] ?? "unknown");
         if (audit != null) audit.Complete(result.StructuredContent?.ToJsonString() ?? (result.Content.FirstOrDefault() as TextContentBlock)?.Text);
         if (inner is FoundationTool producingTool) result = producingTool.ParkWorkerResult(result, tool.Name);
@@ -239,13 +239,13 @@ internal sealed class FoundationV4Tool : McpServerTool
             var target = name == tool.Name ? tool : EngineHostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Tool;
             if (target == null || key != release) return null;
             var schema = RecoverySchema(name, target.InputSchema);
-            var usage = TiaOpenness.Shared.ToolUsageCatalog.Describe(name, key, "plc-foundation", target.Description ?? "", schema);
+            var usage = TiaMcp.Logic.ToolUsageCatalog.Describe(name, key, "plc-foundation", target.Description ?? "", schema);
             if (operation.Length == 0) return usage["example"] as JsonObject;
             if (!usage["operations"]!.AsArray().Any(row => (string?)row!["operation"] == operation)) return null;
-            return TiaOpenness.Shared.ToolUsageCatalog
+            return TiaMcp.Logic.ToolUsageCatalog
                 .Describe(name, key, "plc-foundation", target.Description ?? "", schema, operation: operation)["example"] as JsonObject;
         }, name => sharedSession ? EngineHostConfiguration.CurrentOrNull?.Catalog?.All.ContainsKey(name) == true
-            : TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, release),
+            : TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, release),
             tool.Name == "CallTool" ? TiaMcp.Logic.ModelContextProtocol.RecoveryHints.ForwardedTool(arguments) : null))
             return new CallToolResult { IsError = result.IsError, StructuredContent = body,
                 Content = new[] { new TextContentBlock { Text = body!.ToJsonString() } } };
@@ -253,7 +253,7 @@ internal sealed class FoundationV4Tool : McpServerTool
     }
 
     private async ValueTask<CallToolResult> InvokeCoreAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken,
-        TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, Action<TiaOpenness.Shared.ApprovalOutcome> capture,
+        TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, Action<TiaMcp.Shared.ApprovalOutcome> capture,
         string id, TiaMcp.Core.Protocol.Audit.AuditInvocation? audit, bool write, bool internalPrecheck = false)
     {
         var args = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
@@ -270,7 +270,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             () => argumentsInput.GetRawText());
         using var workerRequest = FoundationWorkerRequest.Use(id, tool.Name);
         JsonArray? unsettledBeforeSave = null;
-        TiaOpenness.Shared.ApprovalOutcome? approval = null;
+        TiaMcp.Shared.ApprovalOutcome? approval = null;
         CredentialScope? credentials = null;
         bool credentialPreview = false;
         IEnumerable<string>? previewFields = null;
@@ -323,7 +323,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (!internalPrecheck) result = WithRecovery(result, args);
             if (!internalPrecheck && (approval != null || write && !settings.Enabled) && result.StructuredContent is { } original)
             {
-                var decorated = TiaOpenness.Shared.ApprovalResult.Decorate(original, write && !settings.Enabled, approval?.Request.RequestId);
+                var decorated = TiaMcp.Shared.ApprovalResult.Decorate(original, write && !settings.Enabled, approval?.Request.RequestId);
                 result = new CallToolResult { IsError = result.IsError, StructuredContent = decorated,
                     Content = new[] { new TextContentBlock { Text = decorated.ToJsonString() } } };
             }
@@ -371,7 +371,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                     ? InputSchema.ForTool(tool.InputSchema).Validate(argumentsInput, "arguments") ?? validation.Error : validation.Error;
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, error, inner is FoundationTool { IsNative: true }));
             }
-            try { TiaOpenness.Shared.ApprovalOutputTargets.ValidateWhitespace(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject()); }
+            try { TiaMcp.Shared.ApprovalOutputTargets.ValidateWhitespace(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject()); }
             catch (ArgumentException error)
             {
                 if (ReplayRefusal() is { } whitespaceReplay) return await Recorded(whitespaceReplay);
@@ -379,12 +379,12 @@ internal sealed class FoundationV4Tool : McpServerTool
                     new Error("Filesystem targets must not have leading or trailing whitespace.",
                         new InvalidArgumentDetails(error.ParamName ?? "", Array.Empty<string>()))));
             }
-            if (write) TiaOpenness.Shared.ApprovalOutputTargets.Normalize(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
+            if (write) TiaMcp.Shared.ApprovalOutputTargets.Normalize(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             if (SoftwareUnitCapabilityError(release, tool.Name, args) is { } unitCapability)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, unitCapability, true));
             if (inner is FoundationTool digestTool)
             {
-                string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
+                string operation = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool.Name, null).Operation;
                 digestTool.Unsettled.PrepareCall(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(), digestTool.BoundProjectFile,
                     operation, digestTool.IsWrite);
             }
@@ -413,11 +413,11 @@ internal sealed class FoundationV4Tool : McpServerTool
             string? ApprovalIdentity(string? binding = null) => binding ?? (inner as FoundationTool)?.ApprovalIdentity;
             if (declaredPortInputAndPaging && write && settings.Enabled)
                 CallerInputFiles.Validate(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
-            TiaOpenness.Shared.PendingApproval? pending = null;
+            TiaMcp.Shared.PendingApproval? pending = null;
             string? importPlanHash = null;
             if (requestApproval && inner is not GenerationTool { OwnsApproval: true })
             {
-                pending = TiaOpenness.Shared.PendingApproval
+                pending = TiaMcp.Shared.PendingApproval
                     .Create(InvocationHost.InvocationHostTag, release, tool.Name, JsonSerializer.Serialize(args),
                     ApprovalIdentity(recoveredIdentity), settings.TimeoutSeconds, id);
                 audit?.RecordRequest(pending.PlanHash);
@@ -461,7 +461,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                         if (blocked == null && HostBehavior.IsSingleXmlImport(tool.Name) && (bool?)refusal.StructuredContent?["ok"] == true)
                         {
                             importPlanHash = (string?)refusal.StructuredContent["data"]?["evidence"]?["planHash"];
-                            if (!TiaOpenness.Shared.PendingApproval.IsHash(importPlanHash))
+                            if (!TiaMcp.Shared.PendingApproval.IsHash(importPlanHash))
                                 blocked = new Error("Import preview did not return a valid plan hash.", new PreconditionFailedDetails("preview", null));
                             else if ((string?)arguments["expectedPlanHash"] is { Length: > 0 } expected &&
                                 TiaMcp.Adapters.Contracts.TargetStatePolicy.Mismatch(expected, importPlanHash!) is string reason)
@@ -473,7 +473,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                         if (refusal.StructuredContent?["ok"]?.GetValue<bool>() != true
                             && !(ranPreview && blocked == null && pending.WarnAboutCredentialPrecheck(arguments, refusal.StructuredContent)))
                         {
-                            var marked = TiaOpenness.Shared.ApprovalPrecheck.Mark(refusal.StructuredContent!, id);
+                            var marked = TiaMcp.Shared.ApprovalPrecheck.Mark(refusal.StructuredContent!, id);
                             return await Recorded(new CallToolResult { IsError = true, StructuredContent = marked,
                                 Content = new[] { new TextContentBlock { Text = marked.ToJsonString() } } });
                         }
@@ -490,9 +490,9 @@ internal sealed class FoundationV4Tool : McpServerTool
                 object? approvalSession = !sharedSession && EngineHostConfiguration.CurrentOrNull == null
                     ? (inner as FoundationTool)?.ApprovalSessionKey ?? inner : DeclaredHost.CurrentApprovalSession();
                 var wait = approvalWait ?? DeclaredHost.ApprovalWaitOverrideForTests;
-                approval = await TiaOpenness.Shared.ApprovalStatusBoard.Wait(approvalSession, pending,
+                approval = await TiaMcp.Shared.ApprovalStatusBoard.Wait(approvalSession, pending,
                     () => wait == null
-                        ? TiaOpenness.Shared.ApprovalClient.Wait(pending, settings, cancellationToken)
+                        ? TiaMcp.Shared.ApprovalClient.Wait(pending, settings, cancellationToken)
                         : wait(pending, settings, cancellationToken));
                 capture(approval);
                 if (approval.Reason != null) return await Recorded(FoundationV4Result.Reject(release, tool.Name, id,
@@ -517,11 +517,11 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (PresetProjectGuard.Check(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(),
                 (inner as FoundationTool)?.BoundProjectFile) is { } presetDispatchRefusal)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, presetDispatchRefusal));
-            if (approval != null && !approval.Disabled && pending!.ArgumentDigest != TiaOpenness.Shared.PendingApproval
+            if (approval != null && !approval.Disabled && pending!.ArgumentDigest != TiaMcp.Shared.PendingApproval
                     .Create(InvocationHost.InvocationHostTag, release, tool.Name,
                     JsonSerializer.Serialize(args), ApprovalIdentity(), settings.TimeoutSeconds).ArgumentDigest)
             {
-                await TiaOpenness.Shared.ApprovalClient.Complete(approval, "rejected-before-operation");
+                await TiaMcp.Shared.ApprovalClient.Complete(approval, "rejected-before-operation");
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id,
                     new Error("Target changed while awaiting confirmation.", new ConfirmationRequiredDetails("denied", pending.PlanHash, id))));
             }
@@ -629,7 +629,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         var readiness = readinessForTest?.Invoke() ?? FoundationPassiveDiagnostics.Readiness(release);
         if (readiness["ready"]!.GetValue<bool>()) return null;
         return runtimeQuery ? FoundationV4Result.Reject(release, tool.Name, id,
-            HostBehavior.FailureError(TiaOpenness.Shared.HostFailureKind.Precondition, null, new Dictionary<string, JsonElement>()), true)
+            HostBehavior.FailureError(TiaMcp.Shared.HostFailureKind.Precondition, null, new Dictionary<string, JsonElement>()), true)
             : FoundationV4Result.ReadinessUnavailable(release, tool.Name, id, readiness);
     }
 

@@ -14,9 +14,8 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

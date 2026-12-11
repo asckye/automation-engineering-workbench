@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 
-namespace TiaMcpServer.Siemens;
+namespace TiaMcp.PlcWorker.Siemens;
 
 // PlcWorker only. The retiring engine keeps its original OpennessGroup wrapper.
 internal static class WindowsOpennessGroup

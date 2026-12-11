@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core.Tests;
 

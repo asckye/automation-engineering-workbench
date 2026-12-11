@@ -13,7 +13,7 @@ namespace TiaMcp.Adapters
             try
             {
                 if(locations.Root==null) throw new IOException("No writable data root is available.");
-                TiaOpenness.Shared.NativeExportPolicy.CheckWritableDirectory(path);
+                TiaMcp.Shared.NativeExportPolicy.CheckWritableDirectory(path);
             }
             catch(Exception error) when(error is IOException || error is UnauthorizedAccessException)
             {

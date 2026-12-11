@@ -86,7 +86,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         Message = "importPath must be an existing .DAT file written by ExportAlarmClasses (official AlarmClassDataProvider format); got '"
                             + importPath + "'.", Meta = ResponseMeta.Unstamped(false, ("v4Rejection", "INVALID_ARGUMENT"), ("mayHaveChanged", false))
                     };
-                var input = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+                var input = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
                 AlarmClassExportImportResult result = IssueImport(ref mayHaveChanged, () => provider.Import(input));
                 var state = result?.State.ToString() ?? "Unknown";
                 var errCount = result?.ErrorCount ?? 0;
@@ -131,7 +131,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     Message = $"Import file not found: {importPath}", Meta = ResponseMeta
                         .Unstamped(false, ("v4Rejection", "NOT_FOUND"), ("mayHaveChanged", false))
                 };
-                var input = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+                var input = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
                 TextListXlsxResult result = IssueImport(ref mayHaveChanged, () => provider.ImportFromXlsx(input, ImportOptions.None));
                 var state = result?.State.ToString() ?? "Unknown";
                 bool ok = result != null && TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(result.State);
@@ -189,7 +189,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 // Check the file before creation, propagate Import failures and attempt to remove a newly created interface on failure.
                 // Native observation: importing a missing file left an empty server interface when the exception was discarded.
                 // TIA version/date were not recorded; see docs/reference/real-machine-ledger.md.
-                var fi = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+                var fi = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
                 if (!fi.Exists) return new PlcB5Reply {
                     Message = $"Import file not found: {importPath}", Meta = ResponseMeta
                         .Unstamped(false, ("v4Rejection", "NOT_FOUND"), ("mayHaveChanged", false))

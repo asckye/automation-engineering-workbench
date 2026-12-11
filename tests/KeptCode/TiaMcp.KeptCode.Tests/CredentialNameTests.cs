@@ -5,8 +5,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests;
 

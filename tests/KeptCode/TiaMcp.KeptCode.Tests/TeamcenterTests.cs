@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Siemens;
 using Xunit;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

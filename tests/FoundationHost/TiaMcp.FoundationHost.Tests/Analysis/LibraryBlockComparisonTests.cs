@@ -2,8 +2,8 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LibraryBlockComparisonTests : IDisposable
 {

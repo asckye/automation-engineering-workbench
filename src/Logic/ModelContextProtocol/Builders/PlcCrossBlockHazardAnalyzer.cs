@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using static TiaMcpServer.ModelContextProtocol.PlcOfflineReferences;
+using static TiaMcp.Logic.ModelContextProtocol.PlcOfflineReferences;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static class PlcCrossBlockHazardAnalyzer
     {

@@ -23,13 +23,12 @@ using Siemens.Engineering.Library.Types;
 using Siemens.Engineering.SiVArc;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using CreateOptions = Siemens.Engineering.SiVArc.CreateOptions;
 using SivarcFamily = TiaMcp.Adapters.Native.Optional.OptionalSession.SivarcFamily;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
+    using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
     // The SiVArc option package (Siemens.Engineering.SiVArc). Official SiVArc manual, "SiVArc Openness"
     // chapter: rule tables / folders, rule objects and groups, copying rules from master copies, library objects as rule
     // references, PLC / HMI device columns, tag / text definitions and tag member settings on blocks, the expression resolver,

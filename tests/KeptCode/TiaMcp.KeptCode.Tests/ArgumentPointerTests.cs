@@ -78,8 +78,8 @@ namespace TiaMcp.Engine.Tests
         {
             var schema = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
             string original = schema.ToJsonString();
-            TiaMcpServer.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums("CompareProjects", schema);
-            TiaMcpServer.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums("ExportUnifiedEngineeringList", schema);
+            TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums("CompareProjects", schema);
+            TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums("ExportUnifiedEngineeringList", schema);
             Assert.Equal(original, schema.ToJsonString());
         }
 

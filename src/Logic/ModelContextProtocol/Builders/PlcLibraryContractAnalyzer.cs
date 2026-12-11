@@ -6,9 +6,9 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Core.Protocol.Locations;
-using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
+using static TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Import preflight: checks calls to enabled component-library blocks against their interface cards and call contracts.
     // Reads cards and exports only; values other than constant TRUE are not evaluated.

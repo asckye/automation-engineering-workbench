@@ -112,8 +112,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
             Assert.Contains("Destination refused the PLC type.", Assert.IsType<string>(failure.Data["nativeMessage"]));
             Assert.Equal(scenario == "absent", failure.Data["verifiedAbsent"] is true);
             Assert.Equal(scenario == "absent", failure.Data["foundationKnownNoMutation"] is true);
-            Assert.Equal(scenario == "absent" ? TiaOpenness.Shared.HostFailureKind.Precondition : TiaOpenness.Shared.HostFailureKind.Unknown,
-                TiaOpenness.Shared.HostFailurePolicy.Classify(failure, dispatched: true, readOnly: false));
+            Assert.Equal(scenario == "absent" ? TiaMcp.Shared.HostFailureKind.Precondition : TiaMcp.Shared.HostFailureKind.Unknown,
+                TiaMcp.Shared.HostFailurePolicy.Classify(failure, dispatched: true, readOnly: false));
         }
 
         [Fact]
@@ -145,8 +145,8 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void Library_import_requires_unchanged_library_counts_and_both_complete_PLC_trees(string scenario)
         {
             var plc = new PlcSoftware();
-            var group = new Siemens.Engineering.SW.Types.PlcTypeGroup { Name = "User types" };
-            var nested = new Siemens.Engineering.SW.Types.PlcTypeGroup { Name = "Dependencies" };
+            var group = new global::Siemens.Engineering.SW.Types.PlcTypeGroup { Name = "User types" };
+            var nested = new global::Siemens.Engineering.SW.Types.PlcTypeGroup { Name = "Dependencies" };
             plc.TypeGroup.Groups.Add(group);
             group.Groups.Add(nested);
             nested.Types.Add(new HardwareObject { Name = "Motor" });

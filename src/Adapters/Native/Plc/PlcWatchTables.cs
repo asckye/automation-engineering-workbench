@@ -19,11 +19,11 @@ using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Engineering;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
+    using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
     public sealed partial class PlcOrganisationAdapter
     {
 #if PLC_WATCH_READ
@@ -70,18 +70,18 @@ namespace TiaMcp.Adapters.Native.Plc
             if (table == null) return false;
             if (table is global::Siemens.Engineering.SW.WatchAndForceTables.PlcWatchTable watch)
                 RequireWatchExport(watch);
-            return Equals(TechnologyExport(table, TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath), false)["success"], true);
+            return Equals(TechnologyExport(table, TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath), false)["success"], true);
         }
 
         public static void RequireWatchExport(PlcWatchTable watch)
-            => TiaOpenness.Shared.NativeExportPolicy.RequireApply(watch.IsConsistent ? "planned" : "inconsistent");
+            => TiaMcp.Shared.NativeExportPolicy.RequireApply(watch.IsConsistent ? "planned" : "inconsistent");
 
         public PlcSeedHmiReply ExportPlcWatchTablesToDirectory(string softwarePath, string dir, string regexName = "", string tableKind = "watch",
             bool dryRun = true, string expectedPlanHash = "")
         {
             if (tableKind != "watch" && tableKind != "force") throw new ArgumentException("tableKind must be watch or force.", nameof(tableKind));
             if (tableKind == "force") return ExportPlcForceTablesToDirectory(softwarePath, dir, regexName, dryRun, expectedPlanHash);
-            if (!IsProjectNull()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            if (!IsProjectNull()) TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 _session.SelectPlc(softwarePath).ExactPath, true);
 
             var exported = new List<string>();
@@ -130,7 +130,7 @@ namespace TiaMcp.Adapters.Native.Plc
             if (IsProjectNull()) throw new PlcSoftwareException("InvalidState", "No project open.");
             var (plc, plcPath) = _session.SelectPlc(softwarePath);
             _ = plc ?? throw new PlcSoftwareException("NotFound", "PLC software not found.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, plcPath, true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, plcPath, true);
             string root = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var regex = string.IsNullOrWhiteSpace(regexName) ? null : new Regex(regexName, RegexOptions.IgnoreCase);
             var names = GetPlcForceTables(softwarePath)!.Where(path => regex == null || regex.IsMatch(path)).ToArray();
@@ -144,7 +144,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 var group = (PlcWatchAndForceTableGroup)PlcGroupOperations.Group(WatchNative.WatchGroup(plc),
                     PlcObjectPath.Format(parts.Take(parts.Length - 1)), pathParts: path => PlcObjectPath.Parts(path, true));
                 var table = (PlcForceTable)PlcGroupOperations.Call(PlcBlockPrimitives.ForceTables(group), "Find", new[] { typeof(string) }, parts.Last());
-                TiaOpenness.Shared.NativeExportPolicy.RequireApply(WatchNative.IsConsistent(table) ? "planned" : "inconsistent");
+                TiaMcp.Shared.NativeExportPolicy.RequireApply(WatchNative.IsConsistent(table) ? "planned" : "inconsistent");
                 string output = Path.GetFullPath(Path.Combine(root, Path.Combine(parts) + ".xml"));
                 if (!output.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new AdapterPreconditionException("Export escapes its directory.");
                 PlcSpecialExportPolicy.Output(output, true);
@@ -281,7 +281,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     tempFile = Path
                         .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-wt-" + Guid.NewGuid().ToString("N") + ".xml");
                     if (File.Exists(tempFile)) File.Delete(tempFile);
-                    WatchNative.Export(table, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(tempFile)), ExportOptions.None);
+                    WatchNative.Export(table, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(tempFile)), ExportOptions.None);
                     doc = SafeXml.LoadDocument(tempFile);
                     meta["entriesBefore"] = WatchTableEntryXml.Entries(doc).Count();
                 }
@@ -299,7 +299,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
                 meta["mayHaveChanged"] = true; MutationStarted = true;
                 var imported = WatchNative
-                    .Import(WatchNative.WatchTables(group), new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(tempFile)), ImportOptions.Override)
+                    .Import(WatchNative.WatchTables(group), new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(tempFile)), ImportOptions.Override)
                     .ToArray();
                 meta["importedCount"] = imported.Length;
                 meta["apiCallSuccess"] = true;
@@ -412,7 +412,7 @@ namespace TiaMcp.Adapters.Native.Plc
         {
             bool previousMutation = MutationStarted;
             var reply = _session.RunHmiStepTool("ImportPlcWatchTableOffline", meta => {
-                var source = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); if (!source.Exists)
+                var source = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); if (!source.Exists)
                     throw new FileNotFoundException("Table XML missing.", filePath);
                 var expectedNames = WatchTableImportValidation.ValidateNames(source.FullName, tableKind);
                 meta["expectedCount"] = expectedNames.Length;

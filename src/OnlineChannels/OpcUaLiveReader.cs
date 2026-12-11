@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Workstation.ServiceModel.Ua;
 using Workstation.ServiceModel.Ua.Channels;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     // Read-only live-value reader over OPC UA. This is a RUNTIME channel,
     // independent of TIA Openness. It connects to the CPU's OPC UA server

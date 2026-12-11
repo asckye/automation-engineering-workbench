@@ -12,7 +12,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Core.Protocol;
 using Xunit;
-using Taxonomy = TiaMcpServer.ModelContextProtocol.ToolTaxonomy;
+using Taxonomy = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
 
 public sealed class WindowsWorkbenchTheoryAttribute : TheoryAttribute
@@ -457,7 +457,7 @@ public sealed class WorkbenchControlHostTests
                 ["exportPath"] = JsonSerializer.SerializeToElement(input), ["softwarePath"] = JsonSerializer.SerializeToElement("PLC"),
                 ["blockPath"] = JsonSerializer.SerializeToElement("Motion/Main") }, JsonNode
                     .Parse("{\"ok\":true,\"meta\":{\"execution\":\"completed\"},\"data\":{}}"));
-            var rendered = TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.Write(input, output, false, "21", id);
+            var rendered = TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.Write(input, output, false, "21", id);
             Assert.True(rendered.Ok);
             registry.Observe("RenderPlcBlock", new Dictionary<string, JsonElement>(), JsonNode.Parse(V4Json.Serialize(rendered)));
             if (scenario == 3) worker.Project = "C:/Projects/Other.ap21";
@@ -524,7 +524,7 @@ public sealed class WorkbenchControlHostTests
         var tools = WorkbenchControlTools.Create(worker, "21").ToArray();
         var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(new EmptyCatalog(), tools, WorkbenchControlTools.Names.ToHashSet());
         TiaMcpServer.ModelContextProtocol.McpServer.ConfigureToolBridge(catalog, new NeverInvoker(), () => false, new HashSet<string>());
-        var plan = new TiaMcpServer.ModelContextProtocol.BatchPlanStore.Plan { Operations = new JsonArray(new JsonObject {
+        var plan = new TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.Plan { Operations = new JsonArray(new JsonObject {
             ["name"] = WorkbenchControlTools.Names[index], ["arguments"] = Arguments(index) }) };
         string token = context.BatchPlans.Add(plan, DateTime.UtcNow);
         var result = TiaMcpServer.ModelContextProtocol.McpServer.ApplyToolBatch(token).StructuredContent!;

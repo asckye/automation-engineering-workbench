@@ -4,11 +4,11 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Argument = TiaMcp.FoundationHost.Argument;
+using TiaMcp.Shared;
 
 public sealed class PlcSimReadinessTests
 {
@@ -34,7 +34,7 @@ public sealed class PlcSimReadinessTests
     {
         var stateBefore = new JsonObject { ["operatingState"] = before ?? state };
         var stateAfter = new JsonObject { ["operatingState"] = state };
-        string? condition = TiaMcpServer.Runtime.PlcSimAdvancedLogic.RefusedUnchanged(action, type, code, stateBefore, stateAfter,
+        string? condition = TiaMcp.Logic.Runtime.PlcSimAdvancedLogic.RefusedUnchanged(action, type, code, stateBefore, stateAfter,
             registered, interfaceRequested);
         Assert.Equal(refused ? expectedCondition ?? "plcsim-no-program-loaded" : null, condition);
     }

@@ -5,11 +5,11 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class PortedCallRouteTests
 {

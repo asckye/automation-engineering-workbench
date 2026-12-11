@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Runtime;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.Logic.Runtime;
 
 namespace TiaMcp.Logic.V4.Inputs
 {

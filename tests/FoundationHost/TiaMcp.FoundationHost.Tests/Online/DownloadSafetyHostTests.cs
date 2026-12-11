@@ -2,10 +2,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Shared;
 
 public sealed class DownloadSafetyHostTests
 {
@@ -105,7 +105,7 @@ public sealed class DownloadSafetyHostTests
         try
         {
             new ApprovalSettings(true, 1, 137).Save(ApprovalSettings.SettingsPath);
-            using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(
+            using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
                 () => simulated ? DownloadSafetyPolicyTests.RunningInstance("192.0.2.10") : null,
                 _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
             Task<ApprovalOutcome> Wait(PendingApproval pending, ApprovalSettings settings, CancellationToken token)
@@ -193,7 +193,7 @@ public sealed class DownloadSafetyHostTests
                 waits++;
                 return Task.FromResult(new ApprovalOutcome(pending, false, "workbench-unavailable"));
             }
-            using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(
+            using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
                 () => DownloadSafetyPolicyTests.RunningInstance("192.0.2.10"),
                 _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network(physical));
             using var waitScope = new ApprovalWaitScope(Wait);
@@ -518,7 +518,7 @@ public sealed class DownloadSafetyHostTests
         using var worker = new ListingWorker();
         var services = FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
         var instances = await services.ReadSimulatorInstances(CancellationToken.None);
-        using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => instances,
+        using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => instances,
             _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
         Assert.Equal(1, worker.Calls);
         Assert.Equal("plcsim", TiaMcp.Logic.V4.HostBehavior.DownloadTargetKind("192.0.2.10", "PLCSIM"));

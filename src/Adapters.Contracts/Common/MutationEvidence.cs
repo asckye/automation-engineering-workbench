@@ -41,7 +41,7 @@ namespace TiaMcp.Adapters.Contracts
                 string? status = cause switch {
                     HardwareAddressingException hardware => hardware.Status,
                     PlcSoftwareException plc => plc.Code,
-                    TiaMcpServer.Siemens.PortalException { Code: TiaMcpServer.Siemens.PortalErrorCode.NotFound } => "NOT_FOUND",
+                    TiaMcpServer.Siemens.PortalException { Code: TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.NotFound } => "NOT_FOUND",
                     _ => null
                 };
                 if (status != null) return status == "InvalidState" ? "PRECONDITION_FAILED" : status;

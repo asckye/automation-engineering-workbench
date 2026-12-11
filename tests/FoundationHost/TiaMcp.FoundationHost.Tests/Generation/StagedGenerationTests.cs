@@ -9,13 +9,13 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Generation.Planning.Tests;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
 using Session = TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
 using Configuration = TiaMcp.FoundationHost.EngineHostConfiguration;
+using TiaMcp.Shared;
 
 public sealed class StagedGenerationTests
 {

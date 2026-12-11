@@ -10,8 +10,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Adapters;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class FoundationCoverageRegressionTests
 {

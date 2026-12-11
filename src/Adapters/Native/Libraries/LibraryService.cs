@@ -460,7 +460,7 @@ namespace TiaMcp.Adapters
                 string typePath="",string createOptions="None",string targetSoftwarePath="",string targetGroupKind="",string targetGroupPath="",bool dryRun=
                 true)
             =>RunEngineeringServicesStep("ImportLibraryTypeDocuments",meta=>{
-                var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath));if(!file.Exists)
+                var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));if(!file.Exists)
                     throw new FileNotFoundException("Library type native document not found.");
                 LibraryPolicy.RequireOneOf(importOptions,LibraryPolicy.ImportOptions,"importOptions");LibraryPolicy
                     .RequireOneOf(createOptions,LibraryPolicy.CreateOptions,"createOptions");

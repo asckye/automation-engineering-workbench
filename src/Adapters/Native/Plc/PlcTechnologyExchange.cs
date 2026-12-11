@@ -14,17 +14,17 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
+    using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
     public sealed partial class PlcOrganisationAdapter
     {
         public PlcSeedHmiReply ImportTechnologyObjectsFromDirectory(string softwarePath, string folderPath, string dir, string regexName = "", bool overwrite =
                 false)
         {
-            if (!IsProjectNull()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            if (!IsProjectNull()) TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 _session.SelectPlc(softwarePath).ExactPath, true);
 
             var imported = new List<string>();
@@ -90,7 +90,7 @@ namespace TiaMcp.Adapters.Native.Plc
             if (IsProjectNull()) throw new PlcSoftwareException("InvalidState", "No project open.");
             var (plc, plcPath) = _session.SelectPlc(softwarePath);
             _ = plc ?? throw new PlcSoftwareException("NotFound", "PLC software not found.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, plcPath, true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath, plcPath, true);
             string root = Path.GetFullPath(exportDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var regex = string.IsNullOrWhiteSpace(regexName) ? null : new Regex(regexName, RegexOptions.IgnoreCase);
             var selected = EnumerateTechnologyObjectsRecursive(plc)
@@ -131,7 +131,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     PlcSpecialExportPolicy.Output(path, true);
                     if (selected[i].To.IsKnowHowProtected)
                         throw new AdapterPreconditionException("Technology object protection changed after preview.", "export-plan", false);
-                    if (!selected[i].To.IsConsistent) TiaOpenness.Shared.NativeExportPolicy.RequireApply("inconsistent");
+                    if (!selected[i].To.IsConsistent) TiaMcp.Shared.NativeExportPolicy.RequireApply("inconsistent");
                     Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                     PlcSpecialExportPolicy.Output(path, true);
                     var evidence = TechnologyExport(selected[i].To, path, false, () => meta["mayHaveWrittenFiles"] = true);
@@ -194,7 +194,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 var group = (global::Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDBGroup)PlcGroupOperations
                     .Group(plc.TechnologicalObjectGroup, folderPath ?? "");
                 var col = group.TechnologicalObjects;
-                using var input = TiaOpenness.Shared.NativeInputPolicy.OpenRead(importPath, "importPath");
+                using var input = TiaMcp.Shared.NativeInputPolicy.OpenRead(importPath, "importPath");
                 var name = PlcTechnologyDocument.ReadName(input, "importPath");
                 if (!overwrite && WatchNative.Find(col, name) != null)
                     throw new AdapterPreconditionException("Technology object already exists. Set overwrite=true to replace it.", "overwrite", false);
@@ -221,7 +221,7 @@ namespace TiaMcp.Adapters.Native.Plc
             var firstNameIndex = importedNames.Count;
             try
             {
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
                 if (!file.Exists)
                 {
                     error = "File not found";

@@ -6,8 +6,8 @@ using TiaMcp.Generation.Planning.Tests;
 using TiaMcp.Logic.Exchange;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Versioning;
-using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 internal sealed class CatalogExampleFiles(string release, string fixtureRoot, string defaultProject)
 {
@@ -194,7 +194,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
                             $"<Document><Engineering version='{Version}'/><SW.Blocks.OB ID='0'><AttributeList><Name>Main</Name><ProgrammingLanguage>LAD</ProgrammingLanguage></AttributeList></SW.Blocks.OB></Document>");
                     break;
                 case ("ValidateClassicHmiMinimalPackageFiles" or "ValidateClassicHmiMinimalPackagePlcSync", "path"):
-                    TiaMcpServer.ModelContextProtocol.ClassicHmiMinimalPackageBuilder.WriteFiles("""
+                    TiaMcp.Logic.ModelContextProtocol.ClassicHmiMinimalPackageBuilder.WriteFiles("""
                         {"name":"Fixture","screenDesign":{"screen":{"name":"Overview","width":800,"height":480},
                         "items":[{"type":"Text","name":"StatusText","left":20,"top":20,"width":160,"height":40,"text":"Ready"}]},
                         "tagTable":{"name":"FixtureTags","tags":[{"name":"Ready","dataType":"Bool","length":"1"}]}}
@@ -238,7 +238,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
         if (File.Exists(example)) File.Copy(example, path);
         else if (tool == "DecodePlcSimaticMl")
         {
-            var block = TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("""
+            var block = TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("""
                 {"blockName":"FC_Ready","blockNumber":10,"inputs":[],"outputs":[{"name":"Ready","datatype":"Bool"}],
                 "structuredText":{"operations":[{"op":"assign","target":"#Ready","literalValue":"TRUE"}]}}
                 """);

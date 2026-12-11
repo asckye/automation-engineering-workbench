@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the SINAMICS DCC option package - drive control charts and
     // subcharts, DCB libraries and block types, DCC blocks, pins, published parameters, connections, chart interfaces and partitions.

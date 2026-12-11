@@ -115,10 +115,10 @@ internal sealed class LoopbackWebApi : IAsyncDisposable
 // The channel constructs its usual HTTPS URI. Only this fixture's endpoint is routed to its HTTP listener.
 internal sealed class LoopbackTransport : IDisposable
 {
-    private readonly Func<HttpClientHandler>? previous = TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value;
+    private readonly Func<HttpClientHandler>? previous = TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value;
     internal LoopbackTransport(string host) =>
-        TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new Handler(host) { UseProxy = false, AllowAutoRedirect = false };
-    public void Dispose() => TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value = previous;
+        TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new Handler(host) { UseProxy = false, AllowAutoRedirect = false };
+    public void Dispose() => TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value = previous;
 
     private sealed class Handler(string host) : HttpClientHandler
     {

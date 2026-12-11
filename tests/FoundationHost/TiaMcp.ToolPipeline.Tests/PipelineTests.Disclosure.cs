@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed partial class PipelineTests
 {

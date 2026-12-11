@@ -33,7 +33,7 @@ internal static class CfcShapeChecks
         Method(cfc,ns+"ChartProvider","GetChartProtection",new[]{text},"String");
         Method(cfc,ns+"ChartProvider","RemoveChartProtection",new[]{text,secure},"Boolean");
         Method(cfc,ns+"ChartProviderS7","ExportInstructionData",new[]{text},"Void");
-        check(Program.FindServerType(server, "TiaMcpServer.Siemens.CfcLogic").GetMethod("InspectExport",BindingFlags.NonPublic|BindingFlags.Static)!=null,"CfcLogic.InspectExport parses the exchange ZIP (chart inventory)");
+        check(Program.FindServerType(server, "TiaMcp.Logic.Siemens.CfcLogic").GetMethod("InspectExport",BindingFlags.NonPublic|BindingFlags.Static)!=null,"CfcLogic.InspectExport parses the exchange ZIP (chart inventory)");
 
     }
 

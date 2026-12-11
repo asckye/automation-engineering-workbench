@@ -214,7 +214,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void A_device_with_only_PLC_software_has_no_HMI()
         {
             var refusal = Assert.Throws<AdapterPreconditionException>(() =>
-                SivarcGeneration.CheckConnections([Panel("Station", new Siemens.Engineering.SW.PlcSoftware())], ["CPU_1"], new HmiObject()));
+                SivarcGeneration.CheckConnections([Panel("Station", new global::Siemens.Engineering.SW.PlcSoftware())], ["CPU_1"], new HmiObject()));
             Assert.Equal("hmi-software-missing", refusal.Condition);
             Assert.Equal("hmiDeviceName", refusal.ParamName);
         }

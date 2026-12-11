@@ -49,9 +49,9 @@ public sealed class CallRow(CallRecord record) : ObservableObject
     }];
     public string Duration => Record.DurationMs is { } ms ? ms.ToString("N0") + " ms" : "—";
     public string Target => Record.Target;
-    public string Parameters => _parameters ??= Record.ParametersTruncated ? TiaOpenness.Shared.CallJournalPayload.Bound(Record.ParametersJson) : FeatureJson
+    public string Parameters => _parameters ??= Record.ParametersTruncated ? TiaMcp.Shared.CallJournalPayload.Bound(Record.ParametersJson) : FeatureJson
         .Redact(Record.ParametersJson);
-    public string ResultJson => _resultJson ??= Record.ResultTruncated ? TiaOpenness.Shared.CallJournalPayload.Bound(Record.ResultJson) : FeatureJson
+    public string ResultJson => _resultJson ??= Record.ResultTruncated ? TiaMcp.Shared.CallJournalPayload.Bound(Record.ResultJson) : FeatureJson
         .Redact(Record.ResultJson);
     public string PreviewNote => Loc.Current[Record.ParametersTruncated || Record.ResultTruncated ? "Calls.PreviewTruncated" : "Calls.PreviewRedacted"];
     public string Summary => Record.Outcome.Length == 0 ? Record.Summary.Resolve() : Loc.Current.T("Calls.JournalSummary", Result,

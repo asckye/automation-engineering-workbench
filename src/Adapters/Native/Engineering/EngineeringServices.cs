@@ -80,7 +80,7 @@ namespace TiaMcp.Adapters
             });
         public HardwareAddressingReply ImportProjectTexts(string filePath, bool updateSourceLanguage, bool dryRun = true)
             => RunEngineeringServicesStep("ImportProjectTexts", meta => {
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists)
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists)
                     throw new FileNotFoundException("Text import file not found.");
                 var signature = new[] { typeof(FileInfo), typeof(bool) };
                 if (project!.GetType().GetMethod("ImportProjectTexts", signature) == null)

@@ -7,7 +7,6 @@ using Siemens.Engineering.Hmi.Tag;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Reflection;
-using TiaMcpServer.ModelContextProtocol;
 using static TiaMcp.Adapters.Native.Hmi.HmiAccessHelpers;
 #if HMI_UNIFIED
 using Siemens.Engineering.HmiUnified;
@@ -19,10 +18,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
 
 namespace TiaMcp.Adapters.Native.Hmi
 {
+    using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
     internal sealed class MotionProDiagClassicHmiAdapter
     {
         private readonly HmiSession _session;
@@ -69,7 +68,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         private static string ClassicImport(object composition, string filePath, string importOptions, bool confirmDelete, HmiObject meta, bool writing,
                 string objectType)
         {
-            var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath));
+            var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));
             if (!file.Exists) throw new FileNotFoundException("Import input not found.");
             var options = (ImportOptions)HmiScalar.ConvertValue(HmiValues.Value(importOptions), typeof(ImportOptions))!;
             if (writing) Logic.RequireImportConfirmation(options.ToString(), confirmDelete);

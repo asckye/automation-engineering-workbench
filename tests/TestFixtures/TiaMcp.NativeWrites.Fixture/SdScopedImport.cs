@@ -92,7 +92,7 @@ namespace TiaMcp.Adapters.Native.Plc
         private static bool ExactNamesPresent(string[] imported, IEnumerable<string> actual) => imported.Length > 0 && imported.All(actual.Contains);
         private static PlcB5Reply RunTool(string tool, Func<Dictionary<string, object?>, string> action)
         {
-            var meta = LegacyResponseMetadata.Step(TiaMcpServer.ModelContextProtocol.ResponseClock.Now, tool);
+            var meta = LegacyResponseMetadata.Step(TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now, tool);
             try
             {
                 string message = action(meta);

@@ -14,11 +14,11 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
+    using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
     public sealed partial class PlcOrganisationAdapter
     {
         private static Type? OfficialType(string typeName)
@@ -389,7 +389,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 var service=HardwareOfficialService
                     .Require(target,"Siemens.Engineering.SW.TechnologicalObjects.Motion.CamDataSupport","Siemens.Engineering.Step7");
                 var call=service.GetType().GetMethods().Single(m=>m.Name==method);
-                var file=write ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : PlcSourceFileOutput.Plan(filePath);
+                var file=write ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : PlcSourceFileOutput.Plan(filePath);
                 if(write&&!file.Exists)throw new FileNotFoundException("Cam input not found.");
                 var parameters=call.GetParameters();var args=new object[parameters.Length];args[0]=file;
                 for(int i=1;i<parameters.Length;i++)args[i]=parameters[i].ParameterType==typeof(int) ? pointCount : HardwareAddressingPolicy

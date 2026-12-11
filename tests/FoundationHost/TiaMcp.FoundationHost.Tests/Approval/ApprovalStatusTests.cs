@@ -3,10 +3,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Engine = TiaMcp.FoundationHost;
+using TiaMcp.Shared;
 
 public sealed class ApprovalStatusTests
 {
@@ -40,7 +40,7 @@ public sealed class ApprovalStatusTests
         Assert.Equal("READ", descriptor.Classification.Operation);
         Assert.Equal("L0", descriptor.Classification.Level);
         Assert.Contains(catalog.Lite, tool => tool.Name == "GetApprovalStatus");
-        Assert.False(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.UsesOpennessLane("GetApprovalStatus"));
+        Assert.False(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.UsesOpennessLane("GetApprovalStatus"));
         var usage = await fixture.Call("GetToolUsage", new { toolName = "GetApprovalStatus" });
         Assert.False(usage.IsError, usage.StructuredContent?.ToJsonString());
         Assert.Contains("GetApprovalStatus", usage.StructuredContent!.ToJsonString(), StringComparison.Ordinal);

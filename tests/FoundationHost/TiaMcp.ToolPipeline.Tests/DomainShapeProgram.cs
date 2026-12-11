@@ -83,10 +83,12 @@ internal static class DomainShapeProgram
         if (args.Length == 1 && args[0] == "--runtime-assembly-shape")
         {
             // The net10 host's protocol assembly; the worker side of these rows stays in the net48 harness.
-            var protocol = typeof(TiaMcpServer.Runtime.S7LiveReader).Assembly;
+            var protocol = typeof(TiaMcp.OnlineChannels.Runtime.S7LiveReader).Assembly;
             foreach (var name in new[] { "S7LiveReader", "OpcUaLiveReader", "S7WebApiChannel", "UnifiedOpenPipeChannel" })
-                Check(protocol.GetType("TiaMcpServer.Runtime." + name) != null, name + " belongs to the protocol assembly with its namespace preserved");
-            Check(protocol.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null, "PlcSimAdvancedChannel stays out of the host protocol assembly");
+                Check(protocol.GetType("TiaMcp.OnlineChannels.Runtime." + name) != null,
+                    name + " belongs to the protocol assembly with its namespace preserved");
+            Check(protocol.GetType("TiaMcp.OnlineChannels.Runtime.PlcSimAdvancedChannel") == null,
+                "PlcSimAdvancedChannel stays out of the host protocol assembly");
             Check(!protocol.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("Siemens.Engineering", StringComparison.Ordinal)
                 || reference.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.Ordinal) || reference.Name
                     .StartsWith("TiaMcp.Engine.", StringComparison.Ordinal)),
@@ -145,8 +147,8 @@ internal static class DomainShapeProgram
                     && !type.GetFields(all).Any(field => field.FieldType.Name == "IEngineeringSession"), type.Name + " uses its worker port and needs no engineering session");
             else Check(type.GetConstructors().All(constructor => constructor.GetParameters().Length == 0), type.Name + " needs no engineering session");
         }
-        var runtime = typeof(TiaMcpServer.Runtime.S7LiveReader).Assembly;
-        Check(runtime.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null, "net10 host protocol assembly excludes PlcSimAdvancedChannel");
+        var runtime = typeof(TiaMcp.OnlineChannels.Runtime.S7LiveReader).Assembly;
+        Check(runtime.GetType("TiaMcp.OnlineChannels.Runtime.PlcSimAdvancedChannel") == null, "net10 host protocol assembly excludes PlcSimAdvancedChannel");
         Check(runtime.GetType("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter") == null, "net10 host protocol assembly excludes PlcSimAdvancedAdapter");
     }
 

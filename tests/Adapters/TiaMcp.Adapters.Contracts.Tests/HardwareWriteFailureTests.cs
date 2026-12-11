@@ -11,7 +11,7 @@ public sealed class HardwareWriteFailureTests
     {
         var fixture = NativeFixture();
         var meta = new Dictionary<string, object?>();
-        var address = new Siemens.Engineering.HW.Address { StartAddress = 1 };
+        var address = new global::Siemens.Engineering.HW.Address { StartAddress = 1 };
         SecurityResult? syslogReply = null;
         TiaMcp.Adapters.Native.Engineering.EngineeringWriteJournal.RunReported(meta, () => {
             TiaMcp.Adapters.Native.Engineering.EngineeringWriteJournal.Property(address, address.GetType().GetProperty("StartAddress")!);
@@ -29,11 +29,11 @@ public sealed class HardwareWriteFailureTests
     public void Restored_address_scalars_do_not_settle_the_process_image_assignment()
     {
         var fixture = NativeFixture();
-        var address = new Siemens.Engineering.HW.Address { StartAddress = 1 };
+        var address = new global::Siemens.Engineering.HW.Address { StartAddress = 1 };
         fixture.Cpu.Addresses.Add(address);
-        var block = new Siemens.Engineering.SW.Blocks.OB { Name = "Main" };
+        var block = new global::Siemens.Engineering.SW.Blocks.OB { Name = "Main" };
         fixture.Engine.HardwareDevice.ResolveEngineeringBlock = (_, _) => block;
-        Siemens.Engineering.SW.Blocks.OB? assigned = null;
+        global::Siemens.Engineering.SW.Blocks.OB? assigned = null;
         address.AssignProcessImage = target => { assigned = target; throw new InvalidOperationException("Assignment reply lost."); };
         var result = fixture.Engine.HardwareDevice.UpdateHardwareAddress(new HardwareAddressUpdate { DevicePath = ["PLC"], ItemPath = ["CPU"], IoType = "Input",
             StartAddress = 1, Properties = new() { ["StartAddress"] = new HardwareScalar { Kind = "number", Text = "2" } },
@@ -54,7 +54,7 @@ public sealed class HardwareWriteFailureTests
     public void Exact_hardware_lookup_reports_each_missing_target(string target, string message)
     {
         var fixture = NativeFixture();
-        fixture.Project.DeviceGroups.Add(new Siemens.Engineering.HW.DeviceUserGroup { Name = "Group" });
+        fixture.Project.DeviceGroups.Add(new global::Siemens.Engineering.HW.DeviceUserGroup { Name = "Group" });
         string[] devicePath = target switch {
             "ungrouped" => new[] { "$ungrouped", "Missing" },
             "group" => new[] { "Missing", "PLC" },
@@ -79,7 +79,7 @@ public sealed class HardwareWriteFailureTests
         string[] path = new[] { "PLC" };
         if (grouped)
         {
-            var group = new Siemens.Engineering.HW.DeviceUserGroup { Name = "Group" };
+            var group = new global::Siemens.Engineering.HW.DeviceUserGroup { Name = "Group" };
             fixture.Project.DeviceGroups.Add(group);
             devices.Remove(device);
             group.Devices.Add(device);
@@ -251,7 +251,7 @@ public sealed class HardwareWriteFailureTests
     {
         var target = new Target();
         var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = true };
-        object requested = property == "EnableSystemLogging" ? true : Siemens.Engineering.HW.SysLogTransportProtocolType.UDP;
+        object requested = property == "EnableSystemLogging" ? true : global::Siemens.Engineering.HW.SysLogTransportProtocolType.UDP;
         typeof(Target).GetProperty(property)!.SetValue(target, requested);
         Assert.Throws<InvalidOperationException>(() => HardwareAddressPrimitives.SetDynamicAttributes(target, new() {
             ["SysLogAutoAcceptClient"] = new HardwareScalar { Kind = "boolean", Text = "true" } }, meta));
@@ -261,8 +261,9 @@ public sealed class HardwareWriteFailureTests
         Assert.Equal(2, target.AttributeReads);
     }
 
-    internal static (PlcFoundationEngine Engine, Siemens.Engineering.TiaPortal Portal, Siemens.Engineering.Project Project,
-        Siemens.Engineering.HW.DeviceItem Cpu, Siemens.Engineering.HW.Features.SysLogConfigurationManager Syslog) NativeFixture(string release = "21",
+    internal static (PlcFoundationEngine Engine, global::Siemens.Engineering.TiaPortal Portal, global::Siemens.Engineering.Project Project,
+        global::Siemens.Engineering.HW.DeviceItem Cpu,
+            global::Siemens.Engineering.HW.Features.SysLogConfigurationManager Syslog) NativeFixture(string release = "21",
             bool bindProject = true)
     {
         ConfigureCodecs();
@@ -270,16 +271,16 @@ public sealed class HardwareWriteFailureTests
         engine.ConfigureFixture();
         engine.ConfigureWorkerFamilyCallbacks(text => System.Text.Json.JsonSerializer.Deserialize<object>(text)!,
             path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
-        var portal = new Siemens.Engineering.TiaPortal();
+        var portal = new global::Siemens.Engineering.TiaPortal();
         engine.ProjectLifecycle.ProjectConnectionCreated!(portal);
         var project = engine.NewProject("NativeFixture");
         if (bindProject) engine.ProjectLifecycle.ProjectRetrieved!(project);
-        var device = new Siemens.Engineering.HW.Device { Name = "PLC" };
-        var cpu = new Siemens.Engineering.HW.DeviceItem { Name = "CPU", Parent = device };
+        var device = new global::Siemens.Engineering.HW.Device { Name = "PLC" };
+        var cpu = new global::Siemens.Engineering.HW.DeviceItem { Name = "CPU", Parent = device };
         device.DeviceItems.Add(cpu);
         project.Devices.Add(device);
-        var syslog = new Siemens.Engineering.HW.Features.SysLogConfigurationManager { OwnedBy = cpu };
-        cpu.Services[typeof(Siemens.Engineering.HW.Features.SysLogConfigurationManager)] = syslog;
+        var syslog = new global::Siemens.Engineering.HW.Features.SysLogConfigurationManager { OwnedBy = cpu };
+        cpu.Services[typeof(global::Siemens.Engineering.HW.Features.SysLogConfigurationManager)] = syslog;
         return (engine, portal, project, cpu, syslog);
     }
 
@@ -372,7 +373,7 @@ public sealed class HardwareWriteFailureTests
         Assert.True(result.OutcomeUnknown);
         Assert.Equal(new[] { property }, fixture.Syslog.Calls);
         if (property == "EnableSystemLogging") Assert.True(fixture.Syslog.EnableSystemLogging);
-        else Assert.Equal(Siemens.Engineering.HW.SysLogTransportProtocolType.UDP, fixture.Syslog.TransportProtocol);
+        else Assert.Equal(global::Siemens.Engineering.HW.SysLogTransportProtocolType.UDP, fixture.Syslog.TransportProtocol);
     }
 
     [Fact]
@@ -397,8 +398,8 @@ public sealed class HardwareWriteFailureTests
     public void Read_only_channel_attribute_returns_target_refusal_from_hardware_step()
     {
         var fixture = NativeFixture("17");
-        var channel = new Siemens.Engineering.HW.Channel {
-            AddressInfo = new() { AccessMode = Siemens.Engineering.HW.AttributeAccessMode.Read }
+        var channel = new global::Siemens.Engineering.HW.Channel {
+            AddressInfo = new() { AccessMode = global::Siemens.Engineering.HW.AttributeAccessMode.Read }
         };
         fixture.Cpu.Channels.Add(channel);
         var result = fixture.Engine.HardwareNetwork.HardwareUpdateDeviceItemChannel(["PLC"], ["CPU"], "Digital", "Input", 0,
@@ -465,8 +466,8 @@ public sealed class HardwareWriteFailureTests
     public void Real_aml_step_preserves_typed_edit_refusal(string release)
     {
         var fixture = NativeFixture(release);
-        var cax = new Siemens.Engineering.Cax.CaxProvider();
-        fixture.Project.Services[typeof(Siemens.Engineering.Cax.CaxProvider)] = cax;
+        var cax = new global::Siemens.Engineering.Cax.CaxProvider();
+        fixture.Project.Services[typeof(global::Siemens.Engineering.Cax.CaxProvider)] = cax;
         fixture.Engine.EngineeringServices.HasEngineeringTransaction = true;
         string directory = System.IO.Path.Combine(AppContext.BaseDirectory, "aml-" + Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(directory);
@@ -491,8 +492,8 @@ public sealed class HardwareWriteFailureTests
     public static HardwareAddressingReply ImportWithLog(string source, string log, Action<FileInfo> writeLog)
     {
         var fixture = NativeFixture("15.1");
-        var provider = new Siemens.Engineering.Cax.CaxProvider { WriteLog = writeLog };
-        fixture.Project.Services[typeof(Siemens.Engineering.Cax.CaxProvider)] = provider;
+        var provider = new global::Siemens.Engineering.Cax.CaxProvider { WriteLog = writeLog };
+        fixture.Project.Services[typeof(global::Siemens.Engineering.Cax.CaxProvider)] = provider;
         var reply = fixture.Engine.HardwareDevice.ImportHardwareAml(source, log, confirmImport: true, dryRun: false);
         Assert.Equal(1, provider.ImportCalls);
         return reply;
@@ -500,7 +501,7 @@ public sealed class HardwareWriteFailureTests
 
     public static System.Text.Json.Nodes.JsonObject FailedGeneration(string output, bool create, bool unreadable = false)
     {
-        var file = TiaMcpServer.Siemens.NativeFileOutput.Plan(output, "outputPath");
+        var file = TiaMcp.Logic.Siemens.NativeFileOutput.Plan(output, "outputPath");
         var result = new System.Text.Json.Nodes.JsonObject();
         try
         {
@@ -509,7 +510,7 @@ public sealed class HardwareWriteFailureTests
         }
         catch (IOException error)
         {
-            TiaMcpServer.Siemens.NativeFileOutput.RecordFailure(result, file, create ? "writeOutput" : "readDataTypes", error,
+            TiaMcp.Logic.Siemens.NativeFileOutput.RecordFailure(result, file, create ? "writeOutput" : "readDataTypes", error,
                 unreadable ? _ => throw new UnauthorizedAccessException("Output probe denied.") : null);
         }
         return result;
@@ -525,11 +526,11 @@ public sealed class HardwareWriteFailureTests
         Assert.Equal(1, target.AttributeWrites);
     }
 
-    public sealed class Target : Siemens.Engineering.IEngineeringObject
+    public sealed class Target : global::Siemens.Engineering.IEngineeringObject
     {
         public string Name { get; set; } = "Before";
         public bool EnableSystemLogging { get; set; }
-        public Siemens.Engineering.HW.SysLogTransportProtocolType TransportProtocol { get; set; }
+        public global::Siemens.Engineering.HW.SysLogTransportProtocolType TransportProtocol { get; set; }
         public int AttributeWrites;
         public int AttributeReads;
         public object GetAttribute(string name) { AttributeReads++; return name == "SysLogAutoAcceptClient" ? (object)false : 3; }

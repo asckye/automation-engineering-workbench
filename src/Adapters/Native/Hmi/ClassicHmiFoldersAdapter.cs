@@ -7,7 +7,6 @@ using Siemens.Engineering.Hmi.Tag;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Reflection;
-using TiaMcpServer.ModelContextProtocol;
 using static TiaMcp.Adapters.Native.Hmi.HmiAccessHelpers;
 #if HMI_UNIFIED
 using Siemens.Engineering.HmiUnified;
@@ -17,10 +16,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 
 namespace TiaMcp.Adapters.Native.Hmi
 {
+    using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
     // Classic (non-Unified) WinCC folder hierarchy. Official pages: "Exporting / Importing a pop-up screen",
     // "Exporting / Importing a slide-in screen", "Exporting screen templates from a folder" / "Deleting a screen template from a
     // folder", "Deleting a user-defined folder of an HMI device", "Creating user-defined folders for HMI tags", "Exporting VB scripts

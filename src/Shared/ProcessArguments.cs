@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     public static class ProcessArguments
     {

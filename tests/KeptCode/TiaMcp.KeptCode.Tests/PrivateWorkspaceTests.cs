@@ -1,8 +1,8 @@
-using TiaMcpServer;
 using System;
 using System.IO;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests;
 

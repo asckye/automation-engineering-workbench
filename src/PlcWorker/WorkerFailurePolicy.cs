@@ -1,7 +1,7 @@
 using System;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.WorkerChannel;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 internal sealed class WorkerFailureClassification
 {

@@ -9,7 +9,7 @@ using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace TiaOpenness.Shared
+namespace TiaOpenness.Core.Environment
 {
     /// <summary>Read and configure the Workbench's one TCP rule through the Windows Firewall COM API.</summary>
     public static class WindowsFirewallRule

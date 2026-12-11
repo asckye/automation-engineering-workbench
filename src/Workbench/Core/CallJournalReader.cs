@@ -9,7 +9,7 @@ using System.Threading;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core
 {

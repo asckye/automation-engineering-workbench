@@ -10,7 +10,7 @@ namespace Siemens.Engineering.Hmi { }
 namespace Siemens.Engineering.SW.Tags { }
 namespace Siemens.Engineering.SW.TechnologicalObjects.Motion { }
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class NativeInputPolicy { internal static string FullPath(string path) => Path.GetFullPath(path); }
     internal static class NativeExportPolicy

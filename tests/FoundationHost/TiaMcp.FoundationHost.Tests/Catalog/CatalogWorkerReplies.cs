@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Paging;
 using TiaMcp.FoundationHost.Tests;
 using TiaMcp.PlcWorker;
-using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
+using EnvironmentDoctor = TiaMcp.Shared.Runtime.EnvironmentDoctor;
 
 internal static class CatalogWorkerReplies
 {
@@ -36,7 +36,7 @@ internal static class CatalogWorkerReplies
                     "ForceValue" or "Create" or "WriteValue" => "Operation denied.",
                     _ => throw new NoFixtureReply(operation + "/reflection-deny/" + args["arguments"]!["method"])
                 },
-                "session.GetState" => new TiaMcpServer.Siemens.State { IsConnected = true, Project = Path.GetFileNameWithoutExtension(project), Session = "-" },
+                "session.GetState" => new TiaMcp.Logic.Siemens.State { IsConnected = true, Project = Path.GetFileNameWithoutExtension(project), Session = "-" },
                 _ => throw new NoFixtureReply(operation + "/" + Text("operation"))
             };
             return JsonNode.Parse(WorkerJson.Serialize(facts));

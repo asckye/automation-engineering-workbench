@@ -19,11 +19,10 @@ using Siemens.Engineering;
 using Siemens.Engineering.MC.Drives;
 using Siemens.Engineering.MC.Drives.Dcc;
 using Siemens.Engineering.MC.Drives.Dcc.DccExceptions;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.DccPolicy;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
+    using Logic = TiaMcp.Adapters.Native.Optional.DccPolicy;
     // Typed SINAMICS DCC option package (V21 Siemens.Engineering.DCC.dll, V20 inside Siemens.Engineering.dll).
     // DriveControlChartContainer is a service of the DriveObject (null when the drive does not support DCC); charts nest through
     // Subcharts, blocks come from DCB libraries (DcbLibrary / DcbBlockType), pins connect pin-to-pin or to chart interfaces and can be

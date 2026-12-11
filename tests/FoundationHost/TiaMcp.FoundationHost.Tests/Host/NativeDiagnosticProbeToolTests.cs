@@ -25,7 +25,7 @@ public sealed class NativeDiagnosticProbeToolTests : IDisposable
         var previous = Pipeline.McpServer.ApprovalWaitOverrideForTests;
         int approvals = 0;
         Pipeline.McpServer.ApprovalWaitOverrideForTests = (pending, _, _) => {
-            approvals++; return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, null, delegated: true)); };
+            approvals++; return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, null, delegated: true)); };
         try
         {
             foreach (var arguments in new object[] {
@@ -203,9 +203,9 @@ public sealed class NativeDiagnosticProbeToolTests : IDisposable
     {
         using var worker = new Worker("ok");
         var previous = Pipeline.McpServer.ApprovalWaitOverrideForTests;
-        TiaOpenness.Shared.PendingApproval? card = null;
+        TiaMcp.Shared.PendingApproval? card = null;
         Pipeline.McpServer.ApprovalWaitOverrideForTests = (pending, _, _) => {
-            card = pending; return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, reason, delegated: true)); };
+            card = pending; return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, reason, delegated: true)); };
         try
         {
             var result = await new Host.NativeDiagnosticProbeTool(worker, "16").InvokeAsync(Request(new { probe = "mastercopy-noexclusive",

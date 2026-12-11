@@ -7,7 +7,6 @@ using Siemens.Engineering.Hmi.Tag;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Reflection;
-using TiaMcpServer.ModelContextProtocol;
 using static TiaMcp.Adapters.Native.Hmi.HmiAccessHelpers;
 #if HMI_UNIFIED
 using Siemens.Engineering.HmiUnified;

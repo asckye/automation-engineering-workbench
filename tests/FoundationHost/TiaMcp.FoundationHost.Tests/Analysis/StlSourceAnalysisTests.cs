@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class StlSourceAnalysisTests

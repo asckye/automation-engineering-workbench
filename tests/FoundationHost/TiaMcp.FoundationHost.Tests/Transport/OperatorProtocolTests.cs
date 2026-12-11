@@ -8,7 +8,6 @@ using System.Text.Json.Nodes;
 using System.Threading.Channels;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Connection = TiaMcp.FoundationHost.OperatorConnection;

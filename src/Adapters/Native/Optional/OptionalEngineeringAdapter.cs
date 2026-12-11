@@ -13,7 +13,6 @@ using PlcBlockServicesLogic = TiaMcp.Adapters.Native.Safety.SafetyPrimitives;
 using HardwareServicesLogic = TiaMcp.Adapters.Native.Optional.OptionalRules;
 using ArgumentRules = TiaMcp.Adapters.Native.Optional.OptionalRules;
 using EngineeringPath = TiaMcp.Adapters.Hardware.HardwarePath;
-using TiaMcpServer.ModelContextProtocol;
 namespace TiaMcp.Adapters.Native.Optional
 {
     internal sealed class OptionalEngineeringAdapter

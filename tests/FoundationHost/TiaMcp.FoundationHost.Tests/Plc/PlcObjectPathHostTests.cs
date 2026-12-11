@@ -101,7 +101,7 @@ public sealed class PlcObjectPathHostTests
     public void Block_recovery_identifies_the_api_limit_for_the_target(string release, string language, bool consistent, bool protectedBlock,
         string expected)
     {
-        var reason = TiaOpenness.Shared.NativeExportPolicy.BlockRecoveryBlocker(release,
+        var reason = TiaMcp.Shared.NativeExportPolicy.BlockRecoveryBlocker(release,
             () => TiaMcp.Adapters.PlcBlockXmlPolicy.Export(release, language).FullProgramRestoreSupported == false,
             () => consistent, () => protectedBlock);
         Assert.Equal(expected, reason);

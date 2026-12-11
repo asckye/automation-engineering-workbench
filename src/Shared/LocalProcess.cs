@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     /// <summary>Process I/O shared by the desktop and MCP adapters; no transport or Siemens dependency.</summary>
     public static class LocalProcess

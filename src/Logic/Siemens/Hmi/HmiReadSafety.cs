@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class HmiReadSafety
     {

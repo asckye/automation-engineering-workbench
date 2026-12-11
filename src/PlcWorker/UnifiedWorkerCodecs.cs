@@ -4,8 +4,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters;
+using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.PlcWorker.Siemens.Services
 {
     internal static class UnifiedWorkerCodecs
     {

@@ -16,8 +16,8 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -101,7 +101,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 var templateHintCount = patternCounts?["Template"]?.GetValue<int>() ?? 0;
                 var masterCopyHintCount = patternCounts?["MasterCopy"]?.GetValue<int>() ?? 0;
 
-                bool Registered(string name) => TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, HardwareContract.ReleaseKey);
+                bool Registered(string name) => TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, HardwareContract.ReleaseKey);
                 var data = new JsonObject
                 {
                     ["libraryPath"] = libraryPath,

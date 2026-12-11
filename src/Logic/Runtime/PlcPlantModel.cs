@@ -4,9 +4,9 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 using Samples = System.Collections.Generic.IReadOnlyDictionary<string, (string Type, object? Value)>;
-using static TiaMcpServer.Runtime.PlcSimAdvancedLogic;
+using static TiaMcp.Logic.Runtime.PlcSimAdvancedLogic;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.Logic.Runtime
 {
 #if TIA_PLCSIM_COMPONENT
     internal

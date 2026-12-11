@@ -37,12 +37,12 @@ namespace TiaMcp.Adapters
                     Status = "NotFound", MayHaveChanged = false, Message = "Block not found: '" + blockPath + "'" };
                 var groupPath = block.Parent is PlcBlockGroup parent ? session.GetPlcBlockGroupPath(parent) : "";
                 var exportPath = Path.Combine(tempDir, ObjectFileNameEncoding.Encode(block.Name) + ".xml");
-                TiaOpenness.Shared.NativeExportPolicy
+                TiaMcp.Shared.NativeExportPolicy
                     .RequireConsistent("blocks", block.IsConsistent ? Array.Empty<string>() : new[] { blockPath }, "blockPath");
                 outputStarted = true;
                 Directory.CreateDirectory(tempDir);
                 if (File.Exists(exportPath)) File.Delete(exportPath);
-                block.Export(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath)), ExportOptions.None);
+                block.Export(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)), ExportOptions.None);
                 EngineeringRecordExportPath?.Invoke(exportPath);
                 var xml = Directory.GetFiles(tempDir, "*.xml", SearchOption.AllDirectories).ToList()
                     .FirstOrDefault(p => p.EndsWith(".xml", StringComparison.OrdinalIgnoreCase));

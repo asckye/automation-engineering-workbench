@@ -1,6 +1,6 @@
 using System.Xml.Linq;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost.Tests;
 

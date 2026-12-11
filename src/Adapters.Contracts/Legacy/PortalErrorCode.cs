@@ -1,4 +1,4 @@
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Adapters.Contracts.Siemens
 {
     public enum PortalErrorCode
     {

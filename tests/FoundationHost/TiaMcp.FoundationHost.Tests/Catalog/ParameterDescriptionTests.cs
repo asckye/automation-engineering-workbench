@@ -43,7 +43,7 @@ public sealed class ParameterDescriptionTests : IDisposable
         Assert.Equal(projectFile.Description, attach.GetProperty(projectFile.Name).GetProperty("description").GetString());
         var compile = tools["CompilePlcSoftware"].ProtocolTool.InputSchema.GetProperty("properties");
         Assert.Equal(CompatibilityTools.PreviewParameterDescriptions["dryRun"], compile.GetProperty("dryRun").GetProperty("description").GetString());
-        Assert.Equal(TiaMcpServer.ModelContextProtocol.ParameterVocabulary.Describe("softwarePath"),
+        Assert.Equal(TiaMcp.Logic.ModelContextProtocol.ParameterVocabulary.Describe("softwarePath"),
             compile.GetProperty("softwarePath").GetProperty("description").GetString());
     }
 

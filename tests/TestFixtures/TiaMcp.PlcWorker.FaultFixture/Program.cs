@@ -10,7 +10,7 @@ using System.Threading;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.Siemens;
+using TiaMcp.PlcWorker.Siemens;
 
 internal static class Program
 {

@@ -207,3 +207,5 @@ namespace TiaMcp.Adapters.Native.Plc
         internal static IEnumerable<object> Items(object values) => ((System.Collections.IEnumerable)values).Cast<object>();
     }
 }
+// The adapter source imports the namespace of src/Logic/Siemens/DownloadPromptPolicy.cs; the nested stand-in above replaces that type here.
+namespace TiaMcp.Logic.Siemens { }

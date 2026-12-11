@@ -18,13 +18,13 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
 using EngineeringGroupOperations = TiaMcp.Adapters.Native.Plc.PlcGroupOperations;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Plc.PlcB5Scalar;
 using NativeResultState = TiaMcp.Adapters.Native.Plc.PlcB5Result;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
@@ -73,7 +73,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 if (exporting || action == "import")
                 {
-                    var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directoryPath));
+                    var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directoryPath));
                     if (!directory.Exists) throw new DirectoryNotFoundException("directoryPath must already exist: " + directoryPath);
                     var before = SnapshotDirectory(directory.FullName);
                     if (exporting)
@@ -101,7 +101,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         .OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray();
                     if (inputs.Length == 0) throw new FileNotFoundException("No file named '" + name + ".*' in directoryPath.", directoryPath);
                     meta["inputFiles"] =
-                        new PlcB5Array(inputs.Select(f => (object)PlcSourceFileOutput.Row(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(f))))
+                        new PlcB5Array(inputs.Select(f => (object)PlcSourceFileOutput.Row(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(f))))
                             .ToArray());
                     meta["existingBefore"] = target != null;
                     var option = (ImportDocumentOptions)EngineeringScalarProperties

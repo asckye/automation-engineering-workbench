@@ -9,7 +9,6 @@ using TiaMcp.Adapters.Contracts;
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Utilities;
-using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Adapters
 {

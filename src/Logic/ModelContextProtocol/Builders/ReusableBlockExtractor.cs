@@ -6,10 +6,10 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
-using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
-using static TiaMcpServer.ModelContextProtocol.PlcBlockCouplingAnalyzer;
+using static TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
+using static TiaMcp.Logic.ModelContextProtocol.PlcBlockCouplingAnalyzer;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>Finds exported FB/FC blocks that can move into a component library: couplings, call and data-type closure, missing members.</summary>
     internal static class ReusableBlockExtractor

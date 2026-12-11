@@ -2,8 +2,8 @@ using System;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests
 {

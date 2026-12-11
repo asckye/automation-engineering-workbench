@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using TiaMcp.Versioning;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // The pure part of CheckForUpdate - version parsing / comparison and the GitHub "latest release" JSON.
     // The engine only REPORTS; the standalone .NET Framework updater replaces delivery files after all bundle processes stop.

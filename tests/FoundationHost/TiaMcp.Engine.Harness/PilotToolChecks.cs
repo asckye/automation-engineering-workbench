@@ -11,7 +11,7 @@ internal static class PilotToolChecks
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
         string release = Program.ReleaseKey(server);
-        var catalog = Program.FindServerType(server, "TiaOpenness.Shared.ToolUsageCatalog");
+        var catalog = Program.FindServerType(server, "TiaMcp.Logic.ToolUsageCatalog");
         // The engine serves its own source catalog (McpServer.RuntimeProfileEntries); reflection passes every optional argument.
         var product = ((JsonArray)catalog.GetMethod("ProfileEntries", all)!.Invoke(null, new object[] { release, 4, false })!)
             .Select(row => (string?)row!["currentName"]).ToHashSet(StringComparer.Ordinal);

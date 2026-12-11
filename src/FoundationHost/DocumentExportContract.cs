@@ -49,10 +49,10 @@ internal static class DocumentExportContract
     internal static void ValidateRequest(JsonObject request,JsonNode? payload)
     {
         bool dry=request["dryRun"]?.GetValue<bool>()??true; var result=Validate(payload,dry);
-        if(!TiaOpenness.Shared.NativeExportPolicy
+        if(!TiaMcp.Shared.NativeExportPolicy
                 .ResolvedIdentityMatches(request["softwarePath"]!.GetValue<string>(),result["SoftwarePath"]!.GetValue<string>()))
             throw new InvalidDataException("Document software identity mismatch.");
-        if(TiaOpenness.Shared.NativeInputPolicy.FullPath(request["exportPath"]!.GetValue<string>())!=TiaOpenness.Shared.NativeInputPolicy
+        if(TiaMcp.Shared.NativeInputPolicy.FullPath(request["exportPath"]!.GetValue<string>())!=TiaMcp.Shared.NativeInputPolicy
                 .FullPath(result["OutputDirectory"]!.GetValue<string>()))
             throw new InvalidDataException("Document output identity mismatch.");
         foreach(var pair in new[]{("BlockPath","blockPath")})

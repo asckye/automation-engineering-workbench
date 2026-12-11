@@ -9,7 +9,7 @@ using YamlDotNet.Core;
 using YamlDotNet.Core.Events;
 using YamlDotNet.RepresentationModel;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.PlcWorker.Siemens.Services
 {
     // Updates preserve native YAML byte-for-byte; creates use the same minimal
     // single-module shape and validate it through ReadPair.
@@ -49,7 +49,7 @@ namespace TiaMcpServer.Siemens.Services
             if (!string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), directory, StringComparison.OrdinalIgnoreCase)
                 || (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 throw new NotSupportedException("Native export contains a file outside its isolated directory or a reparse point.");
-            if (new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)).Length > MaxBytes)
+            if (new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path)).Length > MaxBytes)
                 throw new NotSupportedException("Native file exceeds the 1 MiB edit limit.");
         }
         internal static TiaMcp.Adapters.Contracts.UnifiedScriptPair ComposePair(string directory, string moduleName, string scriptCode)

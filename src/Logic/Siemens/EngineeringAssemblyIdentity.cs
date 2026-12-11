@@ -3,11 +3,11 @@ using System.IO;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class EngineeringAssemblyIdentity
     {
-        internal static int? PathVersion(string? path) => TiaOpenness.Shared.OpennessEnvironment.PathVersion(path);
+        internal static int? PathVersion(string? path) => TiaMcp.Shared.OpennessEnvironment.PathVersion(path);
 
         internal static void RequireMatch(AssemblyName requested, AssemblyName actual, string path)
         {

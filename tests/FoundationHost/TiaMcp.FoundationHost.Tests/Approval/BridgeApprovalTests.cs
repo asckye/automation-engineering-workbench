@@ -6,11 +6,11 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Pipeline = TiaMcp.FoundationHost;
 using Protocol = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class BridgeApprovalTests
@@ -480,7 +480,7 @@ public sealed class BridgeApprovalTests
             }
             All = rows;
         }
-        [McpServerTool(Name = Probe), TiaMcpServer.ModelContextProtocol.ToolClassification("L2", "Meta", "WRITE", batchWrite: true)]
+        [McpServerTool(Name = Probe), TiaMcp.Logic.ModelContextProtocol.ToolClassification("L2", "Meta", "WRITE", batchWrite: true)]
         public static CallToolResult WriteProbe(string target, bool dryRun = true, string outcome = "success") =>
             throw new InvalidOperationException("The probe is dispatched through the fixture worker.");
     }

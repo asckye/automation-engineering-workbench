@@ -10,7 +10,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32.SafeHandles;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core.Environment
 {

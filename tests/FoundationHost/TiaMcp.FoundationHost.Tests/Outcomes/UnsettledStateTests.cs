@@ -173,7 +173,7 @@ public sealed class UnsettledStateTests
         int calls = 0, approvals = 0;
         Host.ApprovalWaitOverrideForTests = (pending, _, _) => {
             approvals++;
-            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, null));
+            return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, null));
         };
         using var metadataWorker = new FakeWorker();
         var schema = TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog!.All.TryGetValue(name, out var descriptor)

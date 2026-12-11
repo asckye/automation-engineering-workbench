@@ -6,8 +6,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.Shared;
 
 internal static class EngineSessionFixture
 {

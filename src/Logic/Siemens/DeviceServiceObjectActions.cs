@@ -1,4 +1,4 @@
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Shared action allowlists; native request validation retains the same arrays.
     internal static class DeviceServiceObjectActions

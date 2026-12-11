@@ -44,8 +44,8 @@ public sealed class OnlinePortTests
         Assert.Equal("192.168.0.1, 192.168.0.2", both.KnownAddresses);
     }
 
-    private sealed class FingerprintDataProvider : Siemens.Engineering.IEngineeringService { }
-    private sealed class LoadableProvider : Siemens.Engineering.IEngineeringService { }
+    private sealed class FingerprintDataProvider : global::Siemens.Engineering.IEngineeringService { }
+    private sealed class LoadableProvider : global::Siemens.Engineering.IEngineeringService { }
 
     [Theory]
     [InlineData("FingerprintDataProvider")]
@@ -53,7 +53,7 @@ public sealed class OnlinePortTests
     public void Absent_required_service_reports_each_actual_owner_and_the_cpu(string service)
     {
         var engine = new PlcFoundationEngine("21");
-        engine.ServiceCpu.Parent = new Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
+        engine.ServiceCpu.Parent = new global::Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
         engine.ServiceCpu.TypeIdentifier = "OrderNumber:CPU/V3.1";
         var result = engine.DomainsForTest.Steps.RunHmiStep(service, _ =>
         {

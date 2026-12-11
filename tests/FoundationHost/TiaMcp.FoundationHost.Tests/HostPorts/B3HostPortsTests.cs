@@ -381,7 +381,7 @@ public sealed class B3HostPortsTests
     {
         using var scope = Host.HardwareContract.UseRelease(release);
         string target = release;
-        var format = global::TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(target);
+        var format = global::TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(target);
         var build = typeof(Host.PlcBuildTools).GetMethod("BuildPlcArtifact", BindingFlags.Static | BindingFlags.NonPublic)!;
         foreach (var candidate in new[] {
             ("udt", "{\"name\":\"T\",\"members\":[{\"name\":\"Ready\",\"datatype\":\"Bool\"}]}"),
@@ -396,9 +396,9 @@ public sealed class B3HostPortsTests
             if (release is "20" or "21")
             {
                 var original = candidate.Item1 switch {
-                    "udt" => global::TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.BuildUdt(candidate.Item2, target),
-                    "globaldb" => global::TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.BuildGlobalDb(candidate.Item2, target),
-                    _ => global::TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.BuildTagTableForRelease(candidate.Item2, target) };
+                    "udt" => global::TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.BuildUdt(candidate.Item2, target),
+                    "globaldb" => global::TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.BuildGlobalDb(candidate.Item2, target),
+                    _ => global::TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.BuildTagTableForRelease(candidate.Item2, target) };
                 Assert.Equal(original.ToJsonString(), actual.ToJsonString());
             }
         }

@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 using HostCliOptions = TiaMcp.FoundationHost.HostCliOptions;
 using HostCliCommands = TiaMcp.FoundationHost.HostCliCommands;
 using HostDoctorProbe = TiaMcp.FoundationHost.HostDoctorProbe;
-using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
-using Installer = TiaMcpServer.Cli.McpConfigInstaller;
+using EnvironmentDoctor = TiaMcp.Shared.Runtime.EnvironmentDoctor;
+using Installer = TiaMcp.FoundationHost.Cli.McpConfigInstaller;
 using TiaMcp.Versioning;
 using Xunit;
 

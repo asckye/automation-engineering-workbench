@@ -10,10 +10,10 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using Metadata = TiaMcpServer.ModelContextProtocol.ToolMetadata;
+using Metadata = TiaMcp.Logic.ModelContextProtocol.ToolMetadata;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogApprovalSafetyTests(Xunit.Abstractions.ITestOutputHelper output)

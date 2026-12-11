@@ -123,7 +123,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         internal static IEnumerable<HmiObject> Export(object target, string scope, bool libraryVersion)
         {
             var directory =
-                new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                     .FullPath(Path
                             .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-read-" + Guid.NewGuid().ToString("N"))));
             directory.Create();
@@ -148,7 +148,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                 foreach (var path in reported)
                 {
                     error = null;
-                    try { candidates.Add(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path))); }
+                    try { candidates.Add(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path))); }
                     catch (Exception ex) {
                         error = MigrationRead.Failure(scope + "/ExportedDocuments", "NativeFileLocationRejected", ex); error["reportedPath"] = path; }
                     if (error != null) { complete = false; yield return error; }

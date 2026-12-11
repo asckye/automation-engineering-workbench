@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.PlcWorker
 {

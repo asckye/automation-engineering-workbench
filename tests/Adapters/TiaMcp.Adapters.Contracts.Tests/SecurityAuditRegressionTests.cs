@@ -20,15 +20,15 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [Fact]
         public void Put_get_selection_uses_the_exact_attribute_and_its_device_item()
         {
-            var device = new Siemens.Engineering.HW.Device();
-            var rack = new Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
-            var cpu = new Siemens.Engineering.HW.DeviceItem { Name = "PLC_1" };
+            var device = new global::Siemens.Engineering.HW.Device();
+            var rack = new global::Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
+            var cpu = new global::Siemens.Engineering.HW.DeviceItem { Name = "PLC_1" };
             device.DeviceItems.Add(rack);
             rack.DeviceItems.Add(cpu);
-            rack.AttributeInfos.Add(new Siemens.Engineering.EngineeringAttributeInfo { Name = "PermitPutGet" });
+            rack.AttributeInfos.Add(new global::Siemens.Engineering.EngineeringAttributeInfo { Name = "PermitPutGet" });
             var missing = Assert.Throws<NotSupportedException>(() => Native.Security.PutGetAccess.FindPutGetAttribute(device));
             Assert.Contains("No approved dynamic attribute is exposed by this device", missing.Message);
-            cpu.AttributeInfos.Add(new Siemens.Engineering.EngineeringAttributeInfo { Name = "ProtectionEnablePutGetCommunication" });
+            cpu.AttributeInfos.Add(new global::Siemens.Engineering.EngineeringAttributeInfo { Name = "ProtectionEnablePutGetCommunication" });
             var selected = Native.Security.PutGetAccess.FindPutGetAttribute(device);
             Assert.Same(cpu, selected.item);
             Assert.Equal("ProtectionEnablePutGetCommunication", selected.attrName);
@@ -38,14 +38,15 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public void Mirrored_put_get_owners_prefer_one_cpu_and_respect_an_explicit_path()
         {
             const string attribute = "ProtectionEnablePutGetCommunication";
-            var device = new Siemens.Engineering.HW.Device();
-            var rack = new Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
-            var cpu = new Siemens.Engineering.HW.DeviceItem { Name = "CPU", Classification = Siemens.Engineering.HW.DeviceItemClassifications.CPU };
+            var device = new global::Siemens.Engineering.HW.Device();
+            var rack = new global::Siemens.Engineering.HW.DeviceItem { Name = "Rack" };
+            var cpu = new global::Siemens.Engineering.HW.DeviceItem { Name = "CPU",
+                Classification = global::Siemens.Engineering.HW.DeviceItemClassifications.CPU };
             device.DeviceItems.Add(rack);
             rack.DeviceItems.Add(cpu);
-            rack.AttributeInfos.Add(new Siemens.Engineering.EngineeringAttributeInfo { Name = attribute });
-            cpu.AttributeInfos.Add(new Siemens.Engineering.EngineeringAttributeInfo { Name = attribute, AccessMode = "ReadWrite" });
-            cpu.AttributeInfos.Add(new Siemens.Engineering.EngineeringAttributeInfo { Name = attribute, AccessMode = "ReadWrite" });
+            rack.AttributeInfos.Add(new global::Siemens.Engineering.EngineeringAttributeInfo { Name = attribute });
+            cpu.AttributeInfos.Add(new global::Siemens.Engineering.EngineeringAttributeInfo { Name = attribute, AccessMode = "ReadWrite" });
+            cpu.AttributeInfos.Add(new global::Siemens.Engineering.EngineeringAttributeInfo { Name = attribute, AccessMode = "ReadWrite" });
             Native.Security.PutGetAccess.RequireWritable(cpu, attribute, true);
             cpu.AttributeInfos[1].AccessMode = "Read";
             Assert.Throws<InvalidOperationException>(() => Native.Security.PutGetAccess.RequireWritable(cpu, attribute, true));
@@ -101,7 +102,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             int calls = 0;
             bool success = EngineeringCredentialRules.TrySetPassword(() => {
                 calls++;
-                var error = new Siemens.Engineering.EngineeringPasswordPolicyViolationException(new InvalidOperationException());
+                var error = new global::Siemens.Engineering.EngineeringPasswordPolicyViolationException(new InvalidOperationException());
                 if (reflected) throw new TargetInvocationException(error);
                 throw error;
             }, meta);

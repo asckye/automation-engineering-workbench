@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Cli;
-using Runtime = TiaMcpServer.Runtime;
+using Runtime = TiaMcp.Shared.Runtime;
+using TiaMcp.FoundationHost.Cli;
 
 namespace TiaMcp.FoundationHost
 {

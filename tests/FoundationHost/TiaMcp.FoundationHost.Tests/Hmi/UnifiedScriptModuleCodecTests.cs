@@ -1,8 +1,8 @@
 using System.Text;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
 using YamlDotNet.Core;
 using YamlDotNet.RepresentationModel;
+using TiaMcp.PlcWorker.Siemens.Services;
 
 public sealed class UnifiedScriptModuleCodecTests : IDisposable
 {

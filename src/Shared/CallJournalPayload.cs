@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     // Linked by producers and the reader; sanitization precedes every size limit.
 #if TIA_APPROVAL_PRIVATE_JOURNAL

@@ -945,7 +945,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var window = new MainWindow(ProjectPageTestSupport.Model(connected: false), false,
-                preview: new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "", []));
+                preview: new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "", []));
             try
             {
                 window.ShowConfiguration(false);
@@ -973,7 +973,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
     {
         wpf.Run(() =>
         {
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "", []);
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "", []);
             var window = new MainWindow(ProjectPageTestSupport.Model(connected: false), false, preview: preview);
             try
             {
@@ -990,7 +990,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 }
                 else
                 {
-                    var info = new TiaMcpConfigurator.UpdateInfo
+                    var info = new TiaOpenness.Gui.Configuration.UpdateInfo
                     {
                         Installed = "1.0.0", Latest = site == "update" ? "1.0.1" : "1.0.0", Tag = "v1.0.0", Source = "fixture"
                     };
@@ -1041,7 +1041,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
     {
         wpf.Run(() =>
         {
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", null!, []);
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", null!, []);
             var window = new MainWindow(ProjectPageTestSupport.Model(connected: false), false, preview: preview);
             try
             {
@@ -1066,7 +1066,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
     {
         wpf.Run(() =>
         {
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "",
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", false, false, true, "", "",
                 [new("codex", "Codex", @"C:\fixture\codex.toml", "Fixture one"), new("vscode", "VS Code", @"C:\fixture\vscode.json", "Fixture two")]);
             var window = new MainWindow(ProjectPageTestSupport.Model(connected: false), false, preview: preview);
             try
@@ -1101,7 +1101,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 }
                 else
                 {
-                    var setBusy = typeof(TiaMcpConfigurator.ConfigurationView).GetMethod("SetBusy",
+                    var setBusy = typeof(TiaOpenness.Gui.Configuration.ConfigurationView).GetMethod("SetBusy",
                         System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
                     setBusy.Invoke(config, [true]);
                     try

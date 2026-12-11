@@ -13,8 +13,8 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.BehaviorParity;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests
 {

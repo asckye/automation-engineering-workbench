@@ -4,8 +4,8 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.EngineHost.Tests;
 

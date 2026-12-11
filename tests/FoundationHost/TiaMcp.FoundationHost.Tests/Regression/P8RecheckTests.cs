@@ -291,7 +291,7 @@ public sealed class P8RecheckTests
                 File.WriteAllText(Path.Combine(directory, "control/index.html"), "<html/> ");
                 File.WriteAllText(Path.Combine(directory, "manifest.json"), "{\"mver\":\"1.2.0\",\"control\":{\"identity\":{\"name\":\"Test\",\"displayname\":\"Test\",\"version\":\"1.0\",\"type\":\"guid://551BF148-2F0D-4293-8E10-C9C3A1A6A073\"}}}");
                 var inspect = await Invoke(new JsonObject { ["directory"] = directory, ["action"] = "inspect" });
-                var preview = global::TiaMcpServer.ModelContextProtocol.UnifiedCwcPackage.Run(directory, "inspect", "", true, "");
+                var preview = global::TiaMcp.Logic.ModelContextProtocol.UnifiedCwcPackage.Run(directory, "inspect", "", true, "");
                 string output = Path.Combine(scratch, (string)preview["suggestedFileName"]!);
                 await Invoke(new JsonObject { ["directory"] = directory, ["action"] = "build", ["outputPath"] = output, ["dryRun"] = true });
                 Assert.False(File.Exists(output));
@@ -338,18 +338,18 @@ public sealed class P8RecheckTests
             File.WriteAllText(schema, "<xs:schema xmlns:xs='http://www.w3.org/2001/XMLSchema'><xs:element name='" + element
                 + "'><xs:complexType><xs:attribute name='Required' use='required'/></xs:complexType></xs:element></xs:schema>");
             File.WriteAllText(source, "<Document><" + element + " xmlns='" + ns + "' Required='yes'/></Document>");
-            var valid = global::TiaMcpServer.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
+            var valid = global::TiaMcp.Logic.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
             Assert.Equal(available, (bool)valid["fragmentSchemasPassed"]!);
             Assert.Equal(available ? 1 : 0, valid["validatedFragments"]!.AsArray().Count);
             Assert.Equal(available ? 0 : 1, valid["skippedFragments"]!.AsArray().Count);
             Assert.False((bool)valid["nativeImportValidated"]!);
             Assert.False((bool)valid["wholeDocumentValidated"]!);
             File.WriteAllText(source, "<Document><" + element + " xmlns='" + ns + "'/></Document>");
-            var invalid = global::TiaMcpServer.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
+            var invalid = global::TiaMcp.Logic.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
             Assert.False((bool)invalid["fragmentSchemasPassed"]!);
             Assert.Equal(available, (int)invalid["errorCount"]! > 0);
             File.WriteAllText(source, "<Document><" + element + " xmlns='" + ns.Replace("/v" + version, "/v99") + "' Required='yes'/></Document>");
-            var missing = global::TiaMcpServer.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
+            var missing = global::TiaMcp.Logic.ModelContextProtocol.PlcSchemaValidation.Validate(source, scratch);
             Assert.False((bool)missing["fragmentSchemasPassed"]!);
             Assert.Single(missing["skippedFragments"]!.AsArray());
         }

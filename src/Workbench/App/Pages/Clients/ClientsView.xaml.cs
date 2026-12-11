@@ -5,8 +5,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Controls;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Views;
 

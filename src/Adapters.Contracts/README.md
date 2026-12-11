@@ -1,6 +1,6 @@
 # Adapter contracts (steps B, D and G)
 
-Status: Current · Last checked: 2026-12-09, ARCH-4D-5s
+Status: Current · Last checked: 2026-12-10, ARCH-6B-1a
 
 
 Targets: net48 and net10.0. No Siemens or JSON dependency. Existing declarations keep
@@ -20,10 +20,10 @@ This component is part of the shared FoundationHost and per-session worker archi
 
 ## Layout
 
-Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src/Host/Tools`. Namespaces do not follow folders; they keep their original values (`TiaMcp.Adapters.Contracts`, `TiaMcp.Adapters`, `.Candidates`, `.Paging`, `.Studio`, `TiaMcpServer.Siemens`).
+Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src/Host/Tools`. Namespaces do not follow folders; they keep their original values (`TiaMcp.Adapters.Contracts`, `TiaMcp.Adapters`, `.Candidates`, `.Paging`, `.Studio`, `TiaMcp.Adapters.Contracts.Siemens`), except `PortalException`, which stays in `TiaMcpServer.Siemens` because its full name is MCP error text (ARCH-6B decision D-B1).
 
 - `Common/`: adapter exceptions, shared adapter interfaces, refusal and result-state helpers, safe XML, path and file-name encoding.
-- `Legacy/`: portal error types and legacy response metadata (`TiaMcpServer.Siemens`).
+- `Legacy/`: portal error types (`TiaMcp.Adapters.Contracts.Siemens`; `PortalException` in `TiaMcpServer.Siemens`) and legacy response metadata.
 - `Releases/`: Openness API identity, assembly names, ported families, release range.
 - `Session/`: session rules, project file identity and canonicalization, PLC and project lifecycle contracts, target-state policy.
 - `Candidates/`: candidate contracts, import files, observations and sessions.

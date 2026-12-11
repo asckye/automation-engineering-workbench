@@ -18,13 +18,13 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
 using EngineeringGroupOperations = TiaMcp.Adapters.Native.Plc.PlcGroupOperations;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Plc.PlcB5Scalar;
 using NativeResultState = TiaMcp.Adapters.Native.Plc.PlcB5Result;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
@@ -72,7 +72,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 {
                     var provider = settings ?? throw new NotSupportedException("SupervisionSettingsProvider is " + settingsState + ".");
                     bool import = action == "importSettings";
-                    var file = import ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput.Plan(filePath);
+                    var file = import ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput.Plan(filePath);
                     if (import && !file.Exists) throw new FileNotFoundException("Supervision settings input (.dat) not found.");
                     var method = import ? "Import" : "Export";
                     if (provider.GetType().GetMethod(method, new[] { typeof(FileInfo) }) == null)
@@ -174,7 +174,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 };
                 var refusal = ProDiagRefusal(code.ProgrammingLanguage.ToString(), code.IsConsistent);
                 if (refusal != null) throw new PortalException("InvalidState", refusal);
-                var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directoryPath));
+                var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directoryPath));
                 if (!directory.Exists) throw new DirectoryNotFoundException("directoryPath must already exist: " + directoryPath);
                 meta["dryRun"] = dryRun; meta["mayHaveWrittenFiles"] = false;
                 if (dryRun) return "ProDiag CSV export preview; no files written.";

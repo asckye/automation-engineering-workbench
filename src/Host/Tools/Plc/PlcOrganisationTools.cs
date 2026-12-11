@@ -11,6 +11,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -84,7 +85,7 @@ namespace TiaMcpServer.ModelContextProtocol
             try
             {
                 var data = _blocks.DeletePlcBlock(softwarePath, blockPath, dryRun, crossReferences);
-                bool canExport = TiaOpenness.Shared.ToolUsageCatalog.IsRegistered("ExportPlcBlockDocuments", HardwareContract.ReleaseKey);
+                bool canExport = TiaMcp.Logic.ToolUsageCatalog.IsRegistered("ExportPlcBlockDocuments", HardwareContract.ReleaseKey);
                 if (!canExport && data["warnings"] is JsonArray warnings)
                 {
                     for (int i = 0; i < warnings.Count; i++)
@@ -116,7 +117,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         ? new JsonArray
                         {
                             canExport ? "ExportPlcBlockDocuments - back up this block before deletion." : "Back up this block before deletion.",
-                            TiaOpenness.Shared.ToolUsageCatalog.IsRegistered("GetPlcCrossReferences", HardwareContract.ReleaseKey)
+                            TiaMcp.Logic.ToolUsageCatalog.IsRegistered("GetPlcCrossReferences", HardwareContract.ReleaseKey)
                                 ? "GetPlcCrossReferences - inspect each remaining caller." : "Inspect each remaining caller in TIA Portal.",
                             "After confirmation, call DeletePlcBlock with dryRun=false, confirm=true and the exact bound expectedProjectFile."
                         }

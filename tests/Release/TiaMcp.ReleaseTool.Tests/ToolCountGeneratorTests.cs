@@ -22,7 +22,7 @@ public sealed class ToolCountGeneratorTests
             Assert.Contains("`tools/list`", output);
             foreach (var key in CatalogJson.Keys)
             {
-                var lite = TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(key)
+                var lite = TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(key)
                     .Count(row => row!["profiles"]!.AsArray().Any(profile => (string?)profile == "lite"));
                 Assert.InRange(lite, 1, 128);
                 Assert.Contains("| " + data.Rosters[key].Count + " | " + lite + " |", output);

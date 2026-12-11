@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TiaMcp.Versioning;
-using TiaMcpConfigurator;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the Safety Validation Assistant option package
     // (V21 Siemens.Engineering.SafetyValidation.dll; absent on V20): activation tests and their user groups, safety functions

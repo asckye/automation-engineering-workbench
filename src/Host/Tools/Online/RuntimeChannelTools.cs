@@ -9,7 +9,9 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Runtime;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

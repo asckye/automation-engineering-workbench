@@ -41,19 +41,19 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             if (exception.Data[WorkerDispatchedExceptionDataKey] is true)
                 nativeCallIssued = true;
-            bool priorMutation = TiaOpenness.Shared.HostFailurePolicy.PriorMutation(exception);
+            bool priorMutation = TiaMcp.Shared.HostFailurePolicy.PriorMutation(exception);
             if (priorMutation) nativeCallIssued = true;
-            else if (writes && TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(exception)) nativeCallIssued = false;
+            else if (writes && TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(exception)) nativeCallIssued = false;
             if (!priorMutation && exception is TiaMcp.Core.Protocol.Locations.BundleResourceUnavailableException resource)
                 return Result(tool, null, new Error(resource.Message, new ResourceUnavailableDetails(resource.Resource)),
                     Outcome.RejectedBeforeOperation, Completeness.None, writes, current);
-            var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, !writes || nativeCallIssued, !writes, nativeRead: nativeCallIssued);
-            if (!nativeCallIssued && !ContainsInvalidPortalState(exception) && TiaOpenness.Shared.HostFailurePolicy.Precondition(exception) == null
-                && !TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(exception)
+            var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception, !writes || nativeCallIssued, !writes, nativeRead: nativeCallIssued);
+            if (!nativeCallIssued && !ContainsInvalidPortalState(exception) && TiaMcp.Shared.HostFailurePolicy.Precondition(exception) == null
+                && !TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(exception)
                 && exception is global::ModelContextProtocol.McpException { ErrorCode: global::ModelContextProtocol.McpErrorCode.InternalError })
-                kind = TiaOpenness.Shared.HostFailureKind.InternalError;
+                kind = TiaMcp.Shared.HostFailureKind.InternalError;
             System.Diagnostics.Trace.TraceError("{0}: {1}", InvocationJournal.CorrelationId, exception.ToString());
-            if (writes && !nativeCallIssued && kind == TiaOpenness.Shared.HostFailureKind.Precondition)
+            if (writes && !nativeCallIssued && kind == TiaMcp.Shared.HostFailureKind.Precondition)
             {
                 var portalStateFailure = ContainsInvalidPortalState(exception);
                 var details = new PreconditionFailedDetails(portalStateFailure ? "engine-state" : "native-call-not-issued", null);
@@ -65,14 +65,14 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             // A thrown lifecycle action can follow an issued native call, including
             // closing an old project. Exception text cannot establish its post-state.
-            bool nativeFailure = kind == TiaOpenness.Shared.HostFailureKind.ReadFailed;
+            bool nativeFailure = kind == TiaMcp.Shared.HostFailureKind.ReadFailed;
             var nativeCause = nativeFailure ? exception.GetBaseException() : exception;
             var evidence = HostBehavior.FailureEvidence(nativeCause.GetType().Name,
                 nativeCause.Message, native: nativeFailure, hResult: nativeFailure ? nativeCause.HResult : null);
             string? reason = new[] { "ConnectPortal", "ConnectProject", "AttachOpenProject" }.Contains(tool, StringComparer.Ordinal)
                 ? TiaMcp.Adapters.Contracts.Candidates.SessionPrimitives.ExceptionReason(exception) : null;
-            string? parameter = TiaOpenness.Shared.HostFailurePolicy.Parameter(exception);
-            bool readCancelled = !writes && nativeCallIssued && kind == TiaOpenness.Shared.HostFailureKind.Cancelled;
+            string? parameter = TiaMcp.Shared.HostFailurePolicy.Parameter(exception);
+            bool readCancelled = !writes && nativeCallIssued && kind == TiaMcp.Shared.HostFailureKind.Cancelled;
             var data = new JsonObject { ["evidence"] = JsonSerializer.SerializeToNode(evidence) };
             if (priorMutation) data["earlierMutationMayHaveChanged"] = true;
             return Result(tool, data,
@@ -84,7 +84,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static bool ContainsInvalidPortalState(Exception exception)
         {
             for (var current = exception; current != null; current = current.InnerException)
-                if (current is TiaMcpServer.Siemens.PortalException portal && portal.Code == TiaMcpServer.Siemens.PortalErrorCode.InvalidState)
+                if (current is TiaMcpServer.Siemens.PortalException portal && portal.Code == TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.InvalidState)
                     return true;
             return false;
         }

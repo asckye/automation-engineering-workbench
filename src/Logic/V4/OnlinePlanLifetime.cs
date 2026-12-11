@@ -19,7 +19,7 @@ namespace TiaMcp.Logic.V4
                     if (plan.Value.Fingerprint == fingerprint && plan.Value.Expires > now && now <= plan.Value.RefreshAfter)
                         return (plan.Key, plan.Value.Expires);
                 foreach (string key in _plans.Where(p => p.Value.Expires <= now).Select(p => p.Key).ToArray()) _plans.Remove(key);
-                string hash = TiaOpenness.Shared.PendingApproval.Hash(fingerprint + "\n" + Guid.NewGuid().ToString("N"));
+                string hash = TiaMcp.Shared.PendingApproval.Hash(fingerprint + "\n" + Guid.NewGuid().ToString("N"));
                 var deadline = now.AddSeconds(seconds);
                 _plans[hash] = (deadline, now.AddSeconds(seconds / 2.0), fingerprint);
                 return (hash, deadline);

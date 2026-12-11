@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 namespace TiaMcpServer.Siemens.Services
 {
     internal sealed class DocumentsService : PlcB5PortService

@@ -4,7 +4,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace TiaMcpConfigurator;
+namespace TiaOpenness.Gui.Configuration;
 
 // Preserve the existing dictionary/array contract when hosting the configuration
 // module in the modern desktop. Existing client files must survive a read/merge/write.

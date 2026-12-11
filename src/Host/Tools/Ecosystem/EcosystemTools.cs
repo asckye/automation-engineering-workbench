@@ -5,9 +5,10 @@ using System.IO;
 using System.Text;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens;
 using System.Linq;
 using System.Threading.Tasks;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

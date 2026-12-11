@@ -45,7 +45,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public IReadOnlyList<PlcImportInput> ReadInputs(string key, string tool, PlcImportRequest request, IDictionary<string, Stream> locks)
         {
             if (key != release) CandidatePrimitives.Unsupported(key, "adapter-release");
-            var inputs = TiaOpenness.Shared.NativeInputPolicy
+            var inputs = TiaMcp.Shared.NativeInputPolicy
                 .Read(tool == "ImportPlcProgramFromDirectory" ? "sourceDir" : tool.EndsWith("FromDirectory", StringComparison.Ordinal) ? "dir" : "importPath",
                     () => CandidateImportFiles.Read(key, tool, request, locks));
             UnitName = request.UnitName; SwImportOptions = request.SwImportOptions; CultureImportOptions = request.ImportOptions;
@@ -208,7 +208,7 @@ namespace TiaMcp.Adapters.Native.Plc
             {
 #if PLC_DOCUMENT_EXPORT
                 var result = ((PlcBlockGroup)group).Blocks
-                    .ImportFromDocuments(new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetDirectoryName(input.Path)!)), Path
+                    .ImportFromDocuments(new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetDirectoryName(input.Path)!)), Path
                         .GetFileNameWithoutExtension(input.Path), overwrite ? ImportDocumentOptions.Override : ImportDocumentOptions.None);
                 var state = result == null ? (object?)null : result.State;
                 if (!TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(state))
@@ -221,21 +221,21 @@ namespace TiaMcp.Adapters.Native.Plc
 #endif
             }
             else if (input.Target.Kind == "UDT") imported = PlcNativeImportOptions
-                .Types(((PlcTypeGroup)group).Types, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(input.Path)), option, sw, dispatch)
+                .Types(((PlcTypeGroup)group).Types, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(input.Path)), option, sw, dispatch)
                 .Take(2).Cast<object>().ToArray();
             else if (input.Target.Kind == "TagTable") imported = PlcTagWrites.Import(((PlcTagTableGroup)group).TagTables,
-                new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(input.Path)), option, admittedNewName, dispatch)
+                new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(input.Path)), option, admittedNewName, dispatch)
                 .Take(2).Cast<object>().ToArray();
             else imported = PlcNativeImportOptions
-                .Blocks(((PlcBlockGroup)group).Blocks, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(input.Path)), option, sw, dispatch).Take(2)
+                .Blocks(((PlcBlockGroup)group).Blocks, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(input.Path)), option, sw, dispatch).Take(2)
                 .Cast<object>().ToArray();
             if (imported.Length != 1) throw new InvalidDataException("Native import must return exactly one reviewed object.");
             return Describe(imported[0], group, input.Target.GroupPath);
         }
         public string RecoveryBlocker(PlcImportObject item) => Blocker(objects[item.Id]);
         private static string Blocker(object value)
-            => value is PlcBlock block ? TiaOpenness.Shared.NativeExportPolicy.ExportBlocker(block.IsConsistent, block.IsKnowHowProtected)
-                : value is PlcType type ? TiaOpenness.Shared.NativeExportPolicy.ExportBlocker(type.IsConsistent) : "";
+            => value is PlcBlock block ? TiaMcp.Shared.NativeExportPolicy.ExportBlocker(block.IsConsistent, block.IsKnowHowProtected)
+                : value is PlcType type ? TiaMcp.Shared.NativeExportPolicy.ExportBlocker(type.IsConsistent) : "";
         // Recovery exports include default values (ExportOptions.WithDefaults, API audit F13) so they restore the object as it was.
         public void ExportRecovery(PlcImportObject item, FileInfo file)
         {
@@ -265,7 +265,7 @@ namespace TiaMcp.Adapters.Native.Plc
             string directory = AuditDirectory();
             try
             {
-                string path = Path.Combine(directory, "readback.xml"); var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+                string path = Path.Combine(directory, "readback.xml"); var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
                 if (item is PlcBlock block) block.Export(file, ExportOptions.None);
                 else if (item is PlcType type) type.Export(file, ExportOptions.None);
                 else ((PlcTagTable)item).Export(file, ExportOptions.None);
@@ -282,7 +282,7 @@ namespace TiaMcp.Adapters.Native.Plc
             string path = AuditDirectory(), name = imported.Name;
             try
             {
-            var result = ((PlcBlock)item).ExportAsDocuments(new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)), name);
+            var result = ((PlcBlock)item).ExportAsDocuments(new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path)), name);
             var state = result == null ? (object?)null : result.State;
                 if (!TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(state))
                     throw new TiaMcp.Adapters.Contracts

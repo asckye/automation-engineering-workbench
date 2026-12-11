@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.Siemens.Services;
 
@@ -49,7 +50,7 @@ internal sealed class VersionControlPortService
         try
         {
             if (request.Operation == "CreateVersionControlWorkspace")
-                VciWorkspaceLayout.CreationDirectory(request.WorkspaceName, request.FolderPath, TiaOpenness.Shared.NativeInputPolicy.FullPath);
+                VciWorkspaceLayout.CreationDirectory(request.WorkspaceName, request.FolderPath, TiaMcp.Shared.NativeInputPolicy.FullPath);
             if (request.Operation == "SynchronizeVersionControlWorkspace")
             {
                 string direction = (request.Direction ?? "").Trim();

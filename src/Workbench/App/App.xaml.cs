@@ -105,7 +105,7 @@ public partial class App : Application
         try
         {
             if (args.Length != 4) throw new ArgumentException("Invalid network configuration arguments.");
-            TiaMcpConfigurator.ConfigCore.ConfigureNetwork(args[1], int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args[3]);
+            TiaOpenness.Gui.Configuration.ConfigCore.ConfigureNetwork(args[1], int.Parse(args[2], System.Globalization.CultureInfo.InvariantCulture), args[3]);
             return 0;
         }
         catch (Exception ex)
@@ -123,7 +123,7 @@ public partial class App : Application
 
     internal static string NetworkConfigurationErrorMessage(Exception error)
     {
-        var key = error is TiaMcpConfigurator.FirewallRuleConfigurationException ? "Config.FirewallRuleFailed" : "Config.NetworkFailed";
+        var key = error is TiaOpenness.Gui.Configuration.FirewallRuleConfigurationException ? "Config.FirewallRuleFailed" : "Config.NetworkFailed";
         return Loc.Current.T(key, FormatNetworkError(error));
     }
 

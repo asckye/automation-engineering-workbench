@@ -1,4 +1,3 @@
-using TiaMcpServer.ModelContextProtocol;
 using System.Text.Json;
 using System;
 using System.Collections.Generic;
@@ -6,7 +5,10 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
-using TiaMcpServer.Runtime;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.ModelContextProtocol;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcp.PlcWorker.Runtime
 {

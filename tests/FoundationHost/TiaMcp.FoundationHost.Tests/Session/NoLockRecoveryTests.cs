@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
 using TiaMcp.Engine.Tests.Shared;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
@@ -11,6 +10,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Shared;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockRecoveryTests

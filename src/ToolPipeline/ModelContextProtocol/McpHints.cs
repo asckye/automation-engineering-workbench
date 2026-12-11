@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -29,7 +30,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         public static string RecoveryCode(string code)
-            => RecoveryHints.RecoveryCode(code, name => TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, McpServer.ReleaseKey));
+            => RecoveryHints.RecoveryCode(code, name => TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, McpServer.ReleaseKey));
 
         internal static CallToolResult WithRecovery(CallToolResult result, string? forwardedTool = null)
         {

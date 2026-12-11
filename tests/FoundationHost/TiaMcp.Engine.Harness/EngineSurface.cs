@@ -20,7 +20,7 @@ internal sealed partial class EngineSurface
         var families = Program.FindReferencedType(engine, "TiaMcp.Adapters.Contracts.PortedFamilies");
         if (!(bool)families.GetMethod("Contains")!.Invoke(null, new object[] { name })!) return false;
         var execution = (System.Collections.IDictionary)Program.FindReferencedType(engine,
-            "TiaMcpServer.ModelContextProtocol.ToolExecution").GetField("Table", All)!.GetValue(null)!;
+            "TiaMcp.Logic.ModelContextProtocol.ToolExecution").GetField("Table", All)!.GetValue(null)!;
         return execution.Contains(name) && (string)execution[name]! == "host";
     }
 

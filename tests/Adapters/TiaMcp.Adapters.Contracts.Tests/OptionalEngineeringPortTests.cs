@@ -1,7 +1,7 @@
-using TiaOpenness.Shared;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Optional;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Adapters.Contracts.Tests;
 

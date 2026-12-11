@@ -438,10 +438,10 @@ namespace Siemens.Engineering.HW
     }
     public sealed class HwIdentifier { public int Identifier { get; set; } public object[] HwIdentifierControllers { get; set; } = []; }
 }
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class PortalFailureClassifier
     {
-        public static bool IsPortalProcessLost(Exception error) => TiaOpenness.Shared.ProcessLossPolicy.Reason(error) != null;
+        public static bool IsPortalProcessLost(Exception error) => TiaMcp.Shared.ProcessLossPolicy.Reason(error) != null;
     }
 }

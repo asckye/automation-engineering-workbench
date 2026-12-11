@@ -2,6 +2,7 @@ using IWorkerLane = TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane;
 using TiaMcpServer.ModelContextProtocol;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 

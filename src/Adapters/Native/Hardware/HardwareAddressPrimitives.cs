@@ -261,7 +261,7 @@ namespace TiaMcp.Adapters.Hardware
                     try { target.SetAttribute(pair.Key, pair.Value); }
                     catch (Exception ex)
                     {
-                        if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
+                        if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
                         refused
                             .Add(new Dictionary<string, object?> {
                                 ["attribute"] = pair.Key, ["kind"] = ex.GetType().Name, ["message"] = ex.GetBaseException().Message });

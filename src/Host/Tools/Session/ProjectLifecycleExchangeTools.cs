@@ -10,7 +10,6 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
 namespace TiaMcpServer.ModelContextProtocol;
 [McpServerToolType]

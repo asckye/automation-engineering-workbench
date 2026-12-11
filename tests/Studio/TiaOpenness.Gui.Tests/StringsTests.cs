@@ -6,7 +6,6 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using TiaMcpConfigurator;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.ViewModels;
@@ -16,6 +15,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using TiaOpenness.Gui.Localization;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

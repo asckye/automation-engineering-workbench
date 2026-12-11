@@ -23,8 +23,6 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
@@ -33,6 +31,7 @@ using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
+    using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
     // Typed Startdrive option package (V21 Siemens.Engineering.Startdrive.dll, V20 inside Siemens.Engineering.dll).
     // DriveObjectContainer is a service of the drive unit / control unit DeviceItem; DriveObject carries Parameters / ReadParameters /
     // Telegrams / Security and the DriveFunctionInterface, TechnologyExtensionContainer and (DCC) DriveControlChartContainer services;

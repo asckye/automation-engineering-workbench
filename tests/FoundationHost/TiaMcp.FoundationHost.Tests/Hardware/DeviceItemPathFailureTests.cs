@@ -10,7 +10,7 @@ using AddressService = TiaMcpServer.ModelContextProtocol.HardwareAddressingServi
 using AddressesTools = TiaMcpServer.ModelContextProtocol.AddressesTools;
 using NetworkContract = TiaMcpServer.ModelContextProtocol.HardwareToolContract;
 using ResponseJsonReport = TiaMcpServer.ModelContextProtocol.ResponseJsonReport;
-using ResponseMeta = TiaMcpServer.ModelContextProtocol.ResponseMeta;
+using ResponseMeta = TiaMcp.Logic.ModelContextProtocol.ResponseMeta;
 
 public sealed class DeviceItemPathFailureTests
 {

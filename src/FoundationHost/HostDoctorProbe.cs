@@ -2,8 +2,8 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcp.Versioning;
-using TiaMcpServer.Runtime;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.Shared.Runtime;
 
 namespace TiaMcp.FoundationHost;
 

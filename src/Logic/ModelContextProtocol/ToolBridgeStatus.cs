@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static class ToolBridgeStatus
     {

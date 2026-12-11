@@ -3,7 +3,7 @@ using TiaMcp.Adapters.Contracts;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation/catalog helpers for the hardware-network family (IO systems, sync/MRP domains, transfer areas,
     // channels, addressing, device user groups, device users, port interconnections). No Siemens.Engineering dependency.

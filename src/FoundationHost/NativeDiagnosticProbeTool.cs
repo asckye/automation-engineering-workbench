@@ -91,19 +91,19 @@ internal sealed class NativeDiagnosticProbeTool(IFoundationSessionWorker worker,
         using var shared = worker.EnterRequest(request);
         string id = Guid.NewGuid().ToString("N");
         using var scope = FoundationWorkerRequest.Use(id, Definition.Name);
-        TiaOpenness.Shared.ApprovalOutcome? approval = null;
+        TiaMcp.Shared.ApprovalOutcome? approval = null;
         if (operation == "diagnostics.ExecuteProbeMasterCopy" && !dryRun)
         {
             // The host approval wait used by other writes; the worker then checks confirm and the bound project.
             var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-            var pending = TiaOpenness.Shared.PendingApproval.Create(DeclaredHost.InvocationHostTag, release, Definition.Name,
+            var pending = TiaMcp.Shared.PendingApproval.Create(DeclaredHost.InvocationHostTag, release, Definition.Name,
                 JsonSerializer.Serialize(request.Params!.Arguments), string.IsNullOrEmpty(worker.ApprovalIdentity) ? null : worker.ApprovalIdentity,
                 settings.TimeoutSeconds, id);
             pending.Deadline = DateTimeOffset.UtcNow.AddSeconds(pending.TimeoutSeconds);
             var wait = DeclaredHost.ApprovalWaitOverrideForTests;
-            approval = await TiaOpenness.Shared.ApprovalStatusBoard.Wait(EngineHostConfiguration.CurrentOrNull == null ? worker
+            approval = await TiaMcp.Shared.ApprovalStatusBoard.Wait(EngineHostConfiguration.CurrentOrNull == null ? worker
                 : DeclaredHost.CurrentApprovalSession(), pending,
-                () => wait == null ? TiaOpenness.Shared.ApprovalClient.Wait(pending, settings, cancellationToken)
+                () => wait == null ? TiaMcp.Shared.ApprovalClient.Wait(pending, settings, cancellationToken)
                     : wait(pending, settings, cancellationToken)).ConfigureAwait(false);
             data["approval"] = approval.Disabled ? "disabled" : approval.Reason ?? "granted";
             if (approval.Reason != null)
@@ -132,7 +132,7 @@ internal sealed class NativeDiagnosticProbeTool(IFoundationSessionWorker worker,
         }
         finally
         {
-            if (approval != null) await TiaOpenness.Shared.ApprovalClient.Complete(approval, outcome).ConfigureAwait(false);
+            if (approval != null) await TiaMcp.Shared.ApprovalClient.Complete(approval, outcome).ConfigureAwait(false);
         }
     }
 }

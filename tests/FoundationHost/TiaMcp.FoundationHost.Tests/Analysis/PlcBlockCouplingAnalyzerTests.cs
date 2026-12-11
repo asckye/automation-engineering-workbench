@@ -1,7 +1,7 @@
 using System.Xml.Linq;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
-using static TiaMcpServer.ModelContextProtocol.PlcBlockCouplingAnalyzer;
+using static TiaMcp.Logic.ModelContextProtocol.PlcBlockCouplingAnalyzer;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class PlcBlockCouplingAnalyzerTests : IDisposable
 {

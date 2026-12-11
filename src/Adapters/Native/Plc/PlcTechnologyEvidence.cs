@@ -13,12 +13,12 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
+    using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
     public sealed partial class PlcOrganisationAdapter
     {
         public static Dictionary<string, object?> ReadTechnologyObjectEvidence(TechnologicalInstanceDB db) => TechnologyObjectRow(db);

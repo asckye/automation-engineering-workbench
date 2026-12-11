@@ -12,10 +12,10 @@ using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Xunit.Abstractions;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LadRungReleaseTests(ITestOutputHelper output)
 {

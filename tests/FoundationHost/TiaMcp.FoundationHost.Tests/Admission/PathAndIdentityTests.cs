@@ -13,8 +13,8 @@ internal static class PathAndIdentityTests
         var rows=new[]{cpu,pc};
         foreach(var alias in new[]{"PLC_1","plc_1","Station","station/PLC_1","devices/Station/PLC_1"}) check(PlcReadPathPolicy.Resolve(rows,alias)==1,"Hardware and exact alias "+alias);
         foreach(var alias in new[]{"CPU","pc","Line/CPU","Line/pc","Line/PC/cpu","device-groups/Line/devices/PC/Slot/CPU"}) check(PlcReadPathPolicy.Resolve(rows,alias)==2,"Group/PC alias "+alias);
-        foreach(var alias in new[]{"CPU","Line/CPU","Line/pc","Line/PC/cpu"}) check(TiaOpenness.Shared.NativeExportPolicy.ResolvedIdentityMatches(alias,pc.ExactPath),"Transport accepts the resolved grouped short/qualified PLC identity "+alias);
-        check(TiaOpenness.Shared.NativeExportPolicy.ResolvedIdentityMatches("PLC_1",cpu.ExactPath),"Transport accepts the ordinary root PLC short identity");
+        foreach(var alias in new[]{"CPU","Line/CPU","Line/pc","Line/PC/cpu"}) check(TiaMcp.Shared.NativeExportPolicy.ResolvedIdentityMatches(alias,pc.ExactPath),"Transport accepts the resolved grouped short/qualified PLC identity "+alias);
+        check(TiaMcp.Shared.NativeExportPolicy.ResolvedIdentityMatches("PLC_1",cpu.ExactPath),"Transport accepts the ordinary root PLC short identity");
         foreach(var invalid in new[]{""," ","/PLC_1","PLC_1/","Station//PLC_1","Station/PLC_1/ignored","line/CPU","Line/Missing","../PLC_1","PLC"}) Reject(()=>PlcReadPathPolicy.Resolve(rows,invalid),"Unresolved/full-consumption rule "+invalid);
         var duplicate=new PlcReadCandidate<int> { Value=3,ExactPath="devices/Other/PLC_1",Device="Other",Host="PLC_1" };
         Reject(()=>PlcReadPathPolicy.Resolve(new[]{cpu,duplicate},"PLC_1"),"Duplicate CPU alias refused");

@@ -4,7 +4,8 @@ using System.Linq;
 using System.Reflection;
 using ModelContextProtocol.Server;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 

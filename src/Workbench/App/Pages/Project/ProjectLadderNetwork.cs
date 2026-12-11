@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Contracts.Models;
-using LadTextRenderer = TiaMcpServer.ModelContextProtocol.LadTextRenderer;
+using LadTextRenderer = TiaMcp.Logic.ModelContextProtocol.LadTextRenderer;
 
 namespace TiaOpenness.Gui.ViewModels;
 

@@ -24,6 +24,8 @@ using PortVci = TiaOpenness.Openness.VersionControlPrimitives;
 using PortVci = TiaMcp.Adapters.Native.Vci.LegacyVciPortPrimitives;
 #endif
 
+using TiaMcp.Adapters.Contracts.Siemens;
+
 namespace TiaMcp.Adapters.Native.Vci
 {
     // TIA Portal's Version Control Interface (VCI) is available through Openness starting with V16.
@@ -453,7 +455,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     Message = head,
                     Items = lines,
                     Meta = new HmiObject {
-                        ["timestamp"] = TiaMcpServer.ModelContextProtocol.ResponseClock.Now, ["success"] = totalFailed == 0 && !unsupportedOnly,
+                        ["timestamp"] = TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now, ["success"] = totalFailed == 0 && !unsupportedOnly,
                             ["workspaceName"] = wsName, ["rootPath"] = wsRootPath, ["dryRun"] = dryRun, ["visited"] = visited,
                             ["mapped"] = mapped, ["alreadyMapped"] = already,
                             ["unsupported"] = unsupported, ["failed"] = totalFailed, ["truncated"] = truncated,

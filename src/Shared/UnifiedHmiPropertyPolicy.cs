@@ -7,7 +7,7 @@ using System.Text.Json;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Shared.ModelContextProtocol
 {
     internal static class UnifiedHmiPropertyPolicy
     {

@@ -10,7 +10,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// SCL StructuredText/v4 XML 片段构造器。

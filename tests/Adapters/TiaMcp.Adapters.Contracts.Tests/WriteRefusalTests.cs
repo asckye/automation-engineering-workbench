@@ -13,17 +13,18 @@ public sealed class WriteRefusalTests
     {
         const string name = "Operator";
         var fixture = HardwareWriteFailureTests.NativeFixture();
-        var stale = new Siemens.Engineering.HW.WebserverUser { UserName = name, Bits = Siemens.Engineering.HW.WebserverUserPermissions.ReadTag };
-        var native = new Siemens.Engineering.HW.WebserverUser { UserName = name, Bits = stale.Bits };
+        var stale = new global::Siemens.Engineering.HW.WebserverUser { UserName = name,
+            Bits = global::Siemens.Engineering.HW.WebserverUserPermissions.ReadTag };
+        var native = new global::Siemens.Engineering.HW.WebserverUser { UserName = name, Bits = stale.Bits };
         stale.Set = value => {
             if (changed) native.Bits = value;
             throw new InvalidOperationException("Permissions refused.");
         };
         native.Set = value => throw new InvalidOperationException("Restore refused.");
         int reads = 0;
-        fixture.Cpu.Services[typeof(Siemens.Engineering.HW.Features.WebserverUserManagement)] =
-            new Siemens.Engineering.HW.Features.WebserverUserManagement {
-                ReadUsers = () => new Siemens.Engineering.HW.WebserverUserComposition { reads++ == 0 ? stale : native }
+        fixture.Cpu.Services[typeof(global::Siemens.Engineering.HW.Features.WebserverUserManagement)] =
+            new global::Siemens.Engineering.HW.Features.WebserverUserManagement {
+                ReadUsers = () => new global::Siemens.Engineering.HW.WebserverUserComposition { reads++ == 0 ? stale : native }
             };
         var request = new DeviceUserRequest { Permissions = new[] { "ReadFiles" } };
         var adapter = new DeviceUsersAdapter(new SecuritySession(fixture.Engine.DomainsForTest, request.Faults), request);
@@ -118,7 +119,7 @@ public sealed class WriteRefusalTests
         var preview = Create("CPU", true);
         Assert.Equal(true, preview.Meta["operationSuccess"]);
         Assert.Contains("preview-only", preview.Message);
-        servers.Add(new Siemens.Engineering.HW.Features.SysLogServerConfiguration { SysLogServerAddress = address, SysLogServerPort = 6514 });
+        servers.Add(new global::Siemens.Engineering.HW.Features.SysLogServerConfiguration { SysLogServerAddress = address, SysLogServerPort = 6514 });
         Assert.Contains("exists on the CPU", Assert.IsType<string>(Create("CPU", true).Meta["nativeMessage"]));
         fixture.Syslog.EnableSystemLogging = false;
         Assert.Equal("system-logging-disabled", Create("CPU", true).Meta["precondition"]);
@@ -208,7 +209,7 @@ public sealed class WriteRefusalTests
             : "Import stopped after the first table.");
         string type = tags ? "HmiTags.HmiTagComposition" : "Scripts.HmiScriptModuleComposition";
         string header = $"Error when calling method 'Import' of type 'Siemens.Engineering.HmiUnified.{type}'.";
-        var native = new Siemens.Engineering.EngineeringException(header);
+        var native = new global::Siemens.Engineering.EngineeringException(header);
         native.MessageData.Text = header;
         native.MessageData.DetailText = "-" + reason;
         var calls = new List<string>();
@@ -245,10 +246,10 @@ public sealed class WriteRefusalTests
     public static HardwareAddressingReply RefusedAutomationMlImport()
     {
         var fixture = HardwareWriteFailureTests.NativeFixture("18");
-        var provider = new Siemens.Engineering.Cax.CaxProvider {
+        var provider = new global::Siemens.Engineering.Cax.CaxProvider {
             WriteLog = log => File.WriteAllText(log.FullName, "CAx import returned false. " + new string('x', 5000) + "end of native log")
         };
-        fixture.Project.Services[typeof(Siemens.Engineering.Cax.CaxProvider)] = provider;
+        fixture.Project.Services[typeof(global::Siemens.Engineering.Cax.CaxProvider)] = provider;
         var directory = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "aml-fixture-" + Guid.NewGuid().ToString("N")));
         try
         {

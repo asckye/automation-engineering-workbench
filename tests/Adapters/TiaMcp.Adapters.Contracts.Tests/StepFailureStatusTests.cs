@@ -170,7 +170,7 @@ public sealed class StepFailureStatusTests
                     "safety" => Native.Safety.SafetyFileOutput.Plan(path),
                     "optional" => Native.Options.OptionalProductFiles.Plan(path),
                     "aml" => HardwareAmlPolicy.Plan(path, parameter),
-                    "offline" => TiaMcpServer.Siemens.NativeFileOutput.Plan(path, parameter),
+                    "offline" => TiaMcp.Logic.Siemens.NativeFileOutput.Plan(path, parameter),
                     _ => throw new ArgumentOutOfRangeException(nameof(helper))
                 };
                 return file.FullName;

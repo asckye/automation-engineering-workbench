@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Logic.V4
 {

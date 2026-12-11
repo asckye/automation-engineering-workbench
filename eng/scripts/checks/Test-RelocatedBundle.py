@@ -706,7 +706,7 @@ try
 {
     if (mode == "--update-source")
     {
-        var type = gui.GetType("TiaMcpConfigurator.UpdateCheck", throwOnError: true)!;
+        var type = gui.GetType("TiaOpenness.Gui.Configuration.UpdateCheck", throwOnError: true)!;
         var method = type.GetMethod("Launch", BindingFlags.Public | BindingFlags.Static,
             binder: null, types: new[] { typeof(string), typeof(int) }, modifiers: null)!;
         _ = method.Invoke(null, new object[] { root, 1 });
@@ -715,7 +715,7 @@ try
     }
     if (mode == "--missing-engine")
     {
-        var type = gui.GetType("TiaMcpConfigurator.ConfigCore", throwOnError: true)!;
+        var type = gui.GetType("TiaOpenness.Gui.Configuration.ConfigCore", throwOnError: true)!;
         var method = type.GetMethod("Engine", BindingFlags.Public | BindingFlags.Static,
             binder: null, types: new[] { typeof(string), typeof(string), typeof(string) }, modifiers: null)!;
         _ = method.Invoke(null, new object[] { root, releaseKey, productDirectory });

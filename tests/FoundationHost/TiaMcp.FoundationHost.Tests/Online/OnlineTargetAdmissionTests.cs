@@ -5,10 +5,10 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Diagnostics;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Shared;
 
 public sealed class OnlineTargetAdmissionTests
 {

@@ -7,7 +7,6 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
-using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcp.Shared;

@@ -55,8 +55,8 @@ internal static class FoundationV4Result
         if (priorMutation) failure.Data["foundationPriorMutation"] = true;
         if (failure.Data["workerPortalLost"] is string)
             return Failure(release, name, id, true, mutation, (result.StructuredContent as JsonObject)?["data"], failure);
-        bool provenUnchanged = !priorMutation && TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(failure)
-            && !TiaOpenness.Shared.HostFailurePolicy.PriorMutation(failure) && !TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(failure);
+        bool provenUnchanged = !priorMutation && TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(failure)
+            && !TiaMcp.Shared.HostFailurePolicy.PriorMutation(failure) && !TiaMcp.Shared.HostFailurePolicy.WorkerOutcomeUnknown(failure);
         bool correctUnknown = provenUnchanged && (string?)result.StructuredContent?["meta"]?["outcome"] == "unknown";
         if (result.IsError != true || Classified(result.StructuredContent) && !correctUnknown
             || !provenUnchanged && failure is not WorkerOperationException && !failure.Data.Contains("foundationRequestSent")) return result;
@@ -172,7 +172,7 @@ internal static class FoundationV4Result
     internal static CallToolResult HostFailure(string release, string name, string id, bool writeDispatched = false)
         => writeDispatched
             ? Wire(release, name, id, null, Outcome.Unknown, Execution.Unknown, Completeness.Unknown,
-                HostBehavior.FailureError(TiaOpenness.Shared.HostFailureKind.Unknown, null, Empty), false)
+                HostBehavior.FailureError(TiaMcp.Shared.HostFailureKind.Unknown, null, Empty), false)
             : Wire(release, name, id, null, Outcome.ReadFailed, Execution.ReadOnly, Completeness.None,
             new Error("Foundation host operation failed.", new InternalErrorDetails(id)), false);
 
@@ -188,7 +188,7 @@ internal static class FoundationV4Result
         var data = JsonSerializer.SerializeToNode(facts)!.AsObject();
         if (priorMutation) data["earlierMutationMayHaveChanged"] = true;
         return Wire(release, "SetUnifiedGlobalScript", id, data, Outcome.Unknown, Execution.Unknown, Completeness.Unknown,
-            priorMutation ? EarlierMutation(facts) : HostBehavior.FailureError(TiaOpenness.Shared.HostFailureKind.Unknown, null, facts), true);
+            priorMutation ? EarlierMutation(facts) : HostBehavior.FailureError(TiaMcp.Shared.HostFailureKind.Unknown, null, facts), true);
     }
 
     private static Error EarlierMutation(IReadOnlyDictionary<string, JsonElement> evidence) =>
@@ -207,7 +207,7 @@ internal static class FoundationV4Result
             HostBehavior.SanitizeEvidence(retained);
             (data ??= new JsonObject())["evidence"] = retained;
         }
-        bool priorMutation = TiaOpenness.Shared.HostFailurePolicy.PriorMutation(failure);
+        bool priorMutation = TiaMcp.Shared.HostFailurePolicy.PriorMutation(failure);
         if (priorMutation) (data ??= new JsonObject())["earlierMutationMayHaveChanged"] = true;
         const string message = "The TIA process exited during this call. The session is lost. "
             + "Use ConnectIsolatedPortal to start a new instance, or call DisconnectPortal then ConnectPortal to select an existing one.";
@@ -223,8 +223,8 @@ internal static class FoundationV4Result
     {
         var worker = exception as WorkerOperationException;
         string? message = HostBehavior.AdmissionDiagnostic(exception, worker?.Code, worker?.Outcome, worker?.ExceptionType);
-        string? parameter = worker?.Parameter ?? TiaOpenness.Shared.HostFailurePolicy.Parameter(exception);
-        var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, false, true,
+        string? parameter = worker?.Parameter ?? TiaMcp.Shared.HostFailurePolicy.Parameter(exception);
+        var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception, false, true,
             (exception as WorkerOperationException)?.Outcome, (exception as WorkerOperationException)?.Code);
         return HostBehavior.FailureError(kind, parameter, Empty, message);
     }
@@ -237,7 +237,7 @@ internal static class FoundationV4Result
             return PortalLossFailure(release, name, id, data, portalFailure, lost);
         if (data?["failure"] is JsonObject workerDiagnostic)
             data["failure"] = JsonNode.Parse(NativeFailureDiagnostics.Evidence(JsonSerializer.SerializeToElement(workerDiagnostic)).GetRawText());
-        if (exception != null && TiaOpenness.Shared.HostFailurePolicy.PriorMutation(exception))
+        if (exception != null && TiaMcp.Shared.HostFailurePolicy.PriorMutation(exception))
         {
             if (name == "SetUnifiedGlobalScript")
                 return UnknownScriptImport(release, id, HostBehavior.WorkerReplyEvidence(name, exception) ?? Empty, true);
@@ -268,7 +268,7 @@ internal static class FoundationV4Result
                 && (string?)login["phase"] == SafetyLoginFailure.Phase && (bool?)login["compileStarted"] == false)
             {
                 bool? loggedOn = (bool?)login["loggedOnAfterFailure"];
-                if (worker.Outcome == "rejected-before-operation" && loggedOn == false && !TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(worker))
+                if (worker.Outcome == "rejected-before-operation" && loggedOn == false && !TiaMcp.Shared.HostFailurePolicy.WorkerOutcomeUnknown(worker))
                     return Wire(release, name, id, data, Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None,
                         new Error(SafetyLoginFailure.CompileRefusal, new AccessDeniedDetails(SafetyLoginFailure.Phase, null)), true);
                 var unknownLogin = new OutcomeUnknownDetails(SafetyLoginFailure.Phase, login.Deserialize<Dictionary<string, JsonElement>>()!);
@@ -306,35 +306,35 @@ internal static class FoundationV4Result
                     .ErrorFor(release, name, null, scriptRefusal ? null : HostBehavior.SafeDiagnostic(worker.Message),
                 worker.UnsupportedBy), true);
         exception ??= new InvalidOperationException();
-        string? condition = worker?.Condition ?? TiaOpenness.Shared.HostFailurePolicy.Precondition(exception)?.Condition;
+        string? condition = worker?.Condition ?? TiaMcp.Shared.HostFailurePolicy.Precondition(exception)?.Condition;
         if ((!dispatched || worker?.KnownNoMutation == true) && condition == TiaMcp.Adapters.Contracts.PlcImportOptionPolicy.UnsupportedCondition)
             return Reject(release, name, id, new Error("The selected release or XML object does not support the requested import options.",
                 new UnsupportedCapabilityDetails(release, "PLC-Software", name)), true);
-        var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, dispatched, !mutation, worker?.Outcome, worker?.Code, exceptionType);
-        string? parameter = worker?.Parameter ?? TiaOpenness.Shared.HostFailurePolicy.Parameter(exception);
-        bool nativeDiagnostic = !scriptRefusal && !TiaOpenness.Shared.HostFailurePolicy.SuppressAdmissionDiagnostic(exception)
+        var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception, dispatched, !mutation, worker?.Outcome, worker?.Code, exceptionType);
+        string? parameter = worker?.Parameter ?? TiaMcp.Shared.HostFailurePolicy.Parameter(exception);
+        bool nativeDiagnostic = !scriptRefusal && !TiaMcp.Shared.HostFailurePolicy.SuppressAdmissionDiagnostic(exception)
             && (worker == null ? exception is IOException : worker.Outcome != "rejected-before-operation");
-        bool nativeFailure = kind == TiaOpenness.Shared.HostFailureKind.ReadFailed;
+        bool nativeFailure = kind == TiaMcp.Shared.HostFailureKind.ReadFailed;
         var details = HostBehavior.FailureEvidence(exceptionType,
             dispatched && nativeDiagnostic && (nativeFailure || exceptionType == nameof(IOException)) ? exception.Message : null,
             native: worker != null, hResult: nativeFailure ? hResult : null);
         string? reason = TiaMcp.Adapters.Contracts.Candidates.SessionPrimitives.ExceptionReason(exception);
-        bool readCancelled = dispatched && !mutation && kind == TiaOpenness.Shared.HostFailureKind.Cancelled;
-        if (kind == TiaOpenness.Shared.HostFailureKind.Unknown)
+        bool readCancelled = dispatched && !mutation && kind == TiaMcp.Shared.HostFailureKind.Cancelled;
+        if (kind == TiaMcp.Shared.HostFailureKind.Unknown)
         {
             details = HostBehavior.WorkerReplyEvidence(name, exception, details) ?? details;
             if (name == "SetUnifiedGlobalScript") return UnknownScriptImport(release, id, details, false);
         }
-        if (kind == TiaOpenness.Shared.HostFailureKind.Unknown && exception.Data["workerRecoveryMessage"] is string recoveryMessage)
+        if (kind == TiaMcp.Shared.HostFailureKind.Unknown && exception.Data["workerRecoveryMessage"] is string recoveryMessage)
             return Wire(release, name, id, data, Outcome.Unknown, Execution.Unknown, Completeness.Unknown,
                 new Error(HostBehavior.SafeDiagnostic(recoveryMessage)!, new OutcomeUnknownDetails("tool-call", details, reason)), true);
         return Wire(release, name, id, data, readCancelled ? Outcome.ReadFailed : HostBehavior.OutcomeOf(kind),
             readCancelled ? Execution.ReadOnly : HostBehavior.ExecutionOf(kind), HostBehavior.CompletenessOf(kind),
             HostBehavior.FailureError(kind, parameter, details,
-                scriptRefusal || TiaOpenness.Shared.HostFailurePolicy.SuppressAdmissionDiagnostic(exception) ? null : HostBehavior
+                scriptRefusal || TiaMcp.Shared.HostFailurePolicy.SuppressAdmissionDiagnostic(exception) ? null : HostBehavior
                     .AdmissionDiagnostic(exception, worker?.Code, worker?.Outcome, worker?.ExceptionType)
                     ?? (dispatched && nativeDiagnostic ? HostBehavior.SafeDiagnostic(exception.Message) : null),
-                reason, dispatched ? "tool-call" : "tool-queue", worker?.Condition ?? TiaOpenness.Shared.HostFailurePolicy.Precondition(exception)?.Condition,
+                reason, dispatched ? "tool-call" : "tool-queue", worker?.Condition ?? TiaMcp.Shared.HostFailurePolicy.Precondition(exception)?.Condition,
                 resolveMissingTarget: field => HostMcp.MissingTargetDetails(name, field)),
             true);
     }
@@ -572,7 +572,7 @@ internal static class FoundationV4Result
     {
         string? usageName = (string?)raw?["usage"]?["toolName"];
         bool portedUsage = usageName != null && TiaMcp.Adapters.Contracts.PortedFamilies.Contains(usageName)
-            && TiaMcpServer.ModelContextProtocol.ToolExecution.Table.TryGetValue(usageName, out var execution)
+            && TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table.TryGetValue(usageName, out var execution)
             && (execution == "host" || execution == "foundation" || TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(usageName).Name is "F27" or "F28");
         bool rawUsage = name == "GetToolUsage" && portedUsage;
         var data = rawUsage ? raw!.DeepClone().AsObject() : Object(raw, preserveArguments: name == "GetToolUsage");
@@ -615,7 +615,7 @@ internal static class FoundationV4Result
                 new Error("The supplied XML snapshot failed validation: " + code, new InvalidArgumentDetails(parameter, [])), false);
         }
         if (name == "CheckProductUpdate" && !success && args != null && args.TryGetValue("repository", out var repository)
-            && !TiaMcpServer.ModelContextProtocol.UpdateLogic.IsValidRepository(repository.GetString()))
+            && !TiaMcp.Logic.ModelContextProtocol.UpdateLogic.IsValidRepository(repository.GetString()))
             return Reject(release, name, id, new Error("The operation did not establish success; inspect the returned result.",
                 new InvalidArgumentDetails("repository", Array.Empty<string>())));
         return Wire(release, name, id, data, success ? Outcome.Succeeded : Outcome.ReadFailed, Execution.ReadOnly,

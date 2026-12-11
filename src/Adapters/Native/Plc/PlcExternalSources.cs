@@ -110,7 +110,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     MasterCopy? copy = null; MasterCopyMode? mode = null;
                     if (action == "createFromFile")
                     {
-                        var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath));
+                        var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));
                         if (!file.Exists || file.Length == 0)
                             throw new FileNotFoundException("Source file missing or empty on the TIA Portal machine: " + filePath, filePath);
                         meta["sourceFile"] = PlcSourceFileOutput.Row(file);
@@ -125,7 +125,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     meta["mayHaveChanged"] = true;
                     // The checked, normalized full path is the file TIA opens (API audit 2026-10-19 F12).
                     PlcExternalSource created = copy == null ? Documents
-                        .CreateFromFile(sources, name, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)).FullName) : mode == null
+                        .CreateFromFile(sources, name, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)).FullName) : mode == null
                         ? Documents.CreateFrom(sources, copy) :
 #if PLC_DOCUMENT_EXPORT
                         Documents.CreateFrom(sources, copy, mode.Value);

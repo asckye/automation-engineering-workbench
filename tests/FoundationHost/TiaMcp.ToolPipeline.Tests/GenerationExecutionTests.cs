@@ -5,9 +5,10 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Generation;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Shared;
 
 namespace TiaMcp.EngineHost.Tests;
 
@@ -610,7 +611,7 @@ public sealed class GenerationExecutionTests : IDisposable
             Assert.False((bool)args["dryRun"]!);
             Assert.Equal("Std_V" + release, Text("libraryName"));
             if (tool == "ManagePlcDocuments")
-                Assert.True(TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateDocumentRequest(Text("action"), Text("objectKind"), Text("name"),
+                Assert.True(TiaMcp.Logic.Siemens.SoftwareUnitDeepLogic.ValidateDocumentRequest(Text("action"), Text("objectKind"), Text("name"),
                     Text("unitName"), Text("unitKind"), Text("directoryPath"), Text("importOption"), Text("libraryName"), Text("masterCopyPath"),
                     Text("copyMode"), Text("typePath"), Text("version"), Text("updatePathsMode"), false));
             else

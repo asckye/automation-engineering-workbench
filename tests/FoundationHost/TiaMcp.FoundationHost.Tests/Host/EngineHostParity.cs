@@ -7,7 +7,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
@@ -15,6 +14,7 @@ using CatalogView = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
 using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
 using IEngineWorker = TiaMcp.FoundationHost.IEngineWorker;
 using EngineReply = TiaMcp.FoundationHost.EngineReply;
+using TiaMcp.Shared;
 using EngineFixture = enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine;
 
 internal sealed class EngineHostParity

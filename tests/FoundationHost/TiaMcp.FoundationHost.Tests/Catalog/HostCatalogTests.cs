@@ -4,10 +4,10 @@ using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
 using Catalog = TiaMcp.FoundationHost.FoundationCatalog;
 using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
+using TiaMcp.Logic;
 
 namespace TiaMcp.FoundationHost.Tests;
 

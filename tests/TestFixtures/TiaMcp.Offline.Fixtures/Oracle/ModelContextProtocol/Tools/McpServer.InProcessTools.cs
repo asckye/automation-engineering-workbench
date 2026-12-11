@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -29,7 +30,7 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static string ToolDescription(MethodInfo m)
         {
             var d = m.GetCustomAttribute<DescriptionAttribute>();
-            return (d == null ? "" : d.Description) + TiaOpenness.Shared.ToolUsageCatalog.Hint(m.GetCustomAttribute<McpServerToolAttribute>()?.Name ?? m.Name);
+            return (d == null ? "" : d.Description) + TiaMcp.Logic.ToolUsageCatalog.Hint(m.GetCustomAttribute<McpServerToolAttribute>()?.Name ?? m.Name);
         }
 
         /// <summary>Renders one tool's signature the way the model needs to call it through CallTool.</summary>

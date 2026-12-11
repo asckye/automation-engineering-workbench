@@ -15,7 +15,8 @@ using AddInOpcUaInterface.Other;
 using AddInOpcUaInterface.Phases;
 using AddInOpcUaInterface.Phases.Phase4;
 using TiaMcp.Adapters.Native.Plc;
-namespace TiaMcpServer.Siemens
+using TiaMcp.Logic.Siemens;
+namespace TiaMcp.PlcWorker.Siemens
 {
     // The Siemens MIT pipeline stays in the native worker extension; adapters do not reference third-party code or JSON.
     internal sealed class OpcUaModelledNative

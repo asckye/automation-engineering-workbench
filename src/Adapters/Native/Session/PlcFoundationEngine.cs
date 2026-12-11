@@ -14,8 +14,8 @@ using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
-using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Logic.Siemens;
 #if PROJECT_BASE
 using EngineeringProject = Siemens.Engineering.ProjectBase;
 #else

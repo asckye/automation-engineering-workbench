@@ -204,7 +204,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 
                         // NonRecoverableException 不是「这一步没做成」，是 Portal 进程已经没了。
                         // 刚写进去的 ScriptCode 没保存就随进程消失，这时候再返回 Success 是在撒谎。
-                        if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(real))
+                        if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(real))
                         {
                             throw new InvalidOperationException(
                                 "SyntaxCheck killed the TIA Portal process (" + real.GetType().Name + "). " +

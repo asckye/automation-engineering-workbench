@@ -9,9 +9,9 @@ using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Generation;
-using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
+using static TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// Offline comparison of one user FB/FC with one enabled component-library card. The library is the left side and the user block

@@ -143,7 +143,7 @@ namespace TiaMcp.Adapters {
         }
         public void ConfigureFixture() {
             ConfigureWorkerSessionCallbacks(() => Ticks, () => true, (major,pid,ticks,path,name) => {
-                var identity = new TiaMcpServer.Siemens.ProjectBindingIdentity(major,pid,ticks,path,name);
+                var identity = new TiaMcp.Logic.Siemens.ProjectBindingIdentity(major,pid,ticks,path,name);
                 return new WorkerSessionIdentity(pid,ticks,identity.ProjectPath,name,identity.Generation,
                     System.Text.Json.JsonSerializer.Deserialize<Dictionary<string,object?>>(identity.ToJson().ToJsonString())!,identity.Verify);
             }, value => System.Text.Json.JsonSerializer.Deserialize<PlcSeedHmiReply>(System.Text.Json.JsonSerializer.Serialize(value))!);

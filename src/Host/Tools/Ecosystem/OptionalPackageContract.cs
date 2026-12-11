@@ -11,8 +11,8 @@ using TiaMcp.Logic.V4.Domain;
 using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class OptionalPackageContract
@@ -24,7 +24,7 @@ namespace TiaMcpServer.ModelContextProtocol
             || Flag(data, "mayHaveWrittenFiles") == true || Flag(data, "mayHaveExternalEffects") == true
             || Flag(data, "operationStarted") == true;
 
-        private static bool WorkerOutcomeLost(Exception exception) => TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(exception);
+        private static bool WorkerOutcomeLost(Exception exception) => TiaMcp.Shared.HostFailurePolicy.WorkerOutcomeUnknown(exception);
 
         internal static void RecordFailure(JsonObject data, Exception exception, bool writes)
         {
@@ -33,7 +33,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (Issued(data) || WorkerOutcomeLost(exception) || writes && !HostBehavior.ProvenRefusal(exception)) return;
             if (writes) data["mayHaveChanged"] = false;
             data["operationNotStarted"] = true;
-            string? code = TiaOpenness.Shared.HostFailurePolicy.WorkerMark(exception, "workerLimitBytes", false) ? "LIMIT_EXCEEDED"
+            string? code = TiaMcp.Shared.HostFailurePolicy.WorkerMark(exception, "workerLimitBytes", false) ? "LIMIT_EXCEEDED"
                 : cause is PortalException portal ? portal.Code switch
             {
                 PortalErrorCode.InvalidParams => "INVALID_ARGUMENT",

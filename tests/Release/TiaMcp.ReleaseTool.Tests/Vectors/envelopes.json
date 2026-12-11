@@ -27,7 +27,7 @@
   {
     "function": "scan_tokens",
     "args": [
-      "namespace TiaMcpServer.ModelContextProtocol { class ResponseMeta { void X() { x[\"success\"] = true; } } }"
+      "namespace TiaMcp.Logic.ModelContextProtocol { class ResponseMeta { void X() { x[\"success\"] = true; } } }"
     ],
     "kwargs": {},
     "expected": [

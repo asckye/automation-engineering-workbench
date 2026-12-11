@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace TiaMcpConfigurator;
+namespace TiaOpenness.Gui.Configuration;
 
 // Explicit view-only input for the offline render harness; production never supplies it.
 internal sealed record ConfigurationPreview(

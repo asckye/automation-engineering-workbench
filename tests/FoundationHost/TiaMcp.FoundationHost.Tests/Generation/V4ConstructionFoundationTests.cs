@@ -7,7 +7,6 @@ using System.Xml.Linq;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 public sealed class V4ConstructionFoundationTests

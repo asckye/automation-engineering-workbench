@@ -30,7 +30,7 @@ public sealed class NetworkHelperTests
         var errors = new AggregateException(new TargetInvocationException(add), restore);
         const string detail = "Cannot add rule. (0x80070057)";
         Assert.Equal(detail, App.FormatNetworkError(errors));
-        var firewallError = new TiaMcpConfigurator.FirewallRuleConfigurationException(errors);
+        var firewallError = new TiaOpenness.Gui.Configuration.FirewallRuleConfigurationException(errors);
         Assert.Equal(Loc.Current.T("Config.FirewallRuleFailed", detail), App.NetworkConfigurationErrorMessage(firewallError));
     }
 
@@ -40,7 +40,7 @@ public sealed class NetworkHelperTests
         var cause = new COMException("Access denied.", unchecked((int)0x80070005));
         const string detail = "Access denied. (0x80070005)";
         Assert.Equal(Loc.Current.T("Config.NetworkFailed", detail), App.NetworkConfigurationErrorMessage(cause));
-        var firewallError = new TiaMcpConfigurator.FirewallRuleConfigurationException(cause);
+        var firewallError = new TiaOpenness.Gui.Configuration.FirewallRuleConfigurationException(cause);
         Assert.Equal(Loc.Current.T("Config.FirewallRuleFailed", detail), App.NetworkConfigurationErrorMessage(firewallError));
     }
 

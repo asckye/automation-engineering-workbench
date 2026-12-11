@@ -12,6 +12,7 @@ using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.PlcWorker.Siemens.Services;
 
 namespace TiaMcp.Engine.Tests;
 
@@ -90,7 +91,7 @@ public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
         }, () => "C:/Fixture.ap" + release);
         var error = Assert.Throws<TiaMcpServer.Siemens.PortalException>(() =>
             service.UpdateUnifiedGlobalScript("HMI", "Fixture", "Status", Code, false, token, "create"));
-        Assert.Equal(TiaMcpServer.Siemens.PortalErrorCode.NotSupportedOnVersion, error.Code);
+        Assert.Equal(TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.NotSupportedOnVersion, error.Code);
         Assert.Contains("Create the module in TIA", error.Message);
         Assert.Equal(0, dispatches);
         Assert.Empty(software.Scripts.Effects);

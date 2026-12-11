@@ -89,7 +89,7 @@ public sealed class HmiTagPathCatalogTests
         var fixture = CatalogJson.Read(root, "content/reference/tool-catalog/EngineSourceExamples.json");
         var frozen = fixture["DeleteHmiTag"]!["arguments"]!.AsObject();
         var calls = CatalogJson.Read(root, "content/reference/tool-examples/calls.json")["profiles"]!["full-engine"]!.AsObject();
-        string pattern = TiaMcpServer.ModelContextProtocol.ToolMetadata.Parameter("DeleteHmiTag", "tagTablePath")!.Pattern!;
+        string pattern = TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Parameter("DeleteHmiTag", "tagTablePath")!.Pattern!;
         Assert.Equal("exact", (string?)frozen["tagTablePath"]);
         foreach (string release in new[] { "20", "21" })
         {

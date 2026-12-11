@@ -9,7 +9,7 @@ using TiaMcp.Adapters.Native.Hmi;
 using System.Text.Json.Nodes;
 #endif
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     /// <summary>
     /// 下载/上载提示的应答策略。Openness 在下载过程中会通过 DownloadConfigurationDelegate 逐个交出

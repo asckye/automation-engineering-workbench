@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.Logic.Runtime
 {
     // Pure request-building / response-parsing logic for the two runtime channels
     // that do NOT go through TIA Openness:

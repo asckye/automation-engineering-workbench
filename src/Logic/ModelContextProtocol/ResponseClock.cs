@@ -1,7 +1,7 @@
 using System;
 using System.Threading;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static class ResponseClock
     {

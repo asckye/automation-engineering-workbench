@@ -8,7 +8,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
 using TiaMcp.PlcWorker;
-using TiaMcpServer.Siemens;
 
 namespace TiaMcp.FoundationHost;
 
@@ -390,9 +389,9 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                     "The worker stopped. The next native call will attempt recovery.",
                     "worker-faulted", null);
             if (disconnectAcknowledgement != null || disconnecting)
-                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false);
             if (!managed && Bundled && WorkerOperations.RequiresPortal(operation) && !attachedProcessId.HasValue)
-                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false);
             arguments = await ResolveBatchArguments(operation, arguments, token);
             hostAttachPid = operation == "Attach" ? (int?)arguments["processId"] : null;
             if (hostAttachPid.HasValue)
@@ -407,7 +406,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 await channel!.ConnectAsync(settling ? UnknownSettlement.ReadBudget : timeouts.For("status"),token);
             token.ThrowIfCancellationRequested();
             if (disconnecting) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
-                TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+                TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false);
             if (operation == "CloseProject" && IsSecondaryProjectOperation(operation, arguments))
             {
                 string file = (string)arguments["secondaryProjectFile"]!;
@@ -583,7 +582,7 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
                 && JsonNode.Parse(workerFailure.EvidenceJson) is JsonObject evidence && (string?)evidence["portalLost"] is string lost)
             {
                 lock (stateSync) portalLostReason = lost;
-                if (TiaOpenness.Shared.ProcessLossPolicy.IsConfirmedLoss(lost)) ex.Data["workerPortalLost"] = lost;
+                if (TiaMcp.Shared.ProcessLossPolicy.IsConfirmedLoss(lost)) ex.Data["workerPortalLost"] = lost;
             }
             if (sent && RecoveryNeeded && ex.Data["workerPortalLost"] == null)
                 ex.Data["workerRecoveryMessage"] = "The worker connection failed during this call. Its outcome is unknown. Do not repeat this call. "

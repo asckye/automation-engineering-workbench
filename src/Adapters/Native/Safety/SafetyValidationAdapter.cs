@@ -13,12 +13,11 @@ using NativeFileOutput = TiaMcp.Adapters.Native.Safety.SafetyFileOutput;
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.Library.MasterCopies;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Safety.SafetyValidationPrimitives;
 using Siemens.Engineering.SafetyValidation;
 
 namespace TiaMcp.Adapters.Native.Safety
 {
+    using Logic = TiaMcp.Adapters.Native.Safety.SafetyValidationPrimitives;
     // Typed Safety Validation Assistant option package (V21 Siemens.Engineering.SafetyValidation.dll; the
     // namespace does not exist on V20, so every tool answers NotSupportedOnVersion there). Official entry: Project.GetService<
     // SafetyValidationAssistant>() -> ActivationTests / ActivationTestGroups (nested user groups) and the DeviceQuery service listing

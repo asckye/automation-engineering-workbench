@@ -1,6 +1,6 @@
-using TiaMcpServer.Siemens;
 using Xunit;
 using static StlSourceAnalysisTests;
+using TiaMcp.Logic.Siemens;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class UnifiedScriptHintTests

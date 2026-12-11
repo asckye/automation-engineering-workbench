@@ -6,9 +6,9 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Logic.V4
 {
@@ -217,7 +217,7 @@ namespace TiaMcp.Logic.V4
         }
 
         internal static string DownloadTargetKind(string? targetIpAddress, string? pgPcInterface = null)
-            => TiaMcpServer.Siemens.DownloadTargetPolicy.OnlineTargetKind(targetIpAddress, pgPcInterface);
+            => TiaMcp.Logic.Siemens.DownloadTargetPolicy.OnlineTargetKind(targetIpAddress, pgPcInterface);
 
         internal static bool ApprovalRequired(bool switchEnabled, string tool, JsonObject arguments, WriteApprovalOperation? candidate = null)
             => switchEnabled || candidate == WriteApprovalOperation.WorkbenchCredential
@@ -230,7 +230,7 @@ namespace TiaMcp.Logic.V4
                 return WriteApprovalOperation.WorkbenchCredential;
             if (tool == "CloseProject" && arguments["discardChanges"] is JsonValue discard && discard.TryGetValue<bool>(out var requested) && requested)
                 return WriteApprovalOperation.DiscardOnClose;
-            if (TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation != "ONLINE-WRITE")
+            if (TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation != "ONLINE-WRITE")
                 return candidate;
             if (tool == "ManagePlcDataBlockSnapshot")
                 return arguments["action"] is JsonValue action && action.TryGetValue<string>(out var operation)

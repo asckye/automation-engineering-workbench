@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
 
 namespace TiaMcp.Logic.V4

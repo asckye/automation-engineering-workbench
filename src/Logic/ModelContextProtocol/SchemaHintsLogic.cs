@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Explicit parameter metadata supplies the tool's JSON schema, for every tool.
     // A client that validates against the schema (Claude Code does) then rejects an invalid enum value before the

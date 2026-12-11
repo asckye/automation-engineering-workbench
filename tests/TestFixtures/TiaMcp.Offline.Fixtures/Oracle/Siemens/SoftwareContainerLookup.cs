@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.Siemens
 {
@@ -94,7 +95,7 @@ namespace TiaMcpServer.Siemens
             // Preserve the existing omitted-name failure when there is no sole PLC.
             if (token.Length == 0) return candidates.Count == 1 ? candidates.Values.First().Value : null;
             var choices = candidates.Values.ToArray();
-            int selected = TiaOpenness.Shared.NativePathSelection.Select(token, choices.Select(c => c.Path).ToArray(),
+            int selected = TiaMcp.Shared.NativePathSelection.Select(token, choices.Select(c => c.Path).ToArray(),
                 (index, _) => choices[index].Aliases.Contains(token));
             if (selected == -2)
                 throw new PortalException(PortalErrorCode.InvalidParams,

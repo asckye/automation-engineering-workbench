@@ -17,7 +17,7 @@ public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelp
     [InlineData(null, "physical")]
     public void Target_kind_is_conservative(string? adapter, string expected)
     {
-        using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => null, _ => new JsonObject());
+        using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => null, _ => new JsonObject());
         var arguments = new JsonObject { ["pgPcInterface"] = adapter, ["targetIpAddress"] = "192.0.2.10", ["dryRun"] = false };
         Assert.Equal(expected, HostBehavior.DownloadTargetKind((string?)arguments["targetIpAddress"], adapter));
         Assert.True(HostBehavior.ApprovalRequired(false, "DownloadPlc", arguments));
@@ -28,7 +28,7 @@ public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelp
     {
         foreach (bool collision in new[] { false, true })
         {
-            using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => RunningInstance("192.0.2.10"),
+            using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => RunningInstance("192.0.2.10"),
                 _ => DownloadTargetCases.Network(collision ? OperationalStatus.Up : null));
             foreach (bool enabled in new[] { false, true })
             foreach (bool preview in new[] { false, true })
@@ -106,7 +106,7 @@ public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelp
         string expected)
     {
         output.WriteLine(name);
-        using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(
+        using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
             () => JsonNode.Parse(listingJson)!.AsObject(), _ => JsonNode.Parse(networkJson)!.AsObject());
         Assert.Equal(expected, HostBehavior.DownloadTargetKind(target, adapter));
         Assert.Equal(expected == "physical", HostBehavior.ApprovalRequired(false, "DownloadPlc", new JsonObject {
@@ -117,37 +117,37 @@ public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelp
     public void Real_subnet_and_ambiguous_subnets_are_physical_and_network_reports_hide_unrelated_interfaces()
     {
         const string target = "192.168.1.10";
-        var sim = new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Sim", Description = "Siemens PLCSIM Virtual Ethernet Adapter",
+        var sim = new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Sim", Description = "Siemens PLCSIM Virtual Ethernet Adapter",
             Type = NetworkInterfaceType.Ethernet, Status = OperationalStatus.Up,
             Ip = "192.168.1.2", Mask = "255.255.255.0" };
-        var real = new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Real", Description = "Intel Ethernet",
+        var real = new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Real", Description = "Intel Ethernet",
             Type = NetworkInterfaceType.Ethernet, Status = OperationalStatus.Up,
             Ip = "192.168.1.3", Mask = "255.255.255.0" };
-        var simOnly = TiaMcpServer.Siemens.LocalNetworkPolicy.Report(target, new[] { sim });
-        Assert.Equal("plcsim", TiaMcpServer.Siemens.DownloadTargetPolicy.Classify(target, "PLCSIM", null, simOnly));
-        var actual = TiaMcpServer.Siemens.LocalNetworkPolicy.Report(target, new[] { real });
-        using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => null, _ => actual);
+        var simOnly = TiaMcp.Logic.Siemens.LocalNetworkPolicy.Report(target, new[] { sim });
+        Assert.Equal("plcsim", TiaMcp.Logic.Siemens.DownloadTargetPolicy.Classify(target, "PLCSIM", null, simOnly));
+        var actual = TiaMcp.Logic.Siemens.LocalNetworkPolicy.Report(target, new[] { real });
+        using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => null, _ => actual);
         Assert.Equal("physical", HostBehavior.DownloadTargetKind(target));
         Assert.True(HostBehavior.ApprovalRequired(false, "DownloadPlc", new JsonObject {
             ["targetIpAddress"] = target, ["pgPcInterface"] = "PLCSIM", ["dryRun"] = false }));
-        Assert.Equal("physical", TiaMcpServer.Siemens.DownloadTargetPolicy.Classify(target, "PLCSIM", null,
-            TiaMcpServer.Siemens.LocalNetworkPolicy.Report(target, new[] { sim, real })));
+        Assert.Equal("physical", TiaMcp.Logic.Siemens.DownloadTargetPolicy.Classify(target, "PLCSIM", null,
+            TiaMcp.Logic.Siemens.LocalNetworkPolicy.Report(target, new[] { sim, real })));
         var hidden = new[] {
-            new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Down", Description = "Down", Status = OperationalStatus.Down,
+            new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Down", Description = "Down", Status = OperationalStatus.Down,
                 Ip = "192.168.1.4", Mask = "255.255.255.0" },
-            new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Other", Description = "Other", Status = OperationalStatus.Up,
+            new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Other", Description = "Other", Status = OperationalStatus.Up,
                 Ip = "10.0.0.1", Mask = "255.255.255.0" },
-            new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "VPN", Description = "VPN", Status = OperationalStatus.Up,
+            new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "VPN", Description = "VPN", Status = OperationalStatus.Up,
                 Type = NetworkInterfaceType.Tunnel, Ip = "192.168.1.5", Mask = "255.255.255.0" },
-            new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Loopback", Description = "Loopback", Status = OperationalStatus.Up,
+            new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Loopback", Description = "Loopback", Status = OperationalStatus.Up,
                 Type = NetworkInterfaceType.Loopback, Ip = "192.168.1.6", Mask = "255.255.255.0" }, sim };
         hidden = hidden.Concat(new[] { "TAP-Windows Adapter V9", "WireGuard", "Wintun" }.Select(description =>
-            new TiaMcpServer.Siemens.LocalNetworkPolicy.Address { Name = "Ethernet 2", Description = description, Status = OperationalStatus.Up,
+            new TiaMcp.Logic.Siemens.LocalNetworkPolicy.Address { Name = "Ethernet 2", Description = description, Status = OperationalStatus.Up,
                 Type = NetworkInterfaceType.Ethernet, Ip = "192.168.1.7", Mask = "255.255.255.0" })).ToArray();
-        var report = TiaMcpServer.Siemens.LocalNetworkPolicy.Report(target, hidden);
+        var report = TiaMcp.Logic.Siemens.LocalNetworkPolicy.Report(target, hidden);
         Assert.Equal("Sim", (string?)Assert.Single(report["adapters"]!.AsArray())!["name"]);
         Assert.False((bool?)report["simulationOnlySubnet"]);
-        Assert.False((bool?)TiaMcpServer.Siemens.LocalNetworkPolicy.Report(target, new[] { sim }, false)["simulationOnlySubnet"]);
+        Assert.False((bool?)TiaMcp.Logic.Siemens.LocalNetworkPolicy.Report(target, new[] { sim }, false)["simulationOnlySubnet"]);
     }
 
     [Fact]
@@ -231,5 +231,5 @@ public sealed class DownloadSafetyPolicyTests(Xunit.Abstractions.ITestOutputHelp
     [InlineData("::1", "255.255.255.0", "192.168.1.2", false)]
     [InlineData("192.168.1.2", "255.255.255.0", "host.invalid", false)]
     public void Local_subnet_check_does_not_resolve_or_contact_targets(string local, string mask, string target, bool expected)
-        => Assert.Equal(expected, TiaMcpServer.Siemens.LocalNetworkPolicy.SharesSubnet(local, mask, target));
+        => Assert.Equal(expected, TiaMcp.Logic.Siemens.LocalNetworkPolicy.SharesSubnet(local, mask, target));
 }

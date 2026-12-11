@@ -13,6 +13,7 @@ using Siemens.Engineering.HW.Features;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hmi;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcp.Adapters.Native.Security;
 internal static class ProjectRoleCreation
 {

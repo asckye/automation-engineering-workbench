@@ -2,8 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Siemens;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 internal static class EngineeringAuditTests
 {

@@ -14,10 +14,10 @@ internal static class DomainShapeChecks
         // TiaMcp.Runtime is the net10 host's protocol assembly; its ownership rows run in the net10 helper.
         RunHostChecks(server, check, "--runtime-assembly-shape", null);
         foreach (var name in new[] { "S7LiveReader", "OpcUaLiveReader", "S7WebApiChannel", "UnifiedOpenPipeChannel" })
-            check(server.GetType("TiaMcpServer.Runtime." + name) == null, name + " is not compiled into the worker");
+            check(server.GetType("TiaMcp.OnlineChannels.Runtime." + name) == null, name + " is not compiled into the worker");
         var simulationAssembly = Assembly.LoadFrom(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(server.Location)!, "TiaMcp.PlcSimAdvanced.dll"));
-        check(server.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") == null
-            && simulationAssembly.GetType("TiaMcpServer.Runtime.PlcSimAdvancedChannel") != null,
+        check(server.GetType("TiaMcp.OnlineChannels.Runtime.PlcSimAdvancedChannel") == null
+            && simulationAssembly.GetType("TiaMcp.OnlineChannels.Runtime.PlcSimAdvancedChannel") != null,
             "PlcSimAdvancedChannel belongs to the worker's net48 protocol assembly");
         var simulation = simulationAssembly.GetType("TiaMcp.PlcWorker.Runtime.PlcSimAdvancedAdapter", true)!;
         foreach (var member in new[] {
@@ -65,7 +65,7 @@ internal static class DomainShapeChecks
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var runtime = Program.LoadSibling(server, "TiaMcp.Runtime");
-        check(server.GetType("TiaMcpServer.Runtime.EnvironmentDoctor") != null && runtime.GetType("TiaMcpServer.Runtime.EnvironmentDoctor") == null,
+        check(server.GetType("TiaMcp.Shared.Runtime.EnvironmentDoctor") != null && runtime.GetType("TiaMcp.Shared.Runtime.EnvironmentDoctor") == null,
             "EnvironmentDoctor stays in TiaMcp.ToolPipeline");
         foreach (var domain in new[] { (Name: "PlcCausalTrace", Count: 2), (Name: "PlcSimAdvanced", Count: 5) })
         {

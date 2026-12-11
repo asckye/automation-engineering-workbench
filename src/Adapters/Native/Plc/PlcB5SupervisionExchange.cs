@@ -18,13 +18,13 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
 using EngineeringGroupOperations = TiaMcp.Adapters.Native.Plc.PlcGroupOperations;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Plc.PlcB5Scalar;
 using NativeResultState = TiaMcp.Adapters.Native.Plc.PlcB5Result;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
@@ -42,7 +42,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 bool write=action!="export"; using var access=!dryRun&&write ? _session.AcquireHmiEditAccess() : null;
                 var plc=_session.ExactPlcForEngineering(softwarePath,!dryRun&&write);
                 var service=RequireOfficialService(plc,"Siemens.Engineering.SW.Supervision.SupervisionProvider","Siemens.Engineering.Step7");
-                var file=write ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput.Plan(filePath);
+                var file=write ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput.Plan(filePath);
                 if(write&&!file.Exists) throw new FileNotFoundException("Supervision input not found.");
                 // importOptions applies only to the two imports; export does not parse it.
                 var options=write ? (ImportOptions)EngineeringScalarProperties

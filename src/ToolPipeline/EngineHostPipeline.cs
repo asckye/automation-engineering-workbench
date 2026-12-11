@@ -14,6 +14,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [assembly: InternalsVisibleTo("TiaMcp.FoundationHost")]
 [assembly: InternalsVisibleTo("TiaMcp.ToolPipeline.Tests")]
@@ -244,7 +245,7 @@ namespace TiaMcp.FoundationHost
             JsonObject? instances = null;
             try { instances = await context.Worker.ReadSimulatorInstances(token).ConfigureAwait(false); }
             catch (Exception) /* swallow(env-probe): missing local simulator evidence leaves the target physical unless the subnet proves simulation. */ { }
-            return (instances, TiaMcpServer.Siemens.DownloadTargetPolicy.NetworkSnapshot(target));
+            return (instances, TiaMcp.Logic.Siemens.DownloadTargetPolicy.NetworkSnapshot(target));
         }
 
         private sealed class OperatorSessionTool(EngineHostPipeline owner, McpServerTool inner) : McpServerTool
@@ -256,7 +257,7 @@ namespace TiaMcp.FoundationHost
                 using var session = owner.EnterOperatorSession();
                 var evidence = await owner.DownloadEvidence(request, cancellationToken).ConfigureAwait(false);
                 using var target = evidence is { } observed
-                    ? TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => observed.Instances, _ => observed.Network) : null;
+                    ? TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => observed.Instances, _ => observed.Network) : null;
                 return await CanonicalParameterTool.InvokeWithDefaults(inner, request, cancellationToken).ConfigureAwait(false);
             }
         }
@@ -278,7 +279,7 @@ namespace TiaMcp.FoundationHost
                 using var session = owner.EnterSession();
                 var evidence = await owner.DownloadEvidence(request, cancellationToken).ConfigureAwait(false);
                 using var target = evidence is { } observed
-                    ? TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(() => observed.Instances, _ => observed.Network) : null;
+                    ? TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => observed.Instances, _ => observed.Network) : null;
                 return await CanonicalParameterTool.InvokeWithDefaults(inner, request, cancellationToken).ConfigureAwait(false);
             }
         }
@@ -297,7 +298,7 @@ namespace TiaMcp.FoundationHost
             public void Dispose() { ImportStagingTools.RemoveHttpSession(session); session.Dispose(); }
         }
         public void Dispose() {
-            TiaOpenness.Shared.GenerationWriteFence.Shutdown(context.Worker.SessionKey); context.Worker.Unsettled.Clear(); context.Ended = true; context.Exports
+            TiaMcp.Shared.GenerationWriteFence.Shutdown(context.Worker.SessionKey); context.Worker.Unsettled.Clear(); context.Ended = true; context.Exports
                 .Dispose(); stagingLifetime
                 .Dispose();
         }
@@ -308,9 +309,9 @@ namespace TiaMcp.FoundationHost
         internal static void RegisterHandlers(IMcpServerBuilder builder, string releaseKey)
         {
             if (!ReleaseCatalogData.Releases[releaseKey].RegisterDiscoveryHandlers) return;
-            McpPromptRegistration.Configure(builder, TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(releaseKey)
+            McpPromptRegistration.Configure(builder, TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(releaseKey)
                 .Select(row => (string)row!["currentName"]!), ReleaseCatalogData.Releases.Keys
-                .SelectMany(key => TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(key)).Select(row => (string)row!["currentName"]!));
+                .SelectMany(key => TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(key)).Select(row => (string)row!["currentName"]!));
             builder
                 .WithListResourcesHandler((_, token) => {
                     token.ThrowIfCancellationRequested();

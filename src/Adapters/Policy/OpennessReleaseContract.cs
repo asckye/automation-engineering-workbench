@@ -6,8 +6,9 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text.RegularExpressions;
 using TiaMcp.Versioning;
+using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Adapters
 {
     // Documented foundation only. Does not mark a catalog release runnable.
     // Original-V14 branches are historical reference only; For rejects excluded releases.
@@ -55,7 +56,7 @@ namespace TiaMcpServer.Siemens
         internal object XmlFileArgument(string path)
         {
             if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("An XML file path is required.", nameof(path));
-            return Key == "14" ? (object)path : new FileInfo(TiaOpenness.Shared.NativePathSelection.FullPath(path));
+            return Key == "14" ? (object)path : new FileInfo(TiaMcp.Shared.NativePathSelection.FullPath(path));
         }
 
         internal string UnifiedCollection(string logicalName)

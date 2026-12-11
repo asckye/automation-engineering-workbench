@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 internal static class ImportSelectionTests
 {

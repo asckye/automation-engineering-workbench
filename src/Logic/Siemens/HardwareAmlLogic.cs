@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Offline generator of an AutomationML (CAEX 2.15) hardware description for CaxProvider.Import
     // (ImportDeviceAml). The instance hierarchy follows the "Automation Project Configuration" application

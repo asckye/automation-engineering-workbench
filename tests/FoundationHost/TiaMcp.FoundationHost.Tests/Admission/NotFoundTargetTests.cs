@@ -9,7 +9,7 @@ using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol;
 using PortalFailure = TiaMcpServer.Siemens.PortalException;
-using PortalCode = TiaMcpServer.Siemens.PortalErrorCode;
+using PortalCode = TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode;
 
 public sealed class NotFoundTargetTests
 {
@@ -229,7 +229,7 @@ public sealed class NotFoundTargetTests
     [Fact]
     public void Logic_not_found_without_a_catalog_check_keeps_a_null_target()
     {
-        var error = HostBehavior.FailureError(TiaOpenness.Shared.HostFailureKind.Precondition, "table",
+        var error = HostBehavior.FailureError(TiaMcp.Shared.HostFailureKind.Precondition, "table",
             new Dictionary<string, JsonElement>(), condition: "not-found");
         Assert.Null(Assert.IsType<NotFoundDetails>(error.Details).Target);
     }

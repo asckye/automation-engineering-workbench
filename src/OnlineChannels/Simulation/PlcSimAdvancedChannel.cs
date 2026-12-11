@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
+using TiaMcp.Logic.Runtime;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     public sealed class PlcSimApiUnavailableException : InvalidOperationException
     {

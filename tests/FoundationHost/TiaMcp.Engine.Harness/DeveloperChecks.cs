@@ -17,7 +17,7 @@ internal static class DeveloperChecks
     internal static int MatchPlcName(Assembly server)
     {
         Reset();
-        var type = Program.FindServerType(server, "TiaMcpServer.Siemens.Guard");
+        var type = Program.FindServerType(server, "TiaMcp.Logic.Siemens.Guard");
         var method = type.GetMethod("MatchPlcName", BindingFlags.Public | BindingFlags.Static)
             ?? throw new MissingMethodException(type.FullName, "MatchPlcName");
         void Match(string label, string[] available, string token, string? expected)

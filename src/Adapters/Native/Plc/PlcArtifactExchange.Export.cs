@@ -36,7 +36,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 exportPath = ResolveExportFile(exportPath, block.Name, blockGroupPath, preservePath);
 
                 // TIA Portal never exports inconsistent blocks
-                TiaOpenness.Shared.NativeExportPolicy
+                TiaMcp.Shared.NativeExportPolicy
                     .RequireConsistent("blocks", block.IsConsistent ? Array.Empty<string>() : new[] { blockPath }, "blockPath");
 
                 if (File.Exists(exportPath))
@@ -44,7 +44,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     File.Delete(exportPath);
                 }
 
-                PlcBlockPrimitives.Export(block, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath)), ExportOptions.None);
+                PlcBlockPrimitives.Export(block, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)), ExportOptions.None);
                 _session.RecordExportPath(exportPath);
 
                 return block;

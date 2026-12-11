@@ -7,9 +7,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class ConvertEngineeringTableToolTests
 {
@@ -32,7 +32,7 @@ public sealed class ConvertEngineeringTableToolTests
         var descriptor = TiaMcpServer.ModelContextProtocol.McpServer.AllToolDescriptors()["ConvertEngineeringTable"];
         Assert.Contains("64-bit scalar types", descriptor.Tool.Description); Assert.Contains("malformed XML", descriptor.Tool.Description);
         Assert.False(descriptor.Tool.InputSchema.GetProperty("properties").TryGetProperty("expectedPlanHash", out _));
-        var described = TiaOpenness.Shared.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine", descriptor.Tool.Description!,
+        var described = TiaMcp.Logic.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine", descriptor.Tool.Description!,
             JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject(), operation: "fromTable");
         Assert.Equal("fromTable", (string?)described["example"]?["request"]?["params"]?["arguments"]?["direction"]);
         var usage = Body(await Call("GetToolUsage", new { toolName = "ConvertEngineeringTable", operation = "fromTable" }));
@@ -192,7 +192,7 @@ public sealed class ConvertEngineeringTableToolTests
         int cards = 0;
         TiaMcpServer.ModelContextProtocol.McpServer.ApprovalWaitOverrideForTests = (card, _, _) => {
             cards++; Assert.Equal("ConvertEngineeringTable", card.Tool);
-            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, "denied"));
+            return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(card, false, "denied"));
         };
         try
         {
@@ -353,7 +353,7 @@ public sealed class ConvertEngineeringTableToolTests
                 Assert.False(string.IsNullOrWhiteSpace(reviewedHash));
                 approvals++;
                 File.AppendAllText(Path.Combine(fixture.Root, changedFile), "<!-- changed after preview -->");
-                return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, null, delegated: true));
+                return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(card, false, null, delegated: true));
             };
             args["dryRun"] = false;
             var result = Body(await fixture.Call("ConvertEngineeringTable", args));

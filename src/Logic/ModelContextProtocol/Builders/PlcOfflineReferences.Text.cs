@@ -5,9 +5,9 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using static TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
+using static TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static partial class PlcOfflineReferences
     {

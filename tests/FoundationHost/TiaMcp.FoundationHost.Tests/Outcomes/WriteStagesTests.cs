@@ -12,10 +12,10 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Shared;
 
 public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output)
 {
@@ -376,8 +376,8 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         using var transport = new LoopbackTransport(web.Host);
         if (loseReply)
         {
-            var loopback = TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value!;
-            TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new LostWriteReply(loopback(), web);
+            var loopback = TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value!;
+            TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new LostWriteReply(loopback(), web);
         }
         using var targets = new OnlineTargetSettingsScope(null);
         using var approval = new GrantHostApproval();
@@ -425,8 +425,8 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
     {
         await using var web = new LoopbackWebApi(false);
         using var transport = new LoopbackTransport(web.Host);
-        var loopback = TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value!;
-        TiaMcpServer.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new LostWriteReply(loopback(), web);
+        var loopback = TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value!;
+        TiaMcp.OnlineChannels.Runtime.S7WebApiChannel.HandlerFactory.Value = () => new LostWriteReply(loopback(), web);
         using var targets = new OnlineTargetSettingsScope(null);
         using var approval = new GrantHostApproval();
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
@@ -624,7 +624,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
             messages.Add(message!);
             var response = new JsonObject { ["Message"] = "NotifyReadTag", ["ClientCookie"] = cookie, ["Params"] = new JsonObject {
                 ["Tags"] = new JsonArray(new JsonObject { ["Name"] = "Ready", ["Value"] = "0", ["ErrorCode"] = 0 }) } };
-            return new() { Connected = true, Response = TiaMcpServer.Runtime.RuntimeChannelsLogic.ParseResponseLine(response.ToJsonString(), cookie) };
+            return new() { Connected = true, Response = TiaMcp.Logic.Runtime.RuntimeChannelsLogic.ParseResponseLine(response.ToJsonString(), cookie) };
         } };
         ((Engine.WorkerToolInvoker)Host.ToolInvoker).SetLocalTarget(typeof(ProtocolHost.RuntimeChannelTools), channels);
         var name = read ? "InvokeUnifiedOpenPipe" : "WriteUnifiedRuntimeTags";

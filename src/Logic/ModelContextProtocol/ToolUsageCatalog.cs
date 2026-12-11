@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Resources;
 using System.Text.Json.Nodes;
+using TiaMcp.Shared;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Logic
 {
     // Reference content only. No Siemens types, filesystem targets or native callbacks.
     public static class ToolUsageCatalog
@@ -51,7 +52,7 @@ namespace TiaOpenness.Shared
                 ?? "plc-foundation";
 
         private static JsonObject? CurrentHmiCall(string name, string release)
-            => TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true
+            => TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true
                 ? Data.Value["calls"]?["profiles"]?[ExampleSource(name, release)]?[name] as JsonObject : null;
 
         // Historical catalog rows remain comparison evidence; live HMI examples come from the maintained call library.
@@ -125,7 +126,7 @@ namespace TiaOpenness.Shared
                 foreach (var maintained in Data.Value["sequences"]!.AsArray().OfType<JsonObject>())
                     if (maintained["steps"] is JsonArray steps && steps.Any(step =>
                         (string?)step!["tool"] == "ShowObjectInEditor"
-                        || TiaMcpServer.ModelContextProtocol.ToolMetadata.Find((string)step!["tool"]!)?.Domain
+                        || TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find((string)step!["tool"]!)?.Domain
                             .StartsWith("HMI", StringComparison.Ordinal) == true))
                     {
                         var existing = rows.FirstOrDefault(row => (string?)row!["id"] == (string?)maintained["id"]);
@@ -160,7 +161,7 @@ namespace TiaOpenness.Shared
         public static JsonObject ServedArguments(JsonNode calls, string name, string release, JsonNode template)
         {
             var args = ReleaseArguments(calls, name, release, template);
-            if (TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation != "UI") PreviewForm(args);
+            if (TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Operation != "UI") PreviewForm(args);
             return args;
         }
 
@@ -378,7 +379,7 @@ namespace TiaOpenness.Shared
             string Problem(JsonObject input)
             {
                 input = ReleaseCapabilityQuery.WithSelectorDefaults(input, properties);
-                string version = callProblem?.Invoke(input) ?? TiaMcpServer.Siemens.ToolVersionPolicy.CallProblem(release, name, key => input[key]?.ToString());
+                string version = callProblem?.Invoke(input) ?? TiaMcp.Logic.Siemens.ToolVersionPolicy.CallProblem(release, name, key => input[key]?.ToString());
                 return ReleaseCapabilityQuery.Problem(name, release, input) ?? version;
             }
             string selector = properties.ContainsKey("action") ? "action" : properties.ContainsKey("operation") ? "operation"
@@ -433,7 +434,7 @@ namespace TiaOpenness.Shared
             if (operation.Length > 0 && selector.Length > 0 && !named.Contains(operation)) args[selector] = operation;
             if (properties.ContainsKey("dryRun"))
                 args["dryRun"] = name == "ManageTestSuiteCase" && (string?)args["action"] == "showInEditor" ? JsonValue.Create(false)
-                    : TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation == "UI"
+                    : TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Operation == "UI"
                     ? properties["dryRun"]?["default"]?.DeepClone() ?? JsonValue.Create(false) : JsonValue.Create(true);
             if (properties.ContainsKey("confirm")) args["confirm"] = false;
             if (schemaFor != null) OmitPresetArguments(name, args, schemaFor);

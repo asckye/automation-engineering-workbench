@@ -4,13 +4,13 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using HostSession = TiaMcp.FoundationHost.HostSession;
 using IHostSession = TiaMcp.FoundationHost.IHostSession;
 using HostOptions = TiaMcp.FoundationHost.HostOptions;
 using HostRegistration = TiaMcp.FoundationHost.HostRegistration;
 using OperatorConnection = TiaMcp.FoundationHost.OperatorConnection;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class PlcCrossReferenceAnalysisTests
 {

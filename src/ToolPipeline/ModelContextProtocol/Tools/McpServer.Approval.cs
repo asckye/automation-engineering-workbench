@@ -10,7 +10,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

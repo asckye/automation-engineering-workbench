@@ -23,8 +23,6 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
@@ -33,6 +31,7 @@ using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
+    using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
     // Typed Startdrive option package (V21 Siemens.Engineering.Startdrive.dll, V20 inside Siemens.Engineering.dll).
     // DriveObjectContainer is a service of the drive unit / control unit DeviceItem; DriveObject carries Parameters / ReadParameters /
     // Telegrams / Security and the DriveFunctionInterface, TechnologyExtensionContainer and (DCC) DriveControlChartContainer services;
@@ -236,9 +235,9 @@ namespace TiaMcp.Adapters.Native.Optional
                     switch (action)
                     {
                         case "install": meta["nativeSignature"] = "TechnologyExtensionInstallationProvider.Install(FileInfo)"; meta["result"] = provider
-                            .Install(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath))); break;
+                            .Install(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath))); break;
                         case "installAndGetIdentifier": meta["nativeSignature"] = "TechnologyExtensionInstallationProvider.InstallAndGetIdentifier(FileInfo)";
-                        var id = provider.InstallAndGetIdentifier(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath))); meta["identifier"] =
+                        var id = provider.InstallAndGetIdentifier(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath))); meta["identifier"] =
                             id;
                         Safe(meta, "package", () => {
                                 var p = provider.TechnologyExtensionPackages.Find(id); return p == null ? null : TechnologyExtensionPackageRow(p); });
@@ -349,7 +348,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     var report = device?.GetService<SafetyAcceptanceTestReport>()
                         ?? throw StepFailureStatus.UnsupportedByTarget("SafetyAcceptanceTestReport not provided by the owning device.");
                     var operation = (FileOperations)Enum.Parse(typeof(FileOperations), fileOperation);
-                    var file = operation == FileOperations.Overwrite ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput
+                    var file = operation == FileOperations.Overwrite ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput
                         .Plan(filePath);
                     meta["file"] = file.FullName; meta["fileOperation"] = fileOperation;
                     if (!write) return "Safety acceptance test protocol preview; no file written.";

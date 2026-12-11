@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -97,9 +98,9 @@ namespace TiaMcp.Engine.Tests
             check(WatchTableEntryXml.QuoteSymbol("MCP_DB.Counter") == "\"MCP_DB\".Counter" && WatchTableEntryXml.QuoteSymbol("\"MCP_DB\".Counter") == "\"MCP_DB\".Counter", "watch xml: DB member quoted on the first segment only");
             check(WatchTableEntryXml.SameSymbol("MCP_Start", "\"mcp_start\""), "watch xml: symbol comparison ignores quoting and case");
             var doc = WatchTableEntryXml.NewTable("WT", 21);
-            foreach (var release in TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys)
+            foreach (var release in TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys)
                 check((string?)WatchTableEntryXml.NewTable("WT", release).Root!.Element("Engineering")!.Attribute("version")
-                    == TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(release).EngineeringVersion,
+                    == TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(release).EngineeringVersion,
                     "watch XML: exact release header " + release);
             check(WatchTableEntryXml.TableName(doc) == "WT" && !WatchTableEntryXml.Entries(doc).Any(), "watch xml: new table is empty and named");
             check(WatchTableEntryXml.Upsert(doc, "%M0.0", "TRUE", "OnceOnlyAtStart") == "appended" && WatchTableEntryXml.Entries(doc).Count() == 1, "watch xml: first row appended");

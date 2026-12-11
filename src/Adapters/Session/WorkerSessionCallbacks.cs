@@ -7,6 +7,8 @@ using TiaMcp.Adapters.Session;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens;
 
+using TiaMcp.Adapters.Contracts.Siemens;
+
 namespace TiaMcp.Adapters
 {
     public sealed class WorkerSessionIdentity

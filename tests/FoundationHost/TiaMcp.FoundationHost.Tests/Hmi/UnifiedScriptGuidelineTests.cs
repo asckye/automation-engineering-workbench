@@ -1,5 +1,5 @@
-using TiaMcpServer.Siemens;
 using Xunit;
+using TiaMcp.Logic.Siemens;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class UnifiedScriptGuidelineTests

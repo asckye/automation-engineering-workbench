@@ -8,8 +8,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.FoundationHost;
 

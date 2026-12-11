@@ -5,7 +5,7 @@ using System.Threading;
 using Esprima;
 using Esprima.Ast;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     /// <summary>Offline guideline hints for WinCC Unified script files; syntactic only, a script is never run.</summary>
     internal static class UnifiedScriptGuideline

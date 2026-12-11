@@ -3,8 +3,8 @@ using System.Text;
 using System.Text.Json;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class PlcSharedLifecycleTests
 {
@@ -179,7 +179,7 @@ public sealed class PlcSharedLifecycleTests
     public void Another_owner_is_refused_before_any_lifecycle_operation(string release)
     {
         using var fixture = new Fixture(release).Initialize();
-        using var reservation = TiaMcpServer.Siemens.PortalProcessLease.Acquire(fixture.Root, Environment.ProcessId,
+        using var reservation = TiaMcp.Logic.Siemens.PortalProcessLease.Acquire(fixture.Root, Environment.ProcessId,
             System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime().Ticks);
         var refusal = fixture.Call("Attach").Failure!;
         Assert.Equal(SessionBehavior.LeaseReserved, refusal.Message);

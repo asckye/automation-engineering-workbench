@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Versioning;
-using TiaMcpServer.Siemens;
 using Xunit;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

@@ -22,12 +22,11 @@ using Siemens.Engineering.Library.Types;
 using Siemens.Engineering.SiVArc;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using CreateOptions = Siemens.Engineering.SiVArc.CreateOptions;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
+    using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
     internal sealed partial class OptionalSession
     {
         // ---- family table (typed per rule family; the six families share the shape but no base class) ------------------------------------

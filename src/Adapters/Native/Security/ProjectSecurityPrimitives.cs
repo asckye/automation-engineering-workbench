@@ -5,6 +5,7 @@ using Siemens.Engineering;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 #if PLC_SAFETY
 using EngineeringProject = Siemens.Engineering.ProjectBase;
 #else

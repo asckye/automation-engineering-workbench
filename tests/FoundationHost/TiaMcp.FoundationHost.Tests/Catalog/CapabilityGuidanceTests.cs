@@ -1,15 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
 
 public sealed class CapabilityGuidanceTests
 {
     [Theory, InlineData(null), InlineData(""), InlineData("read")]
     public void V16_global_safety_read_defaults_require_getters(string? action)
     {
-        var problem = TiaMcpServer.Siemens.ToolVersionPolicy.CallProblem("16", "ManageSafetyGlobalSettings", key => key == "action" ? action : null);
+        var problem = TiaMcp.Logic.Siemens.ToolVersionPolicy.CallProblem("16", "ManageSafetyGlobalSettings", key => key == "action" ? action : null);
         Assert.Contains("getters", problem);
     }
 

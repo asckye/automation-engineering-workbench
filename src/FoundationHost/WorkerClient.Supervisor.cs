@@ -6,7 +6,6 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
 using TiaMcp.PlcWorker;
-using TiaMcpServer.Siemens;
 
 namespace TiaMcp.FoundationHost;
 internal sealed partial class WorkerClient

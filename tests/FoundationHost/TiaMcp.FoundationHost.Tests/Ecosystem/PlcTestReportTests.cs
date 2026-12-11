@@ -2,12 +2,13 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Testing;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
+using TiaMcp.Logic;
+using TiaMcp.Shared;
 
 // Persisted records come from PlcTestLibraryRunner with synthetic native replies. No native execution.
 [Collection(BundleSelectionCollection.Name)]
@@ -80,7 +81,7 @@ public sealed class PlcTestReportTests : IDisposable
         var descriptor = Host.McpServer.CatalogView.Find("ExportPlcTestReport")!;
         Assert.NotNull(descriptor);
         Assert.Equal("host", descriptor.Execution);
-        Assert.False(TiaMcpServer.ModelContextProtocol.PreflightLogic.NeedsProject("FILE", descriptor.Name));
+        Assert.False(TiaMcp.Logic.ModelContextProtocol.PreflightLogic.NeedsProject("FILE", descriptor.Name));
         var usage = ToolUsageCatalog.Describe(descriptor.Name, release, "plc-foundation", descriptor.RawDescription,
             JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject(), operation: "", roster: Host.McpServer.CatalogView.All.Keys);
         Assert.Equal("fat", (string?)usage["example"]?["request"]?["params"]?["arguments"]?["format"]);

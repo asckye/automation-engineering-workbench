@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the classic WinCC folder hierarchy - screen / pop-up / template /
     // tag / VB-script folders, pop-up / template / slide-in / overview / global-element screen objects and multilingual graphics.

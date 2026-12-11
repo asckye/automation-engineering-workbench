@@ -7,8 +7,8 @@ using System.Text.Json.Nodes;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Shared.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests;
 

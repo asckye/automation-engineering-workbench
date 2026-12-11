@@ -7,7 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Security.Principal;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.Shared.Runtime
 {
     /// <summary>Startup state shared by the MCP admission guard and environment diagnostics.</summary>
     #if !TIA_ENGINE_HOST
@@ -229,7 +229,7 @@ namespace TiaMcpServer.Runtime
         private static Check OpennessAssemblies(int major)
         {
             var release = TiaMcp.Versioning.TiaVersionCatalog.All.Single(v => v.MajorVersion == major);
-            return OpennessAssemblies(Siemens.Engineering.ProbeOpennessAssemblies(), release);
+            return OpennessAssemblies(TiaMcp.Logic.Siemens.Engineering.ProbeOpennessAssemblies(), release);
         }
 
         private static Check OpennessAssemblies((bool Ok, string? InstallPath, string? ResolvedDll, string? Problem) probe,
@@ -303,7 +303,7 @@ namespace TiaMcpServer.Runtime
 
         private static Check DotNetFramework48()
         {
-            var release = TiaOpenness.Shared.OpennessEnvironment.DotNetFrameworkRelease();
+            var release = TiaMcp.Shared.OpennessEnvironment.DotNetFrameworkRelease();
 
             // 528040 = .NET Framework 4.8 RTM; anything at or above it satisfies net48.
             bool ok = release >= 528040;

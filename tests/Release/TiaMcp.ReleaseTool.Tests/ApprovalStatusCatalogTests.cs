@@ -16,7 +16,7 @@ public sealed class ApprovalStatusCatalogTests
         var family = TiaMcp.Adapters.Contracts.PortedFamilies.ForTool("GetApprovalStatus");
         Assert.Equal("F01", family.Name);
         Assert.Equal("host-meta", family.OperationPrefix);
-        Assert.Equal("host", TiaMcpServer.ModelContextProtocol.ToolExecution.Table["GetApprovalStatus"]);
+        Assert.Equal("host", TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table["GetApprovalStatus"]);
         var outputs = CatalogGenerator.Generate(root);
         var runtime = JsonNode.Parse(XDocument.Parse(outputs[CatalogGenerator.Resource]).Descendants("data")
             .Single(element => (string?)element.Attribute("name") == "Catalog").Element("value")!.Value)!;

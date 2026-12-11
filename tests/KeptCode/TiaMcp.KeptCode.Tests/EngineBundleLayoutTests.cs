@@ -1,10 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 using TiaMcp.Core.Protocol.Locations;
-using TiaOpenness.Shared.Tests;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests

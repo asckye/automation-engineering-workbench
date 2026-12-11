@@ -4,10 +4,10 @@ using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
 using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class SoftwareUnitDirectoryPreviewTests
 {

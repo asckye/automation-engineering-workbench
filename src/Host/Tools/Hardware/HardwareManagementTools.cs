@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Siemens;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
 
@@ -45,7 +44,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 string expectedProjectFile = "")
         {
             if (TiaMcp.Adapters.Contracts.HardwareCapabilities.Unsupported(HardwareContract.ReleaseKey, "ManageHardwareObject", action) is string reason)
-                return HardwareToolContract.Unsupported("ManageHardwareObject", TiaOpenness.Shared.ReleaseCapabilityQuery.Error("ManageHardwareObject",
+                return HardwareToolContract.Unsupported("ManageHardwareObject", TiaMcp.Logic.ReleaseCapabilityQuery.Error("ManageHardwareObject",
                     HardwareContract.ReleaseKey, new JsonObject { ["action"] = action }, reason));
             return McpServer.RunNativeWritePreview("ManageHardwareObject", dryRun,
                 new { action, devicePath = devicePath ?? Array.Empty<string>(), itemPath = itemPath ?? Array.Empty<string>(),

@@ -16,7 +16,7 @@ using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Views;
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     public sealed partial class ConfigurationView
     {

@@ -32,7 +32,7 @@ internal sealed class CfcAdapter
         private static CfcInventory.ExportInventory CfcPreflight(ChartProviderS7 provider, string modelVersion, long filter, HmiObject meta)
         {
             var temp =
-                new FileInfo(TiaOpenness.Shared.NativeInputPolicy
+                new FileInfo(TiaMcp.Shared.NativeInputPolicy
                     .FullPath(Path
                         .Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.TempDirectory, "tia-mcp-cfc-preflight-" + Guid.NewGuid().ToString("N")
                             + ".xml.zip")));

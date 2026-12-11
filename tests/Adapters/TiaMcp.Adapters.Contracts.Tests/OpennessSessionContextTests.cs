@@ -54,8 +54,8 @@ public sealed class OpennessSessionContextTests
         gate.Calls.Clear();
         context.Check(true);
         Assert.Equal(new[] { "disposed" }, gate.Calls);
-        context.SetPortal(new Siemens.Engineering.TiaPortal());
-        context.SetProject(new Siemens.Engineering.Project());
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
+        context.SetProject(new global::Siemens.Engineering.Project());
         gate.Calls.Clear();
         context.RequirePortal();
         // Former Portal(): Check() then disconnect.RequireActive() then RequirePortalAlive().
@@ -71,7 +71,7 @@ public sealed class OpennessSessionContextTests
     public void Wrong_thread_is_refused_with_the_owner_message(string release)
     {
         var context = Create(new RecordingGate(), release);
-        context.SetPortal(new Siemens.Engineering.TiaPortal());
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
         context.OwnsPortal = false;
         string expected = Assert.Throws<InvalidOperationException>(() => PlcLifecyclePolicy.RequireOwner(release, -1)).Message;
         foreach (var action in new Action[] { () => context.Check(), () => context.Check(true), () => _ = context.Portal, () => _ = context.Project,
@@ -111,7 +111,7 @@ public sealed class OpennessSessionContextTests
         var context = Create(gate, "17", lifecycle);
         Assert.Equal("Attach to an explicitly selected TIA process first.",
             Assert.Throws<InvalidOperationException>(() => context.RequirePortal()).Message);
-        context.SetPortal(new Siemens.Engineering.TiaPortal());
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
         gate.Unbound = new AdapterPreconditionException("Bind or open an explicit project/session first.", isArgument: false);
         Assert.Same(gate.Unbound, Assert.Throws<AdapterPreconditionException>(() => context.RequireProject()));
         gate.Unbound = null;
@@ -380,7 +380,7 @@ public sealed class OpennessSessionContextTests
         Assert.Throws<InvalidOperationException>(() => engine.EngineeringServices.DisposeEngineeringTransaction(id));
         engine.ReplacePortalHandle(engine.Connection);
         id = engine.EngineeringServices.BeginEngineeringTransactionForTest();
-        engine.ReplacePortalHandle(new Siemens.Engineering.TiaPortal());
+        engine.ReplacePortalHandle(new global::Siemens.Engineering.TiaPortal());
         Assert.False(engine.EngineeringServices.HasEngineeringTransaction);
         Assert.Throws<InvalidOperationException>(() => engine.EngineeringServices.DisposeEngineeringTransaction(id));
     }
@@ -420,12 +420,12 @@ public sealed class OpennessSessionContextTests
         var calls = new List<string>();
         context.AddPortalObserver(new SessionResetObserver(() => calls.Add("first")));
         context.AddPortalObserver(new SessionResetObserver(() => calls.Add("second:" + (context.Portal == null ? "none" : "set"))));
-        var first = new Siemens.Engineering.TiaPortal();
+        var first = new global::Siemens.Engineering.TiaPortal();
         context.SetPortal(first);
         context.SetPortal(first);
         context.ResetObservers();
         Assert.Empty(calls);
-        context.SetPortal(new Siemens.Engineering.TiaPortal());
+        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
         Assert.Equal(new[] { "first", "second:set" }, calls);
         context.SetPortal(null);
         Assert.Equal(new[] { "first", "second:set", "first", "second:none" }, calls);

@@ -1,5 +1,4 @@
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using System;
 using System.Linq;
 

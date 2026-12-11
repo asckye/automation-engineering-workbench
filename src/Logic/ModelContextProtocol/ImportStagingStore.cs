@@ -12,7 +12,7 @@ using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Logic.ModelContextProtocol
 {

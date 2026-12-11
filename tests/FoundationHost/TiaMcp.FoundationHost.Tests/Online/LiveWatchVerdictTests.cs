@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using TiaMcpServer.Runtime;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Services = TiaMcpServer.Siemens.Services;
+using TiaMcp.OnlineChannels.Runtime;
 
 public sealed class LiveWatchVerdictTests
 {

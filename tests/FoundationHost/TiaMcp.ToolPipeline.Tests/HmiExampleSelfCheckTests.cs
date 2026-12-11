@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
+using TiaMcp.Logic;
 
 public sealed class HmiExampleSelfCheckTests
 {

@@ -46,7 +46,7 @@ internal static class ComponentLibraryFixture
             ["typePath"] = "Types/FC_External", ["versionRange"] = "^1" }));
         var fileNames = new JsonObject();
         foreach (string release in releases.AsArray().Select(r => (string)r!))
-            fileNames[release] = "External" + TiaOpenness.Shared.ToolUsageCatalog.LibraryExtension(release);
+            fileNames[release] = "External" + TiaMcp.Logic.ToolUsageCatalog.LibraryExtension(release);
         var library = new JsonObject { ["types"] = types, ["libraries"] = new JsonArray(new JsonObject {
             ["id"] = "example.external", ["provision"] = "external", ["fileNames"] = fileNames }) };
         Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "SimaticMl", "17"), Xml);

@@ -145,7 +145,7 @@ public sealed class MetaStagesTests
         var error = new Error("The preview could not finish.", partial ? new PartialFailureDetails(1, 1, 0)
             : new OutcomeUnknownDetails("preview", new Dictionary<string, JsonElement>()));
         var preview = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new { preview = true }, error, meta)))!;
-        var refusal = TiaOpenness.Shared.ApprovalPrecheck.Mark(preview, "write-request");
+        var refusal = TiaMcp.Shared.ApprovalPrecheck.Mark(preview, "write-request");
         var result = V4Json.Deserialize<Envelope>(refusal.ToJsonString());
         Assert.Equal(meta.Outcome, result.Meta.Outcome);
         Assert.Equal(meta.Execution, result.Meta.Execution);

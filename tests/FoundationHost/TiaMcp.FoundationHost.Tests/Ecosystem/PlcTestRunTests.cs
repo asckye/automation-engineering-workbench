@@ -11,9 +11,9 @@ using Simulator = TiaMcpServer.Siemens.Services.PlcSimAdvancedPortService;
 using Suite = TiaMcp.Shared.TestSuitePortService;
 using Engine = TiaMcp.FoundationHost;
 using Audit = TiaMcp.Core.Protocol.Audit.AuditInvocation;
-using Pending = TiaOpenness.Shared.PendingApproval;
+using Pending = TiaMcp.Shared.PendingApproval;
 using Settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings;
-using Approval = TiaOpenness.Shared.ApprovalOutcome;
+using Approval = TiaMcp.Shared.ApprovalOutcome;
 
 // Synthetic values use the real PlcSimAdvancedAdapter and TestSuiteAdapter reply fields and nesting.
 [Collection(BundleSelectionCollection.Name)]

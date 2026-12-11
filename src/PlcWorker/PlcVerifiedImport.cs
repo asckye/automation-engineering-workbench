@@ -7,8 +7,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.PlcWorker.ModelContextProtocol
 {
     // Injectable boundary permits failure-order tests without loading Openness.
     public static class PlcVerifiedImport
@@ -172,7 +173,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             catch (Exception error) when (error.Data["nativeImportThrew"] is true && error.Data["verifiedGroupNamesBeforeImport"] is string[] beforeNames
                 && readRefusalGroupNames != null
-                && NativeRefusalProbe.AllowsRefusalProof(error) && TiaOpenness.Shared.ProcessLossPolicy.Reason(error) == null)
+                && NativeRefusalProbe.AllowsRefusalProof(error) && TiaMcp.Shared.ProcessLossPolicy.Reason(error) == null)
             {
                 if (RefusalVerified(before, folder, meta, verifyBinding, beforeNames, readRefusalGroupNames!, export))
                 {
@@ -260,7 +261,7 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             catch (Exception probe)
             {
-                if (NativeRefusalProbe.UncertainConnection(probe) || TiaOpenness.Shared.ProcessLossPolicy.Reason(probe) != null)
+                if (NativeRefusalProbe.UncertainConnection(probe) || TiaMcp.Shared.ProcessLossPolicy.Reason(probe) != null)
                     meta["connectionUnavailable"] = true;
                 return false;
             }
@@ -305,7 +306,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 return FullReadbackDifference(candidate, readback, restored, preserved);
             }
             catch (Exception error) when (error is not OperationCanceledException && !HmiReadPolicy.ConnectionUnavailable(error)
-                && TiaOpenness.Shared.ProcessLossPolicy.Reason(error) == null)
+                && TiaMcp.Shared.ProcessLossPolicy.Reason(error) == null)
             {
                 // The import returned, but the required supplemental readback could not verify it.
                 return "Same-style verification failed: " + NativeFailureText.Compose(error.Message, null, Array.Empty<string>());

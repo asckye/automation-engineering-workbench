@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcp.Engine.Tests
 {
     // 下载/上载提示应答策略：UserManagementDownload 曾被当成复选框处理而实际是选择型（V20/V21 均如此），

@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class EcosystemFiles
     {
@@ -64,11 +64,11 @@ namespace TiaMcpServer.ModelContextProtocol
             return result;
         }
 
-        public static string QuoteArgument(string value) => TiaOpenness.Shared.ProcessArguments.Quote(value);
+        public static string QuoteArgument(string value) => TiaMcp.Shared.ProcessArguments.Quote(value);
 
         public static async Task<JsonObject> Run(string executable, IEnumerable<string> arguments, string directory, string? input, int timeoutSeconds)
         {
-            var result = await TiaOpenness.Shared.LocalProcess.Run(executable, arguments, directory, input, timeoutSeconds,
+            var result = await TiaMcp.Shared.LocalProcess.Run(executable, arguments, directory, input, timeoutSeconds,
                 environment: new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" }).ConfigureAwait(false);
             return new JsonObject { ["success"] = result.Success, ["exitCode"] = result.ExitCode, ["timedOut"] = result.TimedOut,
                 ["stdout"] = result.Stdout, ["stderr"] = result.Stderr, ["outputTruncated"] = result.OutputTruncated,

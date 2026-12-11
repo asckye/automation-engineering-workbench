@@ -7,7 +7,7 @@ using Microsoft.Win32.SafeHandles;
 using System.Security.Cryptography;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class NativeExportPolicy
     {

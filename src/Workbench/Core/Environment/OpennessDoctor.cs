@@ -59,7 +59,7 @@ namespace TiaOpenness.Core.Environment
 
         private static DoctorCheck CheckDotNetFramework()
         {
-            var release = TiaOpenness.Shared.OpennessEnvironment.DotNetFrameworkRelease();
+            var release = TiaMcp.Shared.OpennessEnvironment.DotNetFrameworkRelease();
 
             // 528040 is .NET Framework 4.8; 533320 is 4.8.1.
             var ok = release >= 528040;

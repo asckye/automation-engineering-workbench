@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation for the Startdrive option package - drive objects, offline / online
     // drive parameters (incl. BICO sources), telegrams, the drive function interface (object type, activation, function in use,

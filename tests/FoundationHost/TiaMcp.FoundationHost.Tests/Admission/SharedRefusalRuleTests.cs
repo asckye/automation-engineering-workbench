@@ -5,6 +5,7 @@ using TiaMcp.FoundationHost.Tests;
 using TiaMcpServer.Siemens;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 public sealed class SharedRefusalRuleTests
 {

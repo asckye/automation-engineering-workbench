@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.Siemens
 {

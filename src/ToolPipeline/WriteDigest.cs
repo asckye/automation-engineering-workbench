@@ -49,7 +49,7 @@ public static class WriteDigest
     private sealed class Scope(Action restore) : IDisposable { public void Dispose() => restore(); }
     public static string Create(string tool, JsonObject arguments, string? projectFile)
     {
-        var canonical = TiaOpenness.Shared.ApprovalOutputTargets.IdentityArguments(tool, arguments);
+        var canonical = TiaMcp.Shared.ApprovalOutputTargets.IdentityArguments(tool, arguments);
         canonical.Remove("dryRun");
         canonical.Remove("confirm");
         return CanonicalJson.Hash(JsonSerializer.SerializeToElement(new JsonObject {

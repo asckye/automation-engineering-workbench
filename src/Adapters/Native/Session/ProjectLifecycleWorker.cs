@@ -6,7 +6,6 @@ using Siemens.Engineering;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Session;
-using TiaMcpServer.Siemens;
 using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Adapters;
@@ -89,7 +88,7 @@ public sealed partial class ProjectLifecycleOperations
 #if PROJECT_EXCHANGE
         if (dryRun) throw new ArgumentException("SaveProjectCopy has no native preview mode.");
         if (PlcB5Session.IsProjectNull()) return false;
-        var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+        var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
         // Project.SaveAs exists on Project only; a multiuser project is refused before any native call (F13).
         var single = project as Project ?? throw new AdapterPreconditionException("SaveProjectCopy needs a single-user project (Project.SaveAs); the bound "
             + (project?.GetType().Name ?? "project") + " has no SaveAs. Nothing was saved.", isArgument: false);
@@ -139,7 +138,7 @@ public sealed partial class ProjectLifecycleOperations
 #endif
                 ) throw new AdapterPreconditionException("RetrieveProjectArchive needs a connected Portal with no open project/session. Close the " +
                     "project/session explicitly before retrieving; existing projects will never be closed automatically.", "project-open", null);
-            var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(request.ArchivePath));
+            var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(request.ArchivePath));
             if (!file.Exists) throw AdapterPreconditionException.NotFound("Archive not found.", "archivePath");
             var directory = RetrieveDestination(request.DestinationDirectory);
             meta["dryRun"] = request.DryRun; meta["upgrade"] = request.Upgrade; meta["mayHaveWrittenFiles"] = false; meta["destination"] = directory.FullName;
@@ -172,7 +171,7 @@ public sealed partial class ProjectLifecycleOperations
     private static DirectoryInfo RetrieveDestination(string destinationDirectory)
     {
         if (!Path.IsPathRooted(destinationDirectory)) throw new ArgumentException("Absolute destination required.", nameof(destinationDirectory));
-        var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(destinationDirectory));
+        var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(destinationDirectory));
         if (directory.Exists) throw new PlcSoftwareException("AlreadyExists", "Destination must be new; merge/overwrite refused.") {
             Data = { ["parameter"] = nameof(destinationDirectory) } };
         return directory;

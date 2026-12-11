@@ -14,9 +14,8 @@ using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
-using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts;
-using ExportPolicy = TiaOpenness.Shared.NativeExportPolicy;
+using ExportPolicy = TiaMcp.Shared.NativeExportPolicy;
 #if PROJECT_BASE
 using EngineeringProject = Siemens.Engineering.ProjectBase;
 #else
@@ -53,7 +52,7 @@ namespace TiaMcp.Adapters
             var blocks=BlockGroups(PlcUnitScope.Blocks(selected.Value, PlcUnitScope.Optional(selected.Value, unitName)))
                 .SelectMany(g=>g.Value.Blocks.Select(b=>new Located<PlcBlock>(Child(g.Path,b.Name),b)));
             var target=PlcExchangePolicy.Exact(blocks,x=>x.Path,path,"blockPath").Value;
-            TiaOpenness.Shared.NativeExportPolicy.RequireConsistent("blocks",target.IsConsistent?new string[0]:new[]{blockPath},"blockPath");
+            TiaMcp.Shared.NativeExportPolicy.RequireConsistent("blocks",target.IsConsistent?new string[0]:new[]{blockPath},"blockPath");
             var file=PlcExchangePolicy.ExportDestination(exportPath,path,preservePath);
             var capability=PlcBlockXmlPolicy.Export(ReleaseKey,target.ProgrammingLanguage.ToString());
             var result=Export("ExportBlock",file.FullName,dryRun,f=>{ RequireTargetOffline(selected); target.Export(f,ExportOptions.None); },unitName,
@@ -70,7 +69,7 @@ namespace TiaMcp.Adapters
             var types=TypeGroups(PlcUnitScope.Types(selected.Value, PlcUnitScope.Optional(selected.Value, unitName)))
                 .SelectMany(g=>g.Value.Types.Select(t=>new Located<PlcType>(Child(g.Path,t.Name),t)));
             var target=PlcExchangePolicy.Exact(types,x=>x.Path,path,"typePath").Value;
-            TiaOpenness.Shared.NativeExportPolicy.RequireConsistent("types",target.IsConsistent?new string[0]:new[]{typePath},"typePath");
+            TiaMcp.Shared.NativeExportPolicy.RequireConsistent("types",target.IsConsistent?new string[0]:new[]{typePath},"typePath");
             var file=PlcExchangePolicy.ExportDestination(exportPath,path,preservePath);
             return Export("ExportType", file.FullName, dryRun, f => { RequireTargetOffline(selected); target.Export(f, ExportOptions.None); },unitName,
                     stripVolatile);
@@ -210,14 +209,14 @@ namespace TiaMcp.Adapters
                 Func<PlcBlockXmlCapability>? format=null, Action<XDocument>? precheck=null, string unitName="",
                 string[]? swImportOptions=null, string[]? importOptions=null)
         {
-            using(var stream=TiaOpenness.Shared.NativeInputPolicy.OpenRead(input.FullName,"importPath"))
+            using(var stream=TiaMcp.Shared.NativeInputPolicy.OpenRead(input.FullName,"importPath"))
             using(var sha=System.Security.Cryptography.SHA256.Create())
             {
                 // Keep the file read-locked from validation/hash through native import.
                 PlcFoundationPolicy.XmlInput(input.FullName, out var document);
                 precheck?.Invoke(document);
                 var hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
-                TiaOpenness.Shared.NativeExportPolicy.RecoveryEvidence? recovery = null;
+                TiaMcp.Shared.NativeExportPolicy.RecoveryEvidence? recovery = null;
                 try
                 {
                     var capability=format?.Invoke();

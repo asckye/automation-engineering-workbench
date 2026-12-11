@@ -2,7 +2,7 @@ using System;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Keep the original key order and JsonValue CLR types. Callers still own messages,
     // exception formatting and native work; take the stamp at the original call position.

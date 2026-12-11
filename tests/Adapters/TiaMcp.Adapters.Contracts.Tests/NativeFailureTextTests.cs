@@ -109,7 +109,7 @@ public sealed class NativeFailureTextTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine("21");
         engine.ConfigureFixture();
-        var error = new Siemens.Engineering.EngineeringException("Native base reason");
+        var error = new global::Siemens.Engineering.EngineeringException("Native base reason");
         error.MessageData.Text = "";
         error.MessageData.DetailText = "";
         var reply = engine.DomainsForTest.Steps.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
@@ -123,7 +123,7 @@ public sealed class NativeFailureTextTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine(release);
         engine.ConfigureFixture();
-        var error = new Siemens.Engineering.EngineeringException("Error when calling method Import");
+        var error = new global::Siemens.Engineering.EngineeringException("Error when calling method Import");
         error.MessageData.Text = error.Message;
         error.MessageData.DetailText = "Action is not supported within ExclusiveAccess.";
         var reply = engine.DomainsForTest.Steps.RunHmiStep("ImportLibraryTypeDocuments", _ => throw error, false);
@@ -150,10 +150,10 @@ public sealed class NativeFailureTextTests
     {
         var engine = new TiaMcp.Adapters.PlcFoundationEngine("20");
         engine.ConfigureFixture();
-        var native = new Siemens.Engineering.EngineeringException("Store refused the request", new Exception("Firmware diagnostic"));
+        var native = new global::Siemens.Engineering.EngineeringException("Store refused the request", new Exception("Firmware diagnostic"));
         native.MessageData.Text = native.Message;
         native.MessageData.DetailText = "Template unavailable";
-        native.DetailMessageData = new[] { new Siemens.Engineering.ExceptionMessageData { Text = "WebServer", DetailText = "Unsupported usage" } };
+        native.DetailMessageData = new[] { new global::Siemens.Engineering.ExceptionMessageData { Text = "WebServer", DetailText = "Unsupported usage" } };
         var error = new InvalidOperationException("Certificate template lookup", native);
         var reply = engine.DomainsForTest.Steps.RunHmiStep("ManagePlcCertificate", meta => { meta["phase"] = "get-certificate-template"; throw error; }, false);
         Assert.Equal("Certificate template lookup; Store refused the request; Template unavailable; WebServer; Unsupported usage; Firmware diagnostic",
@@ -172,7 +172,7 @@ public sealed class NativeFailureTextTests
     {
         var engine = new PlcFoundationEngine("17");
         engine.ConfigureFixture();
-        var error = new Siemens.Engineering.EngineeringException("Error when calling GetCertificateTemplate");
+        var error = new global::Siemens.Engineering.EngineeringException("Error when calling GetCertificateTemplate");
         error.MessageData.Text = error.Message;
         error.MessageData.DetailText = hasDetail ? "Unsupported usage" : "";
         int probes = 0;

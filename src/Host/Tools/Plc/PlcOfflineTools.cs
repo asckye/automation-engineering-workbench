@@ -19,8 +19,9 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.Exchange;
-using TiaMcpServer.Siemens;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -361,7 +362,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         meta["mayHaveChanged"] = true;
                         using (var stream = new FileStream(output.FullName, FileMode.CreateNew, FileAccess.Write))
                             stream.Write(outputBytes, 0, outputBytes.Length);
-                        data["output"] = Siemens.NativeFileOutput.Verify(output);
+                        data["output"] = TiaMcp.Logic.Siemens.NativeFileOutput.Verify(output);
                     }
                 }
                 return dryRun ? "Table conversion preview validated; no file written." : "Offline table conversion completed; native import unverified.";

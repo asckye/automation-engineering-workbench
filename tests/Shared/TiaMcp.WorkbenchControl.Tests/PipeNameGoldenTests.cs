@@ -1,9 +1,9 @@
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.WorkbenchControl.Tests;
 

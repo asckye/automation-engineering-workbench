@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Pure selection policy: no Siemens references and no filesystem/native side effects.
     internal static class ImportSelectionPolicy

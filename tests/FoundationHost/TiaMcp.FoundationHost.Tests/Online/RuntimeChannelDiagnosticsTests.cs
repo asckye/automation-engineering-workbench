@@ -21,7 +21,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     public void Open_pipe_io_failure_preserves_native_evidence_and_suggests_what_to_check(string message)
     {
         var error = new IOException(message);
-        string diagnostic = TiaMcpServer.Runtime.UnifiedOpenPipeChannel.DescribeFailure(error, "FixturePipe");
+        string diagnostic = TiaMcp.OnlineChannels.Runtime.UnifiedOpenPipeChannel.DescribeFailure(error, "FixturePipe");
         Assert.Contains("FixturePipe", diagnostic);
         Assert.Contains("WinCC Unified Runtime is busy", diagnostic);
         Assert.Contains("pipe is in use", diagnostic);

@@ -258,7 +258,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 if (state.Contains("running", StringComparison.Ordinal)) diagnostics.Export();
                 if (state.StartsWith("calls-empty", StringComparison.Ordinal)) journal.Replace([]);
                 if (state == "approvals-empty-zh-light") journal.Replace(journal.Calls.Where(c => c.Result != Services.CallResult.Pending).ToArray());
-                var preview = new TiaMcpConfigurator.ConfigurationPreview("14sp1", @"C:\Program Files\Siemens\Automation\Portal V14",
+                var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("14sp1", @"C:\Program Files\Siemens\Automation\Portal V14",
                     "192.168.86.131", false, false, false, "", "", []);
                 var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals, diagnostics, preview);
                 try
@@ -789,8 +789,8 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 AssertCenteredColumn(settingsView.SettingsColumn, Viewport(settingsView.DetailScroll), 740);
                 settingsView.ShowSection("About");
                 string bundleRoot = MainWindow.FindBundleRoot(AppContext.BaseDirectory);
-                bool hasVersion = TiaMcpConfigurator.UpdateCheck.Installed(bundleRoot) != null;
-                bool sourceCheckout = TiaMcpConfigurator.UpdateCheck.IsSourceRepository(bundleRoot);
+                bool hasVersion = TiaOpenness.Gui.Configuration.UpdateCheck.Installed(bundleRoot) != null;
+                bool sourceCheckout = TiaOpenness.Gui.Configuration.UpdateCheck.IsSourceRepository(bundleRoot);
                 Assert.Equal(sourceCheckout, settingsView.SourceCheckoutHint.IsVisible);
                 Assert.Equal(Loc.Current["Settings.SourceCheckoutHint"], settingsView.SourceCheckoutHint.Text);
                 Assert.Equal(Loc.Current["Config.SourceRepositoryUpdate"], settingsView.SourceCheckoutHint.ToolTip);
@@ -909,7 +909,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
             Assert.Equal(json, string.Concat(runs.Select(run => run.Text)));
             Assert.Same(Application.Current.FindResource("Primer.syntaxKeyword"), runs[1].Foreground);
             Assert.Same(Application.Current.FindResource("Primer.syntaxNumber"), runs.Single(run => run.Text == "-1.25e3").Foreground);
-            string truncated = json[..^1] + TiaOpenness.Shared.CallJournalPayload.Truncated;
+            string truncated = json[..^1] + TiaMcp.Shared.CallJournalPayload.Truncated;
             Views.CallDetailDrawer.SetJsonPreview(text, truncated);
             Assert.Equal(truncated, text.Text);
             Assert.Equal(truncated, Assert.Single(text.Inlines.OfType<System.Windows.Documents.Run>()).Text);

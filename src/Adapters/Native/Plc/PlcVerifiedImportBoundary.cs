@@ -38,10 +38,10 @@ namespace TiaMcp.Adapters.Native.Plc
                     void Export(string path) {
                         var block = ConsistentBlock();
                         PlcBlockPrimitives
-                            .Export(block, new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)), verifiedOptions);
+                            .Export(block, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path)), verifiedOptions);
                     }
                     void ExportNone(string path) => PlcBlockPrimitives
-                        .Export(ConsistentBlock(), new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)), ExportOptions.None);
+                        .Export(ConsistentBlock(), new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path)), ExportOptions.None);
                     ILookup<string, object>? groupsByType = null;
                     bool ExportType(string name, string path)
                     {
@@ -50,13 +50,13 @@ namespace TiaMcp.Adapters.Native.Plc
                         if (groups.Length != 1) return false;
                         var type = ((PlcTypeGroup)groups[0]).Types.Find(name);
                         if (type == null) return false;
-                        var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+                        var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
                         try
                         {
                             type.Export(file, verifiedOptions);
                             return true;
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException && !TiaMcpServer.ModelContextProtocol.PortalFailureClassifier
+                        catch (Exception ex) when (ex is not OperationCanceledException && !TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier
                             .IsPortalProcessLost(ex))
                         {
                             /* swallow(probe-optional): compare strictly when the UDT declaration cannot be exported. */
@@ -66,12 +66,12 @@ namespace TiaMcp.Adapters.Native.Plc
                     void Import(string path) {
                         Resolve();
                         var blocks = PlcBlockPrimitives.Blocks(group);
-                        var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+                        var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
                         System.Collections.Generic.IList<PlcBlock> result;
                         string[]? beforeNames = null;
                         try { beforeNames = blocks.Select(b => PlcBlockPrimitives.Name(b)).ToArray(); }
                         catch (Exception error) when (NativeRefusalProbe.AllowsRefusalProof(error)
-                            && !TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error))
+                            && !TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error))
                         { /* swallow(probe-optional): an unreadable inventory leaves a later refusal unproven. */ }
                         catch (Exception error) { error.Data["verifiedInventoryInterrupted"] = true; throw; }
                         try { result = PlcBlockPrimitives.Import(blocks, file, ImportOptions.Override); }
@@ -98,7 +98,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         {
                             try { meta["compileMessages"] = compilerEvidence(result, true).Meta; }
                             catch (Exception error) when (NativeRefusalProbe.AllowsRefusalProof(error)
-                                && !TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error))
+                                && !TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error))
                             { /* swallow(probe-optional): the returned compiler state and counts survive unavailable messages. */ }
                             throw new PlcSoftwareException("CompileErrors", "Imported block has compile errors. Original backup retained.");
                         }
@@ -116,7 +116,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         Compile = request.CompileAfterImport ? (Action)Compile : null });
                 }
                 catch (Exception ex) {
-                    if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) meta["connectionUnavailable"] = true; throw; }
+                    if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) meta["connectionUnavailable"] = true; throw; }
                 finally {
                     if (exclusive != null && meta.TryGetValue("connectionUnavailable", out var lost) && Equals(lost, true))
                         meta["exclusiveReleaseSkipped"] = true;

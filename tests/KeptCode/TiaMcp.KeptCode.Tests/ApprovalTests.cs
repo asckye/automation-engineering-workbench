@@ -14,8 +14,8 @@ using TiaMcp.Logic.Generation;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -43,7 +43,7 @@ namespace TiaMcp.Engine.Tests
     {
         public sealed class BatchGateProbe
         {
-            [global::ModelContextProtocol.Server.McpServerTool(Name = "CreateApprovalFixture"), TiaMcpServer.ModelContextProtocol.ToolClassification("L2", "Meta", "WRITE", batchWrite: true)]
+            [global::ModelContextProtocol.Server.McpServerTool(Name = "CreateApprovalFixture"), TiaMcp.Logic.ModelContextProtocol.ToolClassification("L2", "Meta", "WRITE", batchWrite: true)]
             public static global::ModelContextProtocol.Protocol.CallToolResult Write(string target, bool dryRun = true, string outcome = "success")
             {
                 InfrastructureContractsTests.BatchProbes.Calls.Add(target + ":" + dryRun);
@@ -60,13 +60,13 @@ namespace TiaMcp.Engine.Tests
         public static class SessionApprovalProbe
         {
             internal static int Calls;
-            [global::ModelContextProtocol.Server.McpServerTool(Name = "SaveProject"), TiaMcpServer.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
+            [global::ModelContextProtocol.Server.McpServerTool(Name = "SaveProject"), TiaMcp.Logic.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
             public static global::ModelContextProtocol.Protocol.CallToolResult SaveProject(string mode = "preview", bool confirm = false,
                 string expectedPlanHash = "", string expectedProjectFile = "") => Entered("SaveProject");
-            [global::ModelContextProtocol.Server.McpServerTool(Name = "SaveProjectCopy"), TiaMcpServer.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
+            [global::ModelContextProtocol.Server.McpServerTool(Name = "SaveProjectCopy"), TiaMcp.Logic.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
             public static global::ModelContextProtocol.Protocol.CallToolResult SaveProjectCopy(string newProjectPath, string mode = "preview", bool confirm = false,
                 string expectedPlanHash = "", string expectedProjectFile = "") => Entered("SaveProjectCopy");
-            [global::ModelContextProtocol.Server.McpServerTool(Name = "CloseProject"), TiaMcpServer.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
+            [global::ModelContextProtocol.Server.McpServerTool(Name = "CloseProject"), TiaMcp.Logic.ModelContextProtocol.ToolClassification("L0", "Project", "SESSION")]
             public static global::ModelContextProtocol.Protocol.CallToolResult CloseProject(bool saveChanges = false, bool discardChanges = false,
                 bool confirmDiscard = false, string mode = "preview", bool confirm = false, string expectedPlanHash = "", string expectedProjectFile = "")
                 => Entered("CloseProject");
@@ -100,7 +100,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("--http-prefix")]
         public void Engine_refuses_retired_host_modes(string option)
         {
-            var error = Assert.Throws<ArgumentException>(() => TiaMcpServer.CliOptions.ParseArgs(new[] { option }));
+            var error = Assert.Throws<ArgumentException>(() => TiaMcp.Logic.CliOptions.ParseArgs(new[] { option }));
             Assert.Contains("FoundationHost", error.Message);
         }
         [Fact]

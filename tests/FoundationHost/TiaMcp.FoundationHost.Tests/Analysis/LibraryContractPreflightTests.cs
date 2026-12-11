@@ -4,8 +4,8 @@ using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class LibraryContractPreflightTests : IDisposable

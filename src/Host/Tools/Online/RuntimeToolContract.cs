@@ -11,8 +11,9 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Runtime;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -64,10 +65,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 while (ex.InnerException != null && !(ex is TiaMcpServer.Siemens.PortalException)) ex = ex.InnerException;
                 if (ex is TiaMcpServer.Siemens.PortalException portal)
                 {
-                    if (portal.Code == TiaMcpServer.Siemens.PortalErrorCode.InvalidState) rejection =
+                    if (portal.Code == TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.InvalidState) rejection =
                         new Error("No project is bound.", new ProjectNotBoundDetails());
-                    if (portal.Code == TiaMcpServer.Siemens.PortalErrorCode.NotFound) rejection =
-                        new Error("The target was not found.", McpServer.MissingTargetDetails(tool, TiaOpenness.Shared.HostFailurePolicy.Parameter(portal)));
+                    if (portal.Code == TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.NotFound) rejection =
+                        new Error("The target was not found.", McpServer.MissingTargetDetails(tool, TiaMcp.Shared.HostFailurePolicy.Parameter(portal)));
                 }
                 return Result(tool, null, rejection ?? NativeFailureDiagnostics.FromException(Failure(!readOnly), ex),
                     rejection != null ? Outcome.RejectedBeforeOperation

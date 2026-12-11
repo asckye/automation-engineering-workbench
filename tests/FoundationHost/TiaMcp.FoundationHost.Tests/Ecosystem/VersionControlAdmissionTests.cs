@@ -182,12 +182,12 @@ public sealed class VersionControlAdmissionTests
 
     private sealed class GrantedApproval : IDisposable
     {
-        private readonly Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
-            Task<TiaOpenness.Shared.ApprovalOutcome>>? previous = Host.McpServer.ApprovalWaitOverrideForTests;
+        private readonly Func<TiaMcp.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
+            Task<TiaMcp.Shared.ApprovalOutcome>>? previous = Host.McpServer.ApprovalWaitOverrideForTests;
         internal GrantedApproval() => Host.McpServer.ApprovalWaitOverrideForTests = Wait;
-        internal static Task<TiaOpenness.Shared.ApprovalOutcome> Wait(TiaOpenness.Shared.PendingApproval card,
+        internal static Task<TiaMcp.Shared.ApprovalOutcome> Wait(TiaMcp.Shared.PendingApproval card,
             TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, CancellationToken token)
-            => Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(card, false, null));
+            => Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(card, false, null));
         public void Dispose() => Host.McpServer.ApprovalWaitOverrideForTests = previous;
     }
 
@@ -414,8 +414,8 @@ public sealed class VersionControlAdmissionTests
         private readonly string previousRelease;
         private readonly string? previousProfile;
         internal FileToolFixture(string release, bool previewExport = false,
-            Func<TiaOpenness.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
-                Task<TiaOpenness.Shared.ApprovalOutcome>>? approvalWait = null, IFoundationWorker? worker = null,
+            Func<TiaMcp.Shared.PendingApproval, TiaMcp.Core.Protocol.Settings.ApprovalSettings, CancellationToken,
+                Task<TiaMcp.Shared.ApprovalOutcome>>? approvalWait = null, IFoundationWorker? worker = null,
             Func<Host.IToolCatalogView, Host.IToolCatalogView>? catalogForTest = null, McpServerTool? replacementTool = null)
         {
             previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;

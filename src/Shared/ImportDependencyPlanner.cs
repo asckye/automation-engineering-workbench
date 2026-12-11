@@ -8,7 +8,7 @@ using System.Linq;
 #if TIA_GENERATION_PLANNER
 namespace TiaMcp.Logic.Generation.Ordering
 #else
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 #endif
 {
     public sealed class ImportOrderItem

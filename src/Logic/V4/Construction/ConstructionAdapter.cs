@@ -6,8 +6,8 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Logic.V4.Construction
 {

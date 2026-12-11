@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using ProductReleaseVersion = TiaMcp.Versioning.ProductReleaseVersion;
 using DeliveryPackage = TiaMcp.Versioning.DeliveryPackage;
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     // the update band of the configurator. Everything that can be tested without network or UI lives here;
     // the .NET Framework updater performs the stop, download + verify, backup and replacement outside the installed files.

@@ -55,14 +55,14 @@ namespace TiaMcp.Adapters
             ValidateFile(path);
             if(Path.DirectorySeparatorChar!='\\')
                 throw new PlatformNotSupportedException("Native input validation requires Windows; no host-dependent path reinterpretation.");
-            var info=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+            var info=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
             if(!info.Exists || (info.Attributes & FileAttributes.Directory)!=0)
                 throw new AdapterPreconditionException("An existing regular source file is required.","filePath");
             for(FileSystemInfo? item=info;item!=null;item=item is DirectoryInfo dir ? dir.Parent : ((FileInfo)item).Directory)
                 if((item.Attributes & FileAttributes.ReparsePoint)!=0)
                     throw new AdapterPreconditionException("Source path ancestry contains a reparse point.","filePath");
             // Reuse the reviewed read-only share: hold against write/delete for the whole validation.
-            return TiaOpenness.Shared.NativeInputPolicy.OpenRead(path,"filePath");
+            return TiaMcp.Shared.NativeInputPolicy.OpenRead(path,"filePath");
         }
         private static byte[] Read(Stream input)
         {

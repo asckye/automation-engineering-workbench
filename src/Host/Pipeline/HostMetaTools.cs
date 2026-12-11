@@ -1,4 +1,3 @@
-using TiaOpenness.Shared;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,8 +14,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

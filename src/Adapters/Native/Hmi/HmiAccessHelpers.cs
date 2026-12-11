@@ -7,7 +7,6 @@ using Siemens.Engineering.Hmi.Tag;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Reflection;
-using TiaMcpServer.ModelContextProtocol;
 using static TiaMcp.Adapters.Native.Hmi.HmiAccessHelpers;
 #if HMI_UNIFIED
 using Siemens.Engineering.HmiUnified;
@@ -105,7 +104,7 @@ internal static bool TryImportEngineeringObjectIntoCollection(object collection,
 
             try
             {
-                var fi = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath));
+                var fi = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath));
                 if (!fi.Exists)
                 {
                     error = "File not found";

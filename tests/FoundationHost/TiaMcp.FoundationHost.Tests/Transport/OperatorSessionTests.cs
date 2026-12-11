@@ -7,7 +7,6 @@ using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol;
@@ -17,6 +16,8 @@ using Registration = TiaMcp.FoundationHost.HostRegistration;
 using Connection = TiaMcp.FoundationHost.OperatorConnection;
 using Options = TiaMcp.FoundationHost.HostOptions;
 using EngineHost = TiaMcp.FoundationHost.SharedReleaseHost;
+using TiaMcp.Logic;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OperatorSessionTestsPlc

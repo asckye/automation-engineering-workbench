@@ -4,7 +4,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -187,7 +187,7 @@ internal sealed partial class FoundationTool : McpServerTool
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TiaMcp.Logic.ModelContextProtocol.ImportStagingSession, TiaMcp.Logic.ModelContextProtocol.ImportStagingStore> SharedStagingStores = new();
     // The native plan hash remains authoritative. Remember recent orders to identify which reviewed input changed.
     private readonly Queue<(string Plan, string Order)> reviewedProgramOrders = new();
-    private static string OrderDigest(IEnumerable<string> paths) => TiaOpenness.Shared.PendingApproval.Hash(JsonSerializer.Serialize(paths));
+    private static string OrderDigest(IEnumerable<string> paths) => TiaMcp.Shared.PendingApproval.Hash(JsonSerializer.Serialize(paths));
     private readonly Definition definition;
     private readonly IFoundationWorker worker;
     private readonly TiaMcp.Logic.ModelContextProtocol.ImportStagingStore? stagingForTest;
@@ -196,7 +196,7 @@ internal sealed partial class FoundationTool : McpServerTool
     internal bool RequiresProjectSession => IsNative && !(TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool.Name)
         && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool.Name).Name == "F04");
     internal bool RequiresTia => RequiresProjectSession && definition.ResponseMember != "RuntimeQuery"
-        && !TiaMcpServer.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(tool.Name);
+        && !TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(tool.Name);
     internal bool UsesProductionWorker => worker is IFoundationSessionWorker { Bundled: true };
     internal bool IsRuntimeQuery => definition.ResponseMember == "RuntimeQuery";
     internal bool UsesBundledPlcWorker => worker is WorkerClient { Bundled: true };
@@ -263,7 +263,7 @@ internal sealed partial class FoundationTool : McpServerTool
     {
         get
         {
-            string operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(definition.Name, definition.Description).Operation;
+            string operation = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(definition.Name, definition.Description).Operation;
             return operation == "WRITE" || operation == "ONLINE-WRITE" || definition.Name is "StageImportFiles" or "CleanupStagedImportFiles";
         }
     }
@@ -344,7 +344,7 @@ internal sealed partial class FoundationTool : McpServerTool
                 if(refusal?.Details is TiaMcp.Core.Protocol.V4.InvalidArgumentDetails argument) throw new AdapterPreconditionException(refusal.Message,argument.Parameter);
             }
 
-            TiaOpenness.Shared.NativeExportPolicy.RequireBatchOptions(values["compileAfter"]?.GetValue<bool>() ?? false,
+            TiaMcp.Shared.NativeExportPolicy.RequireBatchOptions(values["compileAfter"]?.GetValue<bool>() ?? false,
                 values["stopOnImportFailure"]?.GetValue<bool>() ?? true,values["technologyFolderPath"]?.GetValue<string>() ?? "");
             if(!values["dryRun"]!.GetValue<bool>())
             {
@@ -405,7 +405,7 @@ internal sealed partial class FoundationTool : McpServerTool
             }
             if (definition.ResponseMember == "PlcRender")
             {
-                var mapped = TiaMcp.Core.Protocol.V4.McpResult.From(TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.Write(
+                var mapped = TiaMcp.Core.Protocol.V4.McpResult.From(TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.Write(
                     values["inputPath"]!.GetValue<string>(), values["outputPath"]!.GetValue<string>(),
                     definition.Name == "RenderPlcProgramAtlas", release, id, cancellationToken));
                 return new CallToolResult { IsError = mapped.IsError, StructuredContent = JsonNode.Parse(mapped.StructuredContent.GetRawText()),

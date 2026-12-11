@@ -35,7 +35,7 @@ public sealed class UiSettingsTests : IDisposable
     public void A_preexisting_global_event_cannot_claim_the_local_instance()
     {
         var scope = "Workbench.Gui.Tests." + Guid.NewGuid().ToString("N");
-        var sid = TiaOpenness.Shared.ApprovalPipe.CurrentSid;
+        var sid = TiaMcp.Shared.ApprovalPipe.CurrentSid;
         using var global = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, @"Global\" + scope + "." + sid + ".Activate");
         using var local = new WorkbenchInstance(scope, () => { });
         Assert.True(local.IsFirst);
@@ -50,7 +50,7 @@ public sealed class UiSettingsTests : IDisposable
         using (var first = new WorkbenchInstance(scope, activated.Set))
         using (var second = new WorkbenchInstance(scope, () => throw new InvalidOperationException()))
         {
-            string suffix = scope + "." + TiaOpenness.Shared.ApprovalPipe.CurrentSid + ".Activate";
+            string suffix = scope + "." + TiaMcp.Shared.ApprovalPipe.CurrentSid + ".Activate";
             using var local = System.Threading.EventWaitHandle.OpenExisting(@"Local\" + suffix);
             Assert.False(System.Threading.EventWaitHandle.TryOpenExisting(@"Global\" + suffix, out var global));
             global?.Dispose();
@@ -231,7 +231,7 @@ public sealed class UiSettingsTests : IDisposable
     public void Settings_and_configuration_use_the_shared_data_locations()
     {
         Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.UiFilePath, UiSettings.FilePath);
-        Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ConfigDirectory, TiaMcpConfigurator.ConfigCore.StateDirectory);
+        Assert.Equal(TiaMcp.Core.Protocol.Locations.DataLocations.Current.ConfigDirectory, TiaOpenness.Gui.Configuration.ConfigCore.StateDirectory);
     }
 
     [Fact]

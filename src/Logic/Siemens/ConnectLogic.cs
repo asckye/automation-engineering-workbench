@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Real-machine observation, TIA V21, 2026-09-21 (docs/reference/real-machine-ledger.md): with two projects
     // including 项目1 open in separate TIA processes, ConnectPortal attached to neither within its 2 x 30 s budget,

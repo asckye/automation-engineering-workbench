@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     internal static class CapabilitySelfTestLogic

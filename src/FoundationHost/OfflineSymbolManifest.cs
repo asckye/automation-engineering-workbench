@@ -12,8 +12,8 @@ internal static class OfflineSymbolManifest
     internal const int MaxFiles = 32, MaxFileBytes = 1024 * 1024, MaxTotalBytes = 8 * 1024 * 1024;
     internal const int MaxDepth = 48, MaxTextCharacters = 1024 * 1024, MaxNodes = 50000, MaxSymbols = 10000;
     internal const string ExpectedOrigin = "caller-owned-immutable-export-snapshot";
-    private static readonly HashSet<XNamespace> SupportedInterfaces = TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys
-        .Select(key => TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(key).InterfaceNamespace).ToHashSet();
+    private static readonly HashSet<XNamespace> SupportedInterfaces = TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys
+        .Select(key => TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(key).InterfaceNamespace).ToHashSet();
     private static readonly HashSet<string> ElementaryTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         "Bool", "Byte", "Word", "DWord", "LWord", "SInt", "Int", "DInt", "LInt", "USInt", "UInt", "UDInt", "ULInt", "Real", "LReal", "Char", "WChar", "Time",

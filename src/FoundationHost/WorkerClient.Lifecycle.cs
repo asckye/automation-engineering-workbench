@@ -7,7 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
 using TiaMcp.PlcWorker;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.FoundationHost;
 internal sealed partial class WorkerClient
@@ -47,7 +47,7 @@ internal sealed partial class WorkerClient
         lock (stateSync)
         {
             if (disconnecting) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
-                TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+                TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false);
             if (process == null)
             {
                 if (FoundationPassiveDiagnostics.RequiresOpennessInstallation(this)

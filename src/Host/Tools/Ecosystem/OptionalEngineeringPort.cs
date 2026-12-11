@@ -22,7 +22,7 @@ internal sealed class OptionalEngineeringPort
         try
         {
             using var document = JsonDocument.Parse(raw);
-            request.Inputs[raw] = TiaOpenness.Shared.CapabilityInput.Optional(document.RootElement);
+            request.Inputs[raw] = TiaMcp.Logic.CapabilityInput.Optional(document.RootElement);
         }
         catch (JsonException error) { request.InputErrors[raw] = error.Message; }
     }
@@ -35,7 +35,7 @@ internal sealed class OptionalEngineeringPort
                 if (text.Length != 0) UnifiedPortService.ValidateAddress(text, optional: true);
             if (request.PropertiesJson.Length != 0) UnifiedPortService.ValidateProperties(request.PropertiesJson);
             request.IsWrite = OptionalEngineeringMutations.Writes(request);
-            if (TiaOpenness.Shared.ReleaseCapabilityQuery.OptionalProblem(HardwareContract.ReleaseKey, request) is string reason)
+            if (TiaMcp.Logic.ReleaseCapabilityQuery.OptionalProblem(HardwareContract.ReleaseKey, request) is string reason)
             {
                 var meta = JsonSerializer.SerializeToNode(OptionalEngineeringCapabilities.Refusal(reason).Meta)!.AsObject();
                 meta["action"] = new[] { request.Action, request.Kind, request.Source }.FirstOrDefault(value => !string.IsNullOrEmpty(value));

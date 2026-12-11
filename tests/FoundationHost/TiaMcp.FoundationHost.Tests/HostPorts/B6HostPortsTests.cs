@@ -243,7 +243,7 @@ public sealed class B6HostPortsTests
             else if (operation == "InvokeService") service.InvokeService("Block", "missing", "CrossReferenceService", "GetCrossReferences", allowWrite: true);
             else service.DescribeService("Block", "missing", "Service");
         });
-        Assert.Equal(global::TiaMcpServer.Siemens.PortalErrorCode.InvalidState, failure.Code);
+        Assert.Equal(global::TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.InvalidState, failure.Code);
         Assert.Contains("cannot be accessed through reflection", failure.Message);
     }
 

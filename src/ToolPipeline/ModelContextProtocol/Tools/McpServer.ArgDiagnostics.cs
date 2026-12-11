@@ -12,7 +12,7 @@ namespace TiaMcpServer.ModelContextProtocol
             foreach (var tool in tools) AssertV4Tool(tool.ProtocolTool.Name);
             var guarded = WrapWithSerializedCalls(WrapWithResponseGuard(tools));
             return WrapWithAuditCalls(WrapWithVersionPolicy(Dispatch.OpennessReadinessGuard.Wrap(guarded),
-                name => Siemens.ToolVersionPolicy.ToolProblem(ReleaseKey, name), ReleaseKey));
+                name => TiaMcp.Logic.Siemens.ToolVersionPolicy.ToolProblem(ReleaseKey, name), ReleaseKey));
         }
     }
 }

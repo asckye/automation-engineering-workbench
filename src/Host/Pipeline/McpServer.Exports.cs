@@ -4,7 +4,7 @@ using ModelContextProtocol.Server;
 #if TIA_ENGINE_HOST
 using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
 #else
-using ResponseExports = TiaMcpServer.ModelContextProtocol.ExportStore;
+using ResponseExports = TiaMcp.Logic.ModelContextProtocol.ExportStore;
 #endif
 using System;
 using System.Collections.Generic;
@@ -17,6 +17,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Core.Protocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

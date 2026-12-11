@@ -26,6 +26,8 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Adapters.Native.Online;
 

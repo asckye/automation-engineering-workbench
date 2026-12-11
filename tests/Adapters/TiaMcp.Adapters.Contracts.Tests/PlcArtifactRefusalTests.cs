@@ -205,7 +205,7 @@ public sealed class PlcArtifactRefusalTests
     {
         var engine = new PathEngine("19");
         var table = new TagTable { Name = "Signals", OnRead = property => {
-            if (property != "Name") throw new Siemens.Engineering.EngineeringNotSupportedException(property);
+            if (property != "Name") throw new global::Siemens.Engineering.EngineeringNotSupportedException(property);
         } };
         engine.Plc.TagTableGroup.TagTables.Add(table);
 

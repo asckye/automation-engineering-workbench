@@ -3,7 +3,6 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
 
 internal static class DeclarationXmlFormatTests
 {

@@ -1,5 +1,5 @@
 using System;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // Adapted from bulaofen0036-coder/TIA_Portal_Openness_MCP, cd0eed6 (MIT).
 // Preserve this project's intentional FB type annotation when the type name is available.

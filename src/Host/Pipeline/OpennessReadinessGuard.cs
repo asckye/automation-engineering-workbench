@@ -10,6 +10,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Runtime;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.Dispatch
 {
@@ -106,7 +107,7 @@ namespace TiaMcpServer.Dispatch
                         ? target : name, admission, McpServer.CurrentBehaviorTargets(name, arguments)));
             var cause = OpennessReadiness.Cause ?? "TIA Openness initialization has not completed.";
             var fix = OpennessReadiness.FixEn ?? "Run `tia doctor` to inspect the TIA Openness installation.";
-            var fixZh = OpennessReadiness.FixZh ?? Runtime.EnvironmentDoctor.DefaultFixZh;
+            var fixZh = OpennessReadiness.FixZh ?? TiaMcp.Shared.Runtime.EnvironmentDoctor.DefaultFixZh;
             var data = new JsonObject { ["environment"] = new JsonObject {
                 ["ready"] = false, ["cause"] = cause, ["recommendedFix"] = fix, ["recommendedFixZh"] = fixZh } };
             var error = new Error(cause + " " + fix, new ResourceUnavailableDetails("tia-openness-environment"));

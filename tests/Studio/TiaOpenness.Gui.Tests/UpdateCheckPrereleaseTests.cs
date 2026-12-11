@@ -1,6 +1,6 @@
 using System;
-using TiaMcpConfigurator;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

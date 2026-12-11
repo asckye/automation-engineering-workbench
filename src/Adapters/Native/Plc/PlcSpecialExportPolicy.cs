@@ -17,7 +17,7 @@ namespace TiaMcp.Adapters
         }
         internal static FileInfo Output(string path, bool allowPlannedDirectories = false)
         {
-            path=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(path);
+            path=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(path);
             if(!Path.IsPathRooted(path) || !string.Equals(Path.GetFullPath(path),path,StringComparison.OrdinalIgnoreCase)) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Canonical absolute export path required.");
             var file=allowPlannedDirectories ? new FileInfo(path) : PlcFoundationPolicy.XmlOutput(path);
@@ -82,11 +82,11 @@ namespace TiaMcp.Adapters
             result.PlanHash=
                 Hash(kind,release,project,software,path,destination.FullName,result.Scope,result.ExportOptions,result.MethodEvidence,result.SemanticsEvidence,
                     result.Status);
-            if(!consistent) TiaOpenness.Shared.NativeExportPolicy.RequireApply("inconsistent");
+            if(!consistent) TiaMcp.Shared.NativeExportPolicy.RequireApply("inconsistent");
             if(dryRun) return result;
             if(expectedPlanHash!=result.PlanHash) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Execution requires the exact plan hash from a fresh preview.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireApply(result.Status);
+            TiaMcp.Shared.NativeExportPolicy.RequireApply(result.Status);
             requireOffline();
             Output(destination.FullName,allowPlannedDirectories);
             try { (createDirectory ?? (directory => { Directory.CreateDirectory(directory); }))(destination.DirectoryName!); }

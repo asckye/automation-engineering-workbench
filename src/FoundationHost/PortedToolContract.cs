@@ -39,9 +39,9 @@ internal static class PortedToolContract
             if (workerError != null)
                 Diagnostics = FoundationV4Result.NativeDiagnostics(new JsonObject { ["Failure"] = new JsonObject {
                     ["Message"] = workerError.Message, ["Evidence"] = retained } }, Diagnostics);
-            MayHaveChanged |= TiaOpenness.Shared.HostFailurePolicy.PriorMutation(error);
+            MayHaveChanged |= TiaMcp.Shared.HostFailurePolicy.PriorMutation(error);
             bool unchanged = (workerError?.KnownNoMutation == true || error.Data["foundationRequestSent"] is false
-                || TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(error)) && !TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(error);
+                || TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(error)) && !TiaMcp.Shared.HostFailurePolicy.WorkerOutcomeUnknown(error);
             error.Data["foundationStepKnownNoMutation"] = unchanged;
             error.Data["foundationKnownNoMutation"] = !MayHaveChanged && unchanged;
             failedWriteMayHaveChanged = mayWrite && !unchanged;
@@ -408,7 +408,7 @@ internal sealed partial class FoundationTool
         var declaration = descriptor.Tool;
         DeclaredToolMetadata.V4(declaration, foundation: true);
         var schema = JsonNode.Parse(declaration.InputSchema.GetRawText())!.AsObject();
-        TiaMcpServer.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums(name, schema);
+        TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums(name, schema);
         declaration.InputSchema = JsonSerializer.SerializeToElement(schema);
         portedDescriptor = descriptor; tool = declaration;
         definition = new Definition(name, PortedFamilies.ForTool(name).OperationPrefix, descriptor.RawDescription,
@@ -539,8 +539,8 @@ internal sealed partial class FoundationTool
         {
             var input = JsonSerializer.SerializeToNode(arguments)!.AsObject();
             var schemaProperties = JsonSerializer.SerializeToNode(tool.InputSchema.GetProperty("properties"))!.AsObject();
-            return TiaOpenness.Shared.ReleaseCapabilityQuery.Error(tool.Name, portedRelease!,
-                TiaOpenness.Shared.ReleaseCapabilityQuery.WithSelectorDefaults(input, schemaProperties), reason);
+            return TiaMcp.Logic.ReleaseCapabilityQuery.Error(tool.Name, portedRelease!,
+                TiaMcp.Logic.ReleaseCapabilityQuery.WithSelectorDefaults(input, schemaProperties), reason);
         }
         CallToolResult Unsupported(string reason) => HardwareToolContract.Unsupported(tool.Name, UnsupportedError(reason));
         if (!PortedFamilies.Available(portedRelease!, tool.Name) || arguments.ContainsKey("action") && !family.SupportsAction(portedRelease!, actionName))
@@ -718,7 +718,7 @@ internal sealed partial class FoundationTool
             if (missingPortal && TiaMcp.PlcWorker.WorkerOperations.RequiresPortal(operation))
             {
                 portalDispatchRefused = true;
-                throw new InvalidOperationException(TiaOpenness.Shared.SessionBehavior.PortalRequired);
+                throw new InvalidOperationException(TiaMcp.Shared.SessionBehavior.PortalRequired);
             }
             return dispatch.Call(operation, input);
         }
@@ -752,7 +752,7 @@ internal sealed partial class FoundationTool
                 && PortedToolContract.WiredOperations(tool.Name, portedRelease!).Any(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal)
                 && (portalDispatchRefused || (string?)result.StructuredContent?["meta"]?["outcome"] == "unknown"))
                 return McpServer.V4Result(tool.Name, result.StructuredContent?["data"] is JsonObject data ? (JsonObject)data.DeepClone() : null,
-                    new Error(TiaOpenness.Shared.SessionBehavior.PortalRequired, new PreconditionFailedDetails("ConnectPortal", null)),
+                    new Error(TiaMcp.Shared.SessionBehavior.PortalRequired, new PreconditionFailedDetails("ConnectPortal", null)),
                     Outcome.RejectedBeforeOperation, Execution.NotStarted, Completeness.None, current: true);
             bool claimsNotStarted = (string?)result.StructuredContent?["meta"]?["outcome"] == "rejected-before-operation"
                 || (string?)result.StructuredContent?["meta"]?["execution"] is "not-started" or "read-only";

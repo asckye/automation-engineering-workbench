@@ -4,8 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.PlcWorker.Runtime;
-using TiaMcpServer.Runtime;
 using Xunit;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcp.Engine.Tests
 {

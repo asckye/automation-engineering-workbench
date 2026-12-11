@@ -3,7 +3,6 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaOpenness.Shared;
 using Xunit;
 
 public sealed class WorkerSessionRecoveryTests

@@ -213,17 +213,17 @@ internal static class CatalogAudits
             var entry = pair.Value!;
             var args = Bound(entry["arguments"]!);
             var servedTemplate = servedEntries != null && servedEntries.TryGetValue(pair.Key, out var served)
-                && TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(pair.Key)?.Domain.StartsWith("HMI", StringComparison.Ordinal) != true
+                && TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(pair.Key)?.Domain.StartsWith("HMI", StringComparison.Ordinal) != true
                 ? served["arguments"]! : entry["arguments"]!;
-            var servedArgs = Bound(TiaOpenness.Shared.ToolUsageCatalog.ServedArguments(catalog["calls"]!, pair.Key, release, servedTemplate));
+            var servedArgs = Bound(TiaMcp.Logic.ToolUsageCatalog.ServedArguments(catalog["calls"]!, pair.Key, release, servedTemplate));
             Check(pair.Key, servedArgs, "served/" + pair.Key);
-            var capabilityArgs = TiaOpenness.Shared.ReleaseCapabilityQuery.WithSelectorDefaults(servedArgs, schemas[pair.Key]!["properties"]!.AsObject());
-            if (TiaOpenness.Shared.ReleaseCapabilityQuery.Problem(pair.Key, release, capabilityArgs) is string reason)
+            var capabilityArgs = TiaMcp.Logic.ReleaseCapabilityQuery.WithSelectorDefaults(servedArgs, schemas[pair.Key]!["properties"]!.AsObject());
+            if (TiaMcp.Logic.ReleaseCapabilityQuery.Problem(pair.Key, release, capabilityArgs) is string reason)
             {
                 // A registered tool with a blanket release refusal serves that refusal for every example.
                 string? blocked = TiaMcp.Adapters.Contracts.OptionalEngineeringCapabilities.UnavailableTool(release, pair.Key);
                 if (blocked == null || !reason.Contains(blocked, StringComparison.Ordinal)
-                    || TiaOpenness.Shared.ToolUsageCatalog.ReleaseVariant(catalog["calls"]!, pair.Key, release) != null)
+                    || TiaMcp.Logic.ToolUsageCatalog.ReleaseVariant(catalog["calls"]!, pair.Key, release) != null)
                     problems.Add(release + "/served/" + pair.Key + ": " + reason);
             }
             ToolUsageGenerator.ValidateHints(entry, schemas[pair.Key]!["properties"]!.AsObject().Select(p => p.Key), release + "/" + pair.Key);

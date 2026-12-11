@@ -5,7 +5,6 @@ using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
-using TiaMcpServer.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     // Typed Safety Validation Assistant option package (V21 only; every tool answers NotSupportedOnVersion on
