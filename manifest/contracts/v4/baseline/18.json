@@ -1788,7 +1788,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "0968e83a3b5ec03a2e5e3fc18441d75fbaad94e21646a82cab5210595bbae841",
+      "descriptionSha256": "1544ad4a4e0936a944e1fdc010206582287e7fe0ec0cac411c056a54926a7ec4",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1809,6 +1809,11 @@
               true
             ],
             "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "default": "",
+            "description": "expectedPlanHash: data.evidence.planHash of a dryRun=true, overwrite=true preview of the same call; required when dryRun=false replaces an existing object.",
+            "type": "string"
           },
           "kind": {
             "description": "kind: udt|tagtable|globaldb|fc|fb",
@@ -13229,7 +13234,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "2c892085975679f900ce0ffea9a1827ad88dffce3fcfaf93e89454de59f06533",
+      "descriptionSha256": "f0fdb011715b00e755b6f650a6628aeb7f9c1099cefd7c1381877f2efc812cdd",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -13245,7 +13250,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
+            "description": "Required when overwrite=true and dryRun=false, with approval on or off. Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
@@ -13637,7 +13642,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "87fe15e5f96b233811f406e6e26dd45198831914d3a23cadb6db1e2eb6e4227d",
+      "descriptionSha256": "e435e860d4e15b86ab230257b2083a0545d66e43f7e5cf1272576fe975bb0b83",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -13653,7 +13658,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
+            "description": "Required when overwrite=true and dryRun=false, with approval on or off. Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
@@ -13775,7 +13780,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "49c06998952a7e5f5dba7acc6a9b5122d47d3770749a37130d597d42428fced5",
+      "descriptionSha256": "4d4cdb89a8f6d144c38a2bc95b64c29cb736702ba9e03510ec3d788e9497fb65",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -13791,7 +13796,7 @@
           },
           "expectedPlanHash": {
             "default": "",
-            "description": "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
+            "description": "Required when overwrite=true and dryRun=false, with approval on or off. Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.",
             "type": "string"
           },
           "expectedProjectFile": {
@@ -27625,7 +27630,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "descriptionSha256": "991ee70d82cf5b16fa8deb4d8cc249d0bfe88ad81cfb2a66e615b4533287108e",
+      "descriptionSha256": "be6c57c2593eec058be9812139005cf957ff85c904c8b80c5786f6aadcadd473",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -28546,7 +28551,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "descriptionSha256": "95828b3a784bc3999d45a212e378d38c856d41bd2ad127ddc6e1c5b6e3f4fba2",
+      "descriptionSha256": "5d84ade038fe2931b662ead320b0577b8b3ca984baee489628f472339976354d",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
