@@ -195,6 +195,45 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Fact]
+        public void Assert_accepts_hex_literals_for_integer_tags()
+        {
+            const string tag = "\"Drv\".ZSW1";
+            string key = "\"\\\"Drv\\\".ZSW1\"";
+            var target = new Target { Value = (_, _) => (ushort)0x0231 };
+            target.Types[tag] = "UInt16";
+            var result = Run(target, "{\"assert\":{" + key + ":\"16#0231\"}}");
+            Assert.True((bool?)result.Steps[0]!["ok"]);
+            Assert.True((bool?)result.Steps[0]!["checks"]![0]!["ok"]);
+            var wrong = Run(target, "{\"assert\":{" + key + ":\"16#0232\"}}");
+            Assert.False((bool?)wrong.Steps[0]!["checks"]![0]!["ok"]);
+        }
+
+        [Fact]
+        public void WaitUntil_accepts_hex_literals_and_stops_before_max_cycles()
+        {
+            const string tag = "\"Drv\".ZSW1";
+            string key = "\"\\\"Drv\\\".ZSW1\"";
+            var target = new Target { Value = (_, cycle) => (ushort)(cycle >= 3 ? 0x0231 : 0) };
+            target.Types[tag] = "UInt16";
+            var result = Run(target, "{\"waitUntil\":{" + key + ":\"16#0231\"},\"maxCycles\":10}");
+            var row = result.Steps[0]!;
+            Assert.True((bool?)row["satisfied"]);
+            Assert.Equal(3, (int?)row["cyclesStepped"]);
+        }
+
+        [Fact]
+        public void Written_hex_literal_matches_the_same_literal_in_lower_case()
+        {
+            const string tag = "\"Drv\".STW1";
+            string key = "\"\\\"Drv\\\".STW1\"";
+            var target = new Target();
+            target.Types[tag] = "UInt16";
+            var result = Run(target, "{\"write\":{" + key + ":\"16#047E\"}},{\"assert\":{" + key + ":\"16#047e\"}}");
+            Assert.True(result.Passed);
+            Assert.Equal(1, result.AssertionsPassed);
+        }
+
+        [Fact]
         public void Final_fault_reports_drive_status_without_another_cycle()
         {
             var target = new Target();

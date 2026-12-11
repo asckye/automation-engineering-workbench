@@ -287,12 +287,47 @@ namespace TiaMcp.Logic.Runtime
                 case char c:
                     return expected.ToString() == c.ToString();
                 default:
+                    if (TryParseIntegerExpected(actual, expected.ToString(), out var parsed))
+                    {
+                        return Math.Abs(Convert.ToDecimal(actual, CultureInfo.InvariantCulture) - parsed) <= (decimal)Math.Max(tolerance, 0);
+                    }
                     if (decimal.TryParse(expected.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var em))
                     {
                         try { return Math.Abs(Convert.ToDecimal(actual, CultureInfo.InvariantCulture) - em) <= (decimal)Math.Max(tolerance, 0); }
                         catch (OverflowException) /* swallow(parse-fallback): decimal overflow falls back to comparing the original value text */ { return actual.ToString() == expected.ToString(); }
                     }
                     return string.Equals(actual.ToString(), expected.ToString(), StringComparison.Ordinal);
+            }
+        }
+
+        /// <summary>Parses an expected value for an integer actual with the same helpers writes use (decimal, integral double, 16# hex).</summary>
+        private static bool TryParseIntegerExpected(object actual, string text, out decimal parsed)
+        {
+            parsed = 0;
+            try
+            {
+                switch (actual)
+                {
+                    case sbyte _:
+                    case short _:
+                    case int _:
+                    case long _:
+                        parsed = ParseLong(text, "integer");
+                        return true;
+                    case byte _:
+                    case ushort _:
+                    case uint _:
+                    case ulong _:
+                        parsed = ParseULong(text, "integer");
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException || ex is FormatException || ex is OverflowException)
+            {
+                /* swallow(parse-fallback): keep the decimal/ordinal comparison for text the write helpers refuse */
+                return false;
             }
         }
 
