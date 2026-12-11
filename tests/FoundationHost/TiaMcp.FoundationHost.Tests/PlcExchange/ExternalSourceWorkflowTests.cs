@@ -136,7 +136,7 @@ public sealed class ExternalSourceWriterTests
         string path = Path.Combine(Path.GetTempPath(), "vmfix6a-source-" + Guid.NewGuid().ToString("N") + ".scl");
         try
         {
-            var writer = typeof(TiaMcp.FoundationHost.EngineHostPipeline).Assembly
+            var writer = typeof(TiaMcp.FoundationHost.ToolHostPipeline).Assembly
                 .GetType("TiaMcp.ToolPipeline.ModelContextProtocol.PlcOfflineTools", true)!;
             writer.GetMethod("WritePlcSclSourceFile")!.Invoke(Activator.CreateInstance(writer), new object[] { source, path });
             using var input = File.OpenRead(path);

@@ -13,7 +13,7 @@ using Service = TiaMcp.ToolPipeline.Siemens.Services.OnlineDownloadService;
 
 public sealed class OnlinePortAdmissionTests
 {
-    internal sealed class OnlineWorker(bool fail = false, string? diagnostic = null) : IFoundationWorker, Engine.IEngineWorker
+    internal sealed class OnlineWorker(bool fail = false, string? diagnostic = null) : IFoundationWorker, Engine.IHostWorker
     {
         internal int Calls;
         internal string? Password;
@@ -25,7 +25,7 @@ public sealed class OnlinePortAdmissionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         private sealed class Lane : IDisposable { public void Dispose() { } }
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
@@ -68,16 +68,16 @@ public sealed class OnlinePortAdmissionTests
     [Theory, MemberData(nameof(ValueServiceRefusalCases))]
     public void Pre_V21_ValueService_actions_refuse_before_worker_dispatch(string release, string action)
     {
-        string previous = Engine.EngineHostConfiguration.ReleaseKey;
+        string previous = Engine.HostConfiguration.ReleaseKey;
         try
         {
-            Engine.EngineHostConfiguration.ReleaseKey = release;
+            Engine.HostConfiguration.ReleaseKey = release;
             int calls = 0;
             var service = new Service((_, _) => { calls++; throw new InvalidOperationException("Unexpected dispatch"); }, () => "fixture.ap" + release);
             Assert.Throws<NotSupportedException>(() => service.ManagePlcDataBlockSnapshot("PLC_1", "DB1", action));
             Assert.Equal(0, calls);
         }
-        finally { Engine.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { Engine.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory]
@@ -119,16 +119,16 @@ public sealed class OnlinePortAdmissionTests
     [Fact]
     public void V20_parameter_upload_refuses_before_worker_dispatch()
     {
-        string previous = Engine.EngineHostConfiguration.ReleaseKey;
+        string previous = Engine.HostConfiguration.ReleaseKey;
         try
         {
-            Engine.EngineHostConfiguration.ReleaseKey = "20";
+            Engine.HostConfiguration.ReleaseKey = "20";
             int calls = 0;
             var service = new Service((_, _) => { calls++; throw new InvalidOperationException("Unexpected dispatch"); }, () => "fixture.ap20");
             Assert.Throws<NotSupportedException>(() => service.UploadDeviceParameters("[]", "[]", "127.0.0.1"));
             Assert.Equal(0, calls);
         }
-        finally { Engine.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { Engine.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory]
@@ -138,17 +138,17 @@ public sealed class OnlinePortAdmissionTests
     [InlineData("LoadIdentificationData")]
     public void Opt_in_prompts_cannot_be_answered_through_promptAnswers(string prompt)
     {
-        string previous = Engine.EngineHostConfiguration.ReleaseKey;
+        string previous = Engine.HostConfiguration.ReleaseKey;
         try
         {
-            Engine.EngineHostConfiguration.ReleaseKey = "21";
+            Engine.HostConfiguration.ReleaseKey = "21";
             int calls = 0;
             var service = new Service((_, _) => { calls++; throw new InvalidOperationException("Unexpected dispatch"); }, () => "fixture.ap21");
             var error = Assert.Throws<ArgumentException>(() => service.DownloadToPlc("PLC_1", promptAnswersJson: "{\"" + prompt + "\":\"AcceptAll\"}"));
             Assert.Contains("=true", error.Message, StringComparison.Ordinal);
             Assert.Equal(0, calls);
         }
-        finally { Engine.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { Engine.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory]
@@ -157,16 +157,16 @@ public sealed class OnlinePortAdmissionTests
     [InlineData("loadStartValuesAsActualValues")]
     public void V20_ValueService_actions_refuse_before_worker_dispatch(string action)
     {
-        string previous = Engine.EngineHostConfiguration.ReleaseKey;
+        string previous = Engine.HostConfiguration.ReleaseKey;
         try
         {
-            Engine.EngineHostConfiguration.ReleaseKey = "20";
+            Engine.HostConfiguration.ReleaseKey = "20";
             int calls = 0;
             var service = new Service((_, _) => { calls++; throw new InvalidOperationException("Unexpected dispatch"); }, () => "fixture.ap20");
             Assert.Throws<NotSupportedException>(() => service.ManagePlcDataBlockSnapshot("PLC_1", "DB1", action));
             Assert.Equal(0, calls);
         }
-        finally { Engine.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { Engine.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory]

@@ -29,7 +29,7 @@ public sealed class HardwareAddressingParityTests
     public void Released_hardware_mapping_matches_the_host(string tool, string evidence, bool write, string outcome)
     {
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation("hardware-parity");
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var release = HostContract.UseRelease("21");
         var expected = Normalize(enginefixture::TiaMcp.Engine.Tests.HardwareAddressingParityEngine.Map(tool, evidence, write));
         var actual = Normalize(HostContract.Map(tool, new HostResponse { Message = "fixture", Meta = JsonNode.Parse(evidence)!.AsObject() }, write, false));
@@ -106,7 +106,7 @@ public sealed class HardwareAddressingParityTests
     [InlineData("21")]
     public void Unsupported_action_uses_the_selected_release(string selected)
     {
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var release = HostContract.UseRelease(selected);
         var result = Normalize(HostContract.Run("GetDeviceAddressing",
             () => throw new NotSupportedException("action is unavailable"), false, true));

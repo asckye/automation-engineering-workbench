@@ -29,17 +29,17 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     {
 #if TIA_ENGINE_HOST
         private static IToolCatalogView? BridgeCatalog {
-            get => TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog; set => TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog = value;
+            get => TiaMcp.FoundationHost.HostConfiguration.Current.Catalog; set => TiaMcp.FoundationHost.HostConfiguration.Current.Catalog = value;
         }
         private static IToolInvoker? BridgeInvoker {
-            get => TiaMcp.FoundationHost.EngineHostConfiguration.Current.Invoker; set => TiaMcp.FoundationHost.EngineHostConfiguration.Current.Invoker = value;
+            get => TiaMcp.FoundationHost.HostConfiguration.Current.Invoker; set => TiaMcp.FoundationHost.HostConfiguration.Current.Invoker = value;
         }
         private static Func<bool> BridgeIsLiteProfile {
-            get => TiaMcp.FoundationHost.EngineHostConfiguration.Current.IsLiteProfile; set => TiaMcp.FoundationHost.EngineHostConfiguration.Current
+            get => TiaMcp.FoundationHost.HostConfiguration.Current.IsLiteProfile; set => TiaMcp.FoundationHost.HostConfiguration.Current
                 .IsLiteProfile = value;
         }
         private static ISet<string> BridgeLiteToolNames {
-            get => TiaMcp.FoundationHost.EngineHostConfiguration.Current.LiteToolNames; set => TiaMcp.FoundationHost.EngineHostConfiguration.Current
+            get => TiaMcp.FoundationHost.HostConfiguration.Current.LiteToolNames; set => TiaMcp.FoundationHost.HostConfiguration.Current
                 .LiteToolNames = value;
         }
 #else
@@ -75,7 +75,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         // Registration is a per-session catalog fact. Building a registry happens before any MCP session
         // exists; only calls inside a session can be refused as unregistered.
 #if TIA_ENGINE_HOST
-        private static IToolCatalogView? SessionCatalog() => TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Catalog;
+        private static IToolCatalogView? SessionCatalog() => TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Catalog;
 #else
         private static IToolCatalogView? SessionCatalog() => null;
 #endif
@@ -157,10 +157,10 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             if (CatalogView.Find(name)?.Execution == "foundation")
             {
                 var input = arguments ?? EmptyArguments();
-                bool runtimeChannel = PortedFamilies.Contains(name) && PortedFamilies.ForTool(name).Name == "F04";
+                bool runtimeChannel = ReleaseToolFamilies.Contains(name) && ReleaseToolFamilies.ForTool(name).Name == "F04";
                 bool bridgeValidates = runtimeChannel || TiaMcp.FoundationHost.ReleaseCatalogData.DeclaredPortInputAndPaging(ReleaseKey)
-                    && PortedFamilies.IsMigratedDeclaration(name) && !PortedFamilies.UsesFoundationCandidate(name)
-                    && !PortedFamilies.CompatibilityTargets.ContainsKey(name);
+                    && ReleaseToolFamilies.IsMigratedDeclaration(name) && !ReleaseToolFamilies.UsesFoundationCandidate(name)
+                    && !ReleaseToolFamilies.CompatibilityTargets.ContainsKey(name);
                 if (bridgeValidates && GenerationFenceRefusal(name, input.Json.GetRawText()) is { } activeRun)
                     return FinishRefusal(() => { RecordCallRejection(name, input, activeRun); return activeRun; });
                 var rejected = ToolInvoker.Bind(name, input, out _);
@@ -398,7 +398,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             var inputs = CallerInputFiles.Snapshot(tool, normalized);
             if (seedFiles != null) inputs.Add(new JsonObject { ["parameter"] = "referenceDir", ["plannedFiles"] = seedFiles.DeepClone() });
 #if TIA_ENGINE_HOST
-            var identity = TiaMcp.FoundationHost.EngineHostConfiguration.Current.Worker.Binding?.DeepClone();
+            var identity = TiaMcp.FoundationHost.HostConfiguration.Current.Worker.Binding?.DeepClone();
 #else
             bool? connected = null; string? project = null;
             ReadSessionState(ref connected, ref project);

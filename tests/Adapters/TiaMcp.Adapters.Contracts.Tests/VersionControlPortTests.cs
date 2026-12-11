@@ -15,15 +15,15 @@ public sealed class VersionControlPortTests
     [InlineData("20")]
     public void Project_graphics_keep_globalization_available_before_the_graphics_provider(string release)
     {
-        Assert.True(PortedFamilies.Available(release, "GetClassicHmiGlobalization"));
-        Assert.DoesNotContain("GetClassicHmiGlobalization", PortedFamilies.Withheld(release));
-        Assert.True(PortedFamilies.Available("21", "GetClassicHmiGlobalization"));
-        Assert.DoesNotContain("GetClassicHmiGlobalization", PortedFamilies.Withheld("21"));
+        Assert.True(ReleaseToolFamilies.Available(release, "GetClassicHmiGlobalization"));
+        Assert.DoesNotContain("GetClassicHmiGlobalization", ReleaseToolFamilies.Withheld(release));
+        Assert.True(ReleaseToolFamilies.Available("21", "GetClassicHmiGlobalization"));
+        Assert.DoesNotContain("GetClassicHmiGlobalization", ReleaseToolFamilies.Withheld("21"));
     }
 
     public static IEnumerable<object[]> ReleasesAndTools =>
         from release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
-        from tool in PortedFamilies.All.Single(family => family.Name == "F33").Tools
+        from tool in ReleaseToolFamilies.All.Single(family => family.Name == "F33").Tools
         select new object[] { release, tool };
 
     [Theory, MemberData(nameof(ReleasesAndTools))]
@@ -32,8 +32,8 @@ public sealed class VersionControlPortTests
         bool supported = tool == "ManagePlcGitRepository"
             || tool.Contains("Teamcenter", StringComparison.Ordinal) && release is "18" or "19" or "20" or "21"
             || !tool.Contains("Teamcenter", StringComparison.Ordinal) && release is "16" or "17" or "18" or "19" or "20" or "21";
-        Assert.Equal(supported, PortedFamilies.Available(release, tool));
-        Assert.Equal("F33", PortedFamilies.ForTool(tool).Name);
+        Assert.Equal(supported, ReleaseToolFamilies.Available(release, tool));
+        Assert.Equal("F33", ReleaseToolFamilies.ForTool(tool).Name);
     }
 
     [Fact]

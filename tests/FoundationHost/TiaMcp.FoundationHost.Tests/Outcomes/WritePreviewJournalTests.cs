@@ -9,7 +9,7 @@ public sealed class WritePreviewJournalTests
     public void Refused_hooked_write_maps_to_failed_without_a_session_reset()
     {
         using var worker = new PlanWorker();
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(new TiaMcp.FoundationHost.HostSessionContext(worker));
         var result = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.Run("SetDeviceItemAttribute", () =>
             new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Message = "setter refused", Meta = new JsonObject {
                 ["success"] = false, ["operationSuccess"] = false, ["rollbackCompleted"] = true,
@@ -36,8 +36,8 @@ public sealed class WritePreviewJournalTests
     public void Missing_unified_tag_reaches_the_client_with_its_name_and_zero_write_outcome(string tool, string parameter)
     {
         using var worker = new PlanWorker();
-        using var scope = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var scope = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker));
         var reply = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
             ["operationSuccess"] = false, ["mayHaveChanged"] = false, ["status"] = "NotFound", ["parameter"] = parameter,
             ["target"] = "MissingTag", ["missingDeviceTarget"] = "MissingTag"
@@ -67,7 +67,7 @@ public sealed class WritePreviewJournalTests
         Assert.Equal(1, calls);
     }
 
-    private sealed class PlanWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class PlanWorker : TiaMcp.FoundationHost.IHostWorker
     {
         internal JsonObject Identity = new() { ["identity"] = new JsonObject { ["processId"] = 123, ["projectPath"] = "C:/Projects/original.ap21" } };
         public bool Faulted => false;
@@ -78,7 +78,7 @@ public sealed class WritePreviewJournalTests
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
         public Task<TiaMcp.FoundationHost
-            .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+            .HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }
 

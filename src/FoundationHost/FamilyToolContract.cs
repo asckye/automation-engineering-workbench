@@ -16,7 +16,7 @@ namespace TiaMcp.FoundationHost;
 
 // Declarations, availability and the existing Foundation session lane are shared
 // by every port. Only the typed service factory is specific to a family.
-internal static class PortedToolContract
+internal static class FamilyToolContract
 {
     // LastFailure describes the final dispatch. Read-only follow-ups may still need an earlier domain refusal.
     internal sealed class WorkerDispatch(IFoundationWorker worker, CancellationToken token)
@@ -86,10 +86,10 @@ internal static class PortedToolContract
                 MayHaveChanged |= mayWrite && (bool?)objectReply?[nameof(MayHaveChanged)] != false;
                 return reply;
             }
-            catch (WorkerOperationException error) when (PortedToolContract.IsDeviceRefusal(operation, error))
+            catch (WorkerOperationException error) when (FamilyToolContract.IsDeviceRefusal(operation, error))
             {
                 RecordFailure(error, mayWrite);
-                throw PortedToolContract.DeviceRefusal(error);
+                throw FamilyToolContract.DeviceRefusal(error);
             }
             catch (Exception error)
             {
@@ -122,10 +122,10 @@ internal static class PortedToolContract
         if (suffix.Length > 0 && message.EndsWith(suffix, StringComparison.Ordinal)) message = message[..^suffix.Length];
         return new TiaMcp.Adapters.Contracts.AdapterPreconditionException(message, error.Parameter, error.Code == -32602, error);
     }
-    internal readonly record struct PortedServices(Func<string, JsonObject, JsonNode?> Call, Func<bool> HasProject, Func<string> Identity);
+    internal readonly record struct FamilyServices(Func<string, JsonObject, JsonNode?> Call, Func<bool> HasProject, Func<string> Identity);
 
-    private static readonly IReadOnlyDictionary<string, Func<PortedServices, object>> Targets =
-        new Dictionary<string, Func<PortedServices, object>>(StringComparer.Ordinal)
+    private static readonly IReadOnlyDictionary<string, Func<FamilyServices, object>> Targets =
+        new Dictionary<string, Func<FamilyServices, object>>(StringComparer.Ordinal)
         {
             [nameof(SafetyValidationTools)] = s => new SafetyValidationTools(new SafetyValidationService(s.Call, s.Identity)),
             [nameof(SivarcTools)] = s => new SivarcTools(new SivarcService(s.Call, s.Identity)),
@@ -208,7 +208,7 @@ internal static class PortedToolContract
             [nameof(AddressesTools)] = s => new AddressesTools(new HardwareAddressingService(s.Call, s.HasProject, s.Identity)),
         };
 
-    internal static object CreateTarget(Type declaringType, PortedServices services) =>
+    internal static object CreateTarget(Type declaringType, FamilyServices services) =>
         Targets.TryGetValue(declaringType.Name, out var factory) ? factory(services)
             : throw new InvalidOperationException("No ported target factory for " + declaringType.FullName + ".");
 
@@ -220,12 +220,12 @@ internal static class PortedToolContract
         "F28", "F29", "F30", "F31", "F32", "F33", "F34", "F35",
     };
 
-    // V20/V21 B1 declarations belong to the full EngineHost catalog. The
+    // V20/V21 B1 declarations belong to the full ToolPipeline catalog. The
     // bounded plc-foundation profile includes F18/F19/F20/F21 hardware ports.
-    internal static IEnumerable<PortedFamilies.Family> Families(string release) =>
-        PortedFamilies.All
+    internal static IEnumerable<ReleaseToolFamilies.Family> Families(string release) =>
+        ReleaseToolFamilies.All
             .Where(family => HostedFamilies.Contains(family.Name) && family.Available(release))
-            .Select(family => new PortedFamilies.Family(family.Name, family.OperationPrefix, family.Releases,
+            .Select(family => new ReleaseToolFamilies.Family(family.Name, family.OperationPrefix, family.Releases,
                 TiaMcp.PlcWorker.WorkerOperations.FamilyTools(family), family.Actions));
     // The primary module operation comes first; previews and fallback reads are
     // also part of the wiring. Pure builders do not read session state.
@@ -370,7 +370,7 @@ internal static class PortedToolContract
                 "plc-sources.ExecutePlcOrganisation", "ReadState"
         },
         "GeneratePlcSourceFromBlocks" or "GetPlcCrossReferences" => new[] { "plc-sources.ExecutePlcOrganisation", "ReadState" },
-        _ when PortedFamilies.Contains(tool) && PortedFamilies.ForTool(tool).Name is "F01" or "F02" or "F03" or "F04" => Array.Empty<string>(),
+        _ when ReleaseToolFamilies.Contains(tool) && ReleaseToolFamilies.ForTool(tool).Name is "F01" or "F02" or "F03" or "F04" => Array.Empty<string>(),
         _ => throw new NotSupportedException("Unregistered ported tool: " + tool)
     };
 
@@ -378,15 +378,15 @@ internal static class PortedToolContract
     internal static IEnumerable<McpServerTool> Create(IFoundationWorker worker, string release)
     {
         var admittedTools = new HashSet<string>(Families(release).SelectMany(family => family.Tools), StringComparer.Ordinal);
-        foreach (var method in PortedToolDeclarations.Methods(release))
+        foreach (var method in FamilyToolDeclarations.Methods(release))
         {
             string name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
             // The four SIMATIC SD candidate entries already belong to Foundation.
             // Retain their admitted schemas and policies while the raw engine
             // callbacks use the new document port.
-            if (PortedFamilies.ForTool(name).Name == "F10" && FoundationTools.Definitions.Any(d =>
+            if (ReleaseToolFamilies.ForTool(name).Name == "F10" && FoundationTools.Definitions.Any(d =>
                 FoundationTools.Available(d, release) && d.Name == name)) continue;
-            if (PortedFamilies.ForTool(name).Name == "F04" && method.DeclaringType!.Name != "PlcSimAdvancedTools") continue;
+            if (ReleaseToolFamilies.ForTool(name).Name == "F04" && method.DeclaringType!.Name != "PlcSimAdvancedTools") continue;
             if (admittedTools.Contains(name))
                 yield return new FoundationTool(worker, release, method, name);
         }
@@ -395,15 +395,15 @@ internal static class PortedToolContract
 
 internal sealed partial class FoundationTool
 {
-    private readonly MethodInfo? portedMethod;
-    private readonly string? portedRelease;
-    private readonly ToolDescriptor? portedDescriptor;
-    internal bool Ported => portedMethod != null;
-    internal MethodInfo? PortedMethod => portedMethod;
+    private readonly MethodInfo? familyMethod;
+    private readonly string? familyRelease;
+    private readonly ToolDescriptor? familyDescriptor;
+    internal bool IsFamilyTool => familyMethod != null;
+    internal MethodInfo? FamilyMethod => familyMethod;
 
     internal FoundationTool(IFoundationWorker worker, string release, MethodInfo method, string name)
     {
-        this.worker = worker; portedMethod = method; portedRelease = release;
+        this.worker = worker; familyMethod = method; familyRelease = release;
         // A private copy of the process-level declaration; its tool is this instance's own declaration to finish below.
         var descriptor = DeclaredToolCache.Describe(name, method, release);
         var declaration = descriptor.Tool;
@@ -411,9 +411,9 @@ internal sealed partial class FoundationTool
         var schema = JsonNode.Parse(declaration.InputSchema.GetRawText())!.AsObject();
         TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic.DeclareArgumentEnums(name, schema);
         declaration.InputSchema = JsonSerializer.SerializeToElement(schema);
-        portedDescriptor = descriptor; tool = declaration;
-        definition = new Definition(name, PortedFamilies.ForTool(name).OperationPrefix, descriptor.RawDescription,
-            descriptor.Parameters.Select(p => new Argument(p.Name, p.FriendlyType, p.Required)).ToArray(), PortedFamilies.ForTool(name).Name);
+        familyDescriptor = descriptor; tool = declaration;
+        definition = new Definition(name, ReleaseToolFamilies.ForTool(name).OperationPrefix, descriptor.RawDescription,
+            descriptor.Parameters.Select(p => new Argument(p.Name, p.FriendlyType, p.Required)).ToArray(), ReleaseToolFamilies.ForTool(name).Name);
     }
 
     internal JsonElement CapabilityInput(JsonElement arguments)
@@ -430,10 +430,10 @@ internal sealed partial class FoundationTool
         return arguments;
     }
     internal bool HasDuplicateUnifiedInput(JsonElement arguments)
-        => PortedFamilies.ForTool(tool.Name).Name is "F27" or "F28" && UnifiedInputCodec.HasDuplicateKeys(arguments);
+        => ReleaseToolFamilies.ForTool(tool.Name).Name is "F27" or "F28" && UnifiedInputCodec.HasDuplicateKeys(arguments);
 
-    internal Error? ValidatePortedInput(JsonElement arguments)
-        => WorkerToolInvoker.ValidateToolArguments(portedDescriptor!, arguments, tool.InputSchema);
+    internal Error? ValidateFamilyInput(JsonElement arguments)
+        => WorkerToolInvoker.ValidateToolArguments(familyDescriptor!, arguments, tool.InputSchema);
 
     private static readonly IReadOnlyDictionary<string, string> UnifiedParameters = new Dictionary<string, string>(StringComparer.Ordinal)
     {
@@ -531,24 +531,24 @@ internal sealed partial class FoundationTool
         return request;
     }
 
-    internal CallToolResult? RefusePortedCapability(IReadOnlyDictionary<string, JsonElement> arguments)
+    internal CallToolResult? RefuseFamilyCapability(IReadOnlyDictionary<string, JsonElement> arguments)
     {
-        using var release = HardwareContract.UseRelease(portedRelease!);
-        var family = PortedFamilies.ForTool(tool.Name);
+        using var release = HardwareContract.UseRelease(familyRelease!);
+        var family = ReleaseToolFamilies.ForTool(tool.Name);
         string actionName = arguments.TryGetValue("action", out var action) ? action.GetString() ?? "" : "";
         Error UnsupportedError(string reason)
         {
             var input = JsonSerializer.SerializeToNode(arguments)!.AsObject();
             var schemaProperties = JsonSerializer.SerializeToNode(tool.InputSchema.GetProperty("properties"))!.AsObject();
-            return TiaMcp.Logic.ReleaseCapabilityQuery.Error(tool.Name, portedRelease!,
+            return TiaMcp.Logic.ReleaseCapabilityQuery.Error(tool.Name, familyRelease!,
                 TiaMcp.Logic.ReleaseCapabilityQuery.WithSelectorDefaults(input, schemaProperties), reason);
         }
         CallToolResult Unsupported(string reason) => HardwareToolContract.Unsupported(tool.Name, UnsupportedError(reason));
-        if (!PortedFamilies.Available(portedRelease!, tool.Name) || arguments.ContainsKey("action") && !family.SupportsAction(portedRelease!, actionName))
+        if (!ReleaseToolFamilies.Available(familyRelease!, tool.Name) || arguments.ContainsKey("action") && !family.SupportsAction(familyRelease!, actionName))
             return HardwareContract.Unsupported(tool.Name, UnsupportedError("The release capability table excludes this operation."));
         string scope = arguments.TryGetValue("family", out var requestedFamily) ? requestedFamily.GetString() ?? "" : arguments
             .TryGetValue("kind", out var requestedKind) ? requestedKind.GetString() ?? "" : tool.Name == "ShowObjectInEditor" ? "device" : "";
-        if (HardwareCapabilities.Unsupported(portedRelease!, tool.Name, actionName, scope,
+        if (HardwareCapabilities.Unsupported(familyRelease!, tool.Name, actionName, scope,
             arguments.TryGetValue("positionNumber", out var position) ? position.GetInt32() : -1,
             arguments.TryGetValue("extendedPositionNumber", out var extendedPosition) ? extendedPosition.GetInt32() : -1,
             arguments.TryGetValue("password", out var password) && !string.IsNullOrEmpty(password.GetString()),
@@ -556,7 +556,7 @@ internal sealed partial class FoundationTool
             is string hardwareReason)
             return tool.Name == "ManageDeviceServiceObjects" ? CapabilityRefusal(hardwareReason)
                 : Unsupported(hardwareReason);
-        if (PlcSoftwareCapabilities.Unsupported(portedRelease!, tool.Name, actionName, scope,
+        if (PlcSoftwareCapabilities.Unsupported(familyRelease!, tool.Name, actionName, scope,
             arguments.TryGetValue("unitName", out var unit) ? unit.GetString() ?? "" : "",
             arguments.TryGetValue("unitKind", out var unitKind) ? unitKind.GetString() ?? "unit" : "unit",
             arguments.TryGetValue("targetKind", out var targetKind) ? targetKind.GetString() ?? "" : "",
@@ -581,7 +581,7 @@ internal sealed partial class FoundationTool
             TypeIdentifier = Text("typeIdentifier"), Version = Text("version") };
         if (family.Name == "F26")
         {
-            if (UnifiedHmiCapabilities.Unsupported(portedRelease!, tool.Name, actionName, Text("itemType"), Text("dynamizationType")) is string hmiReason)
+            if (UnifiedHmiCapabilities.Unsupported(familyRelease!, tool.Name, actionName, Text("itemType"), Text("dynamizationType")) is string hmiReason)
                 return Unsupported(hmiReason);
             foreach (var name in new[] { "design", "layout" })
                 if (arguments.TryGetValue(name, out var design) && design.ValueKind == JsonValueKind.Object
@@ -589,7 +589,7 @@ internal sealed partial class FoundationTool
                     foreach (var item in items.EnumerateArray())
                         if (item.ValueKind == JsonValueKind.Object && item.TryGetProperty("type", out var type)
                             && type.ValueKind == JsonValueKind.String
-                            && UnifiedHmiCapabilities.Unsupported(portedRelease!, tool.Name, actionName, type.GetString()!) is string itemReason)
+                            && UnifiedHmiCapabilities.Unsupported(familyRelease!, tool.Name, actionName, type.GetString()!) is string itemReason)
                             return Unsupported(itemReason);
         }
         if (family.Name == "F22")
@@ -598,7 +598,7 @@ internal sealed partial class FoundationTool
                 Operation = tool.Name, Action = actionName, RhTarget = Text("rhTarget"), Password = Text("password"),
                 UserName = Text("userName"), UserType = Text("userType"), IpAddress = Text("ipAddress"),
                 TargetIpAddress = Text("targetIpAddress"), ObjectKind = Text("objectKind") };
-            if (OnlineCapabilities.Unsupported(portedRelease!, online) is string onlineReason)
+            if (OnlineCapabilities.Unsupported(familyRelease!, online) is string onlineReason)
                 return Unsupported(onlineReason);
             if (OnlineTargetPolicy.AddressParameter(tool.Name) != null)
             {
@@ -623,12 +623,12 @@ internal sealed partial class FoundationTool
         }
         if (family.Name is "F27" or "F28")
         {
-            var unified = BindUnifiedRequest(tool.Name, portedMethod!, arguments);
+            var unified = BindUnifiedRequest(tool.Name, familyMethod!, arguments);
             UnifiedPortService.DecodeInputs(unified);
             if (UnifiedCapabilities.InvalidRuntimeSettings(unified, out var unknownNames) is string invalidSettings)
                 return McpServer.V4TargetReject(tool.Name, UnifiedPortService.RuntimeSettingsError(
                     tool.Name == "GetUnifiedRuntimeSettings" ? "fields" : "changes", invalidSettings, unknownNames), current: true);
-            if (UnifiedCapabilities.Unsupported(portedRelease!, unified) is string unifiedReason)
+            if (UnifiedCapabilities.Unsupported(familyRelease!, unified) is string unifiedReason)
                 return tool.Name is "SetUnifiedGlobalScript" or "ManageUnifiedEngineeringObject" or "GetUnifiedRuntimeSettings" or "SetUnifiedRuntimeSettings"
                     || UnifiedCapabilities.WritesRuntimeSettings(unified)
                     ? McpServer.V4TargetReject(tool.Name,
@@ -641,7 +641,7 @@ internal sealed partial class FoundationTool
                         return McpServer.V4TargetReject(tool.Name, McpServer.InvalidInput(field), current: true);
             return null;
         }
-        if (family.Name == "F07" && SecurityCapabilities.Unsupported(portedRelease!, tool.Name, actionName,
+        if (family.Name == "F07" && SecurityCapabilities.Unsupported(familyRelease!, tool.Name, actionName,
             tool.Name == "ManageSyslogServers" ? (Text("scope").Length == 0 ? "project" : Text("scope")) : scope,
             Text("category"), Text("filePath")) is string securityReason)
             return Unsupported(securityReason);
@@ -651,29 +651,29 @@ internal sealed partial class FoundationTool
         if (tool.Name == "ManagePlcSoftwareUnit" && arguments.TryGetValue("properties", out var properties)
             && properties.ValueKind == JsonValueKind.Object && properties.TryGetProperty("NamespacePreset", out _))
             b4.Properties["NamespacePreset"] = new HardwareScalar();
-        if ((family.Name is "F10" or "F14" or "F15") && PlcB5Capabilities.Unsupported(portedRelease!, new PlcB5Request {
+        if ((family.Name is "F10" or "F14" or "F15") && PlcB5Capabilities.Unsupported(familyRelease!, new PlcB5Request {
             Operation = tool.Name, Action = actionName, UnitName = Text("unitName"), UnitKind = Text("unitKind"), InterfaceType = Text("interfaceType"),
                 ObjectKind = Text("objectKind").Length == 0 ? "document" : Text("objectKind"), CopyMode = Text("copyMode") }) is string b5Reason)
             return Unsupported(b5Reason);
-        if (HmiCapabilities.Unsupported(portedRelease!, tool.Name) is string hmiToolReason)
+        if (HmiCapabilities.Unsupported(familyRelease!, tool.Name) is string hmiToolReason)
             return Unsupported(hmiToolReason);
-        if (PlcB4Capabilities.Unsupported(portedRelease!, b4) is string b4Reason)
+        if (PlcB4Capabilities.Unsupported(familyRelease!, b4) is string b4Reason)
             return McpServer.V4TargetReject(tool.Name,
                 UnsupportedError(b4Reason), current: true);
-        if (OptionalProductCapabilities.Unsupported(portedRelease!, tool.Name,
+        if (OptionalProductCapabilities.Unsupported(familyRelease!, tool.Name,
             arguments.TryGetValue("category", out var optionalCategory) ? optionalCategory.GetString() ?? "" : "",
             arguments.TryGetValue("kind", out var optionalKind) ? optionalKind.GetString() ?? "" : "", actionName,
             arguments.TryGetValue("executionMode", out var executionMode) ? executionMode.GetString() ?? "" : "",
             arguments.TryGetValue("password", out var optionalPassword) ? optionalPassword.GetString() ?? "" : "") is string optionalReason)
             return Unsupported(optionalReason);
-        var engineeringUnavailable = EngineeringServicesCapabilities.Unsupported(portedRelease!, tool.Name, scope,
+        var engineeringUnavailable = EngineeringServicesCapabilities.Unsupported(familyRelease!, tool.Name, scope,
             arguments.TryGetValue("customIdentityKey", out var customIdentity) ? customIdentity.GetString() ?? "" : "",
             arguments.TryGetValue("properties", out var engineeringProperties) && engineeringProperties.ValueKind == JsonValueKind.Object
                   ? engineeringProperties.EnumerateObject().Select(p => p.Name) : null,
               arguments.TryGetValue("view", out var editorView) ? editorView.GetString() ?? "" : "");
         if (engineeringUnavailable != null)
             return Unsupported(engineeringUnavailable);
-        if (LibraryCapabilities.Unsupported(portedRelease!, tool.Name, actionName,
+        if (LibraryCapabilities.Unsupported(familyRelease!, tool.Name, actionName,
             arguments.TryGetValue("sourceKind", out var sourceKind) ? sourceKind.GetString() ?? "" : "",
             arguments.TryGetValue("properties", out var libraryProperties) && libraryProperties.ValueKind == JsonValueKind.Object ? libraryProperties
                 .EnumerateObject().Select(p => p.Name) : null,
@@ -686,13 +686,13 @@ internal sealed partial class FoundationTool
         return null;
     }
 
-    private async ValueTask<CallToolResult> InvokePortedAsync(RequestContext<CallToolRequestParams> request, JsonElement? original, CancellationToken token)
+    private async ValueTask<CallToolResult> InvokeFamilyAsync(RequestContext<CallToolRequestParams> request, JsonElement? original, CancellationToken token)
     {
         var arguments = request.Params?.Arguments ?? new Dictionary<string, JsonElement>();
         var inputArguments = original ?? JsonSerializer.SerializeToElement(arguments);
         using var diagnostics = NativeFailureDiagnostics.Begin(InvocationJournal.CorrelationId, inputArguments);
-        using var release = HardwareContract.UseRelease(portedRelease!);
-        if (RefusePortedCapability(arguments) is { } refusal) return refusal;
+        using var release = HardwareContract.UseRelease(familyRelease!);
+        if (RefuseFamilyCapability(arguments) is { } refusal) return refusal;
         // ReadState is managed lifecycle data, never an Openness lookup. Keep it in
         // the same lane as the eventual request so approval cannot race a rebind.
         using var lane = await AcquireLane(token);
@@ -700,12 +700,12 @@ internal sealed partial class FoundationTool
         JsonNode? state;
         try
         {
-            state = PortedToolContract.WiredOperations(tool.Name, portedRelease!).Contains("ReadState", StringComparer.Ordinal)
+            state = FamilyToolContract.WiredOperations(tool.Name, familyRelease!).Contains("ReadState", StringComparer.Ordinal)
                 ? await worker.Call("ReadState", new JsonObject(), token) : null;
         }
         catch (WorkerOperationException error) when (error.Condition == "worker-call-running")
         {
-            return FoundationV4Result.Failure(portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
+            return FoundationV4Result.Failure(familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
                 false, false, null, error);
         }
         Func<bool> hasProject = () => !string.IsNullOrEmpty((string?)state?["ProjectFile"]);
@@ -713,7 +713,7 @@ internal sealed partial class FoundationTool
         bool missingPortal = state != null && state["ProcessId"] == null && (bool?)state["IsAttached"] != true && !hasProject()
             && worker is not IFoundationSessionWorker { HasPendingRebindTarget: true };
         bool portalDispatchRefused = false;
-        var dispatch = new PortedToolContract.WorkerDispatch(worker, token);
+        var dispatch = new FamilyToolContract.WorkerDispatch(worker, token);
         JsonNode? Call(string operation, JsonObject input)
         {
             if (missingPortal && TiaMcp.PlcWorker.WorkerOperations.RequiresPortal(operation))
@@ -724,23 +724,23 @@ internal sealed partial class FoundationTool
             return dispatch.Call(operation, input);
         }
         Func<string, JsonObject, JsonNode?> call = Call;
-        object target = PortedToolContract.CreateTarget(portedMethod!.DeclaringType!,
-            new PortedToolContract.PortedServices(call, hasProject, identity));
+        object target = FamilyToolContract.CreateTarget(familyMethod!.DeclaringType!,
+            new FamilyToolContract.FamilyServices(call, hasProject, identity));
         // A request-context parameter lets a V4 method tell an omitted option from an explicit default.
-        var values = portedMethod!.GetParameters().Select(p => p.ParameterType == typeof(RequestContext<CallToolRequestParams>) ? request
+        var values = familyMethod!.GetParameters().Select(p => p.ParameterType == typeof(RequestContext<CallToolRequestParams>) ? request
             : arguments.TryGetValue(p.Name!, out var value)
             ? JsonSerializer
                 .Deserialize(value.GetRawText(), p.ParameterType, new JsonSerializerOptions(JsonSerializerDefaults.Web) { PropertyNameCaseInsensitive = false })
                 // The plan hashes the effective family but displays only a caller-supplied label.
                 : tool.Name == "CreateDevice" && p.Name == "family" ? null : p.DefaultValue).ToArray();
         using var nativeCalls = InvocationJournal.BeginNativeCallScope();
-        bool mutation = portedDescriptor!.Classification?.Operation is not ("READ" or "OFFLINE")
-            && !(portedDescriptor.DryRun.Present && (arguments.TryGetValue("dryRun", out var preview)
-                ? preview.ValueKind == JsonValueKind.True : portedDescriptor.DryRun.Default))
+        bool mutation = familyDescriptor!.Classification?.Operation is not ("READ" or "OFFLINE")
+            && !(familyDescriptor.DryRun.Present && (arguments.TryGetValue("dryRun", out var preview)
+                ? preview.ValueKind == JsonValueKind.True : familyDescriptor.DryRun.Default))
             && !HostBehavior.IsReadOnlyInvocation(tool.Name, inputArguments);
         try
         {
-            var invocation = portedMethod.Invoke(target, values)!;
+            var invocation = familyMethod.Invoke(target, values)!;
             var result = invocation is Task<CallToolResult> pending ? pending.GetAwaiter().GetResult() : (CallToolResult)invocation;
             // The trace has already recorded the failed observation alongside its completed offline evidence.
             if (tool.Name == "TraceTagCauseLive" && dispatch.LastFailure != null && !dispatch.MayHaveChanged
@@ -750,7 +750,7 @@ internal sealed partial class FoundationTool
             // make legacy write wrappers report unknown even though no operation
             // started; use the retired engine's no-native-call projection for all ports.
             if (missingPortal && !nativeCalls.NativeCallIssued
-                && PortedToolContract.WiredOperations(tool.Name, portedRelease!).Any(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal)
+                && FamilyToolContract.WiredOperations(tool.Name, familyRelease!).Any(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal)
                 && (portalDispatchRefused || (string?)result.StructuredContent?["meta"]?["outcome"] == "unknown"))
                 return McpServer.V4Result(tool.Name, result.StructuredContent?["data"] is JsonObject data ? (JsonObject)data.DeepClone() : null,
                     new Error(TiaMcp.Shared.SessionBehavior.PortalRequired, new PreconditionFailedDetails("ConnectPortal", null)),
@@ -760,15 +760,15 @@ internal sealed partial class FoundationTool
             if (claimsNotStarted && dispatch.LastFailure != null && dispatch.MayHaveChanged)
             {
                 dispatch.LastFailure.Data["foundationPriorMutation"] = true;
-                return FoundationV4Result.Failure(portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
+                return FoundationV4Result.Failure(familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
                     true, true, dispatch.LastReply, dispatch.LastFailure);
             }
             if (claimsNotStarted && dispatch.LastFailure?.Data["workerReadTimeout"] is true)
-                return FoundationV4Result.Failure(portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
+                return FoundationV4Result.Failure(familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
                     true, false, null, dispatch.LastFailure);
-            if (dispatch.CaughtRefusal(portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId), mutation, result.IsError == true)
+            if (dispatch.CaughtRefusal(familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId), mutation, result.IsError == true)
                 is { } caughtRefusal) return caughtRefusal;
-            result = FoundationV4Result.WorkerFailure(result, portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId), mutation,
+            result = FoundationV4Result.WorkerFailure(result, familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId), mutation,
                 dispatch.LastFailure, dispatch.MayHaveChanged);
             // Preserve the tool's step report while retaining evidence of the earlier mutation.
             if (dispatch.MayHaveChanged && result.StructuredContent is JsonObject body && (string?)body["meta"]?["outcome"] == "unknown")
@@ -787,7 +787,7 @@ internal sealed partial class FoundationTool
                 if (tool.Name == "SetUnifiedGlobalScript" && (string?)dispatch.LastReply!["meta"]?["outcome"] == "unknown")
                 {
                     var facts = HostBehavior.ScriptImportEvidence(dispatch.LastReply["error"]?["details"]?["evidence"] as JsonObject ?? new JsonObject());
-                    return FoundationV4Result.UnknownScriptImport(portedRelease!, Meta.Correlate(InvocationJournal.CorrelationId),
+                    return FoundationV4Result.UnknownScriptImport(familyRelease!, Meta.Correlate(InvocationJournal.CorrelationId),
                         facts, dispatch.MayHaveChanged);
                 }
                 return FoundationV4Result.ReconcileWorker(new CallToolResult { IsError = (bool?)dispatch.LastReply!["ok"] != true,
@@ -810,7 +810,7 @@ internal sealed partial class FoundationTool
                 })
                 cause = new WorkerOperationException(cause.Message, -32602, "rejected-before-operation");
             if (dispatch.MayHaveChanged) cause.Data["foundationPriorMutation"] = true;
-            var result = FoundationV4Result.Failure(portedRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
+            var result = FoundationV4Result.Failure(familyRelease!, tool.Name, Meta.Correlate(InvocationJournal.CorrelationId),
                 dispatch.Dispatched && (cause.Data["foundationRequestSent"] is bool sent ? sent
                     : cause is WorkerOperationException || nativeCalls.NativeCallIssued), mutation,
                 dispatch.LastReply?["Failure"] != null ? dispatch.LastReply : null, cause);

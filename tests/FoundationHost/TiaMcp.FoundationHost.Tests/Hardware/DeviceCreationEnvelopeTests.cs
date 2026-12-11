@@ -301,9 +301,9 @@ public sealed class DeviceCreationEnvelopeTests
         internal readonly CatalogWorker Worker;
         private readonly PortedPortalAdmissionTests.DisabledApproval approval = new();
         private readonly OnlinePortAdmissionTests.OnlineWorker engine = new();
-        private readonly Engine.EngineHostPipeline pipeline;
+        private readonly Engine.ToolHostPipeline pipeline;
         private readonly IDisposable session;
-        private readonly string previousRelease = Engine.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = Engine.HostConfiguration.ReleaseKey;
         internal Fixture(string release)
         {
             Worker = new CatalogWorker(release);
@@ -329,7 +329,7 @@ public sealed class DeviceCreationEnvelopeTests
             engine.Dispose();
             Worker.Dispose();
             approval.Dispose();
-            Engine.EngineHostConfiguration.ReleaseKey = previousRelease;
+            Engine.HostConfiguration.ReleaseKey = previousRelease;
         }
     }
 

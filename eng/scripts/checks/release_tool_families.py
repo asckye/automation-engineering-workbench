@@ -56,7 +56,7 @@ def parse(source):
 
 
 def families(root):
-    return parse((Path(root) / "src/Adapters.Contracts/Releases/PortedFamilies.cs").read_text("utf-8-sig"))
+    return parse((Path(root) / "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs").read_text("utf-8-sig"))
 
 
 def additions(root, release):
@@ -69,7 +69,7 @@ def withheld(root, release):
 
 
 def foundation_candidates(root):
-    source = (Path(root) / "src/Adapters.Contracts/Releases/PortedFamilies.cs").read_text("utf-8-sig")
+    source = (Path(root) / "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs").read_text("utf-8-sig")
     match = re.search(r'FoundationCandidates\s*=\s*(?:\{([^}]+)\}|Array\.AsReadOnly\(new string\[\]\s*\{([^}]+)\}\s*\))\s*;', source)
     assert match, "Missing reviewed Foundation candidate declarations"
     return set(re.findall(r'"([^"\n]+)"', (match[1] or match[2])))

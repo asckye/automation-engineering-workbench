@@ -51,7 +51,7 @@ public sealed class HmiTagPathContractTests : IClassFixture<HmiTagPathContractTe
         {
             if (!tools.TryGetValue(release, out var entry))
             {
-                Assert.Contains(PortedToolContract.Families(release), f => f.Tools.Contains("DeleteHmiTag"));
+                Assert.Contains(FamilyToolContract.Families(release), f => f.Tools.Contains("DeleteHmiTag"));
                 var worker = new PreviewWorker();
                 var catalog = new DeleteCatalog(release);
                 using var session = new Session(worker, release, catalog);
@@ -74,16 +74,16 @@ public sealed class HmiTagPathContractTests : IClassFixture<HmiTagPathContractTe
         private readonly string previousRelease;
         internal Session(PreviewWorker worker, string release, DeleteCatalog catalog)
         {
-            previousRelease = Engine.EngineHostConfiguration.ReleaseKey;
-            Engine.EngineHostConfiguration.ReleaseKey = release;
-            var context = new Engine.EngineSessionContext(worker) { Catalog = catalog,
+            previousRelease = Engine.HostConfiguration.ReleaseKey;
+            Engine.HostConfiguration.ReleaseKey = release;
+            var context = new Engine.HostSessionContext(worker) { Catalog = catalog,
                 Invoker = new Engine.WorkerToolInvoker(catalog, worker, lifetime) };
-            scope = Engine.EngineHostConfiguration.Enter(context);
+            scope = Engine.HostConfiguration.Enter(context);
         }
         public void Dispose()
         {
             scope.Dispose(); lifetime.Dispose();
-            Engine.EngineHostConfiguration.ReleaseKey = previousRelease;
+            Engine.HostConfiguration.ReleaseKey = previousRelease;
         }
     }
 
@@ -97,7 +97,7 @@ public sealed class HmiTagPathContractTests : IClassFixture<HmiTagPathContractTe
         public Host.ToolDescriptor? Find(string name, bool includeUnavailable = false) => All.GetValueOrDefault(name);
         internal DeleteCatalog(string release)
         {
-            Method = Host.PortedToolDeclarations.Methods(release).Single(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name == "DeleteHmiTag");
+            Method = Host.FamilyToolDeclarations.Methods(release).Single(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name == "DeleteHmiTag");
             Host.DeclaredToolMetadata.Create("DeleteHmiTag", Method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
             var current = new Host.ToolDescriptor(descriptor.Name, descriptor.RawDescription, descriptor.Tool, descriptor.Classification,
                 descriptor.Signature, descriptor.Parameters, descriptor.DryRun, descriptor.CandidateFamily, "foundation");
@@ -105,7 +105,7 @@ public sealed class HmiTagPathContractTests : IClassFixture<HmiTagPathContractTe
         }
     }
 
-    internal sealed class PreviewWorker : IFoundationWorker, Engine.IEngineWorker
+    internal sealed class PreviewWorker : IFoundationWorker, Engine.IHostWorker
     {
         internal List<HmiRequest> Requests { get; } = new();
         public bool Faulted => false;
@@ -115,12 +115,12 @@ public sealed class HmiTagPathContractTests : IClassFixture<HmiTagPathContractTe
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
             if (operation == "ReadState") return Task.FromResult<JsonNode?>(new JsonObject { ["ProjectFile"] = "C:/fixture.ap21", ["IsAttached"] = true });
-            Assert.Equal(PortedFamilies.ForTool("DeleteHmiTag").OperationPrefix + ".ExecuteHmi", operation);
+            Assert.Equal(ReleaseToolFamilies.ForTool("DeleteHmiTag").OperationPrefix + ".ExecuteHmi", operation);
             var request = JsonSerializer.Deserialize<HmiRequest>(arguments["request"]!.ToJsonString())!;
             Requests.Add(request);
             return Task.FromResult<JsonNode?>(new JsonObject { ["Value"] = new JsonObject { ["Message"] = "preview", ["Meta"] = new JsonObject {

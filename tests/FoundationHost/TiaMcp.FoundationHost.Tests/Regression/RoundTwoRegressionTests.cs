@@ -153,7 +153,7 @@ public sealed class RoundTwoRegressionTests
 
     private static FoundationTool Tool(IFoundationWorker worker, string release, string name)
     {
-        var registered = PortedToolContract.Create(worker, release).OfType<FoundationTool>().SingleOrDefault(t => t.ProtocolTool.Name == name);
+        var registered = FamilyToolContract.Create(worker, release).OfType<FoundationTool>().SingleOrDefault(t => t.ProtocolTool.Name == name);
         bool supported = release != "14sp1" || name != "SaveProjectCopy";
         Assert.Equal(supported, registered != null);
         // V14 SP1 has no Save As API; exercise the real capability refusal without publishing that tool.

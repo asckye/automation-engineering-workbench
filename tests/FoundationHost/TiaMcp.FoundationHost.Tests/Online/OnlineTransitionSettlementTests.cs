@@ -227,7 +227,7 @@ public sealed class OnlineTransitionSettlementTests
                 Operations.Add(name);
                 return channel.Accept(operation, input, replies.Single(row => row.Operation == name).Reply);
             });
-            var raw = PortedToolContract.Create(worker, release).Concat(FoundationTools.Create(worker, release)).Single(t => t.ProtocolTool.Name == tool);
+            var raw = FamilyToolContract.Create(worker, release).Concat(FoundationTools.Create(worker, release)).Single(t => t.ProtocolTool.Name == tool);
             var entry = new FoundationV4Tool(raw, release, () => new(false, 5));
             fixture = new(release, worker: worker, replacementTool: entry);
             session = fixture.EnterSession();

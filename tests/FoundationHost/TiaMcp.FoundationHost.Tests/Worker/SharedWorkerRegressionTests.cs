@@ -9,7 +9,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using Pipeline = TiaMcp.FoundationHost.ToolHostPipeline;
 using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -315,7 +315,7 @@ public sealed class SharedWorkerRegressionTests
     {
         using var fixture = new Fixture(release);
         var worker = fixture.Worker;
-        var inner = PortedToolContract.Create(worker, release)
+        var inner = FamilyToolContract.Create(worker, release)
             .OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == "CompileDevice");
         var target = new FoundationV4Tool(inner, release,
             readinessForTest: () => new JsonObject { ["ready"] = true });
@@ -418,7 +418,7 @@ public sealed class SharedWorkerRegressionTests
         Assert.Equal(4, maximum);
         using var fixture = new Fixture(release);
         var worker = fixture.Worker;
-        var inner = PortedToolContract.Create(worker, release)
+        var inner = FamilyToolContract.Create(worker, release)
             .OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == "CompileDevice");
         var target = new FoundationV4Tool(inner, release,
             readinessForTest: () => new JsonObject { ["ready"] = true });

@@ -457,8 +457,8 @@ public sealed class ApprovalHostTests
     }
 
     private static IDisposable LiveApprovalSession()
-        => TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(new HardwareAddressingAdmissionTests.UnboundWorker()));
+        => TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(new HardwareAddressingAdmissionTests.UnboundWorker()));
 
     private sealed class Worker : IFoundationWorker
     {

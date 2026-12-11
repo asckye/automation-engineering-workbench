@@ -227,7 +227,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [InlineData("16")] [InlineData("17")] [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
         public void Dcb_import_is_admitted_on_every_documented_release(string release)
         {
-            Assert.True(PortedFamilies.Available(release, "ManageDcbLibraries"));
+            Assert.True(ReleaseToolFamilies.Available(release, "ManageDcbLibraries"));
             Assert.Null(OptionalEngineeringCapabilities.Unsupported(release, new OptionalEngineeringRequest { Operation = "ManageDcbLibraries", Action = "import" }));
             if (release is "16" or "17") Assert.NotNull(OptionalEngineeringCapabilities.Unsupported(release, new OptionalEngineeringRequest { Operation = "ManageDcbLibraries", Action = "read" }));
         }

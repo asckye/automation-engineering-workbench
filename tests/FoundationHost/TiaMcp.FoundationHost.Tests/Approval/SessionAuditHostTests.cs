@@ -41,7 +41,7 @@ public sealed class SessionAuditHostTests
         JsonElement Values(T value) => JsonSerializer.SerializeToElement(new[] { new { name = tag, value } });
         var arguments = new Dictionary<string, JsonElement> { ["instanceName"] = JsonSerializer.SerializeToElement("Fixture"),
             ["values"] = Values(approved), ["dryRun"] = JsonSerializer.SerializeToElement(false), ["confirmWrite"] = JsonSerializer.SerializeToElement(true) };
-        var inner = PortedToolContract.Create(worker, release).Single(tool => tool.ProtocolTool.Name == name);
+        var inner = FamilyToolContract.Create(worker, release).Single(tool => tool.ProtocolTool.Name == name);
         int approvals = 0;
         var tool = new FoundationV4Tool(inner, release, () => new ApprovalSettings(true, 30), (pending, _, _) =>
         {
@@ -271,7 +271,7 @@ public sealed class SensitiveArgumentDigestTests
     [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
     public void Approval_binds_values_in_the_digest_and_masks_only_declared_credentials(string release)
     {
-        var parameters = TiaMcp.ToolPipeline.ModelContextProtocol.PortedToolDeclarations.Methods(release)
+        var parameters = TiaMcp.ToolPipeline.ModelContextProtocol.FamilyToolDeclarations.Methods(release)
             .SelectMany(method => method.GetParameters().Where(p => p.ParameterType == typeof(string) && CallJournalPayload.Sensitive(p.Name!))
                 .Select(p => (Tool: method.GetCustomAttribute<ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!, Parameter: p.Name!)))
             .Concat(FoundationTools.Definitions.Select(d => FoundationTools.ForRelease(d, release))

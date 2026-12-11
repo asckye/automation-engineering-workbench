@@ -75,7 +75,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 {
                     ["success"] = true, ["engineMajor"] = release.MajorVersion,
                     ["installedPatch"] = null, ["assemblies"] = assemblies,
-                    ["nativeCrossReferencesEnabled"] = PortedFamilies.Available(release.Key, "GetPlcCrossReferences"),
+                    ["nativeCrossReferencesEnabled"] = ReleaseToolFamilies.Available(release.Key, "GetPlcCrossReferences"),
                     ["reflectionCrossReferencesAllowed"] = false,
                     ["faceplateTypeInternalAuthoring"] =
                         OpennessApi.UnifiedHmi.Includes(release.Key)

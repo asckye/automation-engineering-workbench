@@ -270,7 +270,7 @@ namespace TiaMcp.Core.Protocol.Locations
             return path;
         }
 
-        public static string EngineExecutablePath(string root, string releaseKey, string baseDirectory)
+        public static string HostExecutablePath(string root, string releaseKey, string baseDirectory)
         {
             var version = TiaVersionCatalog.RequireRunnable(releaseKey);
             string name = GetProduct(releaseKey).Executable;
@@ -290,7 +290,7 @@ namespace TiaMcp.Core.Protocol.Locations
 
         public static string RequireEngine(string releaseKey, string baseDirectory, string explicitRoot = null)
         {
-            var path = EngineExecutablePath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
+            var path = HostExecutablePath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
             if (!File.Exists(path)) throw new BundleResourceUnavailableException(path);
             return path;
         }
@@ -381,7 +381,7 @@ namespace TiaMcp.Core.Protocol.Locations
                 if (SameRoot(WorkbenchDevelopmentRoot(baseDirectory, configuration), root))
                     return Combine(root, "src/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable);
             // Preserve the engine/CLI's formal development anchors as well.
-            var enginePath = EngineExecutablePath(root, releaseKey, baseDirectory);
+            var enginePath = HostExecutablePath(root, releaseKey, baseDirectory);
             return Path.Combine(Path.GetDirectoryName(enginePath), product.Executable);
         }
 
@@ -391,7 +391,7 @@ namespace TiaMcp.Core.Protocol.Locations
             return Combine(root, "runtime/" + product.RuntimeDirectory + "/worker/" + product.WorkerExecutable);
         }
 
-        public static string EngineWorkerPath(string root, string releaseKey, string baseDirectory)
+        public static string ResolveWorkerPath(string root, string releaseKey, string baseDirectory)
         {
             GetProduct(releaseKey);
             foreach (var configuration in new[] { "Release", "Debug" })
@@ -404,7 +404,7 @@ namespace TiaMcp.Core.Protocol.Locations
 
         public static string RequireWorker(string releaseKey, string baseDirectory, string explicitRoot = null)
         {
-            var path = EngineWorkerPath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
+            var path = ResolveWorkerPath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
             if (!File.Exists(path)) throw new BundleResourceUnavailableException(path);
             return path;
         }

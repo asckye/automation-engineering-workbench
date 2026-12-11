@@ -38,8 +38,8 @@ internal sealed class CanonicalParameterTool : McpServerTool
     {
         this.inner = inner;
         this.release = release;
-        this.defaultDirectory = defaultDirectory ?? (() => EngineHostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true));
-        this.presets = presets ?? EngineHostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
+        this.defaultDirectory = defaultDirectory ?? (() => HostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true));
+        this.presets = presets ?? HostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
         implementationSchema = CanonicalToolParameters.Schema(inner.ProtocolTool.Name, inner.ProtocolTool.InputSchema);
         presetNames = ParameterPresets.Names(inner.ProtocolTool.Name, implementationSchema, this.presets);
         required = inner.ProtocolTool.InputSchema.TryGetProperty("required", out var fields)
@@ -50,7 +50,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
     internal static Tool Describe(Tool source, IReadOnlyDictionary<string, string>? presets = null)
     {
         var schema = CanonicalToolParameters.Schema(source.Name, source.InputSchema);
-        presets ??= EngineHostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
+        presets ??= HostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
         var names = ParameterPresets.Names(source.Name, schema, presets);
         string? description = DescribeAlternatives(source.Name, source.Description, schema);
         if (names.Length != 0)
@@ -77,7 +77,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
 
     internal static ToolDescriptor Describe(ToolDescriptor source)
     {
-        var presets = EngineHostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
+        var presets = HostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty;
         if (CanonicalToolParameters.Aliases(source.Name).Count == 0 && !CanonicalToolParameters.HasStringDevice(source.Name)
             && ParameterPresets.Names(source.Name, source.ImplementationSchema, presets).Length == 0) return source;
         var tool = Describe(source.Tool);
@@ -120,7 +120,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
         bool applyExportDefaults = true)
     {
         error = null;
-        var context = EngineHostConfiguration.CurrentOrNull;
+        var context = HostConfiguration.CurrentOrNull;
         if (context?.Catalog?.Find(name) is not { } descriptor) return arguments;
         var names = PresetNames(descriptor);
         if (names.Length == 0 && CanonicalToolParameters.Aliases(name).Count == 0 && !CanonicalToolParameters.HasCanonicalOutput(name)) return arguments;
@@ -148,11 +148,11 @@ internal sealed class CanonicalParameterTool : McpServerTool
 
     internal static string[] PresetNames(ToolDescriptor descriptor)
         => ParameterPresets.Names(descriptor.Name, descriptor.ImplementationSchema,
-            EngineHostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty);
+            HostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty);
 
     internal static ToolArguments PublicArguments(ToolDescriptor descriptor, ToolArguments arguments)
     {
-        var context = EngineHostConfiguration.CurrentOrNull;
+        var context = HostConfiguration.CurrentOrNull;
         if (context == null || !ReferenceEquals(arguments.PresetOwner, context) || arguments.PresetTool != descriptor.Name) return arguments;
         var names = PresetNames(descriptor);
         if (names.Length == 0) return arguments;
@@ -167,7 +167,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
         var arguments = request.Params?.Arguments;
         var json = JsonSerializer.SerializeToElement(arguments ?? new Dictionary<string, JsonElement>());
         return arguments != null && PreparedRequests.TryGetValue(arguments, out var prepared)
-            && ReferenceEquals(prepared.Owner, EngineHostConfiguration.CurrentOrNull) && prepared.Tool == request.Params!.Name
+            && ReferenceEquals(prepared.Owner, HostConfiguration.CurrentOrNull) && prepared.Tool == request.Params!.Name
                 ? new ToolArguments(json, prepared.Owner, prepared.Tool) : new ToolArguments(json);
     }
 
@@ -175,7 +175,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
     {
         if (source?.Arguments != null && target.Arguments != null && source.Name == target.Name
             && PreparedRequests.TryGetValue(source.Arguments, out var prepared)
-            && ReferenceEquals(prepared.Owner, EngineHostConfiguration.CurrentOrNull) && prepared.Tool == target.Name)
+            && ReferenceEquals(prepared.Owner, HostConfiguration.CurrentOrNull) && prepared.Tool == target.Name)
             PreparedRequests.Add(target.Arguments, prepared);
     }
 
@@ -200,7 +200,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
         catch (Exception failure) when (failure is IOException or UnauthorizedAccessException or SecurityException)
         {
             return new Error("Could not create the default export directory. Supply an explicit export target or repair the output root.",
-                new IoFailedDetails("create-default-export-directory", EngineHostConfiguration.CurrentOrNull?.ExportDirectory));
+                new IoFailedDetails("create-default-export-directory", HostConfiguration.CurrentOrNull?.ExportDirectory));
         }
         catch (ArgumentException failure) when (CanonicalToolParameters.HasCanonicalOutput(name) || failure.ParamName == "exportDirectory")
         {
@@ -223,7 +223,7 @@ internal sealed class CanonicalParameterTool : McpServerTool
         var original = request.Params;
         if (original == null || inner is CanonicalParameterTool)
             return await inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
-        var context = EngineHostConfiguration.CurrentOrNull;
+        var context = HostConfiguration.CurrentOrNull;
         ToolArguments supplied;
         try { supplied = RequestArguments(request); }
         catch (InputRejectionException rejection)
@@ -233,20 +233,20 @@ internal sealed class CanonicalParameterTool : McpServerTool
             var rejectedDescriptor = context?.Catalog?.Find(original.Name);
             var admission = rejectedDescriptor == null ? null
                 : context?.Invoker?.ValidateArguments(rejectedDescriptor, arguments, rejectedDescriptor.Tool.InputSchema, typedFamiliesOnly: true);
-            return Reject(EngineHostConfiguration.ReleaseKey, original.Name,
+            return Reject(HostConfiguration.ReleaseKey, original.Name,
                 admission ?? rejection.ToError(rejection.IsLimit ? "arguments" : ""));
         }
         var input = JsonNode.Parse(supplied.Json.GetRawText())!.AsObject();
         var reflectionError = ParameterPresets.UnpinnedReflectionTarget(original.Name, input, context?.Presets ?? ParameterPresets.Empty);
-        if (reflectionError != null) return Reject(EngineHostConfiguration.ReleaseKey, original.Name, reflectionError);
+        if (reflectionError != null) return Reject(HostConfiguration.ReleaseKey, original.Name, reflectionError);
         var projectError = PresetProjectGuard.Check(original.Name, input);
-        if (projectError != null) return Reject(EngineHostConfiguration.ReleaseKey, original.Name, projectError);
+        if (projectError != null) return Reject(HostConfiguration.ReleaseKey, original.Name, projectError);
         if (context?.Catalog?.Find(original.Name) is not { } descriptor
             || CanonicalToolParameters.Aliases(original.Name).Count == 0 && !CanonicalToolParameters.HasCanonicalOutput(original.Name)
                 && PresetNames(descriptor).Length == 0)
             return await inner.InvokeAsync(request, cancellationToken).ConfigureAwait(false);
         var effective = ApplyDefaults(original.Name, supplied, out var error);
-        if (error != null) return Reject(EngineHostConfiguration.ReleaseKey, original.Name, error);
+        if (error != null) return Reject(HostConfiguration.ReleaseKey, original.Name, error);
         var effectiveArguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(effective.Json.GetRawText())!;
         PreparedRequests.Add(effectiveArguments, new PreparedRequest(context, original.Name));
         request.Params = new CallToolRequestParams { Name = original.Name, Meta = original.Meta, ProgressToken = original.ProgressToken,

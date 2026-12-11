@@ -15,7 +15,7 @@
 
 DES-PORT A updates the ten reviewed compatibility, batch and move signatures and evaluated defaults in `engine-source.json`; CreateDevice remains available on all eight releases.
 
-Port batches update PortedFamilies' per-tool release table, add reviewed data rows where needed, regenerate catalogs and usage, build, then capture. The old-release registration rule remains: a tool is listed only when at least one action is available. Unparsed family rows and unknown overrides fail closed.
+Port batches update ReleaseToolFamilies' per-tool release table, add reviewed data rows where needed, regenerate catalogs and usage, build, then capture. The old-release registration rule remains: a tool is listed only when at least one action is available. Unparsed family rows and unknown overrides fail closed.
 
 `audit-version-tools -PublicApiRoot <SDK-root> [-InputsRoot <bin-build>] [-Output <candidate-directory>]` verifies the two owned catalog files and writes API audit evidence and candidate lists. The eight offline host catalogs and PLC worker inventories come from `prepared/<version>/version-audit/` under the input root. See the [reproduction commands](../../../docs/reference/openness-coverage.md).
 

@@ -150,9 +150,9 @@ public sealed class WorkerDispatchTests
     {
         using var worker = new WorkerClient(release, "unused", "unused", false) { SharedSession = false };
         using var sessionWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var context = new TiaMcp.FoundationHost.EngineSessionContext(sessionWorker);
+        var context = new TiaMcp.FoundationHost.HostSessionContext(sessionWorker);
         using var exports = context.Exports;
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(context);
         IFoundationWorkerResult parking = worker;
         var small = new CallToolResult { Content = new[] { new TextContentBlock { Text = "{}" } } };
         Xunit.Assert.Same(small, parking.ParkResult(small, "GetSessionState"));
@@ -196,7 +196,7 @@ public sealed class WorkerDispatchTests
     [Xunit.Theory, Xunit.InlineData("ListTestSuiteCases", false), Xunit.InlineData("ExchangeTestSuiteCase", true)]
     public void Lost_worker_acknowledgement_maps_to_unknown_for_reads_and_writes(string tool, bool writes)
     {
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         var lost = new IOException("Worker exited; native outcome is unknown.");
         lost.Data["foundationRequestSent"] = true; lost.Data["workerOutcomeUnknown"] = true;
         var body = TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract.Run(tool, writes, () => throw lost).StructuredContent!;
@@ -217,7 +217,7 @@ public sealed class WorkerDispatchTests
     [Xunit.Fact]
     public async Task Over_frame_request_is_limit_exceeded_on_shared_and_ported_paths()
     {
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var worker = new TiaMcp.FoundationHost.WorkerClient("21",
             Path.Combine(AppContext.BaseDirectory, "missing-launch-worker.exe"), AppContext.BaseDirectory, true) { Bundled = false };
         var args = new JsonObject { ["softwarePath"] = "PLC", ["regexName"] = new string('x', TiaMcp.WorkerChannel.ChannelLimits.RequestBytes) };

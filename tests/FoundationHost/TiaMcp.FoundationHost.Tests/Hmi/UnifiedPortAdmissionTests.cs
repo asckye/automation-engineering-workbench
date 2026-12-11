@@ -22,7 +22,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
         var errors = new List<string>();
         var names = new List<string>();
-        foreach (var tool in PortedToolContract.Create(worker, release).OfType<FoundationTool>())
+        foreach (var tool in FamilyToolContract.Create(worker, release).OfType<FoundationTool>())
         {
             string name = tool.ProtocolTool.Name;
             if (TiaMcp.Logic.ToolUsageCatalog.ServedCall(name, release)?["operations"] is not JsonObject { Count: > 0 }) continue;
@@ -33,10 +33,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
                 var args = example["request"]!["params"]!["arguments"]!.Deserialize<Dictionary<string, JsonElement>>()!;
                 try
                 {
-                    var refusal = tool.RefusePortedCapability(args);
+                    var refusal = tool.RefuseFamilyCapability(args);
                     if (example["releaseProblem"] == null)
                         Assert.True(refusal == null, refusal?.StructuredContent?.ToString());
-                    if (PortedFamilies.ForTool(name).Name is "F27" or "F28")
+                    if (ReleaseToolFamilies.ForTool(name).Name is "F27" or "F28")
                     {
                         var request = FoundationTool.BindUnifiedRequest(name, Method(name), args);
                         TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService.DecodeInputs(request);
@@ -59,8 +59,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "21");
         var args = Arguments(toolName);
         args["changes"] = new JsonObject { ["Bad/Field"] = "private-one", ["StartScreen"] = "private-two", ["Bad~Name"] = "private-three" };
-        var port = PortedToolContract.Create(worker, "21").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == toolName);
-        var capability = port.RefusePortedCapability(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(args.ToJsonString())!);
+        var port = FamilyToolContract.Create(worker, "21").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == toolName);
+        var capability = port.RefuseFamilyCapability(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(args.ToJsonString())!);
         var registered = LegacyHostToolRegistry.Create(worker, "21", false).Single(t => t.ProtocolTool.Name == toolName);
         var dispatched = await registered.InvokeAsync(Request(toolName, args));
         foreach (var result in new[] { capability!, dispatched })
@@ -135,9 +135,9 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         const string name = "SetUnifiedRuntimeSettings";
-        var tool = PortedToolContract.Create(worker, "21").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "21").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
         var arguments = Arguments(name); arguments["changes"] = new JsonObject { [field] = true };
-        Assert.Null(tool.RefusePortedCapability(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString())!));
+        Assert.Null(tool.RefuseFamilyCapability(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString())!));
         Assert.Equal(0, worker.Calls);
     }
 
@@ -162,11 +162,11 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
             Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
         }
         const string readName = "GetUnifiedObjectProperties";
-        var read = PortedToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == readName);
+        var read = FamilyToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == readName);
         var readArguments = Arguments(readName);
         readArguments["objectPath"] = new JsonArray(new JsonObject { ["property"] = "RuntimeSettings" },
             new JsonObject { ["property"] = "OpcUaServerRuntimeSettings" });
-        Assert.Null(read.RefusePortedCapability(
+        Assert.Null(read.RefuseFamilyCapability(
             JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(readArguments.ToJsonString())!));
         Assert.Equal(0, worker.Calls);
     }
@@ -300,8 +300,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var releaseState = new ReleaseState(release);
         using var lifetime = new Host.ImportStagingHostLifetime();
         var catalog = new ApprovalCatalog(release);
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog,
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog,
                 Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime) });
         const string name = "SetUnifiedGlobalScript";
         var method = Method(name);
@@ -339,7 +339,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new ApprovalWorker();
         Assert.DoesNotContain(LegacyHostToolRegistry.Create(worker, release, false), t => t.ProtocolTool.Name == "SetUnifiedGlobalScript");
-        Assert.False(PortedFamilies.Available(release, "SetUnifiedGlobalScript"));
+        Assert.False(ReleaseToolFamilies.Available(release, "SetUnifiedGlobalScript"));
         Assert.Equal(0, worker.Calls);
     }
 
@@ -398,8 +398,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var release = new ReleaseState("21");
         using var worker = new ApprovalWorker(bound: true);
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
         int dispatches = 0;
         var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedEngineeringService(
             (_, _) => { dispatches++; throw new InvalidOperationException("No dispatch expected."); }, () => "C:/Fixture.ap21");
@@ -438,8 +438,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var release = new ReleaseState("21");
         using var worker = new ApprovalWorker(bound: true);
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = new ApprovalCatalog("21") });
         var received = new List<UnifiedRequest>();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedEngineeringService((_, args) => {
             received.Add(args["request"]!.Deserialize<UnifiedRequest>()!);
@@ -508,8 +508,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var sessionWorker = new ApprovalWorker();
         using var lifetime = new Host.ImportStagingHostLifetime();
         var catalog = new ApprovalCatalog("21");
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(sessionWorker) { Catalog = catalog,
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(sessionWorker) { Catalog = catalog,
                 Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, sessionWorker, lifetime) });
         var tool = new FoundationV4Tool(new FoundationTool(worker, "21", Method(name), name), "21");
         var arguments = Arguments(name);
@@ -566,7 +566,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
                 return Task.FromResult(JsonSerializer.SerializeToNode(new { ProjectFile = "C:/Fixture.ap21", IsAttached = true }));
             var request = arguments["request"]!.Deserialize<UnifiedRequest>()!;
             Requests.Add(request);
-            Assert.Equal(PortedFamilies.ForTool(request.Operation).OperationPrefix + ".ExecuteUnified", operation);
+            Assert.Equal(ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix + ".ExecuteUnified", operation);
             var previousInputs = UnifiedRequestValues.Inputs;
             var previousDecoder = UnifiedRequestValues.Decoder;
             var previousRenderer = HmiValues.Renderer;
@@ -779,7 +779,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         public TagFolder() => TagTables.Owner = this;
     }
 
-    private static MethodInfo Method(string name) => Host.PortedToolDeclarations.Methods("21")
+    private static MethodInfo Method(string name) => Host.FamilyToolDeclarations.Methods("21")
         .Single(method => method.GetCustomAttribute<McpServerToolAttribute>()!.Name == name);
     private static RequestContext<CallToolRequestParams> Request(string name, JsonObject arguments)
         => new(DispatchProxy.Create<IMcpServer, ServerProxy>()) { Params = new() { Name = name,
@@ -860,7 +860,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         Assert.Equal(0, worker.Calls);
     }
 
-    public static IEnumerable<object[]> MappingCases => from family in PortedFamilies.All.Where(f => f.Name is "F27" or "F28")
+    public static IEnumerable<object[]> MappingCases => from family in ReleaseToolFamilies.All.Where(f => f.Name is "F27" or "F28")
         from name in family.Tools select new object[] { name };
 
     public static IEnumerable<object[]> MalformedAddresses => ReleaseEnds.OldestAndNewest(
@@ -869,10 +869,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     private static IEnumerable<object[]> AllMalformedAddresses()
     {
         foreach (var release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" })
-        foreach (var method in Host.PortedToolDeclarations.Methods(release))
+        foreach (var method in Host.FamilyToolDeclarations.Methods(release))
         {
             var name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-            if (!PortedFamilies.Available(release, name)) continue;
+            if (!ReleaseToolFamilies.Available(release, name)) continue;
             foreach (var parameter in method.GetParameters().Where(p => p.ParameterType.IsArray
                 && p.Name is "objectPath" or "branch" or "collectionPath" or "tagPath" or "durationPath"))
             foreach (var path in new[] { "[\"Screens\",\"Main\"]", "{}", "[{\"property\":\"Screens\",\"unknown\":true}]", "[{\"property\":\"Parent\"}]" })
@@ -934,10 +934,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
-        var tool = PortedToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
         var arguments = Arguments(name); arguments["objectPath"] = new JsonArray();
         var values = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString())!;
-        Assert.Null(tool.RefusePortedCapability(values));
+        Assert.Null(tool.RefuseFamilyCapability(values));
         var result = await new FoundationV4Tool(tool, release).InvokeAsync(Request(name, arguments));
         Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
@@ -1026,8 +1026,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         get
         {
             foreach (var release in new[] { "19", "20", "21" })
-            foreach (var family in PortedFamilies.All.Where(f => f.Name is "F27" or "F28"))
-            foreach (var name in family.Tools.Where(n => PortedFamilies.Available(release, n)))
+            foreach (var family in ReleaseToolFamilies.All.Where(f => f.Name is "F27" or "F28"))
+            foreach (var name in family.Tools.Where(n => ReleaseToolFamilies.Available(release, n)))
             {
                 bool alwaysGated = ApprovalGatedTools.Contains(name);
                 if (!alwaysGated && name is not ("ExchangeUnifiedTags" or "ExchangeUnifiedScriptModules" or "ExportUnifiedEngineeringList")) continue;
@@ -1048,8 +1048,8 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
         var catalog = new ApprovalCatalog(release);
         var invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime, tools);
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog, Invoker = invoker });
         var previousWait = Host.McpServer.ApprovalWaitOverrideForTests;
         var previousSettings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
@@ -1064,7 +1064,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         // Foundation releases use the production Foundation wrapper; full-engine
         // releases use its shared serialized approval boundary.
         var tool = release == "19"
-            ? new FoundationV4Tool(PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == name),
+            ? new FoundationV4Tool(FamilyToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == name),
                 release, approvalWait: Wait)
             : tools.Single(t => t.ProtocolTool.Name == name);
         var arguments = Arguments(name, action); arguments["dryRun"] = preview;
@@ -1128,10 +1128,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         private readonly string previousRelease;
         internal ReleaseState(string release)
         {
-            previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
         }
-        public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+        public void Dispose() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
     }
 
     private sealed class ApprovalCatalog : Host.IToolCatalogView
@@ -1144,10 +1144,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         internal ApprovalCatalog(string release)
         {
             var descriptors = new Dictionary<string, Host.ToolDescriptor>();
-            foreach (var method in Host.PortedToolDeclarations.Methods(release))
+            foreach (var method in Host.FamilyToolDeclarations.Methods(release))
             {
                 var name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                if (!PortedToolContract.Families(release).Any(f => f.Tools.Contains(name))) continue;
+                if (!FamilyToolContract.Families(release).Any(f => f.Tools.Contains(name))) continue;
                 Host.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
                 descriptors.Add(name, new Host.ToolDescriptor(descriptor.Name, descriptor.RawDescription, descriptor.Tool, descriptor.Classification,
                     descriptor.Signature, descriptor.Parameters, descriptor.DryRun, descriptor.CandidateFamily, "foundation"));
@@ -1164,10 +1164,10 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         using var release = new ReleaseState("21");
         using var lifetime = new Host.ImportStagingHostLifetime();
         var catalog = new ApprovalCatalog("21");
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog,
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog,
                 Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime) });
-        var tool = PortedToolContract.Create(worker, "21").Single(t => t.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "21").Single(t => t.ProtocolTool.Name == name);
         var arguments = Arguments(name);
         var preview = (await tool.InvokeAsync(Request(name, arguments))).StructuredContent!;
         Assert.True((bool?)preview["ok"], preview.ToJsonString());
@@ -1268,7 +1268,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         }
     }
 
-    private sealed class ApprovalWorker(bool bound = false, bool failReadback = false) : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class ApprovalWorker(bool bound = false, bool failReadback = false) : IFoundationWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal int Calls, Applies;
         public bool Faulted => false;
@@ -1278,7 +1278,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         private sealed class Lane : IDisposable { public void Dispose() { } }
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)

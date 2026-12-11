@@ -135,20 +135,20 @@ public sealed partial class ReadBatchAdmissionTests
     private sealed class Fixture : IDisposable
     {
         private const string OtherProject = "OtherProject";
-        private readonly string previous = EngineHostConfiguration.ReleaseKey;
+        private readonly string previous = HostConfiguration.ReleaseKey;
         private readonly CountingFoundationWorker foundation = new();
         private readonly BoundEngineWorker engine = new();
-        private readonly EngineHostPipeline pipeline;
+        private readonly ToolHostPipeline pipeline;
         private readonly Dictionary<string, McpServerTool> tools;
 
-        // Registered as EngineReleaseHost registers it: shared implementations without host ports, and GetToolUsage
+        // Registered as SharedReleaseHost registers it: shared implementations without host ports, and GetToolUsage
         // answering for the complete published roster.
         internal Fixture(string release)
         {
-            EngineHostConfiguration.ReleaseKey = release;
+            HostConfiguration.ReleaseKey = release;
             IReadOnlyList<McpServerTool>? roster = null;
             var shared = Foundation.LegacyHostToolRegistry.Create(foundation, release, false, usageRoster: () => roster!, hostPorts: false);
-            pipeline = new EngineHostPipeline(release, engine, shared);
+            pipeline = new ToolHostPipeline(release, engine, shared);
             roster = pipeline.AllTools;
             tools = pipeline.AllTools.ToDictionary(tool => tool.ProtocolTool.Name, StringComparer.Ordinal);
         }
@@ -229,7 +229,7 @@ public sealed partial class ReadBatchAdmissionTests
             Assert.Empty(engine.Calls);
         }
 
-        public void Dispose() { pipeline.Dispose(); EngineHostConfiguration.ReleaseKey = previous; }
+        public void Dispose() { pipeline.Dispose(); HostConfiguration.ReleaseKey = previous; }
     }
 
     private sealed class CountingFoundationWorker : Foundation.IFoundationWorker
@@ -243,7 +243,7 @@ public sealed partial class ReadBatchAdmissionTests
         public void Dispose() { }
     }
 
-    private sealed class BoundEngineWorker : IEngineWorker
+    private sealed class BoundEngineWorker : IHostWorker
     {
         internal readonly List<string> Calls = new();
         public bool Faulted => false;
@@ -263,7 +263,7 @@ public sealed partial class ReadBatchAdmissionTests
             return Task.FromResult<IDisposable>(new Lease());
         }
         private sealed class Lease : IDisposable { public void Dispose() { } }
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             lock (Calls) Calls.Add(name);
             throw new InvalidOperationException("No engine dispatch expected: " + name);

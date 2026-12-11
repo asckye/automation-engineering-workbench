@@ -613,11 +613,11 @@ public sealed class EngineDomainSplitSources
         foreach (string method in new[] { "ExecuteOptionalProductCore", "ExecuteCfc", "ExecuteTestSuite" })
             Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private static OptionalProductReply " + method
                 + "(OptionalProductSession session, OptionalProductRequest request)", source, StringComparison.Ordinal);
-        string core = EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteOptionalProductCore(");
+        string core = AdapterSourceList.BlockAfter(source, "private static OptionalProductReply ExecuteOptionalProductCore(");
         Assert.DoesNotContain("CfcAdapter", core, StringComparison.Ordinal);
         Assert.DoesNotContain("TestSuiteAdapter", core, StringComparison.Ordinal);
-        Assert.Equal(2, Regex.Matches(EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteCfc("), @"new CfcAdapter\(").Count);
-        Assert.Equal(4, Regex.Matches(EngineSources.BlockAfter(source, "private static OptionalProductReply ExecuteTestSuite("),
+        Assert.Equal(2, Regex.Matches(AdapterSourceList.BlockAfter(source, "private static OptionalProductReply ExecuteCfc("), @"new CfcAdapter\(").Count);
+        Assert.Equal(4, Regex.Matches(AdapterSourceList.BlockAfter(source, "private static OptionalProductReply ExecuteTestSuite("),
             @"new TestSuiteAdapter\(").Count);
         Assert.Equal(2, Regex.Matches(source, @"new CfcAdapter\(").Count);
         Assert.Equal(4, Regex.Matches(source, @"new TestSuiteAdapter\(").Count);
@@ -637,9 +637,9 @@ public sealed class EngineDomainSplitSources
         Assert.Contains("[MethodImpl(MethodImplOptions.NoInlining)]\n    private VersionControlResult ExecuteTeamcenterCore(TeamcenterRequest request,"
             + " bool dryRun)", source, StringComparison.Ordinal);
         Assert.Equal("{ #if COLLABORATION_TEAMCENTER teamcenter = null; #endif }",
-            Regex.Replace(EngineSources.BlockAfter(source, "internal void ResetTeamcenter()"), @"\s+", " "));
+            Regex.Replace(AdapterSourceList.BlockAfter(source, "internal void ResetTeamcenter()"), @"\s+", " "));
         Assert.Single(Regex.Matches(source, @"\bteamcenter \?\?= new TeamcenterAdapter\("));
-        Assert.Contains("teamcenter ??= new TeamcenterAdapter(", EngineSources.BlockAfter(source, "private VersionControlResult ExecuteTeamcenterCore("),
+        Assert.Contains("teamcenter ??= new TeamcenterAdapter(", AdapterSourceList.BlockAfter(source, "private VersionControlResult ExecuteTeamcenterCore("),
             StringComparison.Ordinal);
         string admission = Native("Optional/OptionalAssemblyAdmission.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("        Func<AssemblyName, Assembly>? load = null)\n        => RunAs(release, assembly, operation, refusal => refusal, load);",
@@ -663,7 +663,7 @@ public sealed class EngineDomainSplitSources
         string transaction = Native("Engineering/EngineeringTransaction.cs");
         Assert.Contains("public bool HasEngineeringTransaction => engineeringTransactionAccess != null;", transaction, StringComparison.Ordinal);
         Assert.Equal("{ engineeringTransaction = null; engineeringTransactionId = null; engineeringTransactionAccess = null; }",
-            Regex.Replace(EngineSources.BlockAfter(transaction, "internal void ForgetEngineeringTransaction()"), @"\s+", " "));
+            Regex.Replace(AdapterSourceList.BlockAfter(transaction, "internal void ForgetEngineeringTransaction()"), @"\s+", " "));
         var adapter = new[] { "Native", "Session" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, "src", "Adapters", folder), "*.cs",
             SearchOption.AllDirectories)).Select(File.ReadAllText).ToArray();
         Assert.Equal(2, adapter.Sum(text => Regex.Matches(text, @"\bForgetEngineeringTransaction\b").Count));
@@ -671,14 +671,14 @@ public sealed class EngineDomainSplitSources
         string context = Native("Session/OpennessSessionContext.cs");
         Assert.Equal("{ RequireOwnerThread(); var previous = portal; portal = value; if (previous != null && !ReferenceEquals(previous, value))"
             + " foreach (var observer in portalObservers.ToArray()) observer.SessionReset(); }",
-            Regex.Replace(EngineSources.BlockAfter(context, "internal void SetPortal(TiaPortal? value)"), @"\s+", " "));
+            Regex.Replace(AdapterSourceList.BlockAfter(context, "internal void SetPortal(TiaPortal? value)"), @"\s+", " "));
         Assert.Single(Regex.Matches(context, @"\bportal = "));
         foreach (var (file, method) in new[] { ("Session/PlcFoundationEngine.cs", "public void InvalidateSharedSession()"),
             ("Session/PlcFoundationEngine.cs", "private PlcDisconnectResult DisconnectCore(bool userRequested)"),
             ("Session/PortalSessionGuards.cs", "sessionContext.ResetObservers();\n            sessionContext.SetPortal(null);") })
         {
             string source = Native(file).Replace("\r\n", "\n", StringComparison.Ordinal);
-            Assert.Contains("sessionContext.SetPortal(null);", method.Contains('\n') ? method : EngineSources.BlockAfter(source, method),
+            Assert.Contains("sessionContext.SetPortal(null);", method.Contains('\n') ? method : AdapterSourceList.BlockAfter(source, method),
                 StringComparison.Ordinal);
             if (method.Contains('\n')) Assert.Contains(method, source, StringComparison.Ordinal);
         }

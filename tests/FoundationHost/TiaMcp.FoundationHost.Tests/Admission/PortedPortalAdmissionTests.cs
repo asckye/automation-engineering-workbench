@@ -46,10 +46,10 @@ public sealed class PortedPortalAdmissionTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "20");
-        var tool = PortedToolContract.Create(worker, "20").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "20").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
         var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(new JsonObject {
             ["action"] = action, ["family"] = family, ["dryRun"] = true }.ToJsonString())!;
-        var body = tool.RefusePortedCapability(args)!.StructuredContent!;
+        var body = tool.RefuseFamilyCapability(args)!.StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
         Assert.Contains(reason, (string?)body["error"]?["message"]);
     }
@@ -67,7 +67,7 @@ public sealed class PortedPortalAdmissionTests
         var tools = LegacyHostToolRegistry.Create(worker, "21", false);
         var catalog = new Catalog("21");
         var invoker = new Engine.WorkerToolInvoker(catalog, contextWorker, lifetime, tools);
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) {
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) {
             Catalog = catalog, Invoker = invoker });
         var tool = tools.Single(t => t.ProtocolTool.Name == "ManageHardwareObject");
         var args = new JsonObject { ["action"] = action, ["dryRun"] = true,
@@ -109,7 +109,7 @@ public sealed class PortedPortalAdmissionTests
         var tools = LegacyHostToolRegistry.Create(worker, "21", false);
         var catalog = new Catalog("21");
         var invoker = new Engine.WorkerToolInvoker(catalog, contextWorker, lifetime, tools);
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) {
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) {
             Catalog = catalog, Invoker = invoker });
         var tool = tools.Single(t => t.ProtocolTool.Name == "ManageHardwareObject");
         foreach (bool projectPresent in new[] { false, true })
@@ -163,7 +163,7 @@ public sealed class PortedPortalAdmissionTests
             var tools = LegacyHostToolRegistry.Create(worker, "21", false);
             var catalog = new Catalog("21");
             var invoker = new Engine.WorkerToolInvoker(catalog, contextWorker, lifetime, tools);
-            using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) {
+            using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) {
                 Catalog = catalog, Invoker = invoker });
             var tool = tools.Single(t => t.ProtocolTool.Name == "ManageTechnologyObject");
             var args = new JsonObject { ["softwarePath"] = "PLC", ["objectPath"] = "Axis", ["action"] = "create",
@@ -198,7 +198,7 @@ public sealed class PortedPortalAdmissionTests
         using var lifetime = new Host.ImportStagingHostLifetime();
         var tools = LegacyHostToolRegistry.Create(worker, "21", false);
         var catalog = new Catalog("21");
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) {
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) {
             Catalog = catalog, Invoker = new Engine.WorkerToolInvoker(catalog, contextWorker, lifetime, tools) });
         var tool = tools.Single(t => t.ProtocolTool.Name == name);
         var args = new JsonObject { ["name"] = "G", ["action"] = "create", ["dryRun"] = true, ["groupPath"] = new JsonArray("MCP_B5_ATG") };
@@ -354,7 +354,7 @@ public sealed class PortedPortalAdmissionTests
                     ["items"] = new JsonArray(new JsonObject { ["name"] = "Missing", ["type"] = "HmiAlarmLineControl" }) };
             else if (name != "EnsureUnifiedHmiDynamization") arguments["itemType"] = "HmiAlarmLineControl";
             var invoker = new Engine.WorkerToolInvoker(catalog, worker, lifetime, tools);
-            using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+            using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = catalog, Invoker = invoker });
             var validation = invoker.ValidateArguments(catalog.All[name], JsonSerializer.SerializeToElement(arguments), tool.ProtocolTool.InputSchema);
             bool unadmittedDesign = name is "ApplyUnifiedHmiScreenDesign" or "ApplyUnifiedHmiLayout";
             if (unadmittedDesign) Assert.NotNull(validation);
@@ -384,9 +384,9 @@ public sealed class PortedPortalAdmissionTests
     public static IEnumerable<object[]> Cases =>
         ReleaseEnds.OldestAndNewest(
             from release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
-            from family in PortedToolContract.Families(release)
+            from family in FamilyToolContract.Families(release)
             from name in family.Tools
-            where PortedFamilies.Available(release, name)
+            where ReleaseToolFamilies.Available(release, name)
             from combined in release is "20" or "21" ? new[] { false, true } : new[] { false }
             select new object[] { release, name, combined },
             row => (string)row[1] + ":" + row[2], row => (string)row[0]);
@@ -424,7 +424,7 @@ public sealed class PortedPortalAdmissionTests
             arguments["dryRun"] = true;
         }
         var invoker = new Engine.WorkerToolInvoker(catalog, worker, lifetime, tools);
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = catalog, Invoker = invoker });
         Assert.Null(invoker.ValidateArguments(catalog.All[name], JsonSerializer.SerializeToElement(arguments), tool.ProtocolTool.InputSchema));
         var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
             Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
@@ -489,8 +489,8 @@ public sealed class PortedPortalAdmissionTests
         Assert
             .Equal(name is "ConnectIsolatedPortal" or "EnsureOpennessUserGroup" or "GetPortalInfo" or "ValidateAutomationContext" ? 1 : 0, admissionWorker
                 .GlobalOperations);
-        var simulation = PortedFamilies.All.Single(family => family.Name == "F04");
-        Assert.Equal(PortedFamilies.WorkerTools(simulation).Contains(name) ? 1 : 0, admissionWorker.SimulationOperations);
+        var simulation = ReleaseToolFamilies.All.Single(family => family.Name == "F04");
+        Assert.Equal(ReleaseToolFamilies.WorkerTools(simulation).Contains(name) ? 1 : 0, admissionWorker.SimulationOperations);
     }
 
     private sealed class PortalAdmissionWorker(IFoundationWorker worker, string tool) : IFoundationWorker
@@ -500,8 +500,8 @@ public sealed class PortedPortalAdmissionTests
         public void Dispose() { }
         public async Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
-            var simulation = PortedFamilies.All.Single(family => family.Name == "F04");
-            if (PortedFamilies.WorkerTools(simulation).Contains(tool))
+            var simulation = ReleaseToolFamilies.All.Single(family => family.Name == "F04");
+            if (ReleaseToolFamilies.WorkerTools(simulation).Contains(tool))
             {
                 Assert.Equal(simulation.OperationPrefix + "." + TiaMcp.PlcWorker.WorkerOperations.FamilyNames(simulation.Name).Single(), operation);
                 Assert.False(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal(operation));
@@ -551,7 +551,7 @@ public sealed class PortedPortalAdmissionTests
     }
 
     public static IEnumerable<object[]> LaneCases =>
-        from name in PortedFamilies.All
+        from name in ReleaseToolFamilies.All
             .Where(f => f.Name is "F04" or "F22" or "F33" or "F06" or "F23" or "F35" or "F07" or "F24" or "F25" or "F27" or "F28" or "F29" or "F30" or "F31")
             .SelectMany(f => f.Tools).Where(name => TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table[name] != "host").Prepend("CreatePlcBlockGroup")
         from cancel in new[] { false, true }
@@ -563,7 +563,7 @@ public sealed class PortedPortalAdmissionTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(contextWorker, "21");
         using var worker = new QueuedWorker();
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = new Catalog("21") });
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = new Catalog("21") });
         using var held = await worker.Acquire(CancellationToken.None);
         using var cancellation = new CancellationTokenSource();
         var pending = TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire(name, cancellation.Token);
@@ -594,7 +594,7 @@ public sealed class PortedPortalAdmissionTests
         }
     }
 
-    private sealed class QueuedWorker : Engine.IEngineWorker
+    private sealed class QueuedWorker : Engine.IHostWorker
     {
         private readonly SemaphoreSlim serial = new(1, 1);
         internal int Acquires, Activations;
@@ -604,7 +604,7 @@ public sealed class PortedPortalAdmissionTests
         public JsonObject Snapshot() => new();
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No worker restart expected.");
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No worker dispatch expected.");
         public async Task<IDisposable> Acquire(CancellationToken token)
         {
@@ -722,10 +722,10 @@ public sealed class PortedPortalAdmissionTests
         internal Catalog(string release)
         {
             var descriptors = new Dictionary<string, Host.ToolDescriptor>();
-            foreach (var method in Host.PortedToolDeclarations.Methods(release))
+            foreach (var method in Host.FamilyToolDeclarations.Methods(release))
             {
                 var name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                if (!PortedToolContract.Families(release).Any(f => f.Tools.Contains(name))) continue;
+                if (!FamilyToolContract.Families(release).Any(f => f.Tools.Contains(name))) continue;
                 Host.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException("Metadata only."), out var d);
                 descriptors.Add(name, new Host.ToolDescriptor(d.Name, d.RawDescription, d.Tool, d.Classification,
                     d.Signature, d.Parameters, d.DryRun, d.CandidateFamily, "foundation"));

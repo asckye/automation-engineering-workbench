@@ -436,7 +436,7 @@ public sealed class BridgeApprovalTests
         {
             session = fixture.EnterSession();
             Worker = new(fixture.Worker);
-            Catalog = new(Pipeline.EngineHostConfiguration.Current.Catalog!);
+            Catalog = new(Pipeline.HostConfiguration.Current.Catalog!);
             Host.ConfigureToolBridge(Catalog, new Pipeline.WorkerToolInvoker(Catalog, Worker, lifetime), () => false, new HashSet<string>());
             settingsPath = ApprovalSettings.SettingsPath;
             settings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
@@ -485,7 +485,7 @@ public sealed class BridgeApprovalTests
             throw new InvalidOperationException("The probe is dispatched through the fixture worker.");
     }
 
-    private sealed class ProbeWorker(RecordingWorker state) : Pipeline.IEngineWorker
+    private sealed class ProbeWorker(RecordingWorker state) : Pipeline.IHostWorker
     {
         internal List<string> Writes { get; } = new();
         public bool Faulted => false;
@@ -497,7 +497,7 @@ public sealed class BridgeApprovalTests
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => state.Restart(confirmed, token);
         public Task<IDisposable> Acquire(CancellationToken token) => state.Acquire(token);
         public void Dispose() { }
-        public Task<Pipeline.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<Pipeline.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
         {
             string target = (string?)args["target"] ?? name;
             bool write = !preview && (bool?)args["dryRun"] != true && (string?)args["mode"] != "preview";
@@ -511,7 +511,7 @@ public sealed class BridgeApprovalTests
                     Outcome.Failed, Execution.Completed, Completeness.None),
                 _ => Host.V4Result(name, new JsonObject { ["target"] = target }, completed: write)
             };
-            return Task.FromResult(new Pipeline.EngineReply(result, write, Binding, null, null));
+            return Task.FromResult(new Pipeline.HostWorkerReply(result, write, Binding, null, null));
         }
     }
 }

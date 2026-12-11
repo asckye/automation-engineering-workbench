@@ -30,7 +30,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         const string project = "C:/Projects/original.ap21";
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var requests = new List<TiaMcp.Adapters.Contracts.PlcB5Request>();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.OpcUaService((_, args) => {
@@ -71,7 +71,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Runtime_settings_native_preview_binds_arguments_and_project_before_execution(string release, bool nested)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var received = new List<TiaMcp.Adapters.Contracts.UnifiedRequest>();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.RuntimeSettingsService((_, args) => {
@@ -127,7 +127,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Script_preview_binds_arguments_and_project_before_native_execution(string release, string action)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         using var releaseState = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease(release);
         int previews = 0, executions = 0;
@@ -184,7 +184,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public async Task Executed_writes_keep_execution_scope_without_preview_claims(bool asynchronous)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { anchorDeviceItemPath = "PLC/CPU", subnetType = "PN", subnetName = "PN" };
         var preview = Host.RunWritePreview("EnsureSubnet", true, args, () => throw new InvalidOperationException());
@@ -338,7 +338,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "Alarm", ["Meta"] = new JsonObject { ["operationSuccess"] = true } } };
         }, () => (string)worker.Binding!["identity"]!["projectPath"]!);
         var tool = McpServerTool.Create(new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedEngineeringTools(service).ManageUnifiedEngineeringObjectV4);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, new[] { tool });
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, new[] { tool });
         using var session = pipeline.EnterSession();
         var operations = new[] { "Jam", "Overflow" }.Select(alarm => new { name, arguments = new {
             softwarePath = "HMI", category = "discreteAlarms", name = alarm, action = "create", properties = new { AlarmClass = "Errors" } } });
@@ -361,7 +361,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         internal int Revision, NativePreviews;
         internal bool InvalidPreviewIdentity;
         internal Action<string>? AfterExecute;
-        private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
+        private readonly TiaMcp.FoundationHost.ToolHostPipeline pipeline;
         private readonly IDisposable session;
 
         internal BatchPreviewFixture(string release, bool native = false)
@@ -418,7 +418,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         public void Dispose() { session.Dispose(); pipeline.Dispose(); Worker.Dispose(); }
     }
 
-    private sealed class BatchPreviewWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class BatchPreviewWorker : TiaMcp.FoundationHost.IHostWorker
     {
         internal readonly PlanWorker Plan = new();
         internal int Calls => Plan.Calls;
@@ -441,7 +441,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lease());
         private sealed class Lease : IDisposable { public void Dispose() { } }
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(
             string id, string name, JsonObject arguments, bool preview, CancellationToken token) => Plan.Invoke(id, name, arguments, preview, token);
         public void Dispose() => Plan.Dispose();
     }
@@ -454,7 +454,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_preview_creates_plan_data_when_native_data_is_null_or_missing(string release, bool omitData)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { action = "delete", masterCopyPath = "Motor" };
         var native = Host.V4Result("ManageLibraryMasterCopy", null);
@@ -486,7 +486,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         {
             using var worker = new PlanWorker();
             if (!bound) worker.Identity = new JsonObject();
-            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+            using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
             using var session = pipeline.EnterSession();
             var result = Host.RunNativeWritePreview("ManageLibraryMasterCopy", true, new { action = "delete", masterCopyPath = "Motor" },
                 () => Host.V4Result("ManageLibraryMasterCopy", new JsonObject {
@@ -509,7 +509,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_preview_keeps_native_scope_and_target_evidence(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { action = "delete", masterCopyPath = "Motor" };
         int previews = 0, executions = 0;
@@ -542,7 +542,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_execution_refuses_missing_or_stale_confirmation_before_either_delegate(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { action = "delete", masterCopyPath = "Motor" };
         int previews = 0, executions = 0;
@@ -571,7 +571,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_execution_uses_the_matching_plan_without_calling_preview(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { action = "delete", masterCopyPath = "Motor" };
         var preview = Host.RunNativeWritePreview("ManageLibraryMasterCopy", true, args,
@@ -602,7 +602,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_preview_returns_native_errors_unchanged_without_a_plan(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var native = Host.V4Reject("ManageLibraryMasterCopy", Host.InvalidInput("masterCopyPath"),
             new JsonObject { ["nativeFailure"] = true });
@@ -624,7 +624,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_and_argument_only_previews_share_one_plan_contract(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { action = "delete", masterCopyPath = "Motor" };
         CallToolResult Execute() => throw new InvalidOperationException("Preview must not execute.");
@@ -640,7 +640,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_preview_applies_argument_refusals_before_either_delegate(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Native() { calls++; return Host.V4Result("EnsureSubnet", new JsonObject()); }
@@ -658,7 +658,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Native_write_plan_preserves_input_failure_semantics_before_either_delegate(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "native-preview-files-" + Guid.NewGuid().ToString("N"));
@@ -690,7 +690,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Stale_write_plan_names_the_reconnect_cause(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("EnsureSubnet", new JsonObject(), completed: true); }
@@ -710,7 +710,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Unbound_preview_says_it_names_no_target(string release)
     {
         using var worker = new PlanWorker { Identity = new JsonObject() };
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         CallToolResult Execute() => throw new InvalidOperationException("Unbound preview must not execute.");
         var args = new { subnetName = "PN", anchorDeviceItemPath = "PLC/CPU" };
@@ -730,7 +730,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Bound_classic_screen_preview_rejects_an_unusable_destination(bool directoryImport)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string source = Directory.CreateTempSubdirectory("classic-preview-").FullName;
         try
@@ -762,7 +762,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public async Task Bound_preview_keeps_its_scope_and_hash(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var args = new { subnetName = "PN", anchorDeviceItemPath = "PLC/CPU" };
         CallToolResult Execute() => throw new InvalidOperationException("Preview must not execute.");
@@ -785,7 +785,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Executed_read_omits_preview_scope_and_target_verification(string release)
     {
         using var worker = new PlanWorker { Identity = new JsonObject() };
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var preview = Host.RunWritePreview("InvokeObject", true, new { methodName = "GetAttributeInfos" },
@@ -809,7 +809,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Read_only_invoke_keeps_the_requested_dryRun(string release, string tool, bool dryRun)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var service = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
@@ -843,7 +843,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public async Task Async_read_only_invoke_keeps_the_requested_dryRun(string release, string tool, bool dryRun)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var result = await Host.RunWritePreviewAsync(tool, dryRun, new { methodName = "GetAttribute" }, () => {
@@ -867,7 +867,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public async Task EnsureSubnet_preview_refuses_an_unknown_type_without_a_plan(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools(null!);
         var rejected = tools.EnsureSubnet("PLC/CPU", "PROFIBUS", "PN");
@@ -898,7 +898,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void EnsureSubnet_preview_accepts_the_existing_native_type_values(string subnetType)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var result = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools(null!).EnsureSubnet("PLC/CPU", subnetType, "PN");
         Assert.True((bool?)result.StructuredContent!["ok"]);
@@ -919,7 +919,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public async Task InputContentsAreBoundAcrossPreviewAndApply(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-files-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -959,7 +959,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void DirectoryPlansBindNestedContentsNamesAndMembershipInSortedOrder()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-directory-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(root, "nested"));
@@ -1000,7 +1000,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void SecretPlanHashesAreStableKeyedAndRejectChangedSecrets(string field, string value)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var arguments = new JsonObject { [field] = field == "nested" ? JsonNode.Parse(value) : JsonValue.Create(value) };
         string tool = field == "umacPassword" ? "RetrieveProjectArchive" : "DownloadPlc";
@@ -1030,7 +1030,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void FileListsAndDirectoryFileNamesUseTheSameInputSelectionAsValidation()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-selection-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -1080,7 +1080,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void StructuredSecretsRetainCanonicalArgumentOrdering()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string Hash(JsonObject args) => (string)Host.RunWritePreview("DownloadPlc", true, args,
             () => throw new InvalidOperationException("Preview must not execute.")).StructuredContent!["data"]!["planHash"]!;
@@ -1093,7 +1093,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void InvokeServiceReadDispatchesWithoutApprovalInputs()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var service = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
@@ -1114,7 +1114,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Drive_read_keeps_the_default_dryRun(string release)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var service = new TiaMcp.ToolPipeline.Siemens.Services.StartdriveService((_, arguments) => {
@@ -1138,7 +1138,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void ReadExamplesDispatchReadsWithDefaultPreviewFlagAndNoApprovalInputs()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int reflectionCalls = 0, driveCalls = 0;
         var reflection = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, arguments) => {
@@ -1170,7 +1170,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("EnsureSubnet", new JsonObject(), completed: true); }
@@ -1200,7 +1200,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         Task<CallToolResult> Execute() { calls++; return Task.FromResult(Host.V4Result("DownloadPlc", new JsonObject(), completed: true)); }
@@ -1228,7 +1228,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int reads = 0;
         var service = HardwarePreviewService(() => reads++);
@@ -1259,7 +1259,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("EnsureSubnet", new JsonObject(), completed: true); }
@@ -1280,7 +1280,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("EnsureSubnet", new JsonObject(), completed: true); }
@@ -1303,7 +1303,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         var result = Host.RunWritePreview(tool, false, new { action = "read" }, () => {
@@ -1317,7 +1317,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void In_memory_export_handle_operations_execute_directly_without_a_preview()
     {
         using var worker = new PlanWorker();
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(new TiaMcp.FoundationHost.HostSessionContext(worker));
         var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools();
         string id = TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("fixture", "A", "retained", 4).id;
         Assert.True((bool?)tools.DeleteExport(id).StructuredContent!["ok"]);
@@ -1339,13 +1339,13 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker();
         var catalog = new HmiTagPathContractTests.DeleteCatalog(release);
-        var current = new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog };
-        var other = new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog };
-        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        var current = new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog };
+        var other = new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog };
+        string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         string currentId = "", otherId = "";
         try
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             string Park(string target)
             {
                 var response = Host.V4Result("GetSessionState", new JsonObject { ["value"] = target });
@@ -1353,8 +1353,8 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                     response, "GetSessionState", target, force: true);
                 return (string)parked.StructuredContent!["data"]!["export"]!["id"]!;
             }
-            using (TiaMcp.FoundationHost.EngineHostConfiguration.Enter(other)) otherId = Park("other");
-            using (TiaMcp.FoundationHost.EngineHostConfiguration.Enter(current))
+            using (TiaMcp.FoundationHost.HostConfiguration.Enter(other)) otherId = Park("other");
+            using (TiaMcp.FoundationHost.HostConfiguration.Enter(current))
             {
                 currentId = Park("current");
                 var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools();
@@ -1363,7 +1363,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                 Assert.Null(TiaMcp.FoundationHost.SessionExportStore.Get(currentId));
                 Assert.True(tools.GetExport(otherId).IsError);
             }
-            using (TiaMcp.FoundationHost.EngineHostConfiguration.Enter(other))
+            using (TiaMcp.FoundationHost.HostConfiguration.Enter(other))
             {
                 Assert.NotNull(TiaMcp.FoundationHost.SessionExportStore.Get(otherId));
                 Assert.False(new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools().GetExport(otherId).IsError ?? false);
@@ -1374,7 +1374,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             current.Exports.Dispose(); other.Exports.Dispose();
             TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(currentId);
             TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(otherId);
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
         }
     }
 
@@ -1415,7 +1415,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new PlanWorker(); using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         var arguments = new { devicePath = "PLC/CPU", attributeName = "Name", value = "CPU_2", password = "private-value" };
@@ -1444,7 +1444,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         var tool = pipeline.AllTools.Single(t => t.ProtocolTool.Name == name);
         var result = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
             Params = new() { Name = name, Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json) }
@@ -1507,7 +1507,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     private static async Task AssertMaintainedWritePreview(string release, string name)
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var method = typeof(Host).Assembly.GetTypes().SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static))
             .Single(candidate => candidate.GetCustomAttributesData().Any(attribute => attribute.AttributeType.Name == "McpServerToolAttribute"
@@ -1611,7 +1611,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
     public void Seed_preview_and_apply_require_a_layout_and_bind_each_planned_file()
     {
         using var worker = new PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         const string project = "C:/Projects/original.ap21";
         var imports = new List<string>();
@@ -1721,7 +1721,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         public void Dispose() => Directory.Delete(root, true);
     }
 
-    internal sealed class PlanWorker : TiaMcp.FoundationHost.IEngineWorker
+    internal sealed class PlanWorker : TiaMcp.FoundationHost.IHostWorker
     {
         internal int Calls;
         internal JsonObject Identity = new() { ["identity"] = new JsonObject { ["processId"] = 123, ["projectPath"] = "C:/Projects/original.ap21" } };
@@ -1733,7 +1733,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
         public Task<TiaMcp.FoundationHost
-            .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+            .HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         { Calls++; throw new NotSupportedException(); }
         public void Dispose() { }
     }

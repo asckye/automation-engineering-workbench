@@ -19,7 +19,7 @@ public sealed class CodeDesignTests
     {
         var collections = new[]
         {
-            WatchTableEntryXml.ReadOnlyEntryAttributes, PortedFamilies.FoundationCandidates, TiaMcp.Logic.Generation.GenerationPlanner.Phases,
+            WatchTableEntryXml.ReadOnlyEntryAttributes, ReleaseToolFamilies.FoundationCandidates, TiaMcp.Logic.Generation.GenerationPlanner.Phases,
             DecoderRuntime.BinaryFiles, DecoderRuntime.StandardLibraryFiles, DecoderRuntime.RequiredFiles,
             PlcDeclarationXmlFormat.ReleaseKeys, TiaMcp.Logic.Runtime.PlcSimAdvancedLogic.InstanceActions, OfflineAnalysisLogic.DefaultMarkers,
             OfflineAnalysisLogic.DefaultExtensions, OfflineAnalysisLogic.NormalizationRules,

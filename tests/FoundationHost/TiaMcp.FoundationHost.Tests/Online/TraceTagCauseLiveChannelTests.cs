@@ -278,7 +278,7 @@ public sealed class TraceTagCauseLiveChannelTests
         const string module = "runtime-channels.ExecutePlcSimAdvanced";
         var args = new JsonObject { ["request"] = new JsonObject { ["operation"] = operation, ["arguments"] = new JsonObject() } };
         using var worker = new TimedOutWorker();
-        var dispatch = new PortedToolContract.WorkerDispatch(worker, CancellationToken.None);
+        var dispatch = new FamilyToolContract.WorkerDispatch(worker, CancellationToken.None);
         using var journal = TiaMcpServer.ModelContextProtocol.InvocationJournal.BeginNativeCallScope();
         Assert.Throws<TimeoutException>(() => dispatch.Call(module, args));
         Assert.Equal(write, journal.NativeCallIssued);

@@ -182,7 +182,7 @@ internal static class CompatibilityTools
                 ["description"] = PreviewParameterDescriptions[field]
             };
             tool = new Tool {
-                Name = source.Name, Description = source.Description + " Canonical targets: " + TiaMcp.Adapters.Contracts.PortedFamilies
+                Name = source.Name, Description = source.Description + " Canonical targets: " + TiaMcp.Adapters.Contracts.ReleaseToolFamilies
                     .CompatibilityTargets[source.Name]
                     + ". Ordinary root create/import/delete/generate/group actions forward to the canonical Foundation tools with their confirmation fields " +
                         "and result. Unit scopes and advanced generation options retain their distinct official API route. Tag creation with extra " +

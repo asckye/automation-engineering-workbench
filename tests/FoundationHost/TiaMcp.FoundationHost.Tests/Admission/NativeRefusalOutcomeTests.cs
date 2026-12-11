@@ -76,8 +76,8 @@ public sealed class NativeRefusalOutcomeTests
     public void SetAttribute_preview_dispatches_a_read_only_worker_request()
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker));
         int requests = 0;
         var service = new Services.ReflectionPortService((_, arguments) => {
             requests++;

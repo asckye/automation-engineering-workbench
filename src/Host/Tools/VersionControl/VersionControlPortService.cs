@@ -23,7 +23,7 @@ internal sealed class VersionControlPortService
 
     private T Invoke<T>(VersionControlRequest request)
     {
-        if (!PortedFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
+        if (!ReleaseToolFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
             throw new NotSupportedException("VersionControlInterface requires V16 or later.") { Data = { ["foundationKnownNoMutation"] = true } };
         if (string.IsNullOrEmpty(identity()))
             return JsonSerializer.Deserialize<T>(Unbound(request).ToJsonString())!;

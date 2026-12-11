@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
-using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using Pipeline = TiaMcp.FoundationHost.ToolHostPipeline;
 using ReadinessGuard = TiaMcp.ToolPipeline.Dispatch.OpennessReadinessGuard;
 using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
@@ -130,7 +130,7 @@ public sealed class PackagedNoTiaReadinessTests
             "PreviewToolBatch" => JsonSerializer.SerializeToNode(new { expectedProject = "Example", operations = new[] {
                 new { name = "ManagePlcExternalSources", arguments = new { softwarePath = "PLC_1", action = "createGroup", name = "ExampleSources",
                     dryRun = true, confirm = true } } } })!.AsObject(),
-            "ApplyToolBatch" => new JsonObject { ["previewToken"] = TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans.Add(
+            "ApplyToolBatch" => new JsonObject { ["previewToken"] = TiaMcp.FoundationHost.HostConfiguration.Current.BatchPlans.Add(
                 new TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.Plan { Project = "Example" }, DateTime.UtcNow) },
             _ => new JsonObject()
         };
@@ -206,7 +206,7 @@ public sealed class PackagedNoTiaReadinessTests
         using var session = host.EnterSession();
         // Exercise the installation check for delegated targets without running their operations.
         var environment = FoundationPassiveDiagnostics.Readiness(release, _ => null, () => false);
-        var native = FoundationTools.Create(host.Worker, release).Concat(PortedToolContract.Create(host.Worker, release))
+        var native = FoundationTools.Create(host.Worker, release).Concat(FamilyToolContract.Create(host.Worker, release))
             .Append(PlcCrossReferenceAnalysis.Create(host.Worker, release))
             .Select(tool => new FoundationV4Tool(tool, release, readinessForTest: () => environment))
             .Where(tool => (string?)tool.ReadinessRefusal("parity")?.StructuredContent?["error"]?["details"]?["resource"] == "tia-openness-environment")
@@ -324,7 +324,7 @@ public sealed class PackagedNoTiaReadinessTests
     {
         using var host = new Host(release);
         // Unified list entries start at V20. Earlier releases expose PLC user groups and refuse these rename actions.
-        bool hasLists = TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, "ManageUnifiedListEntries");
+        bool hasLists = TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, "ManageUnifiedListEntries");
         foreach (var example in hasLists ? new[] { "create", "update", "delete" } : new[] { "blocks", "types", "externalSources" })
         {
             var target = hasLists ? "ManageUnifiedListEntries" : "ManagePlcUserGroup";
@@ -378,17 +378,17 @@ public sealed class PackagedNoTiaReadinessTests
 
     private sealed class Host : IDisposable
     {
-        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         private readonly string scratch = Path.Combine(Path.GetTempPath(), "packaged-no-tia-" + Guid.NewGuid().ToString("N"));
         internal string Scratch => scratch;
         private readonly Pipeline pipeline;
         internal readonly WorkerClient Worker;
         internal Host(string release, string? workerExe = null, string? installedApi = null)
         {
-            // As EngineReleaseHost does before it builds the registry: the version policy that wraps the ported tools reads the
+            // As SharedReleaseHost does before it builds the registry: the version policy that wraps the ported tools reads the
             // process release key. Without it a V21 case depended on the key an earlier test left (the beta.1 release run failed
             // the five V21 cases when a V20 test ran before them in the same shard).
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var bundledPath = Path.Combine(scratch, "runtime", "v" + release, "worker", "TiaMcp.PlcWorker." + release + ".exe");
             Worker = new WorkerClient(release, workerExe ?? bundledPath, "", true) { Bundled = workerExe == null, SharedSession = true };
             Func<JsonObject> environment = () => FoundationPassiveDiagnostics.Readiness(release, _ => installedApi, () => installedApi != null);
@@ -415,7 +415,7 @@ public sealed class PackagedNoTiaReadinessTests
         public void Dispose()
         {
             pipeline.Dispose(); Worker.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
             if (Directory.Exists(scratch)) Directory.Delete(scratch, true);
         }
     }

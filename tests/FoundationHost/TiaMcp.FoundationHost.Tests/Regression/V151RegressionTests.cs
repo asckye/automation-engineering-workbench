@@ -46,7 +46,7 @@ public sealed class V151RegressionTests
             else meta["after"] = new JsonObject { ["accessLevel"] = "ReadAccess" };
             return new JsonObject { ["Message"] = preview ? "Preview: " + plan : "ReadAccess applied.", ["Meta"] = meta, ["MayHaveChanged"] = !preview };
         });
-        var raw = PortedToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
+        var raw = FamilyToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
         var approved = new FoundationV4Tool(raw, "15.1", () => new ApprovalSettings(true, 5), (pending, settings, _) => {
             Assert.True(settings.Enabled);
             sequence.Add("approval");
@@ -156,7 +156,7 @@ public sealed class V151RegressionTests
     public void Tag_table_preview_refuses_a_missing_HMI_without_import_or_plan_hash()
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("15.1", worker,
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("15.1", worker,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
         string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".xml");
@@ -211,7 +211,7 @@ public sealed class V151RegressionTests
                 """{"exceptionType":"NotSupportedException","unsupportedBy":"target"}""");
         using var worker = new Worker((operation, _) => operation == "ReadSoftwareInfo" ? throw failure
             : new JsonObject { ["MayHaveChanged"] = false, ["OutcomeUnknown"] = true });
-        var dispatch = new PortedToolContract.WorkerDispatch(worker, CancellationToken.None);
+        var dispatch = new FamilyToolContract.WorkerDispatch(worker, CancellationToken.None);
         Assert.Throws<WorkerOperationException>(() => dispatch.Call("ReadSoftwareInfo", new JsonObject()));
         dispatch.Call("ReadState", new JsonObject());
         Assert.Null(dispatch.LastFailure);

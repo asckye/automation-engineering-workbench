@@ -17,7 +17,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     public static partial class McpServer
     {
 #if TIA_ENGINE_HOST
-        private static BatchPlanStore BatchPlans => TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans;
+        private static BatchPlanStore BatchPlans => TiaMcp.FoundationHost.HostConfiguration.Current.BatchPlans;
 #else
         private static readonly BatchPlanStore BatchPlans = new BatchPlanStore();
 #endif

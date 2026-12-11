@@ -17,7 +17,7 @@ public sealed class ApprovalStatusTests
     public void Only_status_tolerates_a_missing_live_host_session()
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Ended = true });
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Ended = true });
         Assert.Throws<InvalidOperationException>(() => Host.CurrentApprovalSession());
         Assert.Null(Host.CurrentApprovalStatusSession());
         Assert.Throws<InvalidOperationException>(() => Host.OnlinePlanRefusal("WritePlcWebVars",
@@ -187,16 +187,16 @@ public sealed class ApprovalStatusTests
 
     private sealed class StatusFixture : IDisposable
     {
-        private readonly string previousRelease = Engine.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = Engine.HostConfiguration.ReleaseKey;
         internal readonly HardwareAddressingAdmissionTests.UnboundWorker Worker = new();
-        private readonly Engine.EngineHostPipeline pipeline;
+        private readonly Engine.ToolHostPipeline pipeline;
         private readonly IReadOnlyList<McpServerTool> tools;
         internal StatusFixture(string release)
         {
             IReadOnlyList<McpServerTool>? published = null;
             var registry = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(Worker, release, false,
                 usageRoster: () => published!, hostPorts: false);
-            pipeline = new Engine.EngineHostPipeline(release, Worker, registry);
+            pipeline = new Engine.ToolHostPipeline(release, Worker, registry);
             tools = published = pipeline.AllTools;
         }
         internal IDisposable EnterSession() => pipeline.EnterSession();
@@ -208,7 +208,7 @@ public sealed class ApprovalStatusTests
         {
             pipeline.Dispose();
             Worker.Dispose();
-            Engine.EngineHostConfiguration.ReleaseKey = previousRelease;
+            Engine.HostConfiguration.ReleaseKey = previousRelease;
         }
     }
 }

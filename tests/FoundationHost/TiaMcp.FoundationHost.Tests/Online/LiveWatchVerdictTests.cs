@@ -52,8 +52,8 @@ public sealed class LiveWatchVerdictTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new TiaMcp.FoundationHost.FoundationCatalog(release,
             TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog });
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog });
         var service = new Services.PlcOrganisationPortService((_, _) => new JsonObject { ["Report"] = new JsonObject {
             ["Ok"] = false, ["Message"] = "Watch table not found.", ["Data"] = new JsonObject(), ["Meta"] = new JsonObject {
                 ["status"] = "NotFound", ["mayHaveChanged"] = false, ["parameter"] = "watchTableName", ["nativeMessage"] = "Watch table not found." } } },

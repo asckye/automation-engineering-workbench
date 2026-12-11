@@ -33,7 +33,7 @@ public sealed class SharedPipelineTests
                 Array.Empty<TiaMcp.ToolPipeline.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "worker") };
         }
     }
-    internal sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
+    internal sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal bool EngineUnknown, FoundationUnknown;
         internal Func<Exception>? EngineFailure;
@@ -64,14 +64,14 @@ public sealed class SharedPipelineTests
             return Task.FromResult<JsonNode?>(operation == "ReadState" ? new JsonObject { ["ReleaseKey"] = "21", ["IsAttached"] = true }
                 : new JsonObject { ["Executed"] = (bool?)arguments["dryRun"] != true, ["ProjectFile"] = "C:/fixture.ap21" });
         }
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             EngineCalls++; EngineId = id;
             if (EngineFailure != null) throw EngineFailure();
             var result = EngineUnknown ? Host.V4Result(name, new JsonObject { ["nativeOutcomeUnknown"] = true },
                 new Error("fixture interruption", new OutcomeUnknownDetails("engine", new Dictionary<string, JsonElement>())), Outcome.Unknown, Execution.Unknown, Completeness.Unknown)
                 : Host.V4Result(name, Binding!.AsObject());
-            return Task.FromResult(new TiaMcp.FoundationHost.EngineReply(result, true, Binding, null, null));
+            return Task.FromResult(new TiaMcp.FoundationHost.HostWorkerReply(result, true, Binding, null, null));
         }
         public void Dispose() { }
     }
@@ -81,8 +81,8 @@ public sealed class SharedPipelineTests
         private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         internal Scope()
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-            TiaMcp.FoundationHost.EngineHostConfiguration.Worker = Worker;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
+            TiaMcp.FoundationHost.HostConfiguration.Worker = Worker;
             var catalog = new Catalog();
             Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime), () => false, new HashSet<string>());
         }

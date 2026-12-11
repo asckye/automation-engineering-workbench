@@ -96,7 +96,7 @@ public sealed class PortedTargetFactoryTests
     public void Catalog_preserves_tool_order_and_constructs_the_declared_targets(string release)
     {
         using var worker = new MetadataWorker();
-        var catalog = PortedToolContract.Create(worker, release).Cast<FoundationTool>().ToArray();
+        var catalog = FamilyToolContract.Create(worker, release).Cast<FoundationTool>().ToArray();
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var expectedNames = File.ReadLines(Path.Combine(root, "tests/FoundationHost/TiaMcp.FoundationHost.Tests/PortedTargetCatalog.txt"))
             .SkipWhile(line => line != "[" + release + "]").Skip(1).TakeWhile(line => !line.StartsWith('['));
@@ -105,7 +105,7 @@ public sealed class PortedTargetFactoryTests
         var calls = new List<string>();
         var services = RecordingServices(calls);
         foreach (var tool in catalog)
-            AssertTarget(tool.PortedMethod!.DeclaringType!, services);
+            AssertTarget(tool.FamilyMethod!.DeclaringType!, services);
         Assert.Empty(calls);
     }
 
@@ -126,14 +126,14 @@ public sealed class PortedTargetFactoryTests
         Assert.Empty(calls);
     }
 
-    private static PortedToolContract.PortedServices RecordingServices(List<string> calls) => new(
+    private static FamilyToolContract.FamilyServices RecordingServices(List<string> calls) => new(
         (operation, _) => { calls.Add(operation); return null; },
         () => { calls.Add("HasProject"); return true; },
         () => { calls.Add("Identity"); return "fixture"; });
 
-    private static object? AssertTarget(Type declaringType, PortedToolContract.PortedServices services)
+    private static object? AssertTarget(Type declaringType, FamilyToolContract.FamilyServices services)
     {
-        object target = PortedToolContract.CreateTarget(declaringType, services);
+        object target = FamilyToolContract.CreateTarget(declaringType, services);
         Assert.IsType(declaringType, target);
         Type? serviceType = ExpectedServices[declaringType];
         if (serviceType == null)
@@ -155,8 +155,8 @@ public sealed class PortedTargetFactoryTests
     public void Every_expected_target_is_used_by_a_release()
     {
         using var worker = new MetadataWorker();
-        var used = Releases.SelectMany(release => PortedToolContract.Create(worker, release)).Cast<FoundationTool>()
-            .Select(tool => tool.PortedMethod!.DeclaringType!).ToHashSet();
+        var used = Releases.SelectMany(release => FamilyToolContract.Create(worker, release)).Cast<FoundationTool>()
+            .Select(tool => tool.FamilyMethod!.DeclaringType!).ToHashSet();
         Assert.Empty(ExpectedServices.Keys.Except(used));
         Assert.Empty(used.Except(ExpectedServices.Keys));
     }
@@ -164,8 +164,8 @@ public sealed class PortedTargetFactoryTests
     [Theory, MemberData(nameof(ReleaseCases))]
     public void Hosted_families_preserve_order_and_worker_tools(string release)
     {
-        var expected = PortedFamilies.All.Where(f => f.Available(release) && f.Name is not ("F00" or "F01" or "F02" or "F03")).ToArray();
-        var hosted = PortedToolContract.Families(release).ToArray();
+        var expected = ReleaseToolFamilies.All.Where(f => f.Available(release) && f.Name is not ("F00" or "F01" or "F02" or "F03")).ToArray();
+        var hosted = FamilyToolContract.Families(release).ToArray();
         Assert.Equal(expected.Select(f => f.Name), hosted.Select(f => f.Name));
         foreach (var (original, family) in expected.Zip(hosted))
             Assert.Equal(TiaMcp.PlcWorker.WorkerOperations.FamilyTools(original), family.Tools);
@@ -175,22 +175,22 @@ public sealed class PortedTargetFactoryTests
     public void Foundation_serves_the_four_document_tools_without_a_ported_factory(string release)
     {
         var documents = typeof(DocumentsTools);
-        var error = Assert.Throws<InvalidOperationException>(() => PortedToolContract.CreateTarget(documents, RecordingServices([])));
+        var error = Assert.Throws<InvalidOperationException>(() => FamilyToolContract.CreateTarget(documents, RecordingServices([])));
         Assert.Equal("No ported target factory for " + documents.FullName + ".", error.Message);
 
         using var worker = new MetadataWorker();
-        var catalog = FoundationTools.Create(worker, release).Concat(PortedToolContract.Create(worker, release)).Cast<FoundationTool>();
+        var catalog = FoundationTools.Create(worker, release).Concat(FamilyToolContract.Create(worker, release)).Cast<FoundationTool>();
         var byName = catalog.ToLookup(tool => tool.ProtocolTool.Name, StringComparer.Ordinal);
         foreach (string name in new[] { "ExportPlcBlockDocuments", "ExportPlcBlocksDocuments", "ImportPlcBlockDocuments", "ImportPlcBlocksDocuments" })
-            Assert.False(Assert.Single(byName[name]).Ported);
+            Assert.False(Assert.Single(byName[name]).IsFamilyTool);
     }
 
     [Fact]
     public void Unknown_declaring_type_is_named_in_the_factory_error()
     {
         var unknown = typeof(PortedTargetFactoryTests);
-        var services = new PortedToolContract.PortedServices((_, _) => null, () => false, () => "");
-        var error = Assert.Throws<InvalidOperationException>(() => PortedToolContract.CreateTarget(unknown, services));
+        var services = new FamilyToolContract.FamilyServices((_, _) => null, () => false, () => "");
+        var error = Assert.Throws<InvalidOperationException>(() => FamilyToolContract.CreateTarget(unknown, services));
         Assert.Equal("No ported target factory for " + unknown.FullName + ".", error.Message);
     }
 

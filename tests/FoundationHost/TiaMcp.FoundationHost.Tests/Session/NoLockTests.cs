@@ -92,7 +92,7 @@ public sealed class NoLockTests
     private static async Task<IDisposable> ReadUnknown(IFoundationWorker worker, string release, string id)
     {
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = true }, null);
-        var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         var lookup = pipeline.AllTools.Single(tool => tool.ProtocolTool.Name == "GetCallResult");
         var result = Body(await lookup.InvokeAsync(Request("GetCallResult", new() { ["requestId"] = id })));
         Assert.Equal("unknown", (string?)result["meta"]?["outcome"]);
@@ -312,7 +312,7 @@ public sealed class NoLockTests
         using var worker = new Worker(release);
         worker.Unsettled.ProjectChanged(worker.Project);
         worker.Unsettled.Record("prior-write", "CreatePlcTag", "digest", DateTimeOffset.UtcNow);
-        var inner = PortedToolContract.Create(worker, release).OfType<FoundationTool>()
+        var inner = FamilyToolContract.Create(worker, release).OfType<FoundationTool>()
             .SingleOrDefault(tool => tool.ProtocolTool.Name == "SaveProjectCopy")
             ?? new FoundationTool(worker, release,
                 typeof(TiaMcp.ToolPipeline.ModelContextProtocol.ProjectLifecycleProjectTools).GetMethod("SaveProjectCopyV4")!, "SaveProjectCopy");
@@ -386,7 +386,7 @@ public sealed class NoLockTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
         TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ObserveSessionOutcome(name, result, write, "{\"dryRun\":false}");
-        Assert.Empty(((TiaMcp.FoundationHost.IEngineWorker)worker).Unsettled.Snapshot());
+        Assert.Empty(((TiaMcp.FoundationHost.IHostWorker)worker).Unsettled.Snapshot());
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -461,7 +461,7 @@ public sealed class NoLockTests
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
         TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
-        // This fixture invokes Foundation tools directly, outside a shared EngineHostPipeline session.
+        // This fixture invokes Foundation tools directly, outside a shared ToolHostPipeline session.
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false, SharedSession = false };
         await worker.Call("Attach", new() { ["processId"] = Environment.ProcessId }, CancellationToken.None);
         var definition = FoundationTools.Definitions.Single(item => item.Name == "SaveProject");

@@ -49,7 +49,7 @@ internal sealed record ReleaseCatalogData(string Instructions, bool HasLite, boo
             "block's interface card before writing a new PLC block. data.libraries.pending lists blocks the operator picked; prefer them. " +
             ParameterInstructions;
 
-    private static readonly Lazy<MethodInfo[]> s_attributedMethods = new(() => typeof(EngineHostPipeline).Assembly
+    private static readonly Lazy<MethodInfo[]> s_attributedMethods = new(() => typeof(ToolHostPipeline).Assembly
         .GetTypes().SelectMany(type => type.GetMethods())
         .Where(method => method.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray());
 
@@ -99,12 +99,12 @@ internal sealed record ReleaseCatalogData(string Instructions, bool HasLite, boo
 
     internal IEnumerable<MethodInfo> Declarations(string release)
     {
-        var ported = PortedToolDeclarations.Methods(release, RetainUnavailable).ToArray();
-        var names = ported.Select(Name).ToHashSet(StringComparer.Ordinal);
+        var familyMethods = FamilyToolDeclarations.Methods(release, RetainUnavailable).ToArray();
+        var names = familyMethods.Select(Name).ToHashSet(StringComparer.Ordinal);
         var order = Rosters[release].PreferredOrder;
         var discovery = order.Count == 0 ? Enumerable.Empty<MethodInfo>() : s_attributedMethods.Value
             .Where(method => !names.Contains(Name(method)) && order.Contains(Name(method), StringComparer.Ordinal));
-        return ported.Concat(discovery).Where(method => UseDeclaredDiscovery || ToolExecution.Table[Name(method)] == "host");
+        return familyMethods.Concat(discovery).Where(method => UseDeclaredDiscovery || ToolExecution.Table[Name(method)] == "host");
     }
 
     internal static string Name(MethodInfo method) => method.GetCustomAttribute<McpServerToolAttribute>()!.Name ?? method.Name;

@@ -46,7 +46,7 @@ public sealed class FixR1RegressionTests
     public void Ensure_probe_refusal_cannot_settle_a_subsequent_uncertain_create()
     {
         using var worker = new EnsureWorker();
-        var dispatch = new PortedToolContract.WorkerDispatch(worker, CancellationToken.None);
+        var dispatch = new FamilyToolContract.WorkerDispatch(worker, CancellationToken.None);
         var args = new JsonObject();
         var missing = Assert.Throws<WorkerOperationException>(() => dispatch.Call("ReadSoftwareInfo", args));
         Assert.True((bool)missing.Data["foundationKnownNoMutation"]!);
@@ -77,7 +77,7 @@ public sealed class FixR1RegressionTests
     {
         using var previewWorker = new WritePreviewCoverageTests.PlanWorker();
         previewWorker.Identity["identity"]!["projectPath"] = "C:/fixture.ap21";
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", previewWorker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", previewWorker, Array.Empty<McpServerTool>());
         using var previewSession = pipeline.EnterSession();
         string root = Path
             .Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "fix-r1-seed-" + Guid.NewGuid().ToString("N"));

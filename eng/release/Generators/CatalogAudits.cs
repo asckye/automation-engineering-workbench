@@ -81,7 +81,7 @@ internal static class CatalogAudits
             if (key is "20" or "21")
             {
                 var admitted = key == "20" ? names.Except(only21) : names;
-                Require(hostNames.SetEquals(admitted.Except(PortedFamilies.Withheld(data.Families, key))), "Host/manifest catalog mismatch: " + key);
+                Require(hostNames.SetEquals(admitted.Except(ReleaseToolFamilies.Withheld(data.Families, key))), "Host/manifest catalog mismatch: " + key);
             }
             var api = Path.Combine(apiRoot, ReleaseCommands.PlcWorkerApi(key).Directory);
             var xmlFiles = Directory.GetFiles(api, "Siemens.Engineering*.xml")

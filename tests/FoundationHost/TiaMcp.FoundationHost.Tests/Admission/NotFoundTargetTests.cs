@@ -21,7 +21,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog("21", LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         var details = Host.McpServer.ArgumentDetails("SetDeviceItemIoAddress", parameters);
         Assert.Equal("/ioType", details.Parameter);
         Assert.Equal(new[] { "/ioType", "/startAddress" }, details.Parameters);
@@ -49,7 +49,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog("21", LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         var evidence = new JsonObject { ["parameter"] = JsonNode.Parse(json), ["rejectedParameter"] = "devicePath" };
         Assert.Equal("/devicePath", Host.McpServer.ArgumentDetails("GetDeviceAddressing", null, evidence).Parameter);
         Assert.Equal("/devicePath", Host.McpServer.MissingTargetDetails("GetDeviceAddressing", evidence: evidence).Target);
@@ -63,7 +63,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog("21", LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease("21");
         var result = Host.HardwareToolContract.MapResult("GetDeviceAddressing", new Host.ResponseMessage {
             Meta = new JsonObject { ["status"] = "AlreadyExists", ["parameter"] = parameter,
@@ -108,7 +108,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog(release, LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease(release);
         Assert.NotNull(catalog.Find(tool));
         var evidence = new JsonObject { ["status"] = "NotFound", ["operationSuccess"] = false };
@@ -146,7 +146,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog(release, LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease(release);
         string tool = family switch { "plc-move" => "MovePlcBlockToGroup", "runtime" => "GetOnlineState", _ => "ExportPlcBlock" };
         string declared = family switch { "runtime" => "softwarePath", "plc-move" => "blockName", _ => "blockPath" };
@@ -205,7 +205,7 @@ public sealed class NotFoundTargetTests
         using var worker = new MetadataWorker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog(release, LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var session = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(contextWorker) { Catalog = catalog });
+        using var session = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(contextWorker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease(release);
         string tool = route switch {
             "exchange" => "ExportPlcTagTable", "offline" => "PlanArtifactImportOrder", "unified" => "EnsureUnifiedHmiTagTable",

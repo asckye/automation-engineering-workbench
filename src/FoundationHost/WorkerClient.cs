@@ -163,8 +163,8 @@ internal sealed partial class WorkerClient(string releaseKey, string workerExe, 
             string? tool = FoundationWorkerRequest.ToolName;
             if (tool != "ConnectPortal") RequireCurrentOwner();
             RequireBindingProcess(tool);
-            if (nativeEnabled && Faulted && (tool == null || !TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool)
-                || TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool).Name != "F04"))
+            if (nativeEnabled && Faulted && (tool == null || !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(tool)
+                || TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(tool).Name != "F04"))
                 await RecoverLostWorker(false, token);
             return lane;
         }

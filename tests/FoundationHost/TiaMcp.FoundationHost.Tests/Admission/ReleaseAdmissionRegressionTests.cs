@@ -75,7 +75,7 @@ public sealed class ReleaseAdmissionRegressionTests
         Assert.Equal(documents, description.Contains("LAD S7DCL"));
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = false }, null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var context = pipeline.EnterSession();
         var compatibility = new Host.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4().StructuredContent!;

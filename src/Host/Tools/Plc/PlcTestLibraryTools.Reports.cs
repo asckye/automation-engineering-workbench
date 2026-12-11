@@ -42,7 +42,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 if (exportDirectory.Length == 0)
                 {
 #if TIA_ENGINE_HOST
-                    exportDirectory = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true) ?? "";
+                    exportDirectory = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true) ?? "";
 #endif
                 }
                 if (!Path.IsPathFullyQualified(exportDirectory) || exportDirectory != exportDirectory.Trim())

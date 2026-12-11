@@ -112,7 +112,7 @@ internal static class DomainShapeChecks
             {
                 var name = tool.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
                 var facade = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!;
-                if (optionalPort && !(bool)Program.FindReferencedType(server, "TiaMcp.Adapters.Contracts.PortedFamilies")
+                if (optionalPort && !(bool)Program.FindReferencedType(server, "TiaMcp.Adapters.Contracts.ReleaseToolFamilies")
                     .GetMethod("Available")!.Invoke(null, new object[] { release, name })!)
                 {
                     var withheldMethod = service.GetMethod(name, all)!;

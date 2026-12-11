@@ -23,7 +23,7 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
             Prepare(request);
             var args = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { args["confirm"] = true; args["expectedProjectFile"] = identity(); }
-            var reply = call(PortedFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcB5", args) as JsonObject
+            var reply = call(ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcB5", args) as JsonObject
                 ?? throw new InvalidOperationException("Missing PLC B5 reply.");
             ObserveReply(reply);
             // Older import catches serialized default false flags even when the native write threw.

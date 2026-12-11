@@ -18,10 +18,10 @@ public sealed class PlcIntegrityPortTests
     [InlineData("21", 6)]
     public void RegistrationRequiresAUsableApi(string release, int count)
     {
-        var family = PortedFamilies.ForTool("ListPlcSoftwareUnits");
-        Assert.Equal(count, family.Tools.Count(tool => PortedFamilies.Available(release, tool)));
+        var family = ReleaseToolFamilies.ForTool("ListPlcSoftwareUnits");
+        Assert.Equal(count, family.Tools.Count(tool => ReleaseToolFamilies.Available(release, tool)));
         foreach (var tool in family.Tools)
-            Assert.Equal(!PortedFamilies.Available(release, tool), PlcSoftwareCapabilities.Unsupported(release, tool) != null);
+            Assert.Equal(!ReleaseToolFamilies.Available(release, tool), PlcSoftwareCapabilities.Unsupported(release, tool) != null);
     }
 
     [Theory]

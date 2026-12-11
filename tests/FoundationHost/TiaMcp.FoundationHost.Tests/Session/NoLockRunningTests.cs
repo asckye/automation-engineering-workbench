@@ -836,7 +836,7 @@ public sealed class NoLockRunningTests
         private readonly string? previousGate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
         private readonly string? previousFacts = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES");
         private readonly string gate;
-        private readonly Engine.EngineHostPipeline pipeline;
+        private readonly Engine.ToolHostPipeline pipeline;
         private readonly Foundation.FoundationHostPorts.Services services;
         internal readonly Foundation.WorkerClient Worker;
         internal readonly Process Child;
@@ -886,7 +886,7 @@ public sealed class NoLockRunningTests
             }
             Child = Process.GetProcessById(Pid);
             services = Foundation.FoundationHostPorts.CreateServices(Worker, release, () => new JsonObject { ["ready"] = true }, AppContext.BaseDirectory);
-            pipeline = new Engine.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+            pipeline = new Engine.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         }
         internal McpServerTool Tool(string name, string? operation = null, bool gated = true, bool approved = false)
         {

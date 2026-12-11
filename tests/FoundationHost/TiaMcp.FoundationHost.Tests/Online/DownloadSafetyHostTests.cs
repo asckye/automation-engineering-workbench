@@ -597,7 +597,7 @@ public sealed class DownloadSafetyHostTests
         public void Dispose() { }
     }
 
-    private sealed class BoundWorker : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class BoundWorker : IFoundationWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal const string Project = "C:/Projects/fixture.ap21";
         internal int Calls, OnlineCalls, Listings;
@@ -617,7 +617,7 @@ public sealed class DownloadSafetyHostTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {

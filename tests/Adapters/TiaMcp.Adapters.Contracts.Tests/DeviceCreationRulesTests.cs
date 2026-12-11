@@ -173,10 +173,10 @@ public sealed class DeviceCreationRulesTests
     [InlineData("18", true)] [InlineData("19", true)] [InlineData("20", true)] [InlineData("21", true)]
     public void Gsd_device_creation_is_registered_only_where_a_catalog_type_identifier_exists(string release, bool available)
     {
-        Assert.Equal(available, PortedFamilies.Available(release, "CreateGsdDevice"));
+        Assert.Equal(available, ReleaseToolFamilies.Available(release, "CreateGsdDevice"));
         Assert.Equal(!available, HardwareCapabilities.Unsupported(release, "CreateGsdDevice") != null);
         Assert.Equal(!available, HardwareCapabilities.Unsupported(release, "hardware-devices.HardwareCreateGsdDevice") != null);
         // The read-only GSDML search stays registered on every release.
-        Assert.True(PortedFamilies.Available(release, "SearchInstalledGsdDevices"));
+        Assert.True(ReleaseToolFamilies.Available(release, "SearchInstalledGsdDevices"));
     }
 }

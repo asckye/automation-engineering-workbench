@@ -14,7 +14,7 @@ using Xunit;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
 using Session = TiaMcp.ToolPipeline.ModelContextProtocol.GenerationExecutionSession;
-using Configuration = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Configuration = TiaMcp.FoundationHost.HostConfiguration;
 using TiaMcp.Shared;
 
 public sealed class StagedGenerationTests
@@ -202,7 +202,7 @@ public sealed class StagedGenerationTests
         {
             hostScope?.Dispose();
             Configuration.ReleaseKey = Release;
-            hostScope = Configuration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(Worker));
+            hostScope = Configuration.Enter(new TiaMcp.FoundationHost.HostSessionContext(Worker));
             if (plcPreset) Configuration.Current.Presets = new Dictionary<string, string> { ["softwarePath"] = "PLC1" };
             var tools = new[] { "ImportPlcExternalSource", "GenerateBlocksFromExternalSource", "DeletePlcExternalSource" }.Select(name =>
                 new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == name), Worker), Release,
@@ -442,7 +442,7 @@ public sealed class StagedGenerationTests
             CancellationToken cancellationToken = default)
             => ValueTask.FromResult(read(JsonSerializer.SerializeToNode(request.Params!.Arguments)!.AsObject()));
     }
-    private sealed class Worker(Fixture fixture) : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class Worker(Fixture fixture) : IFoundationSessionWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal readonly Dictionary<string, string> Sources = new();
         internal readonly List<PlcExternalSourceObject> Objects = new();
@@ -465,7 +465,7 @@ public sealed class StagedGenerationTests
         public JsonObject Snapshot() => new() { ["readiness"] = new JsonObject { ["ready"] = true } };
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => Task.FromResult(Snapshot());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
             throw new NotSupportedException();
         public void Dispose() { }
         public Task<JsonNode?> Call(string operation, JsonObject args, CancellationToken token)

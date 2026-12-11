@@ -396,7 +396,7 @@ public sealed class ApprovalOperationTests
     {
         const string name = "ManageUmcUsers";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var declaration = PortedToolContract.Create(worker, "21").Single(tool => tool.ProtocolTool.Name == name).ProtocolTool;
+        var declaration = FamilyToolContract.Create(worker, "21").Single(tool => tool.ProtocolTool.Name == name).ProtocolTool;
         string value = Guid.NewGuid().ToString("N");
         var dispatch = new CountingTool(declaration, value);
         int grants = 0;

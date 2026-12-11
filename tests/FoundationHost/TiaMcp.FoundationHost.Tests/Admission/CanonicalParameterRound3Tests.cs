@@ -9,7 +9,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
-using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Context = TiaMcp.FoundationHost.HostConfiguration;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CanonicalParameterRound3Tests
@@ -202,7 +202,7 @@ public sealed class CanonicalParameterRound3Tests
     {
         internal readonly string Root = Path.Combine(Path.GetTempPath(), "des4-r3-" + Guid.NewGuid().ToString("N"));
         private readonly HardwareAddressingAdmissionTests.UnboundWorker worker = new();
-        internal readonly TiaMcp.FoundationHost.EngineHostPipeline Pipeline;
+        internal readonly TiaMcp.FoundationHost.ToolHostPipeline Pipeline;
         private readonly string release = Context.ReleaseKey;
         private readonly string profile = Host.ResolvedProfile();
         internal Fixture(string key)

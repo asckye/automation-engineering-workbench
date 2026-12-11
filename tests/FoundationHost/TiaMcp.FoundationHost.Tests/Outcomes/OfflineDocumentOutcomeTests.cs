@@ -230,7 +230,7 @@ public sealed class OfflineDocumentOutcomeTests
             throw error;
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         string file = Path.GetTempFileName();
         try
@@ -271,7 +271,7 @@ public sealed class OfflineDocumentOutcomeTests
             return reply;
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         JsonNode Render() => new Host.PlcDocumentationTools().RenderPlcBlockDocumentV4(softwarePath: "PLC", blockPath: "Main").StructuredContent!;
         Assert.Equal("OUTCOME_UNKNOWN", (string?)Render()["error"]?["code"]);
@@ -300,7 +300,7 @@ public sealed class OfflineDocumentOutcomeTests
             throw new ArgumentException("Right block refused.") { Data = { ["foundationKnownNoMutation"] = true } };
         });
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, []);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, []);
         using var session = pipeline.EnterSession();
         var body = new Host.OfflineAnalysisTools().ComparePlcBlockDocumentsV4(softwarePath: "PLC", leftBlockPath: "Left", rightBlockPath: "Right")
             .StructuredContent!;
@@ -621,7 +621,7 @@ public sealed class OfflineDocumentOutcomeTests
             throw new IOException("Import reply lost.");
         });
         const string tool = "BuildAndImportPlcArtifact";
-        var raw = TiaMcp.FoundationHost.PortedToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
+        var raw = TiaMcp.FoundationHost.FamilyToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
         var entry = new TiaMcp.FoundationHost.FoundationV4Tool(raw, "15.1", () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1", worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();

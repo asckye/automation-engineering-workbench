@@ -89,10 +89,10 @@ namespace TiaMcp.Engine.Tests
         [InlineData("21", 26)]
         public void Release_registration_matches_the_Unified_API(string release, int count)
         {
-            var family = PortedFamilies.All.Single(f => f.Name == "F26");
+            var family = ReleaseToolFamilies.All.Single(f => f.Name == "F26");
             Assert.Equal(26, family.Tools.Distinct(StringComparer.Ordinal).Count());
             Assert.Equal("hmi-unified", family.OperationPrefix);
-            Assert.Equal(count, family.Tools.Count(tool => PortedFamilies.Available(release, tool)));
+            Assert.Equal(count, family.Tools.Count(tool => ReleaseToolFamilies.Available(release, tool)));
             Assert.All(family.Tools, tool => Assert.Equal("foundation", ToolExecution.Table[tool]));
         }
 

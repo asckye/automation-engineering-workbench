@@ -57,13 +57,13 @@ public sealed class PlcWatchTechnologyPortTests
     [InlineData("21", 12, 9)]
     public void RegistrationRequiresAtLeastOneUsableAction(string release, int watch, int technology)
     {
-        Assert.Equal(watch, PortedFamilies.ForTool("TraceTagCause").Tools.Count(t => PortedFamilies.Available(release, t)));
-        Assert.Equal(technology, PortedFamilies.ForTool("ManageTechnologyObject").Tools.Count(t => PortedFamilies.Available(release, t)));
-        foreach (var family in PortedFamilies.All.Where(f => f.Name is "F12" or "F13"))
+        Assert.Equal(watch, ReleaseToolFamilies.ForTool("TraceTagCause").Tools.Count(t => ReleaseToolFamilies.Available(release, t)));
+        Assert.Equal(technology, ReleaseToolFamilies.ForTool("ManageTechnologyObject").Tools.Count(t => ReleaseToolFamilies.Available(release, t)));
+        foreach (var family in ReleaseToolFamilies.All.Where(f => f.Name is "F12" or "F13"))
             foreach (var tool in family.Tools)
             {
-                Assert.True(PortedFamilies.ToolReleases.ContainsKey(tool));
-                Assert.Equal(!PortedFamilies.Available(release, tool), PlcSoftwareCapabilities.Unsupported(release, tool) != null);
+                Assert.True(ReleaseToolFamilies.ToolReleases.ContainsKey(tool));
+                Assert.Equal(!ReleaseToolFamilies.Available(release, tool), PlcSoftwareCapabilities.Unsupported(release, tool) != null);
             }
     }
 

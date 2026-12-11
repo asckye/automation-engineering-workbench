@@ -243,7 +243,7 @@ public sealed class FoundationV4ContractsTests
         using var worker = new WritePreviewCoverageTests.PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         TiaMcp.Adapters.Contracts.UnifiedHmiRequest? dispatched = null;
         int calls = 0;

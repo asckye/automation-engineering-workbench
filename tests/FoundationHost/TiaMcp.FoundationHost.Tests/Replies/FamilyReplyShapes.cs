@@ -48,7 +48,7 @@ internal static class FamilyReplyShapes
                 "System.Collections.Generic.List<", "System.Collections.Generic.IReadOnlyList<", "System.Collections.Generic.IEnumerable<" })
             if (typeName.StartsWith(wrapper, StringComparison.Ordinal)) { element = typeName[wrapper.Length..^1]; list = true; }
         if (element.EndsWith("[]", StringComparison.Ordinal)) { element = element[..^2]; list = true; }
-        var type = typeof(PortedFamilies).Assembly.GetType(element, false);
+        var type = typeof(ReleaseToolFamilies).Assembly.GetType(element, false);
         if (type == null || type.GetConstructor(Type.EmptyTypes) == null) return null;
         object instance = Populate(Activator.CreateInstance(type)!);
         var json = JsonNode.Parse(WorkerJson.Serialize(instance));

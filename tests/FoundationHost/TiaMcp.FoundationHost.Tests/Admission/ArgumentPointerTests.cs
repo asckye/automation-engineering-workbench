@@ -21,7 +21,7 @@ public sealed class ArgumentPointerTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var worker = new PrivateFieldEvidenceWorker(key);
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         using var session = pipeline.EnterSession();
         var tool = tools.Single(t => t.ProtocolTool.Name == "SetUnifiedObjectProperties");
         var arguments = new JsonObject {
@@ -67,7 +67,7 @@ public sealed class ArgumentPointerTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var worker = new VisiblePropertyWorker();
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         using var session = pipeline.EnterSession();
         var tool = tools.Single(t => t.ProtocolTool.Name == "SetUnifiedObjectProperties");
         var result = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
@@ -111,7 +111,7 @@ public sealed class ArgumentPointerTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var worker = new PortedRefusingWorker(key);
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         using var session = pipeline.EnterSession();
         var cases = new Dictionary<string, string> {
             ["ExportUnifiedEngineeringList"] = "{\"softwarePath\":\"HMI\",\"category\":\"textLists\",\"name\":\"List\","
@@ -149,7 +149,7 @@ public sealed class ArgumentPointerTests
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var worker = new PortedRefusingWorker("token=sk-live");
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         using var session = pipeline.EnterSession();
         foreach (string name in new[] { "CompareProjects", "ExportUnifiedEngineeringList" })
         {
@@ -264,7 +264,7 @@ public sealed class ArgumentPointerTests
         using var worker = new Worker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
         using var engine = new EngineWorker();
-        using var pipeline = new Engine.EngineHostPipeline(release, engine, shared);
+        using var pipeline = new Engine.ToolHostPipeline(release, engine, shared);
         var tools = pipeline.AllTools;
         foreach (string name in new[] { "CompareProjects", "ExportUnifiedEngineeringList" })
         {
@@ -345,7 +345,7 @@ public sealed class ArgumentPointerTests
         public void Dispose() { }
     }
 
-    private sealed class EngineWorker : Engine.IEngineWorker
+    private sealed class EngineWorker : Engine.IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding => null;
@@ -354,7 +354,7 @@ public sealed class ArgumentPointerTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new InvalidOperationException();
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("An invalid argument reached the engine worker.");
         public void Dispose() { }
     }

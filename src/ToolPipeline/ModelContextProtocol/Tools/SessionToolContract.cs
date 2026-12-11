@@ -225,7 +225,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             if (data == null) child["data"] = data = new JsonObject();
             data["transactionRolledBack"] = true;
             data["summary"] = message;
-            var worker = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Worker;
+            var worker = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Worker;
             if (worker != null && meta["requestId"] is JsonValue id && id.TryGetValue<string>(out var requestId)
                 && worker.Unsettled.SettleByReadBack(requestId, "not-applied") is { } settlement)
                 worker.LateResults.ObserveSettlement(settlement);

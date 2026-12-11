@@ -8,7 +8,7 @@ namespace TiaMcp.Adapters.Contracts
 {
     internal static class PlcAlarmExportPolicy
     {
-        internal static string MissingTextListGuidance(string release) => PortedFamilies.Available(release, "ManagePlcAlarmTextList")
+        internal static string MissingTextListGuidance(string release) => ReleaseToolFamilies.Available(release, "ManagePlcAlarmTextList")
             ? "This PLC has no alarm text list; create one in TIA or with ManagePlcAlarmTextList createFromMasterCopy."
             : "This PLC has no alarm text list; create one in TIA.";
 

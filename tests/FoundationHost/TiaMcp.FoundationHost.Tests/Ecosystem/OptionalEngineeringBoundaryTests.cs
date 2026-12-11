@@ -9,7 +9,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
-using EngineConfiguration = TiaMcp.FoundationHost.EngineHostConfiguration;
+using EngineConfiguration = TiaMcp.FoundationHost.HostConfiguration;
 
 public sealed class OptionalEngineeringBoundaryTests
 {

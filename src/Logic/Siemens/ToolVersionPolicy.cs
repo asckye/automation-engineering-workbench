@@ -32,7 +32,7 @@ namespace TiaMcp.Logic.Siemens
             };
 
         private static readonly IReadOnlyDictionary<string, string[]> ToolReleases = V21Only.Keys
-            .ToDictionary(name => name, name => PortedFamilies.ToolReleases[name], StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(name => name, name => ReleaseToolFamilies.ToolReleases[name], StringComparer.OrdinalIgnoreCase);
 
         internal static string ToolProblem(string versionKey, string name)
         {
@@ -42,7 +42,7 @@ namespace TiaMcp.Logic.Siemens
             if (string.IsNullOrWhiteSpace(name)) return "A registered tool name is required.";
             if (V21Only.TryGetValue(name, out var api) && !Contains(ToolReleases[name], version.Key))
                 return name + " requires the V21 " + api + " API; unavailable on " + version.DisplayName + ".";
-            if (PortedFamilies.Contains(name) && !PortedFamilies.Available(version.Key, name))
+            if (ReleaseToolFamilies.Contains(name) && !ReleaseToolFamilies.Available(version.Key, name))
                 return name + " has no supported API action on " + version.DisplayName + ".";
             return "";
         }

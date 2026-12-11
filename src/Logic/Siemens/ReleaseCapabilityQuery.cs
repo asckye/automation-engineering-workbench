@@ -64,8 +64,8 @@ public static class ReleaseCapabilityQuery
         string? reason = OptionalEngineeringCapabilities.Unsupported(release, request);
         if (reason == null) return null;
         string name = request.Operation;
-        return Explain(release, reason, key => PortedFamilies.Available(key, name)
-            && (request.Action.Length == 0 || PortedFamilies.ForTool(name).SupportsAction(key, request.Action))
+        return Explain(release, reason, key => ReleaseToolFamilies.Available(key, name)
+            && (request.Action.Length == 0 || ReleaseToolFamilies.ForTool(name).SupportsAction(key, request.Action))
             && OptionalProductCapabilities.Unsupported(key, name, request.Category, request.Kind, request.Action, "", "") == null
             && OptionalEngineeringCapabilities.Unsupported(key, request) == null);
     }
@@ -90,9 +90,9 @@ public static class ReleaseCapabilityQuery
         string Raw(string key) => args[key]?.ToJsonString() ?? "";
         string action = Text("action"), kind = Text("kind"), family = Text("family", kind);
         var properties = (args["properties"] as JsonObject)?.Select(pair => pair.Key);
-        if (!PortedFamilies.Contains(name)) return null;
-        var port = PortedFamilies.ForTool(name);
-        if (!PortedFamilies.Available(release, name) || args.ContainsKey("action") && !port.SupportsAction(release, action))
+        if (!ReleaseToolFamilies.Contains(name)) return null;
+        var port = ReleaseToolFamilies.ForTool(name);
+        if (!ReleaseToolFamilies.Available(release, name) || args.ContainsKey("action") && !port.SupportsAction(release, action))
             return "The release capability table excludes this operation.";
         string? reason = HardwareCapabilities.Unsupported(release, name, action, family, Number("positionNumber", -1),
             Number("extendedPositionNumber", -1), Text("password").Length != 0, Text("type"))

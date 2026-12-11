@@ -4,7 +4,7 @@ using Xunit;
 
 namespace TiaMcp.SourceContracts.Tests;
 
-// ARCH-6B-1: product namespaces are TiaMcp.<home>[.<old suffix>] (ARCH-6B §3, N-07). What may keep a historical name, and why:
+// ARCH-6B-1/6B-2: product namespaces are TiaMcp.<home>[.<old suffix>] (ARCH-6B §3, N-07). What may keep a historical name, and why:
 // the native-call weaver looks up InvocationJournal and NativeCallDiagnostics by full name (D-B0, eng/native-call-weaver is a red line);
 // PortalException's full name reaches MCP error text (D-B1, harness goldens); runtime data strings (COMMON §2) are not namespaces.
 public sealed class HistoricalNamespaceSources
@@ -133,4 +133,142 @@ public sealed class HistoricalNamespaceSources
         }
         Assert.True(offenders.Count == 0, "TiaMcpConfigurator / TiaOpenness.Shared outside the listed data strings:\n" + string.Join("\n", offenders));
     }
+
+    // ARCH-6B-2 (Engine/Ported half): the historical type, file and member names. An identifier that keeps the word is listed with the
+    // files that may use it and why; the second list is what 6B-3 (adapter, contract and workbench names) still has to rename.
+    private static readonly Regex HistoricalIdentifier = new(@"\b(?:I?Engine(?:Worker|Reply)\w*|Engine[A-Z]\w*|Ported\w*)\b", RegexOptions.CultureInvariant);
+
+    private static readonly Dictionary<string, (string[] Files, string Reason)> KeptIdentifiers = new(StringComparer.Ordinal)
+    {
+        ["EngineWorker"] = (["src/Logic/CliOptions.cs", "src/Logic/CliOptions.Parse.cs"],
+            "CliOptions.EngineWorker is the parsed `--engine-worker` flag; the member keeps the spelling of the CLI option it carries"),
+        ["EngineServices"] = (["src/Host/Pipeline/McpServer.Batch.cs", "src/Host/Pipeline/McpServer.Maintenance.cs", "src/Host/Pipeline/ToolDispatchLanes.cs",
+                "src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"],
+            "the frozen enginefixture oracle (tests/TestFixtures/TiaMcp.Offline.Fixtures/Oracle/EngineServices.cs, oracle-sources.json) declares it; "
+            + "the product build compiles these uses out (#if !TIA_ENGINE_HOST)"),
+        ["EngineRouter"] = (["src/Host/Pipeline/McpServer.ToolBridge.cs"],
+            "the frozen enginefixture oracle (Oracle/Siemens/EngineRouter.cs) declares it; compiled out of the product build (#if !TIA_ENGINE_HOST)"),
+    };
+
+    // Pending until 6B-3 renames the workbench types (EngineToolResult -> HostToolResult, EngineResultText -> ToolResultText) and the
+    // string catalogue member; this list only shrinks.
+    private static readonly Dictionary<string, string[]> PendingWorkbenchIdentifiers = new(StringComparer.Ordinal)
+    {
+        ["EngineToolResult"] = ["src/Workbench/Core/EngineToolResult.cs", "src/Workbench/Core/CallJournalReader.cs",
+            "src/Workbench/App/Localization/EngineResultText.cs",
+            "src/Workbench/App/Services/CallJournalService.cs", "src/Workbench/App/Services/McpSessionClient.cs"],
+        ["EngineResultText"] = ["src/Workbench/App/Localization/EngineResultText.cs", "src/Workbench/App/Pages/Collaboration/CallRow.cs",
+            "src/Workbench/App/Services/McpProjectClient.cs"],
+        ["EngineCatalogue"] = ["src/Workbench/App/Localization/Strings.Engine.cs", "src/Workbench/App/Localization/Strings.cs"],
+    };
+
+    private static readonly string[] PendingWorkbenchFiles =
+        ["src/Workbench/App/Localization/EngineResultText.cs", "src/Workbench/Core/EngineToolResult.cs"];
+
+    // Source text without comments, string and character literals (interpolation holes included; identifiers in them are not declarations).
+    internal static string Code(string text)
+    {
+        var result = new System.Text.StringBuilder(text.Length);
+        for (var i = 0; i < text.Length;)
+        {
+            char c = text[i], next = i + 1 < text.Length ? text[i + 1] : '\0';
+            if (c == '/' && next == '/') { while (i < text.Length && text[i] != '\n') i++; }
+            else if (c == '/' && next == '*') { var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + 2; result.Append(' '); }
+            else if (c == '"' && text.AsSpan(i).StartsWith("\"\"\"", StringComparison.Ordinal))
+            {
+                var quotes = 0; while (i + quotes < text.Length && text[i + quotes] == '"') quotes++;
+                var end = text.IndexOf(new string('"', quotes), i + quotes, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + quotes; result.Append(' ');
+            }
+            else if (c == '"' || (c is '@' or '$' && IsStringStart(text, i)))
+            {
+                var verbatim = false; var j = i;
+                while (text[j] != '"') { if (text[j] == '@') verbatim = true; j++; }
+                for (j++; j < text.Length; j++)
+                {
+                    if (verbatim && text[j] == '"' && j + 1 < text.Length && text[j + 1] == '"') j++;
+                    else if (!verbatim && text[j] == '\\') j++;
+                    else if (text[j] == '"') break;
+                    else if (!verbatim && text[j] == '\n') break;
+                }
+                i = Math.Min(j + 1, text.Length); result.Append(' ');
+            }
+            else if (c == '\'' && i + 2 < text.Length
+                && (text[i + 1] != '\\' ? text[i + 2] == '\'' : text.IndexOf('\'', i + 2) is var close and > 0 && close - i <= 12))
+            {
+                i = text[i + 1] != '\\' ? i + 3 : text.IndexOf('\'', i + 2) + 1; result.Append(' ');
+            }
+            else { result.Append(c); i++; }
+        }
+        return result.ToString();
+    }
+
+    private static bool IsStringStart(string text, int i)
+    {
+        var j = i;
+        while (j < text.Length && text[j] is '@' or '$') j++;
+        return j < text.Length && text[j] == '"' && j - i <= 2;
+    }
+
+    private static IEnumerable<(string File, string Identifier)> HistoricalIdentifiers() =>
+        Sources("*.cs").SelectMany(file => HistoricalIdentifier.Matches(Code(File.ReadAllText(Path.Combine(Root, file))))
+            .Select(match => (file, match.Value)));
+
+    [Fact]
+    public void No_source_identifier_carries_a_retired_Engine_or_Ported_name()
+    {
+        var offenders = HistoricalIdentifiers().Where(use =>
+                !(KeptIdentifiers.TryGetValue(use.Identifier, out var kept) && kept.Files.Contains(use.File))
+                && !(PendingWorkbenchIdentifiers.TryGetValue(use.Identifier, out var pending) && pending.Contains(use.File)))
+            .Select(use => use.File + ": " + use.Identifier).Distinct().Order(StringComparer.Ordinal).ToArray();
+        Assert.True(offenders.Length == 0, "Engine/Ported identifiers outside the keep list:\n" + string.Join("\n", offenders));
+    }
+
+    [Fact]
+    public void The_kept_Engine_identifiers_are_still_used_where_they_are_listed()
+    {
+        var uses = HistoricalIdentifiers().ToLookup(use => use.Identifier, use => use.File);
+        foreach (var (identifier, kept) in KeptIdentifiers)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(kept.Reason), identifier + " needs a reason");
+            Assert.All(kept.Files, file => Assert.Contains(file, uses[identifier]));
+        }
+        foreach (var (identifier, files) in PendingWorkbenchIdentifiers) Assert.All(files, file => Assert.Contains(file, uses[identifier]));
+    }
+
+    [Fact]
+    public void No_source_file_is_named_after_a_retired_Engine_or_Ported_name()
+    {
+        var offenders = Sources("*").Where(file => Regex.IsMatch(Path.GetFileName(file), @"\A(?:I?Engine(?:Worker|Reply)|Engine[A-Z]|Ported)"))
+            .Except(PendingWorkbenchFiles).ToArray();
+        Assert.True(offenders.Length == 0, "Files named after retired Engine/Ported names:\n" + string.Join("\n", offenders));
+        Assert.All(PendingWorkbenchFiles, file => Assert.True(File.Exists(Path.Combine(Root, file)), file));
+    }
+
+    [Theory]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "ToolHostPipeline")]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostConfiguration")]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostSessionContext")]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "IHostWorker")]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "IHostWorkerProgress")]
+    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostWorkerReply")]
+    [InlineData("src/FoundationHost/FamilyToolContract.cs", "FamilyToolContract")]
+    [InlineData("src/FoundationHost/FamilyToolContract.cs", "FamilyServices")]
+    [InlineData("src/Host/Pipeline/FamilyToolDeclarations.cs", "FamilyToolDeclarations")]
+    [InlineData("src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
+    [InlineData("eng/common/TiaMcp.BuildCommon/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
+    [InlineData("eng/common/TiaMcp.BuildCommon/AdapterSourceList.cs", "AdapterSourceList")]
+    [InlineData("src/FoundationHost/SharedReleaseHost.cs", "SharedReleaseHost")]
+    public void The_renamed_files_declare_the_types_they_are_named_after(string file, string type)
+    {
+        var source = Code(File.ReadAllText(Path.Combine(Root, file)));
+        Assert.Matches(@"\b(?:class|record|interface|struct)\s+" + type + @"\b", source);
+    }
+
+    [Theory]
+    [InlineData("src/FoundationHost/TestVisibility.cs")]
+    [InlineData("src/Logic/HostVisibility.cs")]
+    public void The_visibility_files_keep_their_InternalsVisibleTo_lists(string file) =>
+        Assert.Contains("InternalsVisibleTo", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
 }

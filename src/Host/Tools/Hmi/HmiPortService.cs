@@ -43,7 +43,7 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
             }
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = identity(); }
-            var reply = call(PortedFamilies.ForTool(request.Operation).OperationPrefix + ".ExecuteHmi", arguments) as JsonObject
+            var reply = call(ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix + ".ExecuteHmi", arguments) as JsonObject
                 ?? throw new InvalidOperationException("Missing HMI worker reply.");
             LastNotes = (string?)reply["Notes"];
             if (reply["Failure"] is JsonObject failure)

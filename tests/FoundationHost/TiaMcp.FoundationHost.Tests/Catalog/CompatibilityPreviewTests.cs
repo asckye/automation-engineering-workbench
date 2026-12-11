@@ -42,7 +42,7 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools(null!);
         var preview = tools.CreateDeviceFromRequest("article", "version", "Device");
@@ -73,7 +73,7 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("CreateDevice", new JsonObject(), completed: true); }
@@ -91,7 +91,7 @@ public sealed class CompatibilityPreviewTests
         using var worker = new PlanWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         int calls = 0;
         CallToolResult Execute() { calls++; return Host.V4Result("CreateDevice", new JsonObject(), completed: true); }
@@ -124,7 +124,7 @@ public sealed class CompatibilityPreviewTests
         Assert.Equal("denied", GenerationStepApproval.Match(canonical)!.Reason);
     }
 
-    private sealed class PlanWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class PlanWorker : TiaMcp.FoundationHost.IHostWorker
     {
         internal JsonObject Identity = new() { ["identity"] = new JsonObject { ["processId"] = 123, ["projectPath"] = "C:/Projects/original.ap21" } };
         public bool Faulted => false;
@@ -135,7 +135,7 @@ public sealed class CompatibilityPreviewTests
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
         public Task<TiaMcp.FoundationHost
-            .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+            .HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }
 

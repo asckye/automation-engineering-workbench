@@ -8,7 +8,7 @@ namespace TiaMcp.FoundationHost;
 
 internal static class HostToolCommand
 {
-    internal static async Task Run(string command, EngineHostPipeline pipeline)
+    internal static async Task Run(string command, ToolHostPipeline pipeline)
     {
         var arguments = JsonNode.Parse(await Console.In.ReadLineAsync() ?? "{}")!.AsObject();
         object? result;
@@ -26,7 +26,7 @@ internal static class HostToolCommand
         else if (command == "ToolMetadata")
         {
             var methods = new JsonObject();
-            foreach (var method in PortedToolDeclarations.Methods(EngineHostConfiguration.ReleaseKey))
+            foreach (var method in FamilyToolDeclarations.Methods(HostConfiguration.ReleaseKey))
                 methods[method.GetCustomAttribute<global::ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!] = new JsonObject {
                     ["method"] = method.Name,
                     ["parameters"] = new JsonArray(method.GetParameters().Select(p => (JsonNode)new JsonObject {

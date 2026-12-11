@@ -219,7 +219,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             {
                 bool useFingerprints = present != null && item.Witness != null
                     ? item.Witness.Kind == "plc-object-fingerprints"
-                    : TiaMcp.Adapters.Contracts.PortedFamilies.ToolReleases["GetPlcObjectFingerprints"].Contains(McpServer.ReleaseKey, StringComparer.Ordinal);
+                    : TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ToolReleases["GetPlcObjectFingerprints"]
+                        .Contains(McpServer.ReleaseKey, StringComparer.Ordinal);
                 if (useFingerprints)
                 {
                     tool = "GetPlcObjectFingerprints"; witnessKind = "plc-object-fingerprints";

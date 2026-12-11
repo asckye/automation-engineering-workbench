@@ -441,5 +441,5 @@ public sealed class ProjectLifecyclePortTests
 
     [Theory, MemberData(nameof(Availability))]
     public void RegistrationMatchesProjectAndMultiuserApiAvailability(string release, string tool, bool available)
-        => Assert.Equal(available, PortedFamilies.Available(release, tool));
+        => Assert.Equal(available, ReleaseToolFamilies.Available(release, tool));
 }

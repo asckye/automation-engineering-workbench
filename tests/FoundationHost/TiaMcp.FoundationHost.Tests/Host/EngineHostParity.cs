@@ -12,8 +12,8 @@ using HostMcp = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
 using CatalogView = TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView;
 using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
-using IEngineWorker = TiaMcp.FoundationHost.IEngineWorker;
-using EngineReply = TiaMcp.FoundationHost.EngineReply;
+using IHostWorker = TiaMcp.FoundationHost.IHostWorker;
+using HostWorkerReply = TiaMcp.FoundationHost.HostWorkerReply;
 using TiaMcp.Shared;
 using EngineFixture = enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine;
 
@@ -67,7 +67,7 @@ internal sealed class EngineHostParity
             var all = JsonSerializer.Deserialize<Descriptor[]>(EngineFixture.CatalogJson(), global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!
                 .ToDictionary(d => d.Name, StringComparer.OrdinalIgnoreCase);
             if (complete)
-                foreach (var method in TiaMcp.ToolPipeline.ModelContextProtocol.PortedToolDeclarations.Methods(release))
+                foreach (var method in TiaMcp.ToolPipeline.ModelContextProtocol.FamilyToolDeclarations.Methods(release))
                 {
                     var name = method.GetCustomAttribute<global::ModelContextProtocol.Server.McpServerToolAttribute>()!.Name!;
                     if (all.ContainsKey(name)) continue;
@@ -89,9 +89,9 @@ internal sealed class EngineHostParity
         {
             var type = typeof(EngineFixture).Assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer")!;
             string release = (string)type.GetProperty("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var worker = new Worker(port?.Worker);
-            TiaMcp.FoundationHost.EngineHostConfiguration.Worker = worker;
+            TiaMcp.FoundationHost.HostConfiguration.Worker = worker;
             var declared = new Catalog(release, complete);
             var shared = port?.Tools(release, declared) ?? Array.Empty<McpServerTool>();
             CatalogView catalog = port == null ? declared : new TiaMcp.FoundationHost.SharedToolCatalog(declared, shared, new HashSet<string>());
@@ -167,7 +167,7 @@ internal sealed class EngineHostParity
         public void Dispose() { Worker.Dispose(); batch?.Dispose(); }
     }
 
-    private sealed class Worker(IFoundationWorker? foundation = null) : IEngineWorker
+    private sealed class Worker(IFoundationWorker? foundation = null) : IHostWorker
     {
         public TiaMcp.FoundationHost.UnsettledCalls Unsettled
             => TiaMcp.FoundationHost.UnsettledCalls.For((object?)foundation ?? this);
@@ -179,11 +179,11 @@ internal sealed class EngineHostParity
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => Task.FromResult(Snapshot());
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             var value = EngineFixture.InvokeBody(id, name, arguments.ToJsonString(), preview);
             var result = JsonSerializer.Deserialize<CallToolResult>(value.Result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions)!;
-            return Task.FromResult(new EngineReply(result, value.NativeCallIssued, null, null, null));
+            return Task.FromResult(new HostWorkerReply(result, value.NativeCallIssued, null, null, null));
         }
         public void Dispose() { }
         private sealed class Lane : IDisposable { public void Dispose() { } }

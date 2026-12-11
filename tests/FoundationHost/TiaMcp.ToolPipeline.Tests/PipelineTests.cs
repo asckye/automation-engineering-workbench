@@ -336,7 +336,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         using var fixture = new Fixture(all: true);
         const string tool = "ManagePlcSafety";
         const string args = """{"action":"login","softwarePath":"PLC","password":"workbench:safety","dryRun":false}""";
-        var records = ((IEngineWorker)fixture.Worker).Unsettled;
+        var records = ((IHostWorker)fixture.Worker).Unsettled;
         string referenceDigest = WriteDigest.Create(tool, JsonNode.Parse(args)!.AsObject(), null);
         for (int attempt = 0; attempt < 2; attempt++)
         {
@@ -392,7 +392,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         fixture.Wait = (pending, _, _) => Task.FromResult(new ApprovalOutcome(pending, false, null, credentials: values));
         fixture.Worker.Payload = "late " + values["admin"];
         fixture.Worker.Hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        var late = ((IEngineWorker)fixture.Worker).LateResults;
+        var late = ((IHostWorker)fixture.Worker).LateResults;
         using var invocation = late.CreateInvocation("GetPlcWebVars", "timed-out", default);
         using var entered = invocation.Enter();
         var task = fixture.Call("GetPlcWebVars", """{"host":"127.0.0.1","username":"fixture","password":"workbench:admin","vars":["Tag"]}""");
@@ -534,11 +534,11 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
     [Fact]
     public async Task Session_context_flows_across_await_and_nested_calls_restore_the_caller()
     {
-        var a = new EngineSessionContext(new Worker()); var b = new EngineSessionContext(new Worker());
-        using var first = EngineHostConfiguration.Enter(a);
+        var a = new HostSessionContext(new Worker()); var b = new HostSessionContext(new Worker());
+        using var first = HostConfiguration.Enter(a);
         await Task.Run(async () => {
             Assert.Same(a.Worker, McpServer.Worker);
-            using (EngineHostConfiguration.Enter(b)) { await Task.Yield(); Assert.Same(b.Worker, McpServer.Worker); }
+            using (HostConfiguration.Enter(b)) { await Task.Yield(); Assert.Same(b.Worker, McpServer.Worker); }
             Assert.Same(a.Worker, McpServer.Worker);
         });
         Assert.Same(a.Worker, McpServer.Worker);
@@ -549,15 +549,15 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
     [Fact]
     public void Export_access_and_cleanup_are_owned_by_the_current_MCP_session()
     {
-        var a = new EngineSessionContext(new Worker()); var b = new EngineSessionContext(new Worker());
+        var a = new HostSessionContext(new Worker()); var b = new HostSessionContext(new Worker());
         string id;
-        using (EngineHostConfiguration.Enter(a)) id = SessionExportStore.PutAndSlice("fixture", "A", "retained", 4).id;
-        using (EngineHostConfiguration.Enter(b))
+        using (HostConfiguration.Enter(a)) id = SessionExportStore.PutAndSlice("fixture", "A", "retained", 4).id;
+        using (HostConfiguration.Enter(b))
         {
             Assert.Null(SessionExportStore.Get(id)); Assert.Empty(SessionExportStore.List(null, 10));
             Assert.False(SessionExportStore.Delete(id)); Assert.Equal(0, SessionExportStore.Clear(0));
         }
-        using (EngineHostConfiguration.Enter(a))
+        using (HostConfiguration.Enter(a))
         {
             Assert.Equal("retained", SessionExportStore.Get(id)!.Content);
             Assert.Equal(1, SessionExportStore.Stats().count);
@@ -568,7 +568,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
     [Fact]
     public void Preview_plan_store_belongs_to_the_worker_generation()
     {
-        var worker = new Worker(); var session = new EngineSessionContext(worker);
+        var worker = new Worker(); var session = new HostSessionContext(worker);
         var previous = session.BatchPlans; worker.SessionKey = new object();
         Assert.NotSame(previous, session.BatchPlans);
     }
@@ -596,11 +596,11 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         const string name = "ManageCfcChartProtection";
         var shared = McpServerTool.Create(() => "fixture", new() { Name = name });
         var catalog = new FoundationCatalog(release, new[] { shared });
-        Assert.DoesNotContain(PortedToolDeclarations.Methods(release, includeUnavailable: true), method => ReleaseCatalogData.Name(method) == name);
+        Assert.DoesNotContain(FamilyToolDeclarations.Methods(release, includeUnavailable: true), method => ReleaseCatalogData.Name(method) == name);
         Assert.Null(catalog.Find(name));
         Assert.Null(catalog.Find(name, includeUnavailable: true));
         Assert.DoesNotContain(catalog.Lite, tool => tool.Name == name);
-        Assert.Contains(PortedToolDeclarations.Methods(release), method => ReleaseCatalogData.Name(method) == "ExchangeCfcCharts");
+        Assert.Contains(FamilyToolDeclarations.Methods(release), method => ReleaseCatalogData.Name(method) == "ExchangeCfcCharts");
     }
 
     [Theory]
@@ -647,7 +647,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
             requestId = (string)first.StructuredContent!["meta"]!["requestId"]! }))).StructuredContent?["meta"]?["outcome"]);
         var result = await fixture.Call("SaveProject", "{}");
         Assert.True((bool?)result.StructuredContent?["ok"]);
-        Assert.Equal(recorded ? 1 : 0, ((IEngineWorker)fixture.Worker).Unsettled.Snapshot().Count);
+        Assert.Equal(recorded ? 1 : 0, ((IHostWorker)fixture.Worker).Unsettled.Snapshot().Count);
         Assert.Contains(result.StructuredContent!["meta"]!["warnings"]!.AsArray(), w => (string?)w?["code"] == "UNSETTLED_CALLS");
         Assert.Equal(calls + 1, fixture.Worker.Calls.Count);
         Assert.True((bool?)(await fixture.Call("ListExportHandles", "{}")).StructuredContent?["ok"]);
@@ -670,12 +670,12 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
     {
         using var fixture = new Fixture(); fixture.Worker.Limited = true; fixture.Worker.Native = true;
         Assert.Equal("LIMIT_EXCEEDED", (string?)(await fixture.Call("SaveProject", "{}")).StructuredContent?["error"]?["code"]);
-        Assert.Single(((IEngineWorker)fixture.Worker).Unsettled.Snapshot());
+        Assert.Single(((IHostWorker)fixture.Worker).Unsettled.Snapshot());
         Assert.Equal("LIMIT_EXCEEDED", (string?)(await fixture.Call("GetCallResult", System.Text.Json.JsonSerializer.Serialize(new {
-            requestId = Assert.Single(((IEngineWorker)fixture.Worker).Unsettled.Snapshot()).RequestId })))
+            requestId = Assert.Single(((IHostWorker)fixture.Worker).Unsettled.Snapshot()).RequestId })))
             .StructuredContent?["error"]?["code"]);
         Assert.Equal("LIMIT_EXCEEDED", (string?)(await fixture.Call("SaveProject", "{}")).StructuredContent?["error"]?["code"]);
-        Assert.Equal(2, ((IEngineWorker)fixture.Worker).Unsettled.Snapshot().Count);
+        Assert.Equal(2, ((IHostWorker)fixture.Worker).Unsettled.Snapshot().Count);
         Assert.Equal(2, fixture.Worker.Calls.Count);
     }
 
@@ -900,7 +900,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
             var names = new[] { "SaveProject", "GetSessionState", "GetCallResult", "ListExportHandles", "CallTool", "GetOpennessWorkerStatus",
                 "GetNativeInvocationLog", "RestartOpennessWorker" };
             // Frozen engine declarations also include workers that have since been withdrawn from every release.
-            var declared = root["tools"]!.AsArray().Where(t => !TiaMcp.Adapters.Contracts.PortedFamilies.Withdrawn((string)t!["name"]!)
+            var declared = root["tools"]!.AsArray().Where(t => !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Withdrawn((string)t!["name"]!)
                 && (all || names.Contains((string)t["name"]!))).Select(t => {
                 string name = (string)t!["name"]!;
                 var schema = JsonSerializer.SerializeToElement(t["inputSchema"]);
@@ -942,8 +942,8 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         {
             Environment.SetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY", Path.Combine(AppContext.BaseDirectory, "fixture-data"));
             previous = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
-            EngineHostConfiguration.ReleaseKey = runtimeRelease ?? release; EngineHostConfiguration.Worker = Worker;
-            EngineHostConfiguration.Current.Presets = presets ?? ParameterPresets.Empty;
+            HostConfiguration.ReleaseKey = runtimeRelease ?? release; HostConfiguration.Worker = Worker;
+            HostConfiguration.Current.Presets = presets ?? ParameterPresets.Empty;
             Catalog = new Catalog(release, all, workerTool, batchReadTool, presets != null);
             McpServer.ConfigureToolBridge(Catalog, new WorkerToolInvoker(Catalog, Worker, lifetime), () => true, new HashSet<string>(Catalog.All.Keys));
             InvocationJournal.BindingSnapshot = () => Worker.Binding as JsonObject;
@@ -968,7 +968,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
             : method.ReturnType == typeof(IServiceProvider) ? new EmptyServices() : null;
         private sealed class EmptyServices : IServiceProvider { public object? GetService(Type type) => null; }
     }
-    private sealed class Worker : IEngineWorker, IHostToolServices
+    private sealed class Worker : IHostWorker, IHostToolServices
     {
         internal bool Unknown, Native, Limited;
         internal string? UmcDestination;
@@ -1015,7 +1015,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
             if (Yield) await Task.Yield();
             await gate.WaitAsync(token); Acquired++; Event?.Invoke("lane"); return new Lane(gate);
         }
-        public async Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public async Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             Event?.Invoke("invoke");
             if (Yield) await Task.Yield();
@@ -1042,7 +1042,7 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
                 Unknown ? Execution.Unknown : Limited || nativeFailure && write ? Execution.Completed
                     : Execution.ReadOnly,
                 Unknown ? Completeness.Unknown : Limited ? Completeness.None : Completeness.Complete);
-            return new EngineReply(result, Native, Binding, null, null);
+            return new HostWorkerReply(result, Native, Binding, null, null);
         }
         public void Dispose() { }
         private sealed class Lane(SemaphoreSlim gate) : IDisposable { public void Dispose() => gate.Release(); }

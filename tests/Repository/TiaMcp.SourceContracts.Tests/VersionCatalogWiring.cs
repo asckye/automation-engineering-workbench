@@ -8,7 +8,7 @@ public sealed partial class VersionCatalogWiring
 {
     private static readonly string ROOT = Repository.FindRoot(AppContext.BaseDirectory);
     private static readonly string LOGIC = Path.Combine(ROOT, "src/Logic");
-    private static readonly EngineSources Sources = new(ROOT);
+    private static readonly AdapterSourceList Sources = new(ROOT);
     private static string Read(string path) => Repository.ReadSource(path);
     private static bool Has(string source, string value) => source.Contains(value, StringComparison.Ordinal);
     private static int Count(string source, string value) => Regex.Matches(source, Regex.Escape(value)).Count;
@@ -83,7 +83,7 @@ public sealed partial class VersionCatalogWiring
     [Fact]
     public void MoveRefusalAndRecoveryPrecedeCleanup()
     {
-        var source = new EngineSources(ROOT, "src/Adapters/Native/Plc").Member("MoveBlockToGroup", owner: "PlcOrganisationAdapter", tool: false);
+        var source = new AdapterSourceList(ROOT, "src/Adapters/Native/Plc").Member("MoveBlockToGroup", owner: "PlcOrganisationAdapter", tool: false);
         Assert.True(Find(source, "if (block is OB)") < Find(source, "var plan ="));
         Assert.True(Find(source, "if (block is OB)") < Find(source, "PlcMovePolicy.ExportDeleteImportRestore"));
         Assert.Contains("object.Equals(parent, target)", source, StringComparison.Ordinal);
@@ -98,7 +98,7 @@ public sealed partial class VersionCatalogWiring
         Assert.Equal(new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }, keys);
 
         static IEnumerable<string> Tokens(string code) => new CSharpLexer(code).Scan().Tokens.Select(token => token.Value);
-        var entries = EngineSources.BlockAfter(source, "ReadOnlyCollection<TiaVersionDescriptor> Entries =");
+        var entries = AdapterSourceList.BlockAfter(source, "ReadOnlyCollection<TiaVersionDescriptor> Entries =");
         var rows = keys.Select((key, index) =>
         {
             var displayName = key == "14sp1" ? "V14 SP1" : "V" + key;
@@ -106,12 +106,12 @@ public sealed partial class VersionCatalogWiring
         });
         Assert.Equal(Tokens("{ " + string.Join(", ", rows) + " }"), Tokens(entries));
 
-        var factory = EngineSources.BlockAfter(source, "TiaVersionDescriptor Foundation(");
+        var factory = AdapterSourceList.BlockAfter(source, "TiaVersionDescriptor Foundation(");
         Assert.Equal(Tokens("{ return new TiaVersionDescriptor(key, displayName, major, true, \"v\" + key); }"), Tokens(factory));
-        var descriptor = EngineSources.BlockAfter(source, "internal TiaVersionDescriptor(");
+        var descriptor = AdapterSourceList.BlockAfter(source, "internal TiaVersionDescriptor(");
         Assert.Equal(Tokens("{ Key = key; DisplayName = displayName; MajorVersion = majorVersion; " +
             "IsRunnable = runnable; RuntimeDirectory = runtimeDirectory; }"), Tokens(descriptor));
-        var runnable = EngineSources.BlockAfter(source, "IEnumerable<TiaVersionDescriptor> Runnable");
+        var runnable = AdapterSourceList.BlockAfter(source, "IEnumerable<TiaVersionDescriptor> Runnable");
         Assert.Equal(Tokens("{ get { return Entries.Where(v => v.IsRunnable).Reverse(); } }"), Tokens(runnable));
         Assert.DoesNotContain("EngineOutputDirectory", source, StringComparison.Ordinal);
     }
@@ -122,7 +122,7 @@ public sealed partial class VersionCatalogWiring
         // P8-04l: the engine Main (assembly resolver, Openness.Initialize) is deleted. The host keeps the release guard
         // before the runnable check and before the API directory is resolved.
         var source = ReadHost("HostOptions.cs");
-        var guard = Find(source, "TiaVersionCatalog.RequireMatchingEngine(release, packaged)");
+        var guard = Find(source, "TiaVersionCatalog.RequireMatchingRelease(release, packaged)");
         Assert.True(guard < Find(source, "TiaVersionCatalog.RequireRunnable(release)"));
         Assert.True(Find(source, "TiaVersionCatalog.RequireRunnable(release)") < Find(source, "version.FindApiDirectory("));
         Assert.DoesNotContain("assembly load will likely fail", source, StringComparison.Ordinal);

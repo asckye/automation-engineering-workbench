@@ -69,7 +69,7 @@ public sealed class HardwareAddressingAdmissionTests
         using var worker = new UnboundWorker();
         using var session = new SessionFixture(worker, release);
         var roster = LegacyHostToolRegistry.Create(worker, release, false);
-        var family = PortedFamilies.ForTool("GetDeviceAddressing");
+        var family = ReleaseToolFamilies.ForTool("GetDeviceAddressing");
         Assert.Equal(5, family.Tools.Length);
         foreach (var name in family.Tools) Assert.Single(roster, tool => tool.ProtocolTool.Name == name);
         var properties = roster.Single(t => t.ProtocolTool.Name == "SetDeviceAddress").ProtocolTool.InputSchema.GetProperty("properties");
@@ -121,17 +121,17 @@ public sealed class HardwareAddressingAdmissionTests
         private readonly string previousRelease;
         internal SessionFixture(UnboundWorker worker, string release)
         {
-            previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var catalog = new AddressCatalog();
-            var context = new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog,
+            var context = new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog,
                 Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime) };
-            scope = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+            scope = TiaMcp.FoundationHost.HostConfiguration.Enter(context);
         }
         public void Dispose()
         {
             scope.Dispose(); lifetime.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
         }
     }
     private sealed class AddressCatalog : TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView
@@ -144,7 +144,7 @@ public sealed class HardwareAddressingAdmissionTests
         internal AddressCatalog()
         {
             var descriptors = new Dictionary<string, TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor>();
-            foreach (var name in PortedFamilies.ForTool("GetDeviceAddressing").Tools)
+            foreach (var name in ReleaseToolFamilies.ForTool("GetDeviceAddressing").Tools)
             {
                 TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name,
                     typeof(AddressesTools).GetMethod(name + "V4")!, _ => throw new InvalidOperationException("Metadata only."), out var descriptor);
@@ -153,7 +153,7 @@ public sealed class HardwareAddressingAdmissionTests
             All = descriptors;
         }
     }
-    internal sealed class UnboundWorker : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
+    internal sealed class UnboundWorker : IFoundationWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal int Calls;
         public bool Faulted => false;
@@ -163,7 +163,7 @@ public sealed class HardwareAddressingAdmissionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No engine restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine tool dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {

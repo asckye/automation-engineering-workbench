@@ -19,7 +19,7 @@ public static class ProjectScaffoldCapabilities
                 => "BuildProjectScaffold",
             _ => throw new ArgumentException("Unknown scaffold primitive.", nameof(kind))
         };
-        return PortedFamilies.Available(release, tool);
+        return ReleaseToolFamilies.Available(release, tool);
     }
 
     public static string Refusal(string release, string kind)

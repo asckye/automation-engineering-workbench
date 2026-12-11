@@ -46,11 +46,11 @@ internal static class CatalogGenerator
         // (maintainer 2026-10-11: one registration rule for all eight releases).
         foreach (var key in Keys)
         {
-            var withheld = PortedFamilies.Withheld(data.Families, key);
+            var withheld = ReleaseToolFamilies.Withheld(data.Families, key);
             foreach (var old in tools[key].Select(p => p.Key).Where(n => currentNames.TryGetValue(n, out var current) && withheld.Contains(current)).ToList()) tools[key].Remove(old);
         }
         var only21 = Set(Matches(Source(root, "src/Logic/Siemens/ToolVersionPolicy.cs").Split("internal static string ToolProblem", 2)[0], "\\[\"([^\"]+)\"\\]\\s*="));
-        var unavailable20 = PortedFamilies.Withheld(data.Families, "20");
+        var unavailable20 = ReleaseToolFamilies.Withheld(data.Families, "20");
         Require(Set(tools["20"].Select(p => p.Key))
                 .SetEquals(currentNames.Keys.Where(n => !only21.Contains(n) && !only21.Contains(currentNames[n]) && !unavailable20.Contains(currentNames[n]))),
                 "V20 admission policy differs");
@@ -72,7 +72,7 @@ internal static class CatalogGenerator
             .ToDictionary(k => k, k => CatalogData.Resolve(tools[k].Select(p => p.Key), Set(data.Rosters[k].Except(data.HostOnly.Keys)), data.Renames));
         foreach (var key in Keys.Take(6)) foreach (var (old, row) in tools[key])
         {
-            if (data.Ported[key].Contains(foundationCurrent[key][old])) continue;
+            if (data.FamilyTools[key].Contains(foundationCurrent[key][old])) continue;
             Require(foundation.Contains('"' + foundationCurrent[key][old] + '"', StringComparison.Ordinal), "Missing Foundation registration: " + old);
             foreach (var p in row!["inputSchema"]!["properties"]!.AsObject()) Require(foundation.Contains('"' + p.Key + '"', StringComparison.Ordinal), "Missing Foundation parameter: " + old + "/" + p.Key);
         }
@@ -108,7 +108,7 @@ internal static class CatalogGenerator
             var adapter = Source(root, "src/FoundationHost/FoundationV4Tool.cs");
             foreach (var key in Keys.Take(6)) foreach (var (old, row) in tools[key])
             {
-                if (data.Ported[key].Contains(foundationCurrent[key][old])) continue;
+                if (data.FamilyTools[key].Contains(foundationCurrent[key][old])) continue;
                 Require(foundationCurrent[key][old] == data.Renames[old], "Foundation target mismatch: " + old);
                 foreach (var p in typed.GetValueOrDefault(old, []).Where(p => p.Value.Contains(key)))
                 {
@@ -131,7 +131,7 @@ internal static class CatalogGenerator
         Require(proposalByRelease["20"].SetEquals(proposalByRelease["21"]), "Engine lite proposals differ");
         // Preserve the existing shared Foundation, F00, bridge and host-only additions, and
         // apply the reviewed proposal as one list before intersecting each release's roster.
-        var unifiedLite = Set(proposal.Concat(data.Rosters["19"].Except(data.Ported["19"]).Except(data.HostOnly.Keys))
+        var unifiedLite = Set(proposal.Concat(data.Rosters["19"].Except(data.FamilyTools["19"]).Except(data.HostOnly.Keys))
             .Concat(data.Families["F00"].Tools).Concat(data.Bridge)
             .Concat(data.HostOnly.Keys.Where(name => !data.Additions.ContainsKey(name)
                 || name is "DescribeStandardPackage" or "PlanProjectGeneration" or "ApplyGenerationPlan")));
@@ -175,7 +175,7 @@ internal static class CatalogGenerator
             releases[key] = new JsonArray((key is "20" or "21" ? rows.OrderBy(r => Text(r["name"]), PythonStringComparer.Instance) : rows.AsEnumerable()).ToArray());
             if (key is "20" or "21") engineReleases[key] = Copy(releases[key]!);
         }
-        var shared = Set(tools["19"].Select(p => data.Renames[p.Key]).Except(data.Ported["19"]));
+        var shared = Set(tools["19"].Select(p => data.Renames[p.Key]).Except(data.FamilyTools["19"]));
         // These names share a Foundation schema, including F00 tools withheld on some releases.
         shared.UnionWith(data.Families["F00"].Tools);
         foreach (var key in Keys.Skip(6))
@@ -183,10 +183,11 @@ internal static class CatalogGenerator
             var rows = releases[key]!.AsArray().Where(r => !data.Removed.Contains(Text(r!["currentName"])))
                 .ToDictionary(r => Text(r!["currentName"]), r => r!.DeepClone());
             foreach (var entry in releases["19"]!.AsArray()) {
-                var current = Text(entry!["currentName"]); if (data.Ported["19"].Contains(current)) continue; var row = entry.DeepClone(); rows[current] = row;
+                var current = Text(entry!["currentName"]); if (data.FamilyTools["19"].Contains(current)) continue;
+                    var row = entry.DeepClone(); rows[current] = row;
             }
             foreach (var (current, entry) in calls["plc-foundation"]!.AsObject())
-                if (!shared.Contains(current) && (!data.Ported[key].Contains(current) || data.FoundationCandidates.Contains(current))) rows[current] =
+                if (!shared.Contains(current) && (!data.FamilyTools[key].Contains(current) || data.FoundationCandidates.Contains(current))) rows[current] =
                     new JsonObject {
                     ["name"] = current, ["currentName"] = current, ["sourceName"] = current, ["profiles"] = new JsonArray("full", "plc-foundation"),
                         ["arguments"] = Copy(entry!["arguments"]!), ["envelopeVersion"] = 4
@@ -202,13 +203,13 @@ internal static class CatalogGenerator
             var rows = releases[key]!.AsArray().ToDictionary(r => Text(r!["currentName"]), r => r!.DeepClone());
             foreach (var name in Sorted(data.HostOnly.Keys)) rows[name] = new JsonObject { ["name"] = name, ["currentName"] = name, ["sourceName"] = name,
                 ["profiles"] = new JsonArray("full", "plc-foundation"), ["arguments"] = Copy(calls[profile]![name]!["arguments"]!), ["envelopeVersion"] = 4 };
-            var withheld = PortedFamilies.Withheld(data.Families, key);
+            var withheld = ReleaseToolFamilies.Withheld(data.Families, key);
             var admitted = rows.Values.Where(row => !withheld.Contains(Text(row["currentName"])));
             releases[key] = new JsonArray(admitted.OrderBy(row => Text(row["name"]), StringComparer.Ordinal).ToArray());
             foreach (var row in releases[key]!.AsArray())
             {
                 var name = Text(row!["currentName"]);
-                bool engineSchema = data.Ported[key].Contains(name) && !data.FoundationCandidates.Contains(name)
+                bool engineSchema = data.FamilyTools[key].Contains(name) && !data.FoundationCandidates.Contains(name)
                     || !shared.Contains(name) && !data.HostOnly.ContainsKey(name) && !data.FoundationCandidates.Contains(name)
                         && !calls["plc-foundation"]!.AsObject().ContainsKey(name);
                 var exampleProfile = engineSchema ? "full-engine" : "plc-foundation";

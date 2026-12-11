@@ -28,7 +28,7 @@ internal static class HardwareContractsTests
         var group = new[] { "ProjectLifecycleDeviceTools", "HardwareDevicesTools", "HardwareAmlTools", "HardwareManagementTools", "ModulesTools" }
             .Select(n => server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + n, true)!)
             .SelectMany(t => t.GetMethods(All)).Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray();
-        CheckPortedHardwareRetirement(server, check);
+        CheckFamilyHardwareRetirement(server, check);
         foreach (var pair in names)
         {
             check(group.Count(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name == pair.Value) == 1,
@@ -63,9 +63,9 @@ internal static class HardwareContractsTests
                 "P6-12 AML build remains an unverified import candidate");
     }
 
-    internal static void CheckPortedHardwareRetirement(Assembly engine, Action<bool, string> check)
+    internal static void CheckFamilyHardwareRetirement(Assembly engine, Action<bool, string> check)
     {
-        var families = typeof(TiaMcp.Adapters.Contracts.PortedFamilies);
+        var families = typeof(TiaMcp.Adapters.Contracts.ReleaseToolFamilies);
         var family = families.GetMethod("ForTool")!.Invoke(null, new object[] { "GetDeviceAddressing" })!;
         var tools = (string[])family.GetType().GetProperty("Tools")!.GetValue(family)!;
         check(tools.Length == 5, "G4 F19 has five shared declarations");

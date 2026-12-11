@@ -48,7 +48,7 @@ public sealed class B4HostPortsTests
     public async Task Force_directory_batch_reaches_the_watch_port_with_native_item_hash_and_confirmation()
     {
         using var worker = new WatchPlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Path.Combine(root, "bin-build", "force-export-" + Guid.NewGuid().ToString("N"));
@@ -173,7 +173,7 @@ public sealed class B4HostPortsTests
     public void EveryWatchMutationRequiresTheNativePreviewPlanAndProject(string action)
     {
         using var worker = new WatchPlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var requests = new List<JsonObject>();
         var tools = Tools(requests);
@@ -213,7 +213,7 @@ public sealed class B4HostPortsTests
     public void ForceImportBindsFileKindAndGroupAndDirectoryExportMapsTheNativePreview()
     {
         using var worker = new WatchPlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var requests = new List<JsonObject>();
         var tools = Tools(requests);
@@ -261,7 +261,7 @@ public sealed class B4HostPortsTests
         return new JsonObject { ["Message"] = "native fixture readback", ["Meta"] = new JsonObject { ["operationSuccess"] = true } };
     }, () => true, () => WatchPlanWorker.Project));
 
-    private sealed class WatchPlanWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class WatchPlanWorker : TiaMcp.FoundationHost.IHostWorker
     {
         internal const string Project = "C:/Projects/watch.ap21";
         public bool Faulted => false;
@@ -271,7 +271,7 @@ public sealed class B4HostPortsTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new InvalidOperationException();
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview,
             CancellationToken token) => throw new InvalidOperationException("No native dispatch expected.");
         public void Dispose() { }
     }

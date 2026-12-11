@@ -6,7 +6,7 @@ namespace TiaMcp.Adapters.Contracts
 {
     // Reviewed release availability, shared by the host, worker and roster generators.
     // Availability never implies native acceptance; ported families remain current / NOT RUN.
-    public static class PortedFamilies
+    public static class ReleaseToolFamilies
     {
         // F04 keeps its complete release roster; only its Framework API tools use a worker port.
         public static string[] WorkerTools(Family family) => family.Name == "F04"

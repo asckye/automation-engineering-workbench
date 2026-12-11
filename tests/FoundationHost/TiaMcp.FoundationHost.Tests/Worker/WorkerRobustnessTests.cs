@@ -156,7 +156,7 @@ public sealed class WorkerRobustnessTests
                     ReleaseKey = release, WorkerExe = exe, ApiDirectory = Path.GetDirectoryName(exe)!, BundleRoot = AppContext.BaseDirectory,
                 NativeEnabled = true, BundledWorker = false, WorkerTimeoutConfig = "{\"default\":" + budget + ",\"compile\":0.8,\"firstAttach\":1.2}" },
                     SpillsDirectory);
-            Engine.EngineHostConfiguration.ReleaseKey = release; Engine.EngineHostConfiguration.Worker = Worker;
+            Engine.HostConfiguration.ReleaseKey = release; Engine.HostConfiguration.Worker = Worker;
             var ports = Foundation.LegacyHostToolRegistry.Create(Worker, release, true, hostPorts: false);
             var catalog = new Engine.FoundationCatalog(release, ports);
             Host.ConfigureToolBridge(catalog, new Engine.WorkerToolInvoker(catalog, Worker, lifetime, ports), () => false, new HashSet<string>());

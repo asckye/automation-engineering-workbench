@@ -543,16 +543,16 @@ public sealed class PlcWorkerRobustnessTests
             .Where(field => field.IsLiteral && field.FieldType == typeof(string)).Select(field => (string)field.GetRawConstantValue()!);
         // The dispatcher's direct (non-root, non-family) modules are the registry rows outside the ported families.
         var direct = Operations.Facades
-            .Where(row => row.Prefix.Length != 0 && PortedFamilies.All.All(family => family.Name != row.Family))
+            .Where(row => row.Prefix.Length != 0 && ReleaseToolFamilies.All.All(family => family.Name != row.Family))
             .SelectMany(row => row.Names.Select(name => row.Prefix + "." + name)).ToArray();
         Assert.NotEmpty(direct);
         var names = Operations.Names.Concat(candidates).Concat(direct)
-            .Concat(PortedFamilies.All.SelectMany(family => Operations.FamilyNames(family.Name).Select(name => family.OperationPrefix + "." + name)))
+            .Concat(ReleaseToolFamilies.All.SelectMany(family => Operations.FamilyNames(family.Name).Select(name => family.OperationPrefix + "." + name)))
             .Distinct(StringComparer.Ordinal).OrderBy(name => name).ToArray();
         Assert.Equal(names, PlcCategories.Keys.OrderBy(name => name));
         Assert.Equal(names, WorkerTimeoutPolicy.PlcFamilies.Keys.OrderBy(name => name));
         foreach (var pair in PlcCategories) Assert.Equal(pair.Value, WorkerTimeoutPolicy.PlcFamilies[pair.Key]);
-        var ported = PortedFamilies.All.Where(family => Operations.FamilyNames(family.Name).Length != 0)
+        var ported = ReleaseToolFamilies.All.Where(family => Operations.FamilyNames(family.Name).Length != 0)
             .SelectMany(Operations.FamilyTools).Distinct(StringComparer.Ordinal).OrderBy(name => name);
         Assert.Equal(ported, PortedCategories.Keys.OrderBy(name => name));
     }
@@ -560,7 +560,7 @@ public sealed class PlcWorkerRobustnessTests
     public static IEnumerable<object[]> PlcTimeoutCategories()
     {
         foreach (var pair in PlcCategories) yield return new object[] { pair.Key, pair.Value };
-        foreach (var family in PortedFamilies.All.Where(family => Operations.FamilyNames(family.Name).Length != 0))
+        foreach (var family in ReleaseToolFamilies.All.Where(family => Operations.FamilyNames(family.Name).Length != 0))
             foreach (string tool in Operations.FamilyTools(family))
                 yield return new object[] { family.OperationPrefix + "." + Operations.FamilyNames(family.Name)[0], PortedCategories[tool], tool };
     }

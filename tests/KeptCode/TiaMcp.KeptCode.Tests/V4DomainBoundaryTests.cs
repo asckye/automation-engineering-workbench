@@ -239,7 +239,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("OpenPipe", "14sp1", "InvokeUnifiedOpenPipe")]
         public void Registered_old_release_domain_validation_uses_supplied_availability(string family, string release, string tool)
         {
-            Assert.True(TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, tool));
+            Assert.True(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, tool));
             switch (family)
             {
                 case "Motion":

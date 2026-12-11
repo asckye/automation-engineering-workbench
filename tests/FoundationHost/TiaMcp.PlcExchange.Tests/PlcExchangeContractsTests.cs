@@ -38,7 +38,7 @@ namespace PlcExchangeTests
         [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
         public void Missing_provider_names_the_tool_and_the_reason(string release)
         {
-            var field = HostType("TiaMcp.FoundationHost.EngineHostConfiguration").GetField("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!;
+            var field = HostType("TiaMcp.FoundationHost.HostConfiguration").GetField("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!;
             var previous = field.GetValue(null);
             try
             {
@@ -60,7 +60,7 @@ namespace PlcExchangeTests
         [InlineData("18")] [InlineData("19")] [InlineData("20")] [InlineData("21")]
         public void GeneratePlcLoadableFileMissingProviderIsUnsupportedCapability(string release)
         {
-            var configuration = HostType("TiaMcp.FoundationHost.EngineHostConfiguration");
+            var configuration = HostType("TiaMcp.FoundationHost.HostConfiguration");
             var field = configuration.GetField("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!;
             var previous = field.GetValue(null);
             try
@@ -94,11 +94,11 @@ namespace PlcExchangeTests
             Assert.Equal(0, (int?)body["data"]?["executionEvidence"]?["issued"]);
         }
 
-        private static readonly Assembly Host = typeof(TiaMcp.FoundationHost.EngineHostPipeline).Assembly;
+        private static readonly Assembly Host = typeof(TiaMcp.FoundationHost.ToolHostPipeline).Assembly;
         private static Type HostType(string name) => Host.GetType(name, true)!;
         public PlcExchangeContractsTests()
         {
-            var configuration = HostType("TiaMcp.FoundationHost.EngineHostConfiguration");
+            var configuration = HostType("TiaMcp.FoundationHost.HostConfiguration");
             configuration.GetProperty("Worker", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null, new HostWorker());
             configuration.GetField("ReleaseKey", BindingFlags.Static | BindingFlags.NonPublic)!.SetValue(null,
                 #if TIA_PLC_EXCHANGE_TESTS
@@ -110,11 +110,11 @@ namespace PlcExchangeTests
         }
         public void Dispose()
         {
-            var context = HostType("TiaMcp.FoundationHost.EngineHostConfiguration").GetProperty("Current", BindingFlags.Static | BindingFlags.NonPublic)!
+            var context = HostType("TiaMcp.FoundationHost.HostConfiguration").GetProperty("Current", BindingFlags.Static | BindingFlags.NonPublic)!
                 .GetValue(null)!;
             ((IDisposable)context.GetType().GetProperty("Exports", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(context)!).Dispose();
         }
-        private sealed class HostWorker : TiaMcp.FoundationHost.IEngineWorker
+        private sealed class HostWorker : TiaMcp.FoundationHost.IHostWorker
         {
             public bool Faulted => false;
             public JsonNode? Binding => null;
@@ -124,7 +124,8 @@ namespace PlcExchangeTests
             public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
             public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
             public Task<TiaMcp.FoundationHost
-                .EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+                .HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+                    => throw new NotSupportedException();
             public void Dispose() { }
         }
         private static string Park(string tool, string target, string content)

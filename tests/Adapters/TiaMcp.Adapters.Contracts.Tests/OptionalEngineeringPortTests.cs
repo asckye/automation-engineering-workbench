@@ -36,8 +36,8 @@ public sealed class OptionalEngineeringPortTests
     [Theory, MemberData(nameof(RegistrationCases))]
     public void Catalog_follows_each_tools_official_entry_api(string release, string tool, bool available)
     {
-        Assert.Equal(available, PortedFamilies.Available(release, tool));
-        Assert.Equal(!available, PortedFamilies.Withheld(release).Contains(tool));
+        Assert.Equal(available, ReleaseToolFamilies.Available(release, tool));
+        Assert.Equal(!available, ReleaseToolFamilies.Withheld(release).Contains(tool));
     }
 
     [Fact]

@@ -23,14 +23,14 @@ public sealed class NativeCrossReferenceDefaultsTests
         Assert.Null(PlcCrossReferencePolicy.Refusal(compiled, "PLC"));
         Assert.Equal(release is "18" or "19" or "20" or "21",
             PlcSoftwareCapabilities.Unsupported(release, "GetPlcCrossReferences") == null);
-        Assert.Equal(release is "19" or "20" or "21", PortedFamilies.Available(release, "GetUnifiedCrossReferences"));
+        Assert.Equal(release is "19" or "20" or "21", ReleaseToolFamilies.Available(release, "GetUnifiedCrossReferences"));
     }
 
     [Fact]
     public void Inconsistent_blocks_and_reflection_are_still_refused()
     {
-        Assert.False(PortedFamilies.Available("future", "GetPlcCrossReferences"));
-        Assert.False(PortedFamilies.Available("future", "GetUnifiedCrossReferences"));
+        Assert.False(ReleaseToolFamilies.Available("future", "GetPlcCrossReferences"));
+        Assert.False(ReleaseToolFamilies.Available("future", "GetUnifiedCrossReferences"));
         foreach (bool? consistent in new bool?[] { false, null })
         {
             var blocks = new[] { (Path: "Group/Block", Consistent: consistent) };

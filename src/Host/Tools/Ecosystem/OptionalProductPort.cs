@@ -38,7 +38,7 @@ internal sealed class OptionalProductPort
                 arguments["confirm"] = true;
                 arguments["expectedProjectFile"] = _identity();
             }
-            prefix = PortedFamilies.ForTool(request.Operation).OperationPrefix;
+            prefix = ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix;
         }
         catch (Exception error)
         {

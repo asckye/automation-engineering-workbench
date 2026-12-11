@@ -34,12 +34,12 @@ namespace TiaMcp.Engine.Tests
             string runtime = "runtime/v" + release + "/";
             foreach (string root in new[] { scratch, scratch + Path.DirectorySeparatorChar + "." + Path.DirectorySeparatorChar })
             {
-                Assert.Equal(At(root, runtime + host), BundleLayout.EngineExecutablePath(root, release, retired));
-                Assert.Equal(At(root, runtime + "worker/" + worker), BundleLayout.EngineWorkerPath(root, release, retired));
+                Assert.Equal(At(root, runtime + host), BundleLayout.HostExecutablePath(root, release, retired));
+                Assert.Equal(At(root, runtime + "worker/" + worker), BundleLayout.ResolveWorkerPath(root, release, retired));
                 Assert.Equal(At(root, "src/FoundationHost/bin/" + configuration + "/net10.0/" + host),
-                    BundleLayout.EngineExecutablePath(root, release, workerOutput));
+                    BundleLayout.HostExecutablePath(root, release, workerOutput));
                 Assert.Equal(At(root, "src/PlcWorker/bin/" + release + "/" + configuration + "/net48/" + worker),
-                    BundleLayout.EngineWorkerPath(root, release, workerOutput));
+                    BundleLayout.ResolveWorkerPath(root, release, workerOutput));
             }
         }
 

@@ -19,7 +19,7 @@ public sealed class ScaffoldReleaseAdmissionTests
         bool expected = kind == "lad" ? release is "20" or "21"
             : kind is "hmiConnect" or "hmiScreen" or "hmiDesign" or "hmiTag" ? release is "19" or "20" or "21"
             : true;
-        Assert.True(PortedFamilies.Available(release, "BuildProjectScaffold"));
+        Assert.True(ReleaseToolFamilies.Available(release, "BuildProjectScaffold"));
         Assert.Equal(expected, ProjectScaffoldCapabilities.Supports(release, kind));
         var fake = new ScaffoldWorkerFake(release);
         if (expected)

@@ -74,7 +74,7 @@ public sealed class HardwareFamilyAdmissionTests
         using var worker = new CreationPreviewWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
         const string exact = "GSD:FIXTURE.XML/DAP/DAP1";
         int calls = 0;
@@ -134,7 +134,7 @@ public sealed class HardwareFamilyAdmissionTests
     public void Invalid_gsd_limits_are_refused_before_search_or_creation(int limit)
     {
         using var worker = new CreationPreviewWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareDevicesService((_, _) =>
             throw new InvalidOperationException("Unexpected worker call"), () => true, () => "fixture.ap21");
@@ -240,11 +240,11 @@ public sealed class HardwareFamilyAdmissionTests
             new WorkerOperationException("Creation needs keyword to be one exact TypeIdentifier; 'KTP700' is not. Ranked hardware catalog candidates: " +
             "OrderNumber:6AV2 123-2GB03-0AX0/17.0.0.0. (Parameter 'keyword')",
             -32603, "rejected-before-operation", evidence);
-        Assert.Equal(typed, PortedToolContract.IsDeviceRefusal(operation, refused));
-        Assert.False(PortedToolContract.IsDeviceRefusal(operation, new WorkerOperationException("unknown", -32603, "unknown", evidence)));
-        Assert.False(PortedToolContract.IsDeviceRefusal(operation, new WorkerOperationException("io", -32603, "rejected-before-operation",
+        Assert.Equal(typed, FamilyToolContract.IsDeviceRefusal(operation, refused));
+        Assert.False(FamilyToolContract.IsDeviceRefusal(operation, new WorkerOperationException("unknown", -32603, "unknown", evidence)));
+        Assert.False(FamilyToolContract.IsDeviceRefusal(operation, new WorkerOperationException("io", -32603, "rejected-before-operation",
             JsonSerializer.Serialize(new { exceptionType = "IOException", parameter = "keyword" }))));
-        var refusal = PortedToolContract.DeviceRefusal(refused);
+        var refusal = FamilyToolContract.DeviceRefusal(refused);
         Assert.Equal("keyword", refusal.ParamName);
         Assert.False(refusal.IsArgument);
         Assert.Same(refused, refusal.InnerException);
@@ -261,7 +261,7 @@ public sealed class HardwareFamilyAdmissionTests
         using var worker = new CreationPreviewWorker();
         using var foundationWorker = new FakeWorker();
         var shared = LegacyHostToolRegistry.Create(foundationWorker, release, false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, shared);
         using var session = pipeline.EnterSession();
         var candidates = DeviceCreationRules.CandidateText("6ES7 513-1AM03-0AB0", new[] { "OrderNumber:6ES7 513-1AM03-0AB0/V3.0" });
         int calls = 0;
@@ -283,7 +283,7 @@ public sealed class HardwareFamilyAdmissionTests
         Assert.Contains("OrderNumber:6ES7 513-1AM03-0AB0/V3.0", (string?)result["error"]?["message"], StringComparison.Ordinal);
     }
 
-    private sealed class CreationPreviewWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class CreationPreviewWorker : TiaMcp.FoundationHost.IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding { get; } = new JsonObject { ["identity"] = new JsonObject {
@@ -293,7 +293,7 @@ public sealed class HardwareFamilyAdmissionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview,
             CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }
@@ -439,7 +439,7 @@ public sealed class HardwareFamilyAdmissionTests
     {
         using var worker = new CreationPreviewWorker();
         using var selected = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease(release);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var preview = tools.ConnectDeviceNodesToProfinetSubnet(first, second, subnet).StructuredContent!;
         return tools.ConnectDeviceNodesToProfinetSubnet(first, second, subnet, dryRun: false,

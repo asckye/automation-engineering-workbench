@@ -319,8 +319,8 @@ public sealed class SivarcGuardTests
             Assert.Equal(release == "21", roster.Any(tool => tool.ProtocolTool.Name == name));
         foreach (string name in new[] { "ListSivarcBlockDefinitions", "ManageSivarcBlockDefinition" })
         {
-            Assert.Equal(PortedFamilies.Available(release, name), roster.Any(tool => tool.ProtocolTool.Name == name));
-            if (!PortedFamilies.Available(release, name)) continue;
+            Assert.Equal(ReleaseToolFamilies.Available(release, name), roster.Any(tool => tool.ProtocolTool.Name == name));
+            if (!ReleaseToolFamilies.Available(release, name)) continue;
             var result = await guide.InvokeAsync(new RequestContext<CallToolRequestParams>(server) {
                 Params = new CallToolRequestParams {
                     Name = "GetToolUsage", Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(

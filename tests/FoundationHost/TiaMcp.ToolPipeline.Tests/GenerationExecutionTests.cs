@@ -68,9 +68,9 @@ public sealed class GenerationExecutionTests : IDisposable
     }
     private GenerationExecutionSession Session(string release)
     {
-        EngineHostConfiguration.ReleaseKey = release;
-        EngineHostConfiguration.Worker = new FixtureWorker();
-        EngineHostConfiguration.Current.Catalog = new FixtureCatalog();
+        HostConfiguration.ReleaseKey = release;
+        HostConfiguration.Worker = new FixtureWorker();
+        HostConfiguration.Current.Catalog = new FixtureCatalog();
         return new GenerationExecutionSession(() => root, (name, args, check) => {
             calls.Add(name);
             if (name == "GetSessionState") return Result(name, new JsonObject { ["sessionState"] = new JsonObject {
@@ -128,7 +128,7 @@ public sealed class GenerationExecutionTests : IDisposable
         public JsonArray BehaviorCapabilities { get; } = new();
         public ToolDescriptor? Find(string name, bool includeUnavailable = false) => null;
     }
-    private sealed class FixtureWorker : IEngineWorker
+    private sealed class FixtureWorker : IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding => null;
@@ -137,7 +137,8 @@ public sealed class GenerationExecutionTests : IDisposable
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(new JsonObject());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+            => throw new NotSupportedException();
         public void Dispose() { }
     }
     private ToolDescriptor? Descriptor(string name)
@@ -148,14 +149,14 @@ public sealed class GenerationExecutionTests : IDisposable
                 : typeof(TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools);
             string member = name == "MovePlcBlockToGroup" ? "MoveBlockToGroupV4" : name + "V4";
             TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name, owner.GetMethod(member)!,
-                _ => throw new InvalidOperationException("Metadata only."), out var current, EngineHostConfiguration.ReleaseKey);
+                _ => throw new InvalidOperationException("Metadata only."), out var current, HostConfiguration.ReleaseKey);
             return current;
         }
 
         // This suite injects ordinary step outcomes; the staged suite drives the real source policies.
         if (name == "ImportPlcExternalSource" || name == "GenerateBlocksFromExternalSource") return null;
         if (missingTool && name == "CreatePlcTag") return null;
-        var schemas = BaselineSchemas(Path.Combine(repository, "manifest", "contracts", "v4", "baseline", EngineHostConfiguration.ReleaseKey + ".json"));
+        var schemas = BaselineSchemas(Path.Combine(repository, "manifest", "contracts", "v4", "baseline", HostConfiguration.ReleaseKey + ".json"));
         if (!schemas.TryGetValue(name, out var schema)) return null;
         return new ToolDescriptor(name, "", new Tool { Name = name, InputSchema = schema }, null, "", Array.Empty<ToolParameterDescriptor>(), new ToolDryRunDescriptor(true, true), null, "foundation");
     }
@@ -469,9 +470,9 @@ public sealed class GenerationExecutionTests : IDisposable
     private GenerationExecutionSession LibrarySession(TiaMcp.Generation.Planning.Tests.PlanningFixture fixture, string project)
     {
         string release = fixture.Machine.Target.Release;
-        EngineHostConfiguration.ReleaseKey = release;
-        EngineHostConfiguration.Worker = new FixtureWorker();
-        EngineHostConfiguration.Current.Catalog = new FixtureCatalog();
+        HostConfiguration.ReleaseKey = release;
+        HostConfiguration.Worker = new FixtureWorker();
+        HostConfiguration.Current.Catalog = new FixtureCatalog();
         var hashes = new Dictionary<string, string>();
         return new GenerationExecutionSession(() => root, (name, args, check) => {
             libraryCalls.Add((name, args.DeepClone().AsObject()));

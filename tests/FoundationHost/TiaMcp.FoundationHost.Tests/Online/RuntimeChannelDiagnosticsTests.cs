@@ -31,8 +31,8 @@ public sealed class RuntimeChannelDiagnosticsTests
     [Theory, MemberData(nameof(ReadFailures))]
     public void Runtime_read_failure_carries_the_redacted_native_line(string release, string tool, bool topLevel)
     {
-        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+        string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
         try
         {
             using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("runtime-diagnostic", tool, "host", release, false,
@@ -60,7 +60,7 @@ public sealed class RuntimeChannelDiagnosticsTests
             foreach (string secret in new[] { "fixture-secret", "credential-echo", "private", "project.ap21", "Private.Stack" })
                 Assert.DoesNotContain(secret, wire);
         }
-        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]
@@ -240,8 +240,8 @@ public sealed class RuntimeChannelDiagnosticsTests
 
     private sealed class ReleaseScope : IDisposable
     {
-        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        internal ReleaseScope(string release) => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-        public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+        private readonly string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        internal ReleaseScope(string release) => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
+        public void Dispose() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
     }
 }

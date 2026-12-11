@@ -43,7 +43,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static object? CurrentApprovalStatusSession()
         {
 #if TIA_ENGINE_HOST
-            if (ApprovalSessionOverride.Value == null && TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull == null) return null;
+            if (ApprovalSessionOverride.Value == null && TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull == null) return null;
 #endif
             return CurrentApprovalSession();
         }
@@ -83,7 +83,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static CallToolResult? GenerationFenceRefusal(string name, string arguments, bool dispatched = false, bool? write = null)
         {
 #if TIA_ENGINE_HOST
-            var key = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Worker.SessionKey;
+            var key = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Worker.SessionKey;
             if (key != null && (write ?? ApprovalWrite(name, arguments))
                 && GenerationWriteFence.RefusedRun(key, ReleaseKey, name, arguments, dispatched) is { } runId)
                 return V4Reject(name, new Error("A generation run is active in this session.", new PreconditionFailedDetails("generation-run-active", runId)),

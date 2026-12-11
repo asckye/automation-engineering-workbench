@@ -26,11 +26,11 @@ internal static class PlcExchangeTarget
     private static readonly ImportStagingHostLifetime Lifetime = new();
     internal static void ConfigureHost()
     {
-        EngineHostConfiguration.ReleaseKey = Release;
+        HostConfiguration.ReleaseKey = Release;
         // The kept host binds its tool bridge to the current MCP session; open one with a worker
         // that refuses dispatch, like the engine variant's process-wide bridge without a worker.
         var worker = new NoWorker();
-        EngineHostConfiguration.Worker = worker;
+        HostConfiguration.Worker = worker;
         // Same catalog as a served session: the host-registered shared tools join the declared ones.
         var catalog = new FoundationCatalog(Release, HostTools);
         McpServer.ConfigureToolBridge(catalog, new WorkerToolInvoker(catalog, worker, Lifetime, HostTools), () => false, new HashSet<string>());
@@ -49,7 +49,7 @@ internal static class PlcExchangeTarget
             => throw new InvalidOperationException("Registration and pre-operation refusals must not dispatch a worker operation.");
         public void Dispose() { }
     }
-    private sealed class NoWorker : IEngineWorker
+    private sealed class NoWorker : IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding => null;
@@ -58,7 +58,8 @@ internal static class PlcExchangeTarget
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) => throw new NotSupportedException();
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+            => throw new NotSupportedException();
         public void Dispose() { }
     }
     internal static McpServerTool CreateTool(MethodInfo method)

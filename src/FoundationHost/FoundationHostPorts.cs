@@ -20,7 +20,7 @@ internal static class FoundationHostPorts
         IReadOnlyList<McpServerTool> shared, Func<JsonObject> readiness, string? apiDirectory)
     {
         var services = CreateServices(worker, release, readiness, apiDirectory);
-        var pipeline = new EngineHostPipeline(release, services, shared);
+        var pipeline = new ToolHostPipeline(release, services, shared);
         services.Roster = () => pipeline.AllTools;
         services.ResetExports = pipeline.ResetExports;
         if (worker is WorkerClient client) client.HostPipeline = pipeline;
@@ -34,26 +34,26 @@ internal static class FoundationHostPorts
     }
 
     internal sealed class Services(IFoundationWorker worker, string release, Func<JsonObject> readiness, string? apiDirectory)
-        : IEngineWorker, IEngineWorkerProgress, IHostToolServices
+        : IHostWorker, IHostWorkerProgress, IHostToolServices
     {
         public async Task<JsonObject?> ReadSimulatorInstances(CancellationToken token)
         {
-            if (worker is IEngineWorker engine) return await engine.ReadSimulatorInstances(token).ConfigureAwait(false);
+            if (worker is IHostWorker engine) return await engine.ReadSimulatorInstances(token).ConfigureAwait(false);
             return await worker.Call("runtime-channels.ExecutePlcSimAdvanced", new JsonObject {
                 ["dryRun"] = true,
                 ["request"] = new JsonObject { ["operation"] = "ReadPlcSimAdvancedInstances",
                     ["arguments"] = new JsonObject { ["includeState"] = true } } }, token).ConfigureAwait(false) as JsonObject;
         }
         public IDisposable UseProgress(Action<string>? report)
-            => worker is IEngineWorkerProgress progress ? progress.UseProgress(report) : new EmptyLane();
+            => worker is IHostWorkerProgress progress ? progress.UseProgress(report) : new EmptyLane();
         internal Func<IReadOnlyList<McpServerTool>> Roster = () => Array.Empty<McpServerTool>();
         internal Action ResetExports = () => { };
         private readonly object sessionKey = new();
-        public bool Faulted => worker is IEngineWorker engine ? engine.Faulted : worker is WorkerClient client ? client.WorkerFaulted
+        public bool Faulted => worker is IHostWorker engine ? engine.Faulted : worker is WorkerClient client ? client.WorkerFaulted
             : worker is IFoundationSessionWorker { Faulted: true };
-        public UnsettledCalls Unsettled => worker is IEngineWorker engine ? engine.Unsettled : SharedSessionState.For(worker).Unsettled;
-        public LateCalls LateResults => worker is IEngineWorker engine ? engine.LateResults : SharedSessionState.For(worker).LateResults;
-        public object SessionKey => worker is IEngineWorker engine ? engine.SessionKey : worker is WorkerClient client ? client.HostSessionKey : sessionKey;
+        public UnsettledCalls Unsettled => worker is IHostWorker engine ? engine.Unsettled : SharedSessionState.For(worker).Unsettled;
+        public LateCalls LateResults => worker is IHostWorker engine ? engine.LateResults : SharedSessionState.For(worker).LateResults;
+        public object SessionKey => worker is IHostWorker engine ? engine.SessionKey : worker is WorkerClient client ? client.HostSessionKey : sessionKey;
         public bool RequiresOpennessInstallation { get; } = FoundationPassiveDiagnostics.RequiresOpennessInstallation(worker);
         public JsonNode? Binding => Snapshot()["binding"]?.DeepClone();
         internal JsonObject OperatorSnapshot()
@@ -67,7 +67,7 @@ internal static class FoundationHostPorts
         }
         public JsonObject Snapshot()
         {
-            if (worker is IEngineWorker engine)
+            if (worker is IHostWorker engine)
             {
                 var snapshot = engine.Snapshot();
                 if ((string?)snapshot["state"] == "NotStarted")
@@ -94,7 +94,7 @@ internal static class FoundationHostPorts
         public Task<JsonObject> StartForStatus(CancellationToken token) => Status(true, token);
         private async Task<JsonObject> Status(bool startForStatus, CancellationToken token)
         {
-            if (worker is IEngineWorker engine) return SessionSnapshot(startForStatus ? await engine.StartForStatus(token) : await engine.Status(token));
+            if (worker is IHostWorker engine) return SessionSnapshot(startForStatus ? await engine.StartForStatus(token) : await engine.Status(token));
             if (worker is WorkerClient client) await client.RefreshHostState(startForStatus, token);
             return Snapshot();
         }
@@ -106,17 +106,17 @@ internal static class FoundationHostPorts
         }
         public async Task<JsonObject> Restart(bool confirmed, CancellationToken token)
         {
-            var result = worker is IEngineWorker engine ? await engine.Restart(confirmed, token)
+            var result = worker is IHostWorker engine ? await engine.Restart(confirmed, token)
                 : worker is WorkerClient client ? await client.RestartHostWorker(confirmed, token)
                 : ResponseMeta.Unstamped(!confirmed, ("dryRun", JsonValue.Create(!confirmed)), ("worker", Snapshot()));
             if ((bool?)result["restarted"] == true) ResetExports();
             if (result["worker"] is JsonObject snapshot) result["worker"] = SessionSnapshot(snapshot);
             return result;
         }
-        private IEngineWorker Engine => worker as IEngineWorker ?? throw new InvalidOperationException("This release has no engine dispatch route.");
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        private IHostWorker Engine => worker as IHostWorker ?? throw new InvalidOperationException("This release has no engine dispatch route.");
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => Engine.Invoke(id, name, arguments, preview, token);
-        public Task<EngineReply> DispatchWrite(string id, string name, JsonObject arguments, Action sending, CancellationToken token)
+        public Task<HostWorkerReply> DispatchWrite(string id, string name, JsonObject arguments, Action sending, CancellationToken token)
             => Engine.DispatchWrite(id, name, arguments, sending, token);
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
             => worker.Call(operation, arguments, token);

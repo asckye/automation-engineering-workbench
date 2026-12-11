@@ -79,7 +79,7 @@ public sealed class HttpHostOptionsTests
         string entry = File.ReadAllText(Path.Combine(root, "src", "FoundationHost", "Program.cs"));
         Assert.Contains("SharedReleaseHost.Run(options, fileLogger)", entry, StringComparison.Ordinal);
         Assert.DoesNotContain("WebApplication.CreateBuilder(", entry, StringComparison.Ordinal);
-        foreach (var file in new[] { "EngineReleaseHost.cs" })
+        foreach (var file in new[] { "SharedReleaseHost.cs" })
         {
             string source = File.ReadAllText(Path.Combine(root, "src", "FoundationHost", file));
             Assert.Contains("WebApplication.CreateBuilder(", source, StringComparison.Ordinal);

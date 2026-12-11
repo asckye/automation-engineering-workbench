@@ -5,35 +5,35 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts.Paging;
 using TiaMcp.FoundationHost;
-using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using Pipeline = TiaMcp.FoundationHost.ToolHostPipeline;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class Round2BlockPageTests : IDisposable
 {
-    private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-    public Round2BlockPageTests() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-    public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+    private readonly string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+    public Round2BlockPageTests() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
+    public void Dispose() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
 
     [Fact]
     public async Task Generation_fixture_restores_the_host_context_before_paging_and_decoder_tests()
     {
-        var previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        var previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var context = new TiaMcp.FoundationHost.EngineSessionContext(worker);
-        using var scope = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+        var context = new TiaMcp.FoundationHost.HostSessionContext(worker);
+        using var scope = TiaMcp.FoundationHost.HostConfiguration.Enter(context);
         try
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
             new StagedGenerationTests().FirstPreviewRefusalDoesNotConsumeAndCanRunAgain("17");
             await Default_native_pages_fit_and_keep_cursor_through_CallTool(false);
             await Default_native_pages_fit_and_keep_cursor_through_CallTool(true);
             await Missing_or_invalid_decoder_runtime_is_rejected_without_install_path(false);
             await Missing_or_invalid_decoder_runtime_is_rejected_without_install_path(true);
-            Assert.Equal("21", TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey);
-            Assert.Same(context, TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull);
+            Assert.Equal("21", TiaMcp.FoundationHost.HostConfiguration.ReleaseKey);
+            Assert.Same(context, TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull);
         }
-        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease; }
     }
 
     private sealed class Worker(JsonNode? malformed = null) : IFoundationWorker

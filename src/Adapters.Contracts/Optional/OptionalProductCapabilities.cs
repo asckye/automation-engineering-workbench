@@ -15,8 +15,8 @@ public static class OptionalProductCapabilities
     public static string? Unsupported(string release, string tool, string category = "", string kind = "", string action = "",
         string executionMode = "", string password = "")
     {
-        if (!PortedFamilies.Contains(tool) || PortedFamilies.ForTool(tool).Name is not ("F32" or "F34")) return null;
-        if (!PortedFamilies.Available(release, tool)) return tool + " has no API on this release.";
+        if (!ReleaseToolFamilies.Contains(tool) || ReleaseToolFamilies.ForTool(tool).Name is not ("F32" or "F34")) return null;
+        if (!ReleaseToolFamilies.Available(release, tool)) return tool + " has no API on this release.";
         if (release == "17" && category == "system") return "System Test requires V18 or later.";
         if (tool == "ManageTestSuiteCase" && category == "system" && action == "showInEditor")
             return "SystemTestCase has no ShowInEditor member.";

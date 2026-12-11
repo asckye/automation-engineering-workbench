@@ -45,8 +45,8 @@ internal sealed class CatalogData
     internal readonly JsonObject Additions;
     internal readonly Dictionary<string, string> Renames;
     internal readonly Dictionary<string, string> HostOnly;
-    internal readonly Dictionary<string, PortedFamilies.Family> Families;
-    internal readonly Dictionary<string, HashSet<string>> Ported;
+    internal readonly Dictionary<string, ReleaseToolFamilies.Family> Families;
+    internal readonly Dictionary<string, HashSet<string>> FamilyTools;
     internal readonly Dictionary<string, HashSet<string>> Reviewed;
     internal readonly HashSet<string> FoundationCandidates;
     internal readonly Dictionary<string, JsonObject> Archives = [];
@@ -64,10 +64,10 @@ internal sealed class CatalogData
         Additions = CatalogJson.Read(root, "content/reference/tool-catalog/new-v4-tools.json").AsObject();
         Renames = CatalogJson.Read(root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject()
             .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value));
-        Families = PortedFamilies.Load(root, CatalogJson.Keys);
-        FoundationCandidates = PortedFamilies.FoundationCandidates(root, CatalogJson.Keys);
-        Reviewed = CatalogJson.Keys.ToDictionary(k => k, k => PortedFamilies.Additions(Families, k));
-        Ported = Reviewed.ToDictionary(p => p.Key, p => CatalogJson.Set(p.Value.Except(Families["F00"].Tools)));
+        Families = ReleaseToolFamilies.Load(root, CatalogJson.Keys);
+        FoundationCandidates = ReleaseToolFamilies.FoundationCandidates(root, CatalogJson.Keys);
+        Reviewed = CatalogJson.Keys.ToDictionary(k => k, k => ReleaseToolFamilies.Additions(Families, k));
+        FamilyTools = Reviewed.ToDictionary(p => p.Key, p => CatalogJson.Set(p.Value.Except(Families["F00"].Tools)));
         foreach (var key in CatalogJson.Keys)
             Archives[key] = CatalogJson.Read(root, $"manifest/history/contracts-v3/baseline/{key}.json")["tools"]!.AsArray().ToDictionary(t => CatalogJson.Text(t!["name"]), t => t!.AsObject()).ToJsonObject();
         ValidateReviewedData(Additions, Renames, CatalogJson.Set(Archives.Values.SelectMany(v => v.Select(p => p.Key))));
@@ -157,7 +157,7 @@ internal sealed class CatalogData
                 && !(p.Value is "DocumentExport" or "BatchDocumentExport" or "DocumentImport" or "BatchDocumentImport" && major < 20)
                 && !(p.Key == "ListPlcWatchTables" && key == "14sp1")).Select(p => p.Key);
             var registered = CatalogJson.Set(accepted.Concat(helpers).Concat(Reviewed[key]));
-            var withheld = PortedFamilies.Withheld(Families, key);
+            var withheld = ReleaseToolFamilies.Withheld(Families, key);
             registered.ExceptWith(withheld);
             foreach (var n in Reviewed[key]) Renames.TryAdd(n, n);
             Resolve(historical[key].Where(n => !withheld.Contains(Renames[n])).Concat(Reviewed[key]), registered, Renames);
@@ -167,9 +167,10 @@ internal sealed class CatalogData
         Removed = CatalogJson.Set(CatalogJson.Matches(policy.Split("Removed =", 2)[1].Split("};", 2)[0], "\"(\\w+)\""));
         Bridge = CatalogJson.Set(CatalogJson.Matches(policy.Split("Bridge =", 2)[1].Split("};", 2)[0], "\"(\\w+)\""));
         var extras = Definitions.Where(p => p.Value is "DocumentExport" or "BatchDocumentExport" or "DocumentImport" or "BatchDocumentImport").Select(p => p.Key);
-        foreach (var key in new[] { "20", "21" }) { Rosters[key].ExceptWith(Removed); Rosters[key].UnionWith(Rosters["19"]); Rosters[key].UnionWith(extras); Rosters[key].ExceptWith(PortedFamilies.Withheld(Families, key)); }
+        foreach (var key in new[] { "20", "21" }) { Rosters[key].ExceptWith(Removed); Rosters[key].UnionWith(Rosters["19"]); Rosters[key].UnionWith(extras);
+            Rosters[key].ExceptWith(ReleaseToolFamilies.Withheld(Families, key)); }
         foreach (var roster in Rosters.Values) roster.UnionWith(HostOnly.Keys);
-        foreach (var key in CatalogJson.Keys) Rosters[key].ExceptWith(PortedFamilies.Withheld(Families, key));
+        foreach (var key in CatalogJson.Keys) Rosters[key].ExceptWith(ReleaseToolFamilies.Withheld(Families, key));
         foreach (var name in Rosters.Values.SelectMany(r => r).Distinct(StringComparer.Ordinal)) ValidateName(name);
     }
 

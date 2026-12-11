@@ -163,7 +163,7 @@ public sealed class P8RecheckTests
     [InlineData("15.1", "ImportMasterCopyFromGlobalLibrary", false)]
     public void Reviewed_pairs_match_the_shared_registry(string release, string name, bool available)
     {
-        Assert.Equal(available, PortedFamilies.Available(release, name));
+        Assert.Equal(available, ReleaseToolFamilies.Available(release, name));
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var registry = LegacyHostToolRegistry.Create(worker, release, false);
         Assert.Equal(available, registry.Any(t => t.ProtocolTool.Name == name));
@@ -191,13 +191,13 @@ public sealed class P8RecheckTests
         Assert.Equal(index >= 5, names.Contains("ImportMasterCopyFromGlobalLibrary"));
         foreach (string name in new[] { "BuildFlgNetCall", "BuildStructuredText", "BuildPlcTagTable" })
         {
-            Assert.Equal(index >= 6, PortedFamilies.Available(release, name));
+            Assert.Equal(index >= 6, ReleaseToolFamilies.Available(release, name));
             Assert.Equal(index >= 6, names.Contains(name));
         }
         // 2026-10-20 decision (P8-81d): the whole-block composers write V21 documents and are registered on V21 only.
         foreach (string name in new[] { "BuildPlcLadFcBlock", "BuildPlcFcBlock", "BuildPlcFbBlock" })
         {
-            Assert.Equal(index >= 7, PortedFamilies.Available(release, name));
+            Assert.Equal(index >= 7, ReleaseToolFamilies.Available(release, name));
             Assert.Equal(index >= 7, names.Contains(name));
         }
         Assert.Equal(0, worker.Calls);

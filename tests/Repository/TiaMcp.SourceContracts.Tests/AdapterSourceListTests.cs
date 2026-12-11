@@ -5,10 +5,10 @@ using Xunit;
 
 namespace TiaMcp.SourceContracts.Tests;
 
-public sealed class EngineSourcesTests : IDisposable
+public sealed class AdapterSourceListTests : IDisposable
 {
     private readonly OfflineFixtures scratch = new("engine-sources-test-");
-    public EngineSourcesTests()
+    public AdapterSourceListTests()
     {
         var fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Vectors/engine-source.json")))!;
         Add("Original.cs", fixture["source"]!.GetValue<string>());
@@ -21,7 +21,7 @@ public sealed class EngineSourcesTests : IDisposable
         File.WriteAllText(path, text, new UTF8Encoding(true));
         return path;
     }
-    private EngineSources Sources() => new(scratch.DirectoryPath);
+    private AdapterSourceList Sources() => new(scratch.DirectoryPath);
 
     [Fact]
     public void MemberSurvivesMoveAndPreservesUtf8()
@@ -54,8 +54,8 @@ public sealed class EngineSourcesTests : IDisposable
         Assert.Equal("=> Read(1);", sources.Member("Tool", tool: true, bodyOnly: true));
         Assert.Throws<ArgumentException>(() => sources.Member("Tool", tool: false));
         const string source = "try { Call(); } catch { if (true) { Log(\"}\"); } throw; } Later();";
-        Assert.Equal("{ if (true) { Log(\"}\"); } throw; }", EngineSources.BlockAfter(source, "catch"));
-        Assert.Throws<ArgumentException>(() => EngineSources.BlockAfter(source, "absent"));
+        Assert.Equal("{ if (true) { Log(\"}\"); } throw; }", AdapterSourceList.BlockAfter(source, "catch"));
+        Assert.Throws<ArgumentException>(() => AdapterSourceList.BlockAfter(source, "absent"));
     }
 
     [Fact]

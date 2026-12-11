@@ -21,7 +21,7 @@ public sealed class ConvertEngineeringTableToolTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         IReadOnlyList<McpServerTool>? published = null;
         var registry = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => published!, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, registry);
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         async Task<CallToolResult> Call(string name, object args) => await published.Single(t => t.ProtocolTool.Name == name).InvokeAsync(
@@ -45,7 +45,7 @@ public sealed class ConvertEngineeringTableToolTests
     public async Task Registered_file_tool_previews_then_writes_exact_target_and_refuses_overwrite(string release)
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
-        Assert.Contains("ConvertEngineeringTable", PortedFamilies.ToolReleases.Where(p => p.Value.Contains(release)).Select(p => p.Key));
+        Assert.Contains("ConvertEngineeringTable", ReleaseToolFamilies.ToolReleases.Where(p => p.Value.Contains(release)).Select(p => p.Key));
         Assert.Equal("FILE", ToolMetadata.Find("ConvertEngineeringTable")!.Operation);
         string file = Path.Combine(fixture.Root, "rows.xlsx");
         var args = new JsonObject { ["kind"] = "rows", ["direction"] = "toTable", ["exportFile"] = file,

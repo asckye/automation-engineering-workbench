@@ -65,7 +65,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
             .ToDictionary(tool => tool.Name);
         foreach (var (tool, names) in DescribedPartAParameters)
         {
-            if (!PortedFamilies.Available(release, tool)) { Assert.DoesNotContain(tool, roster.Keys); continue; }
+            if (!ReleaseToolFamilies.Available(release, tool)) { Assert.DoesNotContain(tool, roster.Keys); continue; }
             var properties = roster[tool].InputSchema.GetProperty("properties");
             foreach (string name in names)
             {
@@ -96,31 +96,31 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     [InlineData("21")]
     public void Registry_contracts_use_the_requested_release_when_the_host_default_differs(string release)
     {
-        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         try
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var expected = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false)
                 .Select(tool => JsonSerializer.Serialize(tool.ProtocolTool)).ToArray();
             string otherRelease = release == "21" ? "20" : "21";
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = otherRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = otherRelease;
             var actual = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false)
                 .Select(tool => JsonSerializer.Serialize(tool.ProtocolTool)).ToArray();
             Assert.Equal(expected, actual);
-            Assert.Equal(otherRelease, TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey);
+            Assert.Equal(otherRelease, TiaMcp.FoundationHost.HostConfiguration.ReleaseKey);
             using var sessionWorker = new HmiTagPathContractTests.PreviewWorker();
             var catalog = new HmiTagPathContractTests.DeleteCatalog(release);
-            var context = new TiaMcp.FoundationHost.EngineSessionContext(sessionWorker) { Catalog = catalog };
-            using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(context);
+            var context = new TiaMcp.FoundationHost.HostSessionContext(sessionWorker) { Catalog = catalog };
+            using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(context);
             var registered = new UsageHintTool(new FoundationV4Tool(new FoundationTool(sessionWorker, release, catalog.Method, "DeleteHmiTag"), release));
             Assert.NotNull(catalog.Find("DeleteHmiTag"));
             Assert.Equal("DeleteHmiTag", registered.ProtocolTool.Name);
-            Assert.Equal(otherRelease, TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey);
+            Assert.Equal(otherRelease, TiaMcp.FoundationHost.HostConfiguration.ReleaseKey);
         }
         finally
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
         }
     }
 
@@ -138,7 +138,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     public async Task Compatibility_dispatches_once_and_returns_the_exact_canonical_result(string name, string json)
     {
         var mapping = CompatibilityTools.Mappings[name];
-        Assert.Equal(PortedFamilies.CompatibilityTargets[name], mapping.Target);
+        Assert.Equal(ReleaseToolFamilies.CompatibilityTargets[name], mapping.Target);
         var canonical = new SpyTool(mapping.Target);
         var forward = new CompatibilityTools.Forwarder(new Tool { Name = name }, canonical, mapping, "21");
         var input = JsonNode.Parse(json)!.AsObject();
@@ -233,7 +233,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
         }
         foreach (var pair in CompatibilityTools.Mappings)
         {
-            if (!PortedFamilies.Available(release, pair.Key)) { Assert.DoesNotContain(pair.Key, roster.Keys); continue; }
+            if (!ReleaseToolFamilies.Available(release, pair.Key)) { Assert.DoesNotContain(pair.Key, roster.Keys); continue; }
             Assert.Contains(pair.Key, roster.Keys);
             if (pair.Key == "CreateDevice" && release is "14sp1" or "15.1" or "16" or "17")
                 Assert.DoesNotContain(pair.Value.Target, roster.Keys);
@@ -598,7 +598,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
     [InlineData("21", "AddDeviceWithFallback")]
     public void Device_diagnostics_name_the_actual_release_operation(string release, string expected)
     {
-        var method = typeof(PortedToolContract).GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+        var method = typeof(FamilyToolContract).GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
             .Single(m => m.Name == "WiredOperations");
         var parameters = method.GetParameters().Length == 1 ? new object[] { "CreateDevice" } : new object[] { "CreateDevice", release };
         Assert.Equal(expected, ((string[])method.Invoke(null, parameters)!)[0]);
@@ -665,7 +665,7 @@ public sealed class CompatibilityToolsTests(Xunit.Abstractions.ITestOutputHelper
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
         var services = FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, shared);
         var tool = pipeline.AllTools.Single(candidate => candidate.ProtocolTool.Name == name);
         var result = await tool.InvokeAsync(Request(name, new JsonObject { ["SnapshotReject"] = true, ["snapshotReject"] = true }));
         Assert.True(result.IsError);

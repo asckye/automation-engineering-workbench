@@ -19,7 +19,7 @@ public sealed class CapabilityGuidanceTests
         const string name = "CreateLibraryMasterCopy";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
-        var tool = PortedToolContract.Create(worker, "16").Single(item => item.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "16").Single(item => item.ProtocolTool.Name == name);
         var args = new JsonObject { ["sourceKind"] = "block", ["sourcePath"] = "Group/Db", ["dryRun"] = preview, ["libraryName"] = library };
         var result = await tool.InvokeAsync(new(System.Reflection.DispatchProxy.Create<ModelContextProtocol.Server.IMcpServer,
             ApprovalPrecheckTests.ServerProxy>()) { Params = new() { Name = name, Arguments =
@@ -43,7 +43,7 @@ public sealed class CapabilityGuidanceTests
     public void Drive_parameter_read_view_reports_the_same_limit_at_the_service_boundary()
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("19", worker,
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("19", worker,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var session = pipeline.EnterSession();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.StartdriveService((_, _) => throw new InvalidOperationException("Unexpected call."),
@@ -78,8 +78,8 @@ public sealed class CapabilityGuidanceTests
         const string name = "ManageSyslogServers";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "19");
-        var tool = PortedToolContract.Create(worker, "19").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
-        var result = tool.RefusePortedCapability(new Dictionary<string, JsonElement>());
+        var tool = FamilyToolContract.Create(worker, "19").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
+        var result = tool.RefuseFamilyCapability(new Dictionary<string, JsonElement>());
         var body = result!.StructuredContent!;
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
         Assert.Contains(name + ".read", (string?)body["error"]?["message"]);
@@ -95,10 +95,10 @@ public sealed class CapabilityGuidanceTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "20");
-        var tool = PortedToolContract.Create(worker, "20").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "20").OfType<FoundationTool>().Single(item => item.ProtocolTool.Name == name);
         var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(new JsonObject {
             ["action"] = action, ["family"] = family, ["dryRun"] = true }.ToJsonString())!;
-        var body = tool.RefusePortedCapability(args)!.StructuredContent!;
+        var body = tool.RefuseFamilyCapability(args)!.StructuredContent!;
         var message = (string?)body["error"]?["message"];
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
         Assert.Equal("rejected-before-operation", (string?)body["meta"]?["outcome"]);

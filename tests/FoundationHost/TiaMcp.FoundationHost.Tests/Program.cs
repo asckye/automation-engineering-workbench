@@ -32,8 +32,8 @@ internal static class Program
             var clock = new FixtureSessionClock();
             options.SessionClock = clock;
             string? overrides = Environment.GetEnvironmentVariable("TIA_MCP_WORKER_TIMEOUTS");
-            var production = new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.EngineTimeoutSeconds, options.WorkerTimeoutConfig, overrides).Budgets;
-            var scaled = scaledJson == null ? null : new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.EngineTimeoutSeconds, scaledJson, overrides).Budgets;
+            var production = new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.WorkerTimeoutSeconds, options.WorkerTimeoutConfig, overrides).Budgets;
+            var scaled = scaledJson == null ? null : new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.WorkerTimeoutSeconds, scaledJson, overrides).Budgets;
             // Console.In's synchronized reader can block even in ReadLineAsync. Keep its lifetime wait off the pool used by Kestrel.
             var input = new Thread(() =>
             {

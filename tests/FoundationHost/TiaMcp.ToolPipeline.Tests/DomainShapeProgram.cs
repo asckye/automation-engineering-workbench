@@ -56,7 +56,7 @@ internal static class DomainShapeProgram
     {
         if (args.Length == 2 && args[0] is ("--hardware-contracts" or "--engineering-shape"))
         {
-            EngineHostConfiguration.ReleaseKey = args[1];
+            HostConfiguration.ReleaseKey = args[1];
             var pipeline = typeof(McpServer).Assembly;
             if (args[0] == "--hardware-contracts") HardwareContractsTests.Run(pipeline, Check);
             else
@@ -120,7 +120,7 @@ internal static class DomainShapeProgram
             return;
         }
         var callback = new CallbackInvoker();
-        EngineHostConfiguration.Worker = null!;
+        HostConfiguration.Worker = null!;
         McpServer.ConfigureToolBridge(catalog, callback, () => false, new HashSet<string>());
         foreach (var domain in new[] { (Type: typeof(RuntimeTools), Count: 5), (Type: typeof(RuntimeChannelTools), Count: 8), (Type: typeof(PlcSimAdvancedTools), Count: 5) })
         {

@@ -43,7 +43,7 @@ public static class UnknownSettlement
     public static readonly TimeSpan ReadBudget = TimeSpan.FromSeconds(5);
     public const int RecoveryLimit = 1;
     internal const string OnlineOperation = "plc-online.ExecuteOnline";
-    private static readonly HashSet<string> OnlineChanges = PortedFamilies.ForTool("ConnectOnlinePlc").Tools
+    private static readonly HashSet<string> OnlineChanges = ReleaseToolFamilies.ForTool("ConnectOnlinePlc").Tools
         .Where(tool => tool is not ("GetOnlineState" or "CompareSoftwareToOnline" or "CheckDownloadReadiness" or "ListTransferRoutes"
             or "GeneratePlcLoadableFile" or "DownloadPlcToFolder"))
         .Append("ManagePlcSimAdvancedInstance").ToHashSet(StringComparer.Ordinal);

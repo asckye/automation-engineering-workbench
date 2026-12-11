@@ -186,7 +186,7 @@
 | 引擎 | 引擎（只作历史名词） | engine | `TiaMcp.Engine.V20.exe`、`TiaMcp.Engine.V21.exe`、`src/Engine` | 完整引擎、引擎 worker、full engine；用“引擎”指当前产品 | 已退役（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)），只在历史记录和源码名中出现 |
 | V20/V21 专有工具 | V20/V21 专有工具 | V20/V21-only tools | 不适用 | 完整引擎工具 | 原生调用在 PLC worker 中执行 |
 | Foundation 适配器 | Foundation 适配器 | Foundation adapters | `TiaMcp.Adapter.<发布键>.dll`、`src/Adapters` | 共享适配器、Foundation 代码（混用） | 按发布键编译八次 |
-| 能力族 | 能力族（F01–F35） | capability family | `PortedFamilies` | 族、工具族（混用） | 已移入适配器的称“已移植族” |
+| 能力族 | 能力族（F01–F35） | capability family | `ReleaseToolFamilies` | 族、工具族（混用） | 已移入适配器的称“已移植族” |
 | 工具目录 | 工具目录 | tool catalog | `tools/list` | 工具清单（指运行时目录时） | 分 lite 档和 full 档 |
 | lite 档、full 档 | lite 档、full 档 | lite profile、full profile | `--profile full`、`TIA_MCP_PROFILE` | 精简模式、完整模式 | 八版默认 lite，`--profile full` 列出完整目录；工作台操作员会话始终使用完整目录 |
 | MCP 会话 | MCP 会话 | MCP session | 不适用 | 连接、会话（与 TIA 会话混用时） | 每个 MCP 会话一个 worker |

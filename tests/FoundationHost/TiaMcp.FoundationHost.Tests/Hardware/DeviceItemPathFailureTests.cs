@@ -57,7 +57,7 @@ public sealed class DeviceItemPathFailureTests
     public void Io_address_preview_hash_binds_the_requested_address()
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var scope = pipeline.EnterSession();
         int writes = 0;
         var service = new AddressService((operation, args) => {
@@ -111,7 +111,7 @@ public sealed class DeviceItemPathFailureTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, shared);
         using var session = pipeline.EnterSession();
         var tool = LegacyHostToolRegistry.Create(worker, release, false).Single(t => t.ProtocolTool.Name == "GeneratePlcLoadableFile");
         var target = tool.ProtocolTool.InputSchema.GetProperty("properties").GetProperty("targetOption");

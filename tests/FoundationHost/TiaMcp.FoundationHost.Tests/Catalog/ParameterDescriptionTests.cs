@@ -1,7 +1,7 @@
 using Xunit;
 using Catalog = TiaMcp.FoundationHost.FoundationCatalog;
 using Data = TiaMcp.FoundationHost.ReleaseCatalogData;
-using Configuration = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Configuration = TiaMcp.FoundationHost.HostConfiguration;
 
 namespace TiaMcp.FoundationHost.Tests;
 

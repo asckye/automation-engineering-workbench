@@ -19,8 +19,8 @@ public sealed class SharedClassificationTests
     [Theory, MemberData(nameof(Releases))]
     public void Every_shared_implementation_carries_its_reviewed_classification(string release)
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
         try
         {
             using var worker = new MetadataWorker();
@@ -39,7 +39,7 @@ public sealed class SharedClassificationTests
             Assert.True(compared > 200, "Too few shared implementations compared: " + compared);
             Assert.True(catalog.IncludingUnavailable["GetSessionState"].Classification!.BatchRead);
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     // One row per class of tool: a session read the review admits to read batches, a read and a file export the
@@ -78,17 +78,17 @@ public sealed class SharedClassificationTests
     [InlineData("21", "CreateProject", "OUTCOME_UNKNOWN", "unknown", "unknown")]
     public void A_failed_shared_call_reports_the_reviewed_read_or_write_outcome(string release, string tool, string code, string outcome, string execution)
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
         try
         {
             using var worker = new MetadataWorker();
             var shared = Foundation.LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-            using var session = EngineHostConfiguration.Enter(new EngineSessionContext(new SessionWorker()) { Catalog = new FoundationCatalog(release, shared) });
+            using var session = HostConfiguration.Enter(new HostSessionContext(new SessionWorker()) { Catalog = new FoundationCatalog(release, shared) });
             var result = McpServer.TargetFailure(tool, new InvalidOperationException("fixture failure"), issued: true).StructuredContent!;
             Assert.Equal((code, outcome, execution), ((string?)result["error"]?["code"], (string?)result["meta"]?["outcome"], (string?)result["meta"]?["execution"]));
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     private sealed class MetadataWorker : Foundation.IFoundationWorker
@@ -98,7 +98,7 @@ public sealed class SharedClassificationTests
         public void Dispose() { }
     }
 
-    private sealed class SessionWorker : IEngineWorker
+    private sealed class SessionWorker : IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding => null;
@@ -107,7 +107,7 @@ public sealed class SharedClassificationTests
         public Task<JsonObject> Status(CancellationToken token) => throw new InvalidOperationException("Unexpected worker observation.");
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("Unexpected worker restart.");
         public Task<IDisposable> Acquire(CancellationToken token) => throw new InvalidOperationException("Unexpected worker acquisition.");
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("Unexpected worker dispatch.");
         public void Dispose() { }
     }

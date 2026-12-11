@@ -4,7 +4,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
-using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Context = TiaMcp.FoundationHost.HostConfiguration;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -370,7 +370,7 @@ public sealed class PreviewToolCallTruthTests
 internal sealed class PreviewHostFixture : IDisposable
 {
     internal readonly CachedWorker Worker = new();
-    internal readonly TiaMcp.FoundationHost.EngineHostPipeline Pipeline;
+    internal readonly TiaMcp.FoundationHost.ToolHostPipeline Pipeline;
     private readonly string release = Context.ReleaseKey;
     private readonly string profile = Host.ResolvedProfile();
 
@@ -389,7 +389,7 @@ internal sealed class PreviewHostFixture : IDisposable
         Host.SetProfileOverride(profile);
     }
 
-    internal sealed class CachedWorker : TiaMcp.FoundationHost.IEngineWorker, IFoundationWorker
+    internal sealed class CachedWorker : TiaMcp.FoundationHost.IHostWorker, IFoundationWorker
     {
         internal int Calls, NativeCalls;
         internal bool Bound = true;
@@ -411,7 +411,7 @@ internal sealed class PreviewHostFixture : IDisposable
             Calls++; NativeCalls++;
             throw new InvalidOperationException("Diagnostics must use cached session state.");
         }
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(
             string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             Calls++; NativeCalls++;

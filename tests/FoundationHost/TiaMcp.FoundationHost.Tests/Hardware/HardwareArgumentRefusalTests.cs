@@ -33,7 +33,7 @@ public sealed class HardwareArgumentRefusalTests
     {
         using var worker = new BoundWorker();
         using var selected = HardwareContract.UseRelease("21");
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var engine = NativeFixture("21");
         string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + (action == "exportOpcUa" ? ".xml" : ".psc"));
@@ -148,7 +148,7 @@ public sealed class HardwareArgumentRefusalTests
         Assert.DoesNotContain("PathJson", refusal.Message, StringComparison.Ordinal);
 
         using var worker = new BoundWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService((_, _) => JsonSerializer.SerializeToNode(new {
             Message = "ManageCommunicationConnection failed", Meta = new { operationSuccess = false, mayHaveChanged = false,
@@ -165,7 +165,7 @@ public sealed class HardwareArgumentRefusalTests
         var engine = NativeFixture(release);
         using var worker = new BoundWorker();
         using var selected = HardwareContract.UseRelease(release);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var tool = new HardwareTools(new HardwareService((operation, _) => {
@@ -227,7 +227,7 @@ public sealed class HardwareArgumentRefusalTests
         Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
     }
 
-    private sealed class BoundWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class BoundWorker : TiaMcp.FoundationHost.IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding { get; } = new JsonObject { ["identity"] = new JsonObject {
@@ -237,7 +237,7 @@ public sealed class HardwareArgumentRefusalTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview,
             CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }

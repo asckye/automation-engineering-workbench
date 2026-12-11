@@ -170,7 +170,7 @@ public sealed class SharedHostSessionTests
                 { SharedSession = Profile.Releases[release].SharedSession };
             JsonObject Ready() => new() { ["ready"] = true };
             var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, release, Ready, root);
-            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+            using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services,
                 Array.Empty<ModelContextProtocol.Server.McpServerTool>());
             using var registration = pipeline.RegisterStagingSession("staging-" + release);
             using var context = pipeline.EnterSession();
@@ -223,7 +223,7 @@ public sealed class SharedHostSessionTests
         var worker = fixture.Worker;
         JsonObject Ready() => new() { ["ready"] = true };
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, release, Ready, AppContext.BaseDirectory);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services,
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services,
             Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var context = pipeline.EnterSession();
         Assert.Null(worker.OperatorSnapshot()["pid"]);
@@ -256,7 +256,7 @@ public sealed class SharedHostSessionTests
         JsonObject Ready() => new() { ["ready"] = true };
         var shared = TiaMcp.FoundationHost.LegacyHostToolRegistry.Create(worker, release, true, readinessProvider: Ready, hostPorts: false);
         var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, release, Ready, AppContext.BaseDirectory);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, shared);
         services.ResetExports = pipeline.ResetExports;
 
         worker.StagingProvider = () => { using var context = pipeline.EnterSession();

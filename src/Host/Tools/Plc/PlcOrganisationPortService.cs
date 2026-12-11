@@ -63,7 +63,7 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = expectedProjectFile ?? projectIdentity(); }
             beforeDispatch?.Invoke();
-            var reply = call(PortedFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcOrganisation", arguments) as JsonObject
+            var reply = call(ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcOrganisation", arguments) as JsonObject
                 ?? throw new InvalidOperationException("Missing PLC organisation worker reply.");
             if (reply["Failure"] is JsonObject failure)
             {

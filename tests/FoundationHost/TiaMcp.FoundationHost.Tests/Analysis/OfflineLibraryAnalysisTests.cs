@@ -15,7 +15,7 @@ public sealed class OfflineLibraryAnalysisTests : IDisposable
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost
-            .EngineHostPipeline(release, worker, Array.Empty<ModelContextProtocol.Server.McpServerTool>());
+            .ToolHostPipeline(release, worker, Array.Empty<ModelContextProtocol.Server.McpServerTool>());
         using var scope = pipeline.EnterSession();
         var tools = new Host.LibraryTools(null!);
         foreach (bool preview in new[] { true, false })

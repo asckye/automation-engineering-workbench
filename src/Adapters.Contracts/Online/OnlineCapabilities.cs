@@ -9,7 +9,7 @@ public static class OnlineCapabilities
 
     public static string? Unsupported(string release, OnlineRequest request)
     {
-        if (!PortedFamilies.Available(release, request.Operation))
+        if (!ReleaseToolFamilies.Available(release, request.Operation))
             return request.Operation + " has no supported API on release " + release + ".";
         if (request.RhTarget.Length > 0 && release == "14sp1")
             return "RHOnlineProvider/RHDownloadProvider require V15.1 or later.";

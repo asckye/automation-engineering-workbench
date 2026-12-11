@@ -127,7 +127,7 @@ namespace TiaMcp.Versioning
             throw new ArgumentException("Unsupported Openness API version: " + value, nameof(value));
         }
 
-        public static void RequireMatchingEngine(string requestedKey, string compiledKey)
+        public static void RequireMatchingRelease(string requestedKey, string compiledKey)
         {
             var requested = RequireRunnable(requestedKey);
             var compiled = RequireRunnable(compiledKey);
@@ -135,7 +135,7 @@ namespace TiaMcp.Versioning
                 throw new InvalidOperationException("Requested " + requested.DisplayName + " but this adapter is compiled for " + compiled.DisplayName + ".");
         }
 
-        public static void RequireMatchingEngine(int requestedMajor, int compiledMajor)
+        public static void RequireMatchingRelease(int requestedMajor, int compiledMajor)
         {
             var requested = RequireRunnable(requestedMajor);
             RequireRunnable(compiledMajor);

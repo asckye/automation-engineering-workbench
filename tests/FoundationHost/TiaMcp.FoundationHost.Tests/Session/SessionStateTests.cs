@@ -153,7 +153,7 @@ public sealed class SessionStateTests
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = true };
         await worker.Call("Attach", new JsonObject { ["processId"] = Environment.ProcessId }, CancellationToken.None);
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var scope = pipeline.EnterSession();
         var raw = worker.SharedStatus!;
         Assert.NotNull(raw["binding"]?["processId"]);
@@ -182,7 +182,7 @@ public sealed class SessionStateTests
             var tool = Host.WrapTools(new McpServerTool[] { new HostOnlyTool(_ => {
                 calls++;
                 return ValueTask.FromResult(session.Plan(planner.Package(), GenerationDocuments.Canonical(planner.Machine)));
-            }, "PlanProjectGeneration", TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog!.All["PlanProjectGeneration"].Tool
+            }, "PlanProjectGeneration", TiaMcp.FoundationHost.HostConfiguration.Current.Catalog!.All["PlanProjectGeneration"].Tool
                 .InputSchema) }).Single();
             var plan = await tool.InvokeAsync(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>())
                 { Params = new() { Name = "PlanProjectGeneration", Arguments = new Dictionary<string, JsonElement> {

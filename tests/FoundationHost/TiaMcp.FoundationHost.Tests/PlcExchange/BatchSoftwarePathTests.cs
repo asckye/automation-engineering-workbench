@@ -49,7 +49,7 @@ public sealed class BatchSoftwarePathTests
         using var fixture = new Fixture("21");
         const string name = "ExportTechnologyObjectsToDirectory";
         fixture.Reply("ReadState", new JsonObject { ["ProjectFile"] = "C:/fixture.ap21", ["IsAttached"] = true, ["ProcessId"] = 123 });
-        var source = new FoundationV4Tool(PortedToolContract.Create(fixture.Worker, "21").Single(t => t.ProtocolTool.Name == name), "21");
+        var source = new FoundationV4Tool(FamilyToolContract.Create(fixture.Worker, "21").Single(t => t.ProtocolTool.Name == name), "21");
         var batch = new CanonicalBatchTools.BatchTool(source.ProtocolTool, new Dictionary<string, McpServerTool> { [name] = source },
             "21", () => new JsonObject { ["projectPath"] = "C:/fixture.ap21", ["processId"] = 123 });
         var body = await ToolHintOnceTests.Invoke(canonical ? batch : source, new { softwarePath = alias, exportDir = fixture.Root });
@@ -80,7 +80,7 @@ public sealed class BatchSoftwarePathTests
         using var fixture = new Fixture("21");
         const string name = "ExportPlcWatchTablesToDirectory";
         fixture.Reply("ReadState", new JsonObject { ["ProjectFile"] = "C:/fixture.ap21", ["IsAttached"] = true, ["ProcessId"] = 123 });
-        var ports = PortedToolContract.Create(fixture.Worker, "21");
+        var ports = FamilyToolContract.Create(fixture.Worker, "21");
         var reader = kind == "force" ? ports.Single(t => t.ProtocolTool.Name == "ListPlcForceTables")
             : FoundationTools.Create(fixture.Worker, "21").Single(t => t.ProtocolTool.Name == "ListPlcWatchTables");
         var batch = new CanonicalBatchTools.BatchTool(ports.Single(t => t.ProtocolTool.Name == name).ProtocolTool,

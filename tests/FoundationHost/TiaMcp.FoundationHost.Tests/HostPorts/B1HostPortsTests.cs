@@ -13,7 +13,7 @@ public sealed class B1HostPortsTests
         Assert.DoesNotContain(typeof(Host.McpServer).Assembly.GetReferencedAssemblies(),
             assembly => assembly.Name!.StartsWith("Siemens.", StringComparison.Ordinal));
     }
-    public static IEnumerable<object[]> Tools => PortedFamilies.All.Where(f => f.Name is "F01" or "F02" or "F03")
+    public static IEnumerable<object[]> Tools => ReleaseToolFamilies.All.Where(f => f.Name is "F01" or "F02" or "F03")
         .SelectMany(f => f.Tools).Select(name => new object[] { name });
 
     [Theory]
@@ -28,7 +28,8 @@ public sealed class B1HostPortsTests
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(((global::ModelContextProtocol.Protocol.TextContentBlock)Assert.Single(result.Content)).Text), result.StructuredContent));
         foreach (var release in new[] { "14sp1", "15.1", "16", "17", "18", "19" })
-            Assert.Equal(!PortedFamilies.ToolReleases.TryGetValue(name, out var enabled) || enabled.Contains(release), PortedFamilies.Available(release, name));
+            Assert.Equal(!ReleaseToolFamilies.ToolReleases.TryGetValue(name, out var enabled) || enabled.Contains(release),
+                ReleaseToolFamilies.Available(release, name));
     }
 
     [Fact]
@@ -93,11 +94,11 @@ public sealed class B1HostPortsTests
             (string[] files) => string.Join(",", files), new() { Name = "SharedArrayFixture" });
         var catalog = new TiaMcp.FoundationHost.SharedToolCatalog(Host.McpServer.CatalogView,
             new[] { tool }, new HashSet<string>());
-        var worker = TiaMcp.FoundationHost.EngineHostConfiguration.Worker;
+        var worker = TiaMcp.FoundationHost.HostConfiguration.Worker;
         using var lifetime = new Host.ImportStagingHostLifetime();
         var invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, worker, lifetime, new[] { tool });
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker) { Catalog = catalog, Invoker = invoker });
         Assert.Null(invoker.Bind("SharedArrayFixture", new ToolArguments(JsonSerializer.SerializeToElement(
             new { files = new[] { "one.scl", "two.scl" } })), out var call));
         Assert.NotNull(call);

@@ -31,7 +31,7 @@ namespace TiaMcp.Adapters.Hardware
 
         public static void RequireAvailable(string release, string tool)
         {
-            if (!PortedFamilies.Available(release, tool))
+            if (!ReleaseToolFamilies.Available(release, tool))
                 throw new NotSupportedException("This capability is unavailable for " + release + ": " + tool);
         }
 

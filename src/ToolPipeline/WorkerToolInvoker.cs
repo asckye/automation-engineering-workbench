@@ -20,13 +20,13 @@ namespace TiaMcp.FoundationHost
     internal sealed class WorkerToolInvoker : IToolInvoker
     {
         private readonly IToolCatalogView catalog;
-        private readonly IEngineWorker worker;
+        private readonly IHostWorker worker;
         private readonly IReadOnlyDictionary<string, MethodInfo> local;
         private readonly IReadOnlyDictionary<string, McpServerTool> shared;
         private readonly System.Collections.Concurrent.ConcurrentDictionary<Type, object> targets = new();
         internal void SetLocalTarget(Type type, object value) => targets[type] = value;
         internal object LocalTarget(Type type) => targets.GetOrAdd(type, target => Activator.CreateInstance(target)!);
-        internal WorkerToolInvoker(IToolCatalogView catalog, IEngineWorker worker, ImportStagingHostLifetime stagingLifetime,
+        internal WorkerToolInvoker(IToolCatalogView catalog, IHostWorker worker, ImportStagingHostLifetime stagingLifetime,
             IReadOnlyList<McpServerTool>? sharedTools = null)
         {
             this.catalog = catalog; this.worker = worker;
@@ -115,7 +115,7 @@ namespace TiaMcp.FoundationHost
         {
             var supplied = JsonNode.Parse(arguments.GetRawText())!.AsObject();
             var presetError = ParameterPresets.Refusal(tool.Name, supplied,
-                CanonicalParameterTool.PresetNames(tool), EngineHostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty);
+                CanonicalParameterTool.PresetNames(tool), HostConfiguration.CurrentOrNull?.Presets ?? ParameterPresets.Empty);
             if (presetError != null) return presetError;
             if (tool.Name == "GetNativeInvocationLog" && TiaMcp.Logic.ModelContextProtocol.NativeJournalReader.PagingError(arguments) is { } paging)
                 return paging;
@@ -272,7 +272,7 @@ namespace TiaMcp.FoundationHost
                         frame = input.DeepClone().AsObject();
                         foreach (var field in fields) frame[field.Key] = field.Value;
                     }
-                    using var progress = (worker as IEngineWorkerProgress)?.UseProgress(preview ? null : McpServer.WorkerProgressRelay());
+                    using var progress = (worker as IHostWorkerProgress)?.UseProgress(preview ? null : McpServer.WorkerProgressRelay());
                     var pending = dispatchWrite ? worker.DispatchWrite(id, tool.Name, frame, InvocationJournal.NativeCallStarted, token)
                         : worker.Invoke(id, tool.Name, frame, preview, token);
                     var reply = await pending.ConfigureAwait(false);

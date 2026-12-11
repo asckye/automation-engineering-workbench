@@ -192,8 +192,8 @@ public sealed class GeneratorTests
             var rows = catalog["releases"]![key]!.AsArray().ToDictionary(r => Text(r!["currentName"]));
             foreach (var name in data.FoundationCandidates)
                 if (rows.TryGetValue(name, out var row)) Assert.Equal("plc-foundation", Text(row!["exampleSource"]));
-                else Assert.Contains(name, PortedFamilies.Withheld(data.Families, key));
-            foreach (var name in data.Ported[key].Except(data.FoundationCandidates)) Assert.Equal("full-engine", Text(rows[name]!["exampleSource"]));
+                else Assert.Contains(name, ReleaseToolFamilies.Withheld(data.Families, key));
+            foreach (var name in data.FamilyTools[key].Except(data.FoundationCandidates)) Assert.Equal("full-engine", Text(rows[name]!["exampleSource"]));
         }
     }
     [Fact]
@@ -205,7 +205,7 @@ public sealed class GeneratorTests
             .Parse(System.Xml.Linq.XDocument.Parse(resource).Descendants("data").Single(element => (string?)element.Attribute("name") == "Catalog")
                 .Element("value")!.Value)!;
         var proposal = Set(Read(Root, "content/reference/tool-catalog/lite-groups.json").AsObject().SelectMany(group => Text(group.Value).Split(' ')));
-        var unified = Set(proposal.Concat(data.Rosters["19"].Except(data.Ported["19"]).Except(data.HostOnly.Keys))
+        var unified = Set(proposal.Concat(data.Rosters["19"].Except(data.FamilyTools["19"]).Except(data.HostOnly.Keys))
             .Concat(data.Families["F00"].Tools).Concat(data.Bridge)
             .Concat(data.HostOnly.Keys.Where(name => !data.Additions.ContainsKey(name)
                 || name is "DescribeStandardPackage" or "PlanProjectGeneration" or "ApplyGenerationPlan")));
@@ -227,12 +227,12 @@ public sealed class GeneratorTests
     [Fact]
     public void Explicitly_withheld_chart_protection_keeps_the_sibling_chart_tool_on_its_supported_releases()
     {
-        var families = PortedFamilies.Load(Root, Keys);
+        var families = ReleaseToolFamilies.Load(Root, Keys);
         Assert.Empty(families["F32"].ToolReleases["ManageCfcChartProtection"]);
         foreach (var key in Keys)
         {
-            Assert.Contains("ManageCfcChartProtection", PortedFamilies.Withheld(families, key));
-            Assert.Equal(key is "18" or "19" or "20" or "21", PortedFamilies.Additions(families, key).Contains("ExchangeCfcCharts"));
+            Assert.Contains("ManageCfcChartProtection", ReleaseToolFamilies.Withheld(families, key));
+            Assert.Equal(key is "18" or "19" or "20" or "21", ReleaseToolFamilies.Additions(families, key).Contains("ExchangeCfcCharts"));
         }
     }
 
@@ -268,8 +268,8 @@ public sealed class GeneratorTests
     {
         const string row = "new Family(\"family\", \"prefix\", new[] { \"20\", \"21\" }, new[] { \"Tool\" })";
         var declaration = mutation switch { "missing" => "", "malformed" => "FoundationCandidates = { Tool };", "duplicate" => "FoundationCandidates = { \"Tool\", \"Tool\" };", "unknown" => "FoundationCandidates = { \"Other\" };", _ => "FoundationCandidates = { \"Tool\" }; FoundationCandidates = { \"Tool\" };" };
-        Assert.Throws<ArgumentException>(() => PortedFamilies.ParseFoundationCandidates(row + declaration, Keys));
-        Assert.Contains("Tool", PortedFamilies.ParseFoundationCandidates(row + "FoundationCandidates = { \"Tool\" };", Keys));
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.ParseFoundationCandidates(row + declaration, Keys));
+        Assert.Contains("Tool", ReleaseToolFamilies.ParseFoundationCandidates(row + "FoundationCandidates = { \"Tool\" };", Keys));
     }
     [Theory]
     [InlineData("generate-catalogs")]
@@ -349,7 +349,7 @@ public sealed class GeneratorTests
     {
         var source = "new Family(\"family\", \"prefix\", " + expression + ", new[] { \"Tool\" })\n"
             + "ToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Tool\"] = " + expression + "\n};";
-        var family = PortedFamilies.Parse(source, Keys)["family"];
+        var family = ReleaseToolFamilies.Parse(source, Keys)["family"];
         Assert.Equal(expected.Split(','), family.Releases);
         Assert.Equal(expected.Split(','), family.ToolReleases["Tool"]);
     }
@@ -359,9 +359,9 @@ public sealed class GeneratorTests
     [InlineData("ReleaseRange.Between(\"20\", \"17\")")]
     public void PortedFamiliesRejectInvalidReleaseRanges(string expression)
     {
-        Assert.Throws<ArgumentException>(() => PortedFamilies.Parse(
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.Parse(
             "new Family(\"family\", \"prefix\", " + expression + ", new[] { \"Tool\" })", Keys));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.Parse(
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.Parse(
             "new Family(\"family\", \"prefix\", ReleaseRange.All, new[] { \"Tool\" })\n"
             + "ToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Tool\"] = " + expression + "\n};", Keys));
     }
@@ -374,16 +374,22 @@ public sealed class GeneratorTests
     public void PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions(string kind)
     {
         const string row = "new Family(\"family\", \"prefix\", new[] { \"20\", \"21\" }, new[] { \"Tool\" }, new Dictionary<string, string[]> { [\"write\"] = new[] { \"21\" } })";
-        if (kind == "partial") { var parsed = PortedFamilies.Parse(row, Keys); Assert.Contains("Tool", PortedFamilies.Additions(parsed, "20")); Assert.Empty(PortedFamilies.Withheld(parsed, "20")); return; }
+        if (kind == "partial") { var parsed = ReleaseToolFamilies.Parse(row, Keys);
+            Assert.Contains("Tool", ReleaseToolFamilies.Additions(parsed, "20"));
+            Assert.Empty(ReleaseToolFamilies.Withheld(parsed, "20")); return; }
         if (kind == "override")
         {
-            var parsed = PortedFamilies.Parse(row + "\nToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Tool\"] = new[] { \"21\" }\n};", Keys);
-            Assert.Empty(PortedFamilies.Additions(parsed, "20")); Assert.Contains("Tool", PortedFamilies.Additions(parsed, "21"));
+            var parsed = ReleaseToolFamilies.Parse(
+                row + "\nToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Tool\"] = new[] { \"21\" }\n};", Keys);
+            Assert.Empty(ReleaseToolFamilies.Additions(parsed, "20")); Assert.Contains("Tool", ReleaseToolFamilies.Additions(parsed, "21"));
             // A tool without any supported action on a release is withheld there, modern releases included.
-            Assert.Contains("Tool", PortedFamilies.Withheld(parsed, "20")); Assert.Empty(PortedFamilies.Withheld(parsed, "21"));
+            Assert.Contains("Tool", ReleaseToolFamilies.Withheld(parsed, "20")); Assert.Empty(ReleaseToolFamilies.Withheld(parsed, "21"));
             return;
         }
-        Assert.Throws<ArgumentException>(() => PortedFamilies.Parse(kind == "duplicate" ? row + row : kind == "unparsed" ? row + "new Family(other, prefix, releases, tools)" : row + "\nToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Other\"] = new[] { \"21\" }\n};", Keys));
+        Assert.Throws<ArgumentException>(() =>
+            ReleaseToolFamilies.Parse(kind == "duplicate" ? row + row :
+            kind == "unparsed" ? row + "new Family(other, prefix, releases, tools)" :
+            row + "\nToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Other\"] = new[] { \"21\" }\n};", Keys));
     }
 
     [Theory]
@@ -394,11 +400,13 @@ public sealed class GeneratorTests
     {
         const string row = "new Family(\"F34\", \"options\", new[] { \"20\", \"21\" }, new[] { \"Tool\" })\nToolReleases = new Dictionary<string, string[]>(StringComparer.Ordinal) { [\"Tool\"] = new[] { \"20\" }\n};\n";
         string source = row + "UnavailableReasons = new Dictionary<string, string>(StringComparer.Ordinal) { [\"" + owner + "\"] = \"no API in the supplied V21 SDK\"\n};";
-        if (!valid) { Assert.Throws<ArgumentException>(() => PortedFamilies.Parse(source, Keys)); return; }
-        var families = PortedFamilies.Parse(source, Keys);
-        Assert.Equal("no API in the supplied V21 SDK", PortedFamilies.WithheldReason(families, "21", "Tool"));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.WithheldReason(families, "20", "Tool"));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.Parse(source.Replace("\"no API in the supplied V21 SDK\"\n};", "\"no API in the supplied V21 SDK\", [\"F34/21\"] = \"duplicate\"\n};", StringComparison.Ordinal), Keys));
+        if (!valid) { Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.Parse(source, Keys)); return; }
+        var families = ReleaseToolFamilies.Parse(source, Keys);
+        Assert.Equal("no API in the supplied V21 SDK", ReleaseToolFamilies.WithheldReason(families, "21", "Tool"));
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.WithheldReason(families, "20", "Tool"));
+        Assert.Throws<ArgumentException>(() =>
+            ReleaseToolFamilies.Parse(source.Replace("\"no API in the supplied V21 SDK\"\n};", "\"no API in the supplied V21 SDK\", [\"F34/21\"] = \"duplicate\"\n};", StringComparison.Ordinal),
+            Keys));
     }
     [Theory]
     [InlineData("missing")]
@@ -742,7 +750,7 @@ public sealed class GeneratorTests
         using var tree = new StaticTree();
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
         foreach (var file in Repository.GitFiles(Root, "eng/msbuild/Version.props", "src/FoundationHost/*.cs",
-            "src/Adapters.Contracts/Releases/PortedFamilies.cs",
+            "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
             "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
             "src/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
@@ -964,10 +972,11 @@ public sealed class GeneratorTests
     {
         const string family = "new Family(\"F00\", \"F00\", new[] { \"21\" }, new[] { \"Tool\" })";
         string source = family + "; FoundationCandidates = Array.AsReadOnly(new string[] { \"Tool\" });";
-        Assert.Equal(new[] { "Tool" }, PortedFamilies.ParseFoundationCandidates(source, Keys));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.ParseFoundationCandidates(source.Replace("AsReadOnly", "Unknown"), Keys));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.ParseFoundationCandidates(source.Replace("{ \"Tool\" });", "{ \"Tool\", \"Tool\" });"), Keys));
-        Assert.Throws<ArgumentException>(() => PortedFamilies.ParseFoundationCandidates(source + " FoundationCandidates = { \"Tool\" };", Keys));
+        Assert.Equal(new[] { "Tool" }, ReleaseToolFamilies.ParseFoundationCandidates(source, Keys));
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.ParseFoundationCandidates(source.Replace("AsReadOnly", "Unknown"), Keys));
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.ParseFoundationCandidates(source.Replace("{ \"Tool\" });",
+            "{ \"Tool\", \"Tool\" });"), Keys));
+        Assert.Throws<ArgumentException>(() => ReleaseToolFamilies.ParseFoundationCandidates(source + " FoundationCandidates = { \"Tool\" };", Keys));
     }
 
 }

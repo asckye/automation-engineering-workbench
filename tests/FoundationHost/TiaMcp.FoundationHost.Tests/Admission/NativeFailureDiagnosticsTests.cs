@@ -338,10 +338,10 @@ public sealed class NativeFailureDiagnosticsTests
         .SelectMany(row => new[] { new object[] { row[0], false }, new object[] { row[0], true } });
 
     public static IEnumerable<object[]> DeviceUserReleases() => Releases()
-        .Where(row => TiaMcp.Adapters.Contracts.PortedFamilies.Available((string)row[0], "ManageDeviceUsers"));
+        .Where(row => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available((string)row[0], "ManageDeviceUsers"));
 
     public static IEnumerable<object[]> PasswordPolicyReleases() => Releases()
-        .Where(row => TiaMcp.Adapters.Contracts.PortedFamilies.Available((string)row[0], "ManagePasswordPolicy"));
+        .Where(row => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available((string)row[0], "ManagePasswordPolicy"));
 
     [Theory, MemberData(nameof(Releases))]
     public async Task Wrapped_ported_refusal_after_an_earlier_mutation_suppresses_worker_diagnostics(string release)
@@ -739,7 +739,7 @@ public sealed class NativeFailureDiagnosticsTests
         private readonly HardwareAddressingAdmissionTests.UnboundWorker contextWorker = new();
         private readonly Host.ImportStagingHostLifetime lifetime = new();
         private readonly IDisposable session;
-        private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         internal string Log { get; }
         internal Fixture(string release, bool wrapped = true)
         {
@@ -752,10 +752,10 @@ public sealed class NativeFailureDiagnosticsTests
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"));
             previousApproval = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var catalog = new Catalog(release);
-            session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-                new TiaMcp.FoundationHost.EngineSessionContext(contextWorker) {
+            session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+                new TiaMcp.FoundationHost.HostSessionContext(contextWorker) {
                     Catalog = catalog, Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, contextWorker, lifetime) });
             var tools = new List<McpServerTool>();
             foreach (var entry in new[] {
@@ -768,7 +768,7 @@ public sealed class NativeFailureDiagnosticsTests
                 (Owner: typeof(Host.SecurityDeepTools), Method: "ManagePasswordPolicy", Name: "ManagePasswordPolicy"),
                 (Owner: typeof(Host.ProjectLifecycleProjectTools), Method: "BuildProjectScaffoldV4", Name: "BuildProjectScaffold") })
             {
-                if (!TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, entry.Name)) continue;
+                if (!TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, entry.Name)) continue;
                 var inner = new FoundationTool(Worker, release, entry.Owner.GetMethod(entry.Method)!, entry.Name);
                 var target = new FoundationV4Tool(inner, release);
                 tools.Add(wrapped ? new UsageHintTool(target) : target);
@@ -795,7 +795,7 @@ public sealed class NativeFailureDiagnosticsTests
             previousApproval.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             session.Dispose();
             lifetime.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
             contextWorker.Dispose();
             Worker.Dispose();
             Directory.Delete(root, true);
@@ -812,7 +812,7 @@ public sealed class NativeFailureDiagnosticsTests
         internal Catalog(string release)
         {
             var descriptors = new Dictionary<string, Host.ToolDescriptor>();
-            foreach (var method in Host.PortedToolDeclarations.Methods(release)
+            foreach (var method in Host.FamilyToolDeclarations.Methods(release)
                 .Concat(typeof(Host.EngineeringDiagnosticsTools).GetMethods().Where(m => m.Name == "GetNativeInvocationLogV4")))
             {
                 string name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;

@@ -187,7 +187,7 @@ internal static class HardwareNetworkShapeChecks
         CheckDomain(server, check, "HardwareServices", new[] { "ReadCommunicationConnections", "ManageCommunicationConnection",
             "ManageWatchForceTableWebAccess", "ExchangeSystemDiagnosticsSettings", "ReadHardwareFeatures", "ManageDeviceServiceObjects",
             "ManagePlcProtection", "CompileDevice", "GetPutGetAccess", "SetPutGetAccess", "ManageHardwareUtilities" });
-        HardwareContractsTests.CheckPortedHardwareRetirement(server, check);
+        HardwareContractsTests.CheckFamilyHardwareRetirement(server, check);
         CheckDomain(server, check, "Devices", new[] { "DumpDeviceAttributes" });
     }
 

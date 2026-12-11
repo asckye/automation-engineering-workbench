@@ -40,7 +40,7 @@ namespace TiaMcp.FoundationHost
     {
         internal const int DefaultTtlHours = ExportStore.DefaultTtlHours;
         internal const int MaxSliceChars = ExportStore.MaxSliceChars;
-        private static SessionExports Current => EngineHostConfiguration.Current.Exports;
+        private static SessionExports Current => HostConfiguration.Current.Exports;
         internal static (string id, ExportSlice head) PutAndSlice(string tool, string target, string content, int length)
         {
             var owner = Current;

@@ -41,7 +41,7 @@ public sealed class PlcSimReadinessTests
 
     public static IEnumerable<object[]> Cases =>
         from release in new[] { "14sp1", "20", "21" }
-        from name in PortedFamilies.WorkerTools(PortedFamilies.ForTool("ListPlcSimAdvancedInstances"))
+        from name in ReleaseToolFamilies.WorkerTools(ReleaseToolFamilies.ForTool("ListPlcSimAdvancedInstances"))
         from latched in new[] { false, true }
         select new object[] { release, name, latched };
 
@@ -161,7 +161,7 @@ public sealed class PlcSimReadinessTests
 
     internal static FoundationV4Tool Tool(Simulator worker, string release, string name,
         Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>> approval)
-        => new(PortedToolContract.Create(worker, release).OfType<FoundationTool>().Single(tool => tool.ProtocolTool.Name == name),
+        => new(FamilyToolContract.Create(worker, release).OfType<FoundationTool>().Single(tool => tool.ProtocolTool.Name == name),
             release, () => new ApprovalSettings(true, 1), approval,
             () => new JsonObject { ["ready"] = false, ["cause"] = "Synthetic no TIA installation." });
 
