@@ -70,7 +70,40 @@ public sealed class GitRepositoryCommandTests
             var result = await Call(temp.Root, action);
             Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
         }
+        // A commit with nothing to commit prints a status that would run git status inside the submodule.
+        foreach (string action in new[] { "stage", "commit" })
+            foreach (bool dryRun in new[] { true, false })
+            {
+                var result = await new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(temp.Root, action, new[] { ".gitmodules" },
+                    message: "GIT-SAFE-1 submodule fixture", dryRun: dryRun);
+                Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+                Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+                Assert.Contains("contains submodules (lib)", (string?)result.StructuredContent?["error"]?["message"]);
+            }
         Assert.False(temp.MarkerExists("submodule"));
+    }
+
+    [Fact]
+    public async Task Working_tree_folder_named_NUL_does_not_provide_hooks()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        // A folder named NUL needs the \\?\ form; core.hooksPath=NUL used to resolve to it.
+        string hooks = @"\\?\" + Path.Combine(temp.Root, "NUL");
+        System.IO.Directory.CreateDirectory(hooks);
+        try
+        {
+            foreach (string hook in new[] { "pre-commit", "post-commit", "post-index-change" })
+                File.WriteAllText(Path.Combine(hooks, hook), "#!/bin/sh\necho ran >> '" + temp.MarkerPath("nul-hook") + "'\nexit 1\n");
+            File.AppendAllText(Path.Combine(temp.Root, "a.scl"), "changed\n");
+            var result = await new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(temp.Root, "commit", new[] { "a.scl" },
+                message: "GIT-SAFE-1 NUL fixture", dryRun: false);
+            Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+            Assert.Equal(0, (int?)result.StructuredContent?["data"]?["exitCode"]);
+            Assert.Contains("GIT-SAFE-1 NUL fixture", temp.Git("log", "-1", "--format=%s"));
+            Assert.False(temp.MarkerExists("nul-hook"));
+        }
+        finally { System.IO.Directory.Delete(hooks, true); }
     }
 
     [Fact]
@@ -179,10 +212,16 @@ public sealed class GitRepositoryCommandTests
     {
         using var temp = new TempRepository();
         string partial = temp.ClonePartialWithMarkerUploadPack();
-        var result = await TiaMcp.Shared.LocalProcess.Run("git.exe", TiaMcp.Core.Protocol.SafeGit.Arguments(new[] { "show", "HEAD:a.scl" }),
-            partial, null, 30, environment: TiaMcp.Core.Protocol.SafeGit.Environment);
-        Assert.NotEqual(0, result.ExitCode);
+        var show = TiaMcp.Core.Protocol.SafeGit.Arguments(new[] { "show", "HEAD:a.scl" });
+        // The same runner and overload the tool uses.
+        var guarded = await TiaMcp.Logic.ModelContextProtocol.EcosystemFiles.Run("git.exe", show, partial, null, 30,
+            TiaMcp.Core.Protocol.SafeGit.Environment);
+        Assert.NotEqual(0, (int)guarded["exitCode"]!);
         Assert.False(temp.MarkerExists("lazy-fetch"));
+        // Positive control: without GIT_NO_LAZY_FETCH the same command fetches through the marker upload-pack.
+        var unguarded = await TiaMcp.Logic.ModelContextProtocol.EcosystemFiles.Run("git.exe", show, partial, null, 30);
+        Assert.Equal(0, (int)unguarded["exitCode"]!);
+        Assert.True(temp.MarkerExists("lazy-fetch"), "The control run did not fetch; the fixture no longer proves the guard.");
     }
 
     private static Task<CallToolResult> Call(string root, string action, string[]? files = null)

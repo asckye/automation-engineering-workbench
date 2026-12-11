@@ -99,6 +99,12 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                     throw new OfflineContracts
                         .Rejected(new TiaMcp.Core.Protocol.V4
                             .Error(refusal, new TiaMcp.Core.Protocol.V4.PreconditionFailedDetails("repository-filter-command", root)));
+                // A commit with nothing to commit prints a status that runs inside each submodule with its own config.
+                if (action is "stage" or "commit"
+                        && await TiaMcp.Core.Protocol.SafeGit.SubmoduleRefusal(root, "git.exe").ConfigureAwait(false) is { } submodules)
+                    throw new OfflineContracts
+                        .Rejected(new TiaMcp.Core.Protocol.V4
+                            .Error(submodules, new TiaMcp.Core.Protocol.V4.PreconditionFailedDetails("repository-has-submodules", root)));
                 var args = TiaMcp.Core.Protocol.SafeGit.Arguments(command);
                 // envelope: legacy-single-verdict
                 if ((action == "stage" || action == "commit") && dryRun) {

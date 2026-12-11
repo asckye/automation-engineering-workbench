@@ -15,9 +15,14 @@ namespace TiaMcp.Core.Protocol
     // with GIT_NO_LAZY_FETCH=1, so a missing object is never fetched through a repository-chosen transport command.
     public static class SafeGit
     {
+        // Hooks point at an absolute directory that is never created: a relative value such as NUL resolves against the working
+        // tree, where a repository could ship a folder of that name with hook scripts in it.
+        private static readonly string NoHooks = Path.Combine(AppContext.BaseDirectory, "no-hooks-" + Guid.NewGuid().ToString("N"))
+            .Replace('\\', '/');
+
         private static readonly string[] Prefix = { "--no-pager", "-c", "color.ui=false", "-c", "core.quotepath=false",
-            "-c", "core.fsmonitor=false", "-c", "core.hooksPath=NUL", "-c", "commit.gpgsign=false", "-c", "log.showSignature=false",
-            "-c", "safe.bareRepository=explicit" };
+            "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + NoHooks, "-c", "commit.gpgsign=false",
+            "-c", "log.showSignature=false", "-c", "safe.bareRepository=explicit" };
 
         /// <summary>Environment for every Git child: a promisor (partial-clone) repository never fetches missing objects.</summary>
         public static readonly IReadOnlyDictionary<string, string> Environment = new Dictionary<string, string>
@@ -95,6 +100,40 @@ namespace TiaMcp.Core.Protocol
                 "repository chooses; use a full clone. " : "") + "Install the filter or hook in the global Git configuration " +
                 "instead (Git LFS: git lfs install) or remove the local entry (git config --local --unset <key>).";
         }
+
+        /// <summary>
+        /// Null when the index holds no submodule (gitlink, mode 160000); otherwise the text to show. A commit that finds
+        /// nothing to commit prints a full status, which runs <c>git status</c> inside every submodule with that submodule's
+        /// own config (filters included) and cannot be switched off per call, so writing actions refuse such repositories.
+        /// Reading the index with <c>ls-files -s</c> runs no filter; any failure refuses.
+        /// </summary>
+        public static async Task<string?> SubmoduleRefusal(string root, string executable = "git")
+        {
+            LocalProcessResult result;
+            try
+            {
+                result = await LocalProcess.Run(executable, Arguments(new[] { "ls-files", "-s", "-z" }), Path.GetFullPath(root), null,
+                    60, int.MaxValue, Environment).ConfigureAwait(false);
+            }
+            catch (Exception error) when (error is IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                return Submodules(error.Message);
+            }
+            if (!result.Success || result.OutputTruncated)
+                return Submodules(result.TimedOut ? "git ls-files did not finish" : "git ls-files exit " + result.ExitCode + ": " +
+                    FirstLine(result.Stderr));
+            // -z entries: "<mode> <object> <stage>\t<path>" NUL.
+            foreach (var entry in result.Stdout.Split(new[] { '\0' }, StringSplitOptions.RemoveEmptyEntries))
+                if (entry.StartsWith("160000 ", StringComparison.Ordinal))
+                    return "Refused: this repository contains submodules (" + entry.Substring(entry.IndexOf('\t') + 1) + "). Stage and " +
+                        "commit are not supported in repositories with submodules, because Git runs status inside each submodule with " +
+                        "that submodule's own configuration. Status, history, diff and show remain available.";
+            return null;
+        }
+
+        private static string Submodules(string reason)
+            => "Refused: the repository's index could not be read to rule out submodules (" + reason + "). Stage and commit " +
+               "are not supported in repositories with submodules.";
 
         private static string Unreadable(string reason)
             => "Refused: the repository's Git configuration could not be read to rule out repository-defined filters, Git LFS " +
