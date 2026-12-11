@@ -93,8 +93,9 @@ public static class OnlineTargetPolicy
         string operation, string target, OnlineTargetList? list)
     {
         string? parameter = AddressParameter(operation);
-        if (list == null || parameter is not ("ip" or "host" or "endpointUrl")) return null;
-        if (!list.IsValid)
+        if (parameter is not ("ip" or "host" or "endpointUrl")) return null;
+        if (list == null && !RuntimeWrites.Contains(operation)) return null;
+        if (list != null && !list.IsValid)
             return (parameter, "online-target-list-invalid", "The online-target list is unavailable or invalid; edit it in the Workbench.");
         string address = target;
         if (parameter != "ip")
@@ -109,9 +110,17 @@ public static class OnlineTargetPolicy
             if (colon >= 0) address = address.Substring(0, colon);
             if (uri == null || address != uri.Host) address = "";
         }
-        return TryAddress(address, out uint value) && list.Allows(value) ? null
+        bool literal = TryAddress(address, out uint value);
+        if (list == null)
+            return literal ? null : (parameter, "online-target-not-ipv4", "Online writes require an explicit IPv4 address literal as the target.");
+        return literal && list.Allows(value) ? null
             : (parameter, "online-target-not-allowed", "The target must use an IPv4 literal in the online-target list; edit the list in the Workbench.");
     }
+
+    // Online writes whose address parameter is ip, host or endpointUrl. The other online writes (DownloadPlc, UploadDeviceParameters,
+    // UploadStationFromPlc, ConnectOnlinePlc) already require an IPv4 address in Refusal.
+    private static readonly HashSet<string> RuntimeWrites = new HashSet<string>(StringComparer.Ordinal) {
+        "WritePlcWebVars", "SetPlcWebOperatingMode" };
 
     internal static bool TryAddress(string text, out uint address)
     {

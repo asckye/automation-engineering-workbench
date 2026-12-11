@@ -133,10 +133,43 @@ public sealed class RuntimeOnlineTargetAdmissionTests
         var input = new ToolArguments(JsonSerializer.SerializeToElement(Arguments(tool,
             scenario == "hostname-without-list" ? "plc.example" : "192.168.1.10", true)));
         var error = Host.McpServer.ToolInvoker.Bind(tool, input, out var call);
-        if (ReleaseToolFamilies.Available(release, tool))
+        if (ReleaseToolFamilies.Available(release, tool) && scenario == "hostname-without-list" && tool is "WritePlcWebVars" or "SetPlcWebOperatingMode")
+        {
+            // Online writes need an IPv4 literal even when no list is configured.
+            Assert.Equal("online-target-not-ipv4", Assert.IsType<PreconditionFailedDetails>(error!.Details).Condition);
+            Assert.Null(call);
+        }
+        else if (ReleaseToolFamilies.Available(release, tool))
         { Assert.Null(error); Assert.NotNull(call); }
         else
         { Assert.IsType<UnsupportedCapabilityDetails>(error!.Details); Assert.Null(call); }
+        Assert.Equal(0, channels.Calls);
+        Assert.Equal(0, fixture.Worker.Calls);
+    }
+
+    [Theory]
+    [InlineData("WritePlcWebVars", "plc.local", "online-target-not-ipv4")]
+    [InlineData("SetPlcWebOperatingMode", "plc.local", "online-target-not-ipv4")]
+    [InlineData("WritePlcWebVars", "192.168.0.10", null)]
+    [InlineData("GetPlcWebVars", "plc.local", null)]
+    public async Task Online_writes_without_a_list_refuse_a_hostname_before_approval_and_channel_creation(string tool, string host,
+        string? condition)
+    {
+        using var settings = new OnlineTargetSettingsScope(null);
+        using var channels = new ForbiddenChannels();
+        using var approval = new ApprovalCounter();
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        var body = (await fixture.Call(tool, Arguments(tool, host, false))).StructuredContent!;
+        if (condition == null)
+        {
+            Assert.DoesNotContain("online-target-", body.ToJsonString());
+            return;
+        }
+        Assert.Equal("PRECONDITION_FAILED", (string?)body["error"]?["code"]);
+        Assert.Equal(condition, (string?)body["error"]?["details"]?["condition"]);
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
+        Assert.Equal(0, approval.Calls);
         Assert.Equal(0, channels.Calls);
         Assert.Equal(0, fixture.Worker.Calls);
     }
