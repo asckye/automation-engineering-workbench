@@ -69,6 +69,61 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal("192.168.0.1", (string?)Card("DownloadPlc", args)["onlineTarget"]!["targetIpAddress"]);
         }
 
+        [Theory]
+        [InlineData("WritePlcWebVars")]
+        [InlineData("WriteUnifiedRuntimeTags")]
+        [InlineData("WritePlcSimAdvancedTags")]
+        [InlineData("InvokeUnifiedOpenPipe")]
+        public void Online_write_value_is_shown_whatever_the_tag_name_reads_like(string tool)
+        {
+            var args = Tags(tool, ("\"Pump\".Pump_WD_Enable", true));
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal(tool, args));
+            var card = Card(tool, args);
+            Assert.True((bool)Listed(tool, card)[0]!["value"]!);
+            Assert.Equal(0, (int)card["$masked"]!);
+        }
+
+        [Theory]
+        [InlineData("WritePlcWebVars")]
+        [InlineData("WriteUnifiedRuntimeTags")]
+        [InlineData("WritePlcSimAdvancedTags")]
+        [InlineData("InvokeUnifiedOpenPipe")]
+        public void Equal_values_beside_a_tag_named_like_a_credential_are_shown(string tool)
+        {
+            var args = Tags(tool, ("Pump_WD_Enable", "1"), ("Line1", "1"));
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal(tool, args));
+            var listed = Listed(tool, Card(tool, args));
+            Assert.Equal(new[] { "1", "1" }, listed.Select(item => (string?)item!["value"]));
+        }
+
+        [Fact]
+        public void Other_cards_and_the_journal_still_mask_a_value_named_like_a_credential()
+        {
+            var rows = new JsonObject { ["rows"] = new JsonArray(new JsonObject { ["name"] = "password", ["value"] = "x" }) };
+            Assert.Equal(CallJournalPayload.Hidden, (string?)Card("WriteFixture", rows)["rows"]![0]!["value"]);
+            var writes = Tags("WritePlcWebVars", ("password", "x"));
+            Assert.Equal(CallJournalPayload.Hidden, (string?)JsonNode.Parse(CallJournalPayload.Sanitize(writes.ToJsonString()))!["writes"]![0]!["value"]);
+        }
+
+        private static JsonObject Tags(string tool, params (string Name, JsonNode Value)[] tags)
+        {
+            var items = new JsonArray(tags.Select(tag => (JsonNode)new JsonObject { ["name"] = tag.Name, ["value"] = tag.Value }).ToArray());
+            return tool switch
+            {
+                "WritePlcSimAdvancedTags" => new JsonObject { ["values"] = items },
+                "InvokeUnifiedOpenPipe" => new JsonObject { ["confirmWrite"] = true, ["dryRun"] = false,
+                    ["request"] = new JsonObject { ["message"] = "WriteTag", ["params"] = new JsonObject { ["tags"] = items } } },
+                _ => new JsonObject { ["writes"] = items }
+            };
+        }
+
+        private static JsonArray Listed(string tool, JsonNode card) => tool switch
+        {
+            "WritePlcSimAdvancedTags" => card["values"]!.AsArray(),
+            "InvokeUnifiedOpenPipe" => card["request"]!["params"]!["tags"]!.AsArray(),
+            _ => card["writes"]!.AsArray()
+        };
+
         private static JsonNode Card(string tool, JsonObject args)
             => JsonNode.Parse(PendingApproval.Create("fixture", "21", tool, args.ToJsonString(), null, 30).ParametersJson)!;
 

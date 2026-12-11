@@ -221,27 +221,30 @@ namespace TiaMcp.Shared
         public static string Sanitize(string json, bool boundedText, bool forDisplay)
             => Sanitize(json, boundedText, forDisplay, Sensitive, DisplayOptions);
 
-        public static string SanitizeApprovalCard(string json, bool forDisplay = false)
-            => Sanitize(json, boundedText: true, forDisplay, ApprovalSensitive, DisplayOptions);
+        // namedValues false (online-write cards): the value of a "name"/"key" record is shown whatever the name reads like.
+        public static string SanitizeApprovalCard(string json, bool forDisplay = false, bool namedValues = true)
+            => Sanitize(json, boundedText: true, forDisplay, ApprovalSensitive, DisplayOptions, namedValues);
 
         private static bool ApprovalSensitive(string key)
             => IsCredentialName(key) || key.Equals(SensitiveNames.PreviewTokenField, StringComparison.OrdinalIgnoreCase);
 
-        // The approval card masks this field because of its name: a credential name, a named secret's value, or a digest
-        // name in an argument object. Other masked values come from free-text redaction or unreadable embedded JSON.
-        public static bool ApprovalCredentialField(JsonObject parent, string key, bool argumentObject)
+        // The approval card masks this field because of its name: a credential name, a named secret's value (unless namedValues is
+        // false), or a digest name in an argument object. Other masked values come from free-text redaction or unreadable embedded JSON.
+        public static bool ApprovalCredentialField(JsonObject parent, string key, bool argumentObject, bool namedValues = true)
             => MaskField(key, ApprovalSensitive, argumentObject)
-                || NamedSecret(parent, ApprovalSensitive) && key.Equals("value", StringComparison.OrdinalIgnoreCase);
+                || namedValues && NamedSecret(parent, ApprovalSensitive) && key.Equals("value", StringComparison.OrdinalIgnoreCase);
 
-        private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive, JsonSerializerOptions options)
+        private static string Sanitize(string json, bool boundedText, bool forDisplay, Func<string, bool> sensitive, JsonSerializerOptions options,
+            bool namedValues = true)
         {
             try
             {
                 var node = JsonNode.Parse(json);
                 var secrets = new HashSet<string>(StringComparer.Ordinal);
-                Collect(node, secrets, 0, boundedText, sensitive, argumentObject: true);
-                if (node is JsonValue value && value.TryGetValue<string>(out var text)) node = JsonValue.Create(Text(text, secrets, 0, boundedText, sensitive));
-                else Scrub(node, secrets, 0, boundedText, sensitive, argumentObject: true);
+                Collect(node, secrets, 0, boundedText, sensitive, argumentObject: true, namedValues);
+                if (node is JsonValue value && value.TryGetValue<string>(out var text))
+                    node = JsonValue.Create(Text(text, secrets, 0, boundedText, sensitive, namedValues));
+                else Scrub(node, secrets, 0, boundedText, sensitive, argumentObject: true, namedValues);
                 return (forDisplay ? CleanDisplay(node) : node)?.ToJsonString(options) ?? "null";
             }
             catch (Exception ex) when (ex is JsonException || ex is ArgumentException || ex is RegexMatchTimeoutException)
@@ -313,25 +316,26 @@ namespace TiaMcp.Shared
             => sensitive(key) || argumentObject && Sensitive(key);
 
         private static void Collect(JsonNode? node, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive,
-            bool argumentObject = false)
+            bool argumentObject = false, bool namedValues = true)
         {
             if (depth > ReviewDepthLimit) return;
             if (node is JsonObject obj)
             {
-                bool named = NamedSecret(obj, sensitive);
+                bool named = namedValues && NamedSecret(obj, sensitive);
                 foreach (var pair in obj)
                     if (MaskField(pair.Key, sensitive, argumentObject) || named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase))
                         Values(pair.Value, secrets, boundedText, named && pair.Key.Equals("value", StringComparison.OrdinalIgnoreCase));
                     else
                         Collect(pair.Value, secrets, depth + 1, boundedText, sensitive, argumentObject: pair.Key
-                            .Equals("arguments", StringComparison.OrdinalIgnoreCase));
+                            .Equals("arguments", StringComparison.OrdinalIgnoreCase), namedValues);
             }
-            else if (node is JsonArray array) foreach (var child in array) Collect(child, secrets, depth + 1, boundedText, sensitive);
+            else if (node is JsonArray array)
+                foreach (var child in array) Collect(child, secrets, depth + 1, boundedText, sensitive, namedValues: namedValues);
             else if (node is JsonValue value && value.TryGetValue<string>(out var text))
             {
                 if (boundedText && text.Length > ArgumentTextLimit) return;
                 FindSecrets(text, secrets, boundedText);
-                if (Embedded(text, out var embedded)) Collect(embedded, secrets, depth + 1, boundedText, sensitive);
+                if (Embedded(text, out var embedded)) Collect(embedded, secrets, depth + 1, boundedText, sensitive, namedValues: namedValues);
             }
         }
 
@@ -359,28 +363,29 @@ namespace TiaMcp.Shared
         }
 
         private static void Scrub(JsonNode? node, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive,
-            bool argumentObject = false)
+            bool argumentObject = false, bool namedValues = true)
         {
             if (node is JsonObject obj)
             {
-                bool named = NamedSecret(obj, sensitive);
+                bool named = namedValues && NamedSecret(obj, sensitive);
                 foreach (string key in obj.Select(p => p.Key).ToArray())
                 {
                     if (MaskField(key, sensitive, argumentObject) || named && key.Equals("value", StringComparison.OrdinalIgnoreCase))
                         obj[key] = key.EndsWith("Authorization", StringComparison.OrdinalIgnoreCase) ? "Bearer " + Hidden : Hidden;
                     else if (obj[key] is JsonValue value && value.TryGetValue<string>(out var text))
-                        obj[key] = Text(text, secrets, depth, boundedText, sensitive);
+                        obj[key] = Text(text, secrets, depth, boundedText, sensitive, namedValues);
                     else if (depth >= ReviewDepthLimit) obj[key] = Hidden;
                     else
                         Scrub(obj[key], secrets, depth + 1, boundedText, sensitive, argumentObject: key
-                            .Equals("arguments", StringComparison.OrdinalIgnoreCase));
+                            .Equals("arguments", StringComparison.OrdinalIgnoreCase), namedValues);
                 }
             }
             else if (node is JsonArray array)
                 for (int i = 0; i < array.Count; i++)
-                    if (array[i] is JsonValue value && value.TryGetValue<string>(out var text)) array[i] = Text(text, secrets, depth, boundedText, sensitive);
+                    if (array[i] is JsonValue value && value.TryGetValue<string>(out var text))
+                        array[i] = Text(text, secrets, depth, boundedText, sensitive, namedValues);
                     else if (depth >= ReviewDepthLimit) array[i] = Hidden;
-                    else Scrub(array[i], secrets, depth + 1, boundedText, sensitive);
+                    else Scrub(array[i], secrets, depth + 1, boundedText, sensitive, namedValues: namedValues);
         }
 
         private static bool LooksLikeJson(string text, bool includeString = false)
@@ -398,13 +403,14 @@ namespace TiaMcp.Shared
             catch (JsonException) /* swallow(privacy): malformed embedded JSON is hidden by the text boundary */ { return false; }
         }
 
-        private static string Text(string text, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive)
+        private static string Text(string text, HashSet<string> secrets, int depth, bool boundedText, Func<string, bool> sensitive,
+            bool namedValues = true)
         {
             if (boundedText && text.Length > ArgumentTextLimit) return text;
             if (LooksLikeJson(text))
             {
                 if (depth >= ReviewDepthLimit || !Embedded(text, out var embedded)) return Hidden;
-                Scrub(embedded, secrets, depth + 1, boundedText, sensitive);
+                Scrub(embedded, secrets, depth + 1, boundedText, sensitive, namedValues: namedValues);
                 text = embedded?.ToJsonString(StableDisplayOptions) ?? "null";
             }
             foreach (var secret in secrets.OrderByDescending(s => s.Length)) text = text.Replace(secret, Hidden);
