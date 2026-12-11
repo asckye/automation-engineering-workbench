@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.Versioning;
 using Microsoft.Win32;
 using TiaMcp.Versioning;
 
@@ -93,6 +94,7 @@ internal static class TiaInstallRoot
         }
     }
 
+    [SupportedOSPlatform("windows")]
     private static IReadOnlyList<string?> RegistryPaths(string keyName)
     {
         var paths = new List<string?>();
@@ -112,6 +114,7 @@ internal static class TiaInstallRoot
         return paths;
     }
 
+    [SupportedOSPlatform("windows")]
     private static IReadOnlyCollection<string> InstalledKeys()
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
