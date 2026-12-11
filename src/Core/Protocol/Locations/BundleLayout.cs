@@ -288,7 +288,7 @@ namespace TiaMcp.Core.Protocol.Locations
             return Combine(root, "runtime/" + version.RuntimeDirectory + "/" + name);
         }
 
-        public static string RequireEngine(string releaseKey, string baseDirectory, string explicitRoot = null)
+        public static string RequireHost(string releaseKey, string baseDirectory, string explicitRoot = null)
         {
             var path = HostExecutablePath(RequireRoot(baseDirectory, explicitRoot), releaseKey, baseDirectory);
             if (!File.Exists(path)) throw new BundleResourceUnavailableException(path);

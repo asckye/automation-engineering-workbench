@@ -18,7 +18,7 @@ namespace TiaMcp.Adapters
         public HmiOperations Hmi => hmi ??= new HmiOperations(this);
     }
 
-    // Stand-in ports for the linked HmiOperations.Unified.cs (ARCH-4C-3 moved it into HmiOperations).
+    // Stand-in ports for the linked UnifiedWorker.cs (ARCH-4C-3 moved it into HmiOperations).
     public sealed partial class HmiOperations
     {
         private readonly AdapterRoot engine;

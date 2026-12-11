@@ -85,7 +85,7 @@ namespace TiaMcp.FoundationHost.Cli
 
         public static string ExeForVersion(string tiaMajorVersion)
         {
-            return TiaMcp.Core.Protocol.Locations.BundleLayout.RequireEngine(tiaMajorVersion.ToString(), Path.GetDirectoryName(OwnExePath())!);
+            return TiaMcp.Core.Protocol.Locations.BundleLayout.RequireHost(tiaMajorVersion.ToString(), Path.GetDirectoryName(OwnExePath())!);
         }
 
         public static JsonObject BuildServerEntry(string exePath, int tiaMajorVersion, HostStyle style, bool full = false)

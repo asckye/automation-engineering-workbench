@@ -115,7 +115,7 @@ public sealed class EngineDomainSplitSources
         Assert.DoesNotMatch(@"\bpartial\s+class\s+AdapterRoot\b", source);
     }
 
-    // ARCH-4D-1: AdapterRoot.Software.cs keeps only the exchange part (Plc/PlcExchangeOperations.Software.cs since ARCH-4D-2); the navigation
+    // ARCH-4D-1: the former PlcFoundationEngine.Software.cs keeps only the exchange part (Plc/PlcExchangeOperations.Software.cs since ARCH-4D-2); the navigation
     // core and the list reads live in PlcReadOperations, Located<T> is a top-level type and the shared result helpers are engine members
     // in AdapterRoot.cs (Mutation internal since ARCH-4D-2, for the exchange port shim).
     [Fact]

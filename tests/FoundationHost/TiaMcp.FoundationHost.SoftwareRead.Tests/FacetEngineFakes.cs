@@ -61,7 +61,7 @@ namespace TiaMcp.Adapters
     }
 
     // ARCH-4D-1 (recipe R3): the root PLC reads moved with PlcNativeReadContracts.cs, PlcSupplementaryRead.cs and the navigation part
-    // of AdapterRoot.Software.cs into PlcReadOperations; their recording stand-ins moved here unchanged and record on the engine.
+    // of the former PlcFoundationEngine.Software.cs into PlcReadOperations; their recording stand-ins moved here unchanged and record on the engine.
     // ARCH-4D-2 (recipe R3): the PLC exports, imports and creates moved into PlcExchangeOperations; their recording stand-ins moved
     // here unchanged and record on the engine.
     public sealed partial class PlcExchangeOperations

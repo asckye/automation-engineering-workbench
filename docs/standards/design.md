@@ -251,7 +251,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 - 选择顺序：`--bundle-root <绝对路径>` → `TIA_MCP_BUNDLE_ROOT` → 正式安装或开发锚点；两项显式输入并存时命令行优先。相对路径或缺参数是语法错误（命令行退出 64）；目录不存在或缺根标记退出 70。显式根无效时立即报 `RESOURCE_UNAVAILABLE`，不尝试其他根，不启动工具。启动时选定的根供资源、数据目录和路由共用，并传给子进程。
 - 解析不依赖当前工作目录、`.git` 或写权限，不向祖先目录查找资源，也不读取已退役的 `TIA_MCP_REPOSITORY_ROOT`；资源缺失由 `RequirePath`/`RequireResource` 报 `RESOURCE_UNAVAILABLE`，携带选定根下的预期路径。
-- 同级路由（`BundleLayout.RequireEngine`，方法名沿用旧称）在安装布局使用 `runtime/v<发布键>/TiaMcp.FoundationHost.exe --release-key <发布键>`，在开发锚点使用对应的 Release 或 Debug 输出；目标缺失即拒绝，不改用当前 EXE，也不接受任意 `bin` 或 `v数字` 目录。
+- 同级路由（`BundleLayout.RequireHost`）在安装布局使用 `runtime/v<发布键>/TiaMcp.FoundationHost.exe --release-key <发布键>`，在开发锚点使用对应的 Release 或 Debug 输出；目标缺失即拒绝，不改用当前 EXE，也不接受任意 `bin` 或 `v数字` 目录。
 - 工作台用 `BundleLayout.ResolveWorkbenchRoot` 与 `RequireWorkbenchRoot` 按同一规则定位包根，缺目标版本宿主即拒绝；源码 worktree 拒绝安装更新。`CheckProductUpdate` 只把选定根下的正式 `runtime/v<发布键>` 认作安装。
 
 | 锚点 | 基目录（相对包根；`<configuration>` 为 `Release` 或 `Debug`） |

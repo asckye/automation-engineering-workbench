@@ -134,7 +134,7 @@ namespace TiaMcp.Adapters
         }
         private TiaPortal Portal() => sessionContext.RequirePortal();
         internal EngineeringProject Project() => sessionContext.RequireProject();
-        // Shared PLC result helpers (cut from AdapterRoot.Software.cs in ARCH-4D-1); BindProject and the exchange code use them.
+        // Shared PLC result helpers (cut from the former PlcFoundationEngine.Software.cs in ARCH-4D-1); BindProject and the exchange code use them.
         internal static string Child(string path, string name) => path.Length == 0 ? PlcFoundationPolicy.Segment(name) : path + "/" + PlcFoundationPolicy
             .Segment(name);
         internal static PlcObjectInfo Info(string path, string name, string kind) => new PlcObjectInfo { Path = path, Name = name, Kind = kind };

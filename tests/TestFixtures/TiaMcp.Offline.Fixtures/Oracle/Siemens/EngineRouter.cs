@@ -41,7 +41,7 @@ namespace TiaMcp.ToolPipeline.Siemens
             try
             {
                 string own = ownExePath();
-                string candidate = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireEngine(target.Key, Path.GetDirectoryName(own)!, bundleRoot);
+                string candidate = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireHost(target.Key, Path.GetDirectoryName(own)!, bundleRoot);
                 return string.Equals(Path.GetFullPath(candidate), Path.GetFullPath(own), StringComparison.OrdinalIgnoreCase) ? null : candidate;
             }
             catch (IOException) { /* swallow(env-probe): missing bundle or sibling paths are unavailable routes; callers fail closed */ return null; }
@@ -66,7 +66,7 @@ namespace TiaMcp.ToolPipeline.Siemens
             {
                 var target = TiaMcp.Versioning.TiaVersionCatalog.RequireRunnable(version);
                 var directory = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName)!;
-                sibling = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireEngine(target.Key, directory);
+                sibling = TiaMcp.Core.Protocol.Locations.BundleLayout.RequireHost(target.Key, directory);
             }
 
             log($"EngineRouter: TIA V{version} requested but this exe is built for V{CompiledTiaMajorVersion}; rerouting to {sibling}");

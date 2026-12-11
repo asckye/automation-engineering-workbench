@@ -240,6 +240,26 @@ public sealed class HistoricalNamespaceSources
         Assert.True(offenders.Length == 0, "Engine/Ported/Studio identifiers outside the keep list:\n" + string.Join("\n", offenders));
     }
 
+    // Old names the Engine/Ported/Studio patterns cannot catch (the word is in the middle or starts in lower case), plus the headline
+    // renames of 6B-2 and 6B-3: none of them may come back as a source identifier.
+    private static readonly string[] RetiredNames =
+    [
+        "PlcFoundationEngine", "UpdaterEngine", "WorkbenchEnginePath", "RequireEngine", "EngineSources", "PortedFamilies",
+        "FindRootForStudio", "FindResourceForStudio", "CheckPortedHardwareRetirement", "RefusePortedCapability", "InvokePortedAsync",
+        "ValidatePortedInput", "RequireMatchingEngine", "portedMethod", "portedRelease", "portedDescriptor", "portedUsage", "portedParameters",
+    ];
+
+    [Fact]
+    public void No_retired_name_survives_as_a_source_identifier()
+    {
+        var offenders = Sources("*.cs").SelectMany(file =>
+            {
+                var code = Code(File.ReadAllText(Path.Combine(Root, file)));
+                return RetiredNames.Where(name => Regex.IsMatch(code, @"\b" + name + @"\b")).Select(name => file + ": " + name);
+            }).ToArray();
+        Assert.True(offenders.Length == 0, "Retired names in source identifiers:\n" + string.Join("\n", offenders));
+    }
+
     [Fact]
     public void The_kept_Engine_identifiers_are_still_used_where_they_are_listed()
     {

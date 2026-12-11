@@ -3,7 +3,7 @@ using TiaMcp.Adapters.Native.Plc;
 
 namespace TiaMcp.Adapters
 {
-    // Stand-in for the PLC organisation facade (ARCH-4D-3 moved PlcOrganisationOperations.cs, .Outcome.cs, .Native.cs, PlcOrganisationOperations.B5.cs and
+    // Stand-in for the PLC organisation facade (ARCH-4D-3 moved PlcOrganisationWorker.cs, .Outcome.cs, .Native.cs, PlcB5Worker.cs and
     // the compile partial, now PlcOrganisationOperations.Compile.cs, into PlcOrganisationOperations; this project links none of them).
     // It holds the host callbacks and the configured session that moved off the engine stand-in (class header rename), which the
     // linked WorkerFamilyCallbacks.cs and AdapterDomains.cs reach through domains.PlcOrganisation.

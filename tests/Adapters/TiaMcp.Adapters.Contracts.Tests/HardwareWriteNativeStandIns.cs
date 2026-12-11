@@ -351,7 +351,7 @@ namespace TiaMcp.Adapters
                 foreach (var nested in HardwareTraverseDeviceItems(child, path + "/" + child.Name)) yield return nested;
         }
     }
-    // Stand-in for the project-security facade (ARCH-4C-4 moved ProjectSecurityOperations.cs and the linked ProjectProtection.cs into
+    // Stand-in for the project-security facade (ARCH-4C-4 moved SecurityWorker.cs and the linked ProjectProtection.cs into
     // ProjectSecurityOperations). The Security* members moved here from the engine stand-in with their bodies; the linked engine
     // forwarders reach them through domains.ProjectSecurity, so the two *OnFresh meta parameters take the production type
     // (Dictionary, the base of HmiObject). The shims answer from the engine stand-in as before.

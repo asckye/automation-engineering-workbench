@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Native.Plc;
 
 namespace TiaMcp.Adapters
 {
-    // Stand-in ports for the project-lifecycle facade (ARCH-4C-5 moved the linked ProjectLifecycleOperations.cs into
+    // Stand-in ports for the project-lifecycle facade (ARCH-4C-5 moved the linked ProjectLifecycleWorker.cs into
     // ProjectLifecycleOperations). The shims answer from the engine stand-in fields, as the engine members did before;
     // ProjectValidationTree moved here from the engine stand-in, because ProjectAutomationContext.cs is not linked.
     public sealed partial class ProjectLifecycleOperations

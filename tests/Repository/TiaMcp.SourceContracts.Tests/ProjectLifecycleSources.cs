@@ -153,7 +153,7 @@ public sealed class ProjectLifecycleSources
     }
 
     private static readonly HashSet<string> KnownOwnershipSetters = new(StringComparer.Ordinal) {
-        // ARCH-4D-5d: the engine's forwarder ownsPortal (AdapterRoot.cs) is gone; its one true write is now this property write.
+        // ARCH-4D-5d: the engine's forwarder ownsPortal (PlcFoundationEngine.cs, now AdapterRoot.cs) is gone; its one true write is now this property write.
         "src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
         "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"

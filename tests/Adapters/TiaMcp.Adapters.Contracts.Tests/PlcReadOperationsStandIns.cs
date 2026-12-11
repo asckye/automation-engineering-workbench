@@ -1,7 +1,7 @@
 namespace TiaMcp.Adapters
 {
     // Stand-in for the PLC read facade (ARCH-4D-1 moved PlcNativeReadContracts.cs, PlcNativeSoftwareRead.cs, PlcSupplementaryRead.cs,
-    // PlcOfflineChecks.cs and the navigation part of AdapterRoot.Software.cs into PlcReadOperations; this project links none
+    // PlcOfflineChecks.cs and the navigation part of the former PlcFoundationEngine.Software.cs into PlcReadOperations; this project links none
     // of them). Since ARCH-4D-5c the linked engine partials, WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs and
     // PlcSessionPort.Services.cs reach ReadSelection, Plcs, ReadProjectTree and ReadAttributes through domains.PlcRead, as in production;
     // the instance members answer from the engine stand-in's fixture state, and ReadAttributes moved here from it (class header rename).
