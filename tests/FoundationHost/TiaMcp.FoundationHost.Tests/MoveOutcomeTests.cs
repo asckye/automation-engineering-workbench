@@ -13,6 +13,10 @@ using Xunit;
 
 public sealed class MoveOutcomeTests
 {
+    // A unique subfolder: ApplyMove needs a location under the test output, but not the shared output folder itself.
+    private static DirectoryInfo NewScratch() =>
+        Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, "move-outcome-" + Guid.NewGuid().ToString("N")));
+
     private static JsonObject MoveEvidence(bool restored = true) => new() {
         ["stage"] = "import", ["recoveryExportPath"] = "C:/recovery/original.xml", ["mayHaveChanged"] = true,
         ["deleteStarted"] = true, ["sourceDeleted"] = true, ["nativeMutationIssued"] = true,
@@ -46,7 +50,7 @@ public sealed class MoveOutcomeTests
                 if (call == (refuseGroup ? "create Sub" : "import Sub")) throw new IOException("Native refusal.");
             };
             string hash = (string)engine.MovePlcBlockToGroup("FC_A", "G/Sub").Meta["planHash"]!;
-            string recoveryFile = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid() + ".xml");
+            var scratch = NewScratch(); string recoveryFile = Path.Combine(scratch.FullName, "recovery.xml");
             try
             {
                 var state = new WorkerSessionOutcomeState();
@@ -81,7 +85,7 @@ public sealed class MoveOutcomeTests
                 Assert.Equal("FC_A", Assert.Single(root.Blocks).Name);
                 Assert.Equal(!refuseGroup, File.Exists(recoveryFile));
             }
-            finally { File.Delete(recoveryFile); }
+            finally { scratch.Delete(true); }
         }
     }
 
@@ -116,7 +120,7 @@ public sealed class MoveOutcomeTests
             }
         };
         string hash = (string)engine.MovePlcBlockToGroup("FC_A", "G/Sub").Meta["planHash"]!;
-        string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid() + ".xml");
+        var scratch = NewScratch(); string file = Path.Combine(scratch.FullName, "move.xml");
         try
         {
             var failure = Assert.ThrowsAny<Exception>(() => engine.ApplyMove("FC_A", "G/Sub", file, hash));
@@ -155,7 +159,7 @@ public sealed class MoveOutcomeTests
             }
             if (stage == "import") Assert.Contains("import Blocks", calls);
         }
-        finally { File.Delete(file); }
+        finally { scratch.Delete(true); }
     }
 
     [Fact]
@@ -180,7 +184,7 @@ public sealed class MoveOutcomeTests
             throw new IOException("Native group creation refused.");
         };
         string hash = (string)engine.MovePlcBlockToGroup("FC_A", "G/Sub").Meta["planHash"]!;
-        string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid() + ".xml");
+        var scratch = NewScratch(); string file = Path.Combine(scratch.FullName, "move.xml");
         try
         {
             var failure = Assert.ThrowsAny<Exception>(() => engine.ApplyMove("FC_A", "G/Sub", file, hash));
@@ -196,7 +200,7 @@ public sealed class MoveOutcomeTests
             Assert.Equal("FC_A", Assert.Single(root.Blocks).Name);
             Assert.Equal("FC_B", Assert.Single(Assert.Single(root.Groups).Blocks).Name);
         }
-        finally { File.Delete(file); }
+        finally { scratch.Delete(true); }
     }
 
     [Fact]

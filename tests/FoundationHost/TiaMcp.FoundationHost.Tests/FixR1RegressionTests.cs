@@ -219,7 +219,9 @@ public sealed class FixR1RegressionTests
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
         TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
-        string marker = Path.Combine(AppContext.BaseDirectory, "fix-r1-stopping-" + Guid.NewGuid().ToString("N"));
+        string markerDirectory = Directory.CreateDirectory(
+            Path.Combine(AppContext.BaseDirectory, "fix-r1-stopping-" + Guid.NewGuid().ToString("N"))).FullName;
+        string marker = Path.Combine(markerDirectory, "stopping");
         using var worker = new WorkerClient("21", exe, AppContext.BaseDirectory, true);
         Task? stop = null;
         try
@@ -254,6 +256,7 @@ public sealed class FixR1RegressionTests
                 worker.Dispose();
                 File.Delete(marker);
                 File.Delete(marker + ".release");
+                Directory.Delete(markerDirectory, true);
             }
         }
     }
