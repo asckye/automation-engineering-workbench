@@ -31,7 +31,8 @@ public sealed class ReleaseKeyedSitesTests(ITestOutputHelper output)
     {
         var root = Repository.FindRoot(AppContext.BaseDirectory);
         var policy = DictionaryKeys(root, "src/Core/Logic/Siemens/ToolVersionPolicy.cs", "V21Only");
-        var releases = DictionaryKeys(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs", "ToolReleases").ToHashSet(StringComparer.Ordinal);
+        var releases = DictionaryKeys(root, "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
+            "ToolReleases").ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(policy);
         Assert.All(policy, key => Assert.Contains(key, releases));
     }
@@ -85,7 +86,7 @@ public sealed class ReleaseKeyedSitesTests(ITestOutputHelper output)
                 lineNumber++;
                 if (!Literal.IsMatch(sourceLine)) continue;
                 var line = sourceLine.Trim();
-                if (relative == "Adapters.Contracts/Releases/ReleaseToolFamilies.cs" && ToolRosterRow.IsMatch(line)) continue;
+                if (relative == "Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs" && ToolRosterRow.IsMatch(line)) continue;
                 for (int i = 0; i < allowed.Count;)
                 {
                     int start = line.IndexOf(allowed[i], StringComparison.Ordinal);

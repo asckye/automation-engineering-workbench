@@ -11,7 +11,7 @@ namespace TiaMcp.SourceContracts.Tests;
 public sealed class EngineDomainSplitSources
 {
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
-    private static string Native(string file) => File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Native", file));
+    private static string Native(string file) => File.ReadAllText(Path.Combine(Root, "src", "Openness", "Adapters", "Native", file));
 
     [Theory]
     [InlineData("Hmi/HmiEngineeringSteps.cs", "EngineeringSteps")]
@@ -136,7 +136,7 @@ public sealed class EngineDomainSplitSources
         var nested = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bclass\s+Located<"))
             .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/')).ToArray();
-        Assert.Equal(new[] { "src/Adapters/Native/Plc/Located.cs" }, nested);
+        Assert.Equal(new[] { "src/Openness/Adapters/Native/Plc/Located.cs" }, nested);
     }
 
     // ARCH-4D-5b (plan section 1.5): after the domain moves the foundation engine is declared only in its root files (the 12 of the
@@ -146,19 +146,19 @@ public sealed class EngineDomainSplitSources
     public void Engine_is_declared_only_in_its_root_and_forwarder_files()
     {
         string[] root = {
-            "src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
-            "src/Adapters/Native/Session/BindingSnapshotAdapter.cs",
-            "src/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
-            "src/Adapters/Native/Session/AdapterRoot.CloseProject.cs",
-            "src/Adapters/Native/Session/AdapterRoot.Project.cs",
-            "src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs",
-            "src/Adapters/Native/Session/AdapterRoot.ProjectSelection.cs",
-            "src/Adapters/Native/Session/AdapterRoot.cs",
-            "src/Adapters/Native/Session/PlcRuntimeQueries.cs",
-            "src/Adapters/Native/Session/PlcSecondaryProjects.cs",
-            "src/Adapters/Native/Session/PortalDialogHandlers.cs",
-            "src/Adapters/Native/Session/PortalSessionGuards.cs",
-            "src/Adapters/Session/WorkerSessionCallbacks.cs",
+            "src/Openness/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs",
+            "src/Openness/Adapters/Native/Session/BindingSnapshotAdapter.cs",
+            "src/Openness/Adapters/Native/Session/NativeCrashProbeAdapter.cs",
+            "src/Openness/Adapters/Native/Session/AdapterRoot.CloseProject.cs",
+            "src/Openness/Adapters/Native/Session/AdapterRoot.Project.cs",
+            "src/Openness/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs",
+            "src/Openness/Adapters/Native/Session/AdapterRoot.ProjectSelection.cs",
+            "src/Openness/Adapters/Native/Session/AdapterRoot.cs",
+            "src/Openness/Adapters/Native/Session/PlcRuntimeQueries.cs",
+            "src/Openness/Adapters/Native/Session/PlcSecondaryProjects.cs",
+            "src/Openness/Adapters/Native/Session/PortalDialogHandlers.cs",
+            "src/Openness/Adapters/Native/Session/PortalSessionGuards.cs",
+            "src/Openness/Adapters/Session/WorkerSessionCallbacks.cs",
         };
         var declaring = Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(file => Regex.IsMatch(File.ReadAllText(file), @"\bpartial\s+class\s+AdapterRoot\b"))
@@ -166,7 +166,7 @@ public sealed class EngineDomainSplitSources
         Assert.Equal(13, root.Length);
         Assert.Equal(root.OrderBy(file => file, StringComparer.Ordinal), declaring);
         foreach (string forwarder in new[] { "Forwarders", "HardwareForwarders", "PlcForwarders" })
-            Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Session", "AdapterRoot." + forwarder + ".cs")), forwarder);
+            Assert.False(File.Exists(Path.Combine(Root, "src", "Openness", "Adapters", "Native", "Session", "AdapterRoot." + forwarder + ".cs")), forwarder);
     }
 
     // ARCH-4D-5d (plan section 1.1): the 4A-1 forwarding properties are retired. No part of the engine declares a member named
@@ -225,7 +225,7 @@ public sealed class EngineDomainSplitSources
         return found.ToArray();
     }
 
-    // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Adapters/Native depends on the
+    // ARCH-4D-5c (plan section 1.1): no per-request session or other domain class under src/Openness/Adapters/Native depends on the
     // foundation engine. A class that is not a part of the engine declares no field, property, constructor parameter or method
     // parameter whose type is, or wraps (nullable, array, tuple, generic argument such as Func<>, Lazy<> or List<>), AdapterRoot,
     // except the public OpennessAdapter and its nested facets, which read the domains through the engine's public properties. Every #if
@@ -240,7 +240,8 @@ public sealed class EngineDomainSplitSources
             "AdapterDomains" };
         var found = new List<string>();
         var unparsed = new List<string>();
-        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters", "Native")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
+        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Openness", "Adapters", "Native")).Where(file => file.EndsWith(".cs",
+            StringComparison.Ordinal)))
         {
             string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
             found.AddRange(EngineDependents(File.ReadAllText(file), AdapterReleaseDefines.Value, out var errors)
@@ -366,13 +367,13 @@ public sealed class EngineDomainSplitSources
         return found.ToArray();
     }
 
-    // ARCH-4D-5s: the Studio native residue (src/Adapters/Native/Studio and Policy/StudioThreadGuard.cs) had no production caller
+    // ARCH-4D-5s: the Studio native residue (src/Openness/Adapters/Native/Studio and Policy/StudioThreadGuard.cs) had no production caller
     // and is retired; no build input may compile or link it again.
     [Fact]
     public void Studio_native_residue_is_retired_and_named_by_no_build_input()
     {
-        Assert.False(Directory.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Studio")));
-        Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Policy", "StudioThreadGuard.cs")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "src", "Openness", "Adapters", "Native", "Studio")));
+        Assert.False(File.Exists(Path.Combine(Root, "src", "Openness", "Adapters", "Policy", "StudioThreadGuard.cs")));
         var inputs = new[] { "src", "tests", "eng" }.SelectMany(folder => SourceFiles(Path.Combine(Root, folder)))
             .Where(file => Path.GetExtension(file) is ".csproj" or ".props" or ".targets" or ".proj").ToArray();
         Assert.Contains(inputs, file => file.EndsWith("Adapter.Sources.props", StringComparison.Ordinal));
@@ -395,18 +396,18 @@ public sealed class EngineDomainSplitSources
     public void Only_the_session_context_and_engine_root_files_hold_a_session_handle_field()
     {
         string[] allowed = {
-            "src/Adapters/Native/Session/OpennessSessionContext.cs: portal",
-            "src/Adapters/Native/Session/OpennessSessionContext.cs: project",
-            "src/Adapters/Native/Session/OpennessSessionContext.cs: localSession",
+            "src/Openness/Adapters/Native/Session/OpennessSessionContext.cs: portal",
+            "src/Openness/Adapters/Native/Session/OpennessSessionContext.cs: project",
+            "src/Openness/Adapters/Native/Session/OpennessSessionContext.cs: localSession",
             // The engine root's portal-event subscription (released when the portal is replaced or disposed).
-            "src/Adapters/Native/Session/PortalSessionGuards.cs: observedPortal",
+            "src/Openness/Adapters/Native/Session/PortalSessionGuards.cs: observedPortal",
             // The public borrowed-project entry point PlcServices.Over(Func<ProjectBase>) keeps its one caller-supplied getter; its seven
             // surfaces read the project through this facade per access (ARCH-4D-5c; the harness AdapterIntegrationChecks pins Over).
-            "src/Adapters/Native/Plc/PlcServices.cs: project",
+            "src/Openness/Adapters/Native/Plc/PlcServices.cs: project",
         };
         var holders = new List<string>();
         var unparsed = new List<string>();
-        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Adapters")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
+        foreach (string file in SourceFiles(Path.Combine(Root, "src", "Openness", "Adapters")).Where(file => file.EndsWith(".cs", StringComparison.Ordinal)))
         {
             string relative = Path.GetRelativePath(Root, file).Replace('\\', '/');
             holders.AddRange(SessionHandleHolders(File.ReadAllText(file), AdapterReleaseDefines.Value, out var errors)
@@ -415,7 +416,7 @@ public sealed class EngineDomainSplitSources
         }
         Assert.Equal(8, AdapterReleaseDefines.Value.Length);
         Assert.True(unparsed.Count == 0, "Sources that parse neither with every #if branch nor per release:\n" + string.Join("\n", unparsed));
-        Assert.Contains("src/Adapters/Native/Session/OpennessSessionContext.cs: portal", holders);
+        Assert.Contains("src/Openness/Adapters/Native/Session/OpennessSessionContext.cs: portal", holders);
         Assert.Equal(allowed.Order(StringComparer.Ordinal), holders.Order(StringComparer.Ordinal));
     }
 
@@ -480,7 +481,7 @@ public sealed class EngineDomainSplitSources
 
     private static readonly Lazy<string[][]> AdapterReleaseDefines = new(() => System.Text.Json.Nodes.JsonNode.Parse(
             File.ReadAllText(Path.Combine(Root, "eng", "release", "baselines", "tia-feature-expectations.json")))!.AsArray()
-        .Where(row => (string)row!["project"]! == "src/Adapters/TiaMcp.Adapter.csproj")
+        .Where(row => (string)row!["project"]! == "src/Openness/Adapters/TiaMcp.Adapter.csproj")
         .Select(row => row!["defineConstants"]!.AsArray().Select(define => (string)define!).ToArray()).ToArray());
 
     private static readonly string[] SessionHandleTypes = { "TiaPortal", "Project", "ProjectBase", "LocalSession" };
@@ -559,7 +560,7 @@ public sealed class EngineDomainSplitSources
     [Fact]
     public void Collaboration_session_reads_the_context_not_the_engine()
     {
-        Assert.False(File.Exists(Path.Combine(Root, "src", "Adapters", "Native", "Collaboration", "CollaborationBinding.cs")));
+        Assert.False(File.Exists(Path.Combine(Root, "src", "Openness", "Adapters", "Native", "Collaboration", "CollaborationBinding.cs")));
         string source = Native("Collaboration/CollaborationSession.cs");
         Assert.DoesNotContain("AdapterRoot", source, StringComparison.Ordinal);
         Assert.Contains("domains.Context.Portal", source, StringComparison.Ordinal);
@@ -664,7 +665,8 @@ public sealed class EngineDomainSplitSources
         Assert.Contains("public bool HasEngineeringTransaction => engineeringTransactionAccess != null;", transaction, StringComparison.Ordinal);
         Assert.Equal("{ engineeringTransaction = null; engineeringTransactionId = null; engineeringTransactionAccess = null; }",
             Regex.Replace(AdapterSourceList.BlockAfter(transaction, "internal void ForgetEngineeringTransaction()"), @"\s+", " "));
-        var adapter = new[] { "Native", "Session" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, "src", "Adapters", folder), "*.cs",
+        var adapter = new[] { "Native", "Session" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(Root, "src", "Openness", "Adapters", folder),
+            "*.cs",
             SearchOption.AllDirectories)).Select(File.ReadAllText).ToArray();
         Assert.Equal(2, adapter.Sum(text => Regex.Matches(text, @"\bForgetEngineeringTransaction\b").Count));
         Assert.Equal(1, adapter.Sum(text => Regex.Matches(text, @"\.AddPortalObserver\(").Count));

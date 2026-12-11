@@ -36,16 +36,21 @@ internal static partial class MergeCheck
             Py("campaign-self-test", "Test-CampaignInputs.py", "--self-test");
             Py("campaign-validator-self-test", "Test-CampaignInputs.py", "--validator-self-test");
         }
-        if (plan.Wide || changes.Any(path => new[] { "src/Adapters", "src/Adapters.Contracts", "src/PlcWorker" }.Any(dir => Under(path, dir))
+        if (plan.Wide || changes.Any(path => new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts",
+            "src/Openness/PlcWorker" }.Any(dir => Under(path, dir))
             || CoreInput(path)))
         {
-            plan.Checks.Add(new("adapter-inputs", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-AdapterInputs.cs", "--", "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
-            plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Adapters/build/Test-WorkerIsolation.cs", "--", "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));
-            Reason(plan.Builds, "file:src/Adapters/build/Test-AdapterInputs.cs", "adapter-inputs");
-            Reason(plan.Builds, "file:src/Adapters/build/Test-WorkerIsolation.cs", "worker-isolation");
+            plan.Checks.Add(new("adapter-inputs", dotnet, ["run", "--no-build", "-c", "Release", "src/Openness/Adapters/build/Test-AdapterInputs.cs", "--",
+                "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
+            plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Openness/Adapters/build/Test-WorkerIsolation.cs", "--",
+                "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver",
+                    "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));
+            Reason(plan.Builds, "file:src/Openness/Adapters/build/Test-AdapterInputs.cs", "adapter-inputs");
+            Reason(plan.Builds, "file:src/Openness/Adapters/build/Test-WorkerIsolation.cs", "worker-isolation");
             Reason(plan.Builds, "eight-release-table", "worker-isolation");
         }
-        if (plan.Wide || plan.Builds.ContainsKey(DiagnosticsProject) || changes.Any(path => Under(path, "src/Adapters") || Under(path, "eng/native-call-weaver")) || Changed("Test-NativeDiagnostics.py"))
+        if (plan.Wide || plan.Builds.ContainsKey(DiagnosticsProject) || changes.Any(path => Under(path, "src/Openness/Adapters") || Under(path,
+            "eng/native-call-weaver")) || Changed("Test-NativeDiagnostics.py"))
         {
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
             Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
@@ -59,18 +64,19 @@ internal static partial class MergeCheck
         string? transportFallback)
     {
         bool transport = plan.Wide || changes.Any(path =>
-            new[] { "src/FoundationHost", "src/ToolPipeline", "src/Channels/WorkerChannel", "src/PlcWorker", "src/Core/Shared", "src/Host",
+            new[] { "src/Host/FoundationHost", "src/Host/ToolPipeline", "src/Channels/WorkerChannel", "src/Openness/PlcWorker", "src/Core/Shared", "src/Host",
                 "eng/msbuild",
-                "src/Adapters/Diagnostics", "src/Adapters/Session", "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
+                "src/Openness/Adapters/Diagnostics", "src/Openness/Adapters/Session",
+                    "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture" }.Any(dir => Under(path, dir))
             || CoreInput(path)
             || FormerSharedSources.Contains(path)
             || path is "eng/scripts/checks/Test-FoundationTransport.py" or "eng/scripts/checks/Test-ResourceDiscovery.py"
-                or "eng/scripts/checks/Test-StdioFraming.py" or "src/Adapters/Native/Session/SessionCallbackPrimitives.cs"
-                or "src/Adapters/Native/Session/SessionProcessIdentity.cs");
+                or "eng/scripts/checks/Test-StdioFraming.py" or "src/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs"
+                or "src/Openness/Adapters/Native/Session/SessionProcessIdentity.cs");
         bool worker = WorkerChange(plan.Wide, changes);
         bool approval = all || changes.Any(path =>
-            new[] { "src/FoundationHost", "src/ToolPipeline", "src/Channels/WorkerChannel", "src/PlcWorker", "src/Adapters",
-                "src/Adapters.Contracts", "src/Core/Shared", "src/Host", "eng/msbuild" }.Any(dir => Under(path, dir))
+            new[] { "src/Host/FoundationHost", "src/Host/ToolPipeline", "src/Channels/WorkerChannel", "src/Openness/PlcWorker", "src/Openness/Adapters",
+                "src/Openness/Adapters.Contracts", "src/Core/Shared", "src/Host", "eng/msbuild" }.Any(dir => Under(path, dir))
             || CoreInput(path)
             || FormerSharedSources.Contains(path)
             || (Under(path, "src") || Under(path, "eng/release")) && path.Contains("Approval", StringComparison.OrdinalIgnoreCase)
@@ -85,7 +91,7 @@ internal static partial class MergeCheck
         Reason(plan.Builds, "eight-release-table", reason);
         Reason(plan.Builds, SourceHostProject, reason);
         Reason(plan.Builds, "plc-fixtures", reason);
-        var host = "src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe";
+        var host = "src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe";
         void Py(string name, string script, bool post, params string[] args) =>
             plan.Checks.Add(new(name, python, ["eng/scripts/checks/" + script, .. args], PostSuite: post, Isolated: true));
         if (approval)
@@ -146,7 +152,8 @@ internal static partial class MergeCheck
 
     // Worker inputs select the worker checks and the adapter-diagnostics and engine-harness suites (both read the eight-release table).
     internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
-        new[] { "src/PlcWorker", "src/Channels/WorkerChannel", "src/Adapters", "src/Adapters.Contracts", "src/ToolPipeline", "src/FoundationHost",
+        new[] { "src/Openness/PlcWorker", "src/Channels/WorkerChannel", "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Host/ToolPipeline",
+            "src/Host/FoundationHost",
             "src/Core/Shared", "src/Host", "eng/msbuild", "content/reference/tool-catalog", "content/reference/tool-examples",
                 "eng/native-call-weaver",
             "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",

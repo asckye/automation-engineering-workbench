@@ -15,7 +15,7 @@ public sealed class AdapterSourceList
     public AdapterSourceList(string? root = null, string? nativeDirectory = null)
     {
         root ??= Repository.FindRoot();
-        directory = Path.Combine(root, "src", "ToolPipeline");
+        directory = Path.Combine(root, "src", "Host", "ToolPipeline");
         ReadTree(directory);
         foreach (var folder in new[] { "src/Core/Shared", "src/Core/Shared/Host" })
         {
@@ -23,10 +23,12 @@ public sealed class AdapterSourceList
             if (Directory.Exists(shared))
                 foreach (var path in Directory.EnumerateFiles(shared, "*.cs").Order(Comparer<string>.Create(ComparePaths))) sources[path] = Repository.ReadSource(path);
         }
-        ReadTree(Path.Combine(root, "src/Host"));
+        // src/Host also holds FoundationHost and ToolPipeline; only the pipeline and tool sources belong to this list.
+        ReadTree(Path.Combine(root, "src/Host/Pipeline"));
+        ReadTree(Path.Combine(root, "src/Host/Tools"));
         foreach (var file in new[] { "CrossReferenceTreeReader.cs", "OpennessReleaseContract.cs" })
         {
-            var path = Path.Combine(root, "src/Adapters/Policy", file);
+            var path = Path.Combine(root, "src/Openness/Adapters/Policy", file);
             if (File.Exists(path)) sources[path] = Repository.ReadSource(path);
         }
         if (nativeDirectory != null)

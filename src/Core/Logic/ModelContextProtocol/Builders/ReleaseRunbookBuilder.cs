@@ -34,7 +34,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             var observations = diagnostics["observations"]?["items"] as JsonArray ?? new JsonArray();
 
             var version = TiaMcp.Versioning.TiaVersionCatalog.Get(release);
-            var project = System.IO.Path.Combine(workspaceRoot, "src", "FoundationHost", "TiaMcp.FoundationHost.csproj").Replace("'", "''");
+            var project = System.IO.Path.Combine(workspaceRoot, "src", "Host", "FoundationHost", "TiaMcp.FoundationHost.csproj").Replace("'", "''");
             var command = $" | dotnet run --project '{project}' -c Release -- --release-key {version.Key} --host-command ";
             var suiteInput = new JsonObject { ["workspaceRoot"] = workspaceRoot, ["reportDir"] = reportDirectory }.ToJsonString().Replace("'", "''");
 

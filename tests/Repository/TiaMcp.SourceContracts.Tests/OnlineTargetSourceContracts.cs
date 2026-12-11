@@ -152,7 +152,7 @@ public sealed class OnlineTargetSourceContracts
     private static IEnumerable<string[]> ReleaseSymbols(string root)
     {
         // The single adapter project, evaluated once for each of the eight release keys.
-        string project = Path.Combine(root, "src/Adapters/TiaMcp.Adapter.csproj");
+        string project = Path.Combine(root, "src/Openness/Adapters/TiaMcp.Adapter.csproj");
         foreach (string release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" })
         {
             var start = new ProcessStartInfo("dotnet") { WorkingDirectory = root, UseShellExecute = false,

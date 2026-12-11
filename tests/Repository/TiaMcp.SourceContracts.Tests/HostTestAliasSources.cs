@@ -53,8 +53,8 @@ public sealed class HostTestAliasSources
     {
         var tests = Compiled(HostTests);
         Assert.NotEmpty(tests);
-        Assert.DoesNotContain(tests, path => path.StartsWith("src/FoundationHost/", StringComparison.Ordinal));
-        var host = Compiled("src/FoundationHost/TiaMcp.FoundationHost.csproj").Concat(Compiled("src/ToolPipeline/TiaMcp.ToolPipeline.csproj"))
+        Assert.DoesNotContain(tests, path => path.StartsWith("src/Host/FoundationHost/", StringComparison.Ordinal));
+        var host = Compiled("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj").Concat(Compiled("src/Host/ToolPipeline/TiaMcp.ToolPipeline.csproj"))
             .Where(path => !path.StartsWith("obj/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal))
             .ToHashSet(StringComparer.Ordinal);
         Assert.DoesNotContain(tests, host.Contains);

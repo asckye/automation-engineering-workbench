@@ -42,7 +42,7 @@ namespace TiaMcp.Adapters
         internal void Check() { }
     }
 
-    // Stand-in for src/Adapters/Native/Hmi/HmiOperations.Ports.cs (ARCH-4C-3 moved HmiWorker.cs and UnifiedHmiWorker.cs into
+    // Stand-in for src/Openness/Adapters/Native/Hmi/HmiOperations.Ports.cs (ARCH-4C-3 moved HmiWorker.cs and UnifiedHmiWorker.cs into
     // HmiOperations): the linked files reach the same shim names, answered by the engine stand-in above as before.
     public sealed partial class HmiOperations
     {

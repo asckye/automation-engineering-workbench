@@ -13,7 +13,7 @@ public sealed class UnifiedHmiWriteSources
     [Fact]
     public void Bind_dynamization_writes_only_Tag()
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
         int start = source.IndexOf("public HmiMessage BindUnifiedHmiTagDynamization", StringComparison.Ordinal);
         int end = source.IndexOf("private object ResolveHmiScreenItemOrThrow", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && end > start);
@@ -31,7 +31,7 @@ public sealed class UnifiedHmiWriteSources
     [Fact]
     public void Delete_dynamization_checks_the_snapshot_before_the_preview_returns()
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedHmiInspectionAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiInspectionAdapter.cs");
         int start = source.IndexOf("public HmiMessage DeleteUnifiedHmiDynamization", StringComparison.Ordinal);
         int check = source.IndexOf("HmiExchangePolicy.UnifiedDynamizationDeleteRefusal(data)", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && check > start);

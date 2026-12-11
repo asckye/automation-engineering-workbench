@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" />
-    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
-    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroupPlatform.cs" Link="WindowsOpennessGroupPlatform.cs" />
+    <ProjectReference Include="../../../src/Host/FoundationHost/TiaMcp.FoundationHost.csproj" />
+    <Compile Include="../../../src/Openness/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WindowsOpennessGroupPlatform.cs" Link="WindowsOpennessGroupPlatform.cs" />
   </ItemGroup>
 </Project>

@@ -49,7 +49,7 @@ public sealed class HmiFolderPartsTests
         Assert.Equal(new[] { parentName, "C" }, parts);
         Assert.Equal(new[] { parentName }, parts.Take(parts.Length - 1));
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        string source = SourceFamily.Read(Path.Combine(root, "src/Adapters/Native/Hmi/ClassicHmiFoldersAdapter.cs"));
+        string source = SourceFamily.Read(Path.Combine(root, "src/Openness/Adapters/Native/Hmi/ClassicHmiFoldersAdapter.cs"));
         foreach (string kind in new[] { "Screen", "Popup", "Template", "Tag" })
             Assert.Contains("Exact" + kind + "Folder(HmiTarget hmi, IEnumerable<string> parts)", source, StringComparison.Ordinal);
         Assert.Contains("object Resolve(string[] p)", source, StringComparison.Ordinal);

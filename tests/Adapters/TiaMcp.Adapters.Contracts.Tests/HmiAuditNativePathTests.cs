@@ -8,7 +8,7 @@ public sealed class HmiAuditNativePathTests
     [Fact]
     public void Classic_listings_use_decoded_folder_prefixes_for_scripts_and_library_types()
     {
-        string source = Read("src/Adapters/Native/Hmi/MotionProDiagClassicHmiAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/MotionProDiagClassicHmiAdapter.cs");
         Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(source,
             System.Text.RegularExpressions.Regex.Escape("Walk(root, parts.Length == 0 ? \"\" : string.Join(\"/\", parts) + \"/\", 0);")).Count);
         Assert.Contains("ClassicScriptFolder(hmi, parts)", source, StringComparison.Ordinal);
@@ -18,7 +18,7 @@ public sealed class HmiAuditNativePathTests
     [Fact]
     public void Graphics_use_the_project_on_both_sides_of_the_V21_API_move()
     {
-        var source = Read("src/Adapters/Native/Hmi/HmiSession.cs");
+        var source = Read("src/Openness/Adapters/Native/Hmi/HmiSession.cs");
         var method = source[source.IndexOf("ClassicGraphics()", StringComparison.Ordinal)..];
         method = method[..method.IndexOf("internal object ExactOpenEngineeringLibrary", StringComparison.Ordinal)];
         Assert.Contains("var project = session.CurrentProject", method);
@@ -26,7 +26,7 @@ public sealed class HmiAuditNativePathTests
         Assert.Contains("project.GetService<Siemens.Engineering.Hmi.Globalization.GraphicsProvider>()", method);
         Assert.Contains("#else\n            return project.Graphics;", method);
         Assert.DoesNotContain("hmi.GetService", method);
-        var graphics = Read("src/Adapters/Native/Hmi/ClassicHmiFoldersAdapter.cs");
+        var graphics = Read("src/Openness/Adapters/Native/Hmi/ClassicHmiFoldersAdapter.cs");
         graphics = graphics[graphics.IndexOf("public HmiMessage ManageClassicHmiGraphic", StringComparison.Ordinal)..];
         Assert.Contains("_session.ClassicGraphics()", graphics);
         Assert.DoesNotContain("_session.ExactClassicHmi", graphics);
@@ -35,7 +35,7 @@ public sealed class HmiAuditNativePathTests
     [Fact]
     public void Failed_connection_setup_returns_before_the_shortcut_can_create_tags()
     {
-        var source = Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
+        var source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
         int ensure = source.IndexOf("var connDesc = EnsureUnifiedHmiConnection", StringComparison.Ordinal);
         int tags = source.IndexOf("// Ensure tags in HMI tag table", ensure, StringComparison.Ordinal);
         var connectionStep = source[ensure..tags];
@@ -55,7 +55,7 @@ public sealed class HmiAuditNativePathTests
     [InlineData("BindUnifiedHmiTagDynamization", "ResolveHmiScreenItemOrThrow(")]
     public void Tag_lookup_precedes_event_or_dynamization_edits(string tool, string firstStep)
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
         int method = source.IndexOf("public HmiMessage " + tool + "(", StringComparison.Ordinal);
         int first = source.IndexOf(firstStep, method, StringComparison.Ordinal);
         Assert.Contains("HmiExchangePolicy.RequireTag(_session.ResolveHmiSoftwareOrThrow(", source[method..first]);

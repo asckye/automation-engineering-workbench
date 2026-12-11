@@ -25,7 +25,7 @@ public sealed class AdapterLatchTests
     public void Unknown_call_is_not_replayed_and_a_later_independent_policy_call_runs(string release, string kind, string file, string latch)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        Assert.DoesNotContain(latch, File.ReadAllText(Path.Combine(root, "src/Adapters/Native", file)), StringComparison.Ordinal);
+        Assert.DoesNotContain(latch, File.ReadAllText(Path.Combine(root, "src/Openness/Adapters/Native", file)), StringComparison.Ordinal);
         int calls = 0;
         bool fail = true;
         void Native()

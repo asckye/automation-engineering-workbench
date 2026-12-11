@@ -19,7 +19,7 @@ internal static class Program
             if (fault == "startup") throw new InvalidOperationException("Forced fixture fault (startup)");
             TiaMcp.FoundationHost.LocalStabilityTelemetry.StartupStage("fixture.begin");
             using var stopping = new CancellationTokenSource();
-            // Select the bundle like src/FoundationHost/Program.cs does; the test output layout has no bundle anchor under check-all.
+            // Select the bundle like src/Host/FoundationHost/Program.cs does; the test output layout has no bundle anchor under check-all.
             var root = TiaMcp.Core.Protocol.Locations.BundleLayout.ExtractRootOption(args.Skip(1).ToArray(), out var hostArgs);
             TiaMcp.Core.Protocol.Locations.BundleLayout.Initialize(AppContext.BaseDirectory, root);
             using var pressure = hostArgs.Contains("--fixture-startup-pressure") ? new FixtureStartupPressure(stopping.Token) : null;

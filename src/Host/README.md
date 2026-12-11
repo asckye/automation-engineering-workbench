@@ -2,7 +2,9 @@
 
 Status: Current · Last checked: 2026-12-06, master `2e24e8ab`
 
-[TiaMcp.ToolPipeline](../ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and the host tool sources in `Tools/<domain>/`. It also compiles files that stay shared with other projects: [EnvironmentDoctor](../Core/Shared/EnvironmentDoctor.cs) and [UnifiedHmiPropertyPolicy](../Core/Shared/UnifiedHmiPropertyPolicy.cs) (compiled with different symbols per project), [InvocationJournal](../Core/Shared/InvocationJournal.cs), which stays a link source because the native-call weaver pins its type name in every assembly that compiles it, and [CallJournalPayload](../Core/Shared/CallJournalPayload.cs) and [ImportDependencyPlanner](../Core/Shared/ImportDependencyPlanner.cs), whose host types differ in name or namespace from the copies in Logic.
+`src/Host` holds the host executable [FoundationHost](FoundationHost), the [ToolPipeline](ToolPipeline) project and the pipeline and tool sources ToolPipeline compiles from `Pipeline` and `Tools` (ARCH-6E-2).
+
+[TiaMcp.ToolPipeline](ToolPipeline/TiaMcp.ToolPipeline.csproj) compiles the MCP pipeline and the generic export-handle tools in [Pipeline](Pipeline) and the host tool sources in `Tools/<domain>/`. It also compiles files that stay shared with other projects: [EnvironmentDoctor](../Core/Shared/EnvironmentDoctor.cs) and [UnifiedHmiPropertyPolicy](../Core/Shared/UnifiedHmiPropertyPolicy.cs) (compiled with different symbols per project), [InvocationJournal](../Core/Shared/InvocationJournal.cs), which stays a link source because the native-call weaver pins its type name in every assembly that compiles it, and [CallJournalPayload](../Core/Shared/CallJournalPayload.cs) and [ImportDependencyPlanner](../Core/Shared/ImportDependencyPlanner.cs), whose host types differ in name or namespace from the copies in Logic.
 
 [Tools/Hmi](Tools/Hmi) contains the Classic and Unified HMI host tools and their supporting services.
 

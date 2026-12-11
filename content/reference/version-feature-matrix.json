@@ -135,8 +135,8 @@
         "T:Siemens.Engineering.SW.PlcSoftware"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/AdapterRoot.cs",
-        "src/Adapters/Native/Plc/PlcNativeSoftwareRead.cs"
+        "src/Openness/Adapters/Native/Session/AdapterRoot.cs",
+        "src/Openness/Adapters/Native/Plc/PlcNativeSoftwareRead.cs"
       ],
       "nextStep": "Use these readers to verify generated/imported identities in each version test project.",
       "sdkEvidence": {
@@ -284,9 +284,9 @@
         "M:Siemens.Engineering.SW.Blocks.PlcBlockComposition.Import(System.IO.FileInfo,Siemens.Engineering.ImportOptions)"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/AdapterRoot.cs",
-        "src/Adapters/Policy/PlcBlockXmlPolicy.cs",
-        "src/Adapters/Native/Plc/PlcBatchImport.cs"
+        "src/Openness/Adapters/Native/Session/AdapterRoot.cs",
+        "src/Openness/Adapters/Policy/PlcBlockXmlPolicy.cs",
+        "src/Openness/Adapters/Native/Plc/PlcBatchImport.cs"
       ],
       "nextStep": "Roundtrip a version-native fixture and compare blocks, types and tags; do not rewrite XML version markers.",
       "sdkEvidence": {
@@ -445,8 +445,8 @@
         "M:Siemens.Engineering.SW.ExternalSources.PlcExternalSourceComposition.CreateFromFile(System.String,System.String)"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs",
-        "src/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs",
+        "src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs",
+        "src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs",
         "src/Engine/Siemens/Portal/Portal.Software.ExternalSources.cs"
       ],
       "nextStep": "Run native source creation/readback on each selected test project. Chinese and other non-ASCII source encodings remain outside the foundation contract until version-specific validation.",
@@ -557,8 +557,8 @@
         "M:Siemens.Engineering.SW.ExternalSources.PlcExternalSource.GenerateBlocksFromSource"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs",
-        "src/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs",
+        "src/Host/FoundationHost/FoundationTools.cs",
+        "src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs",
         "src/Engine/Siemens/Portal/Portal.Software.ExternalSources.cs"
       ],
       "nextStep": "Test generation followed by explicit compilation/readback. Preview reviews source identity and block/type metadata, not source contents. A normal native EngineeringException returns failed and retains the session; interruption or post-generation readback uncertainty requires reset. Generation does not compile/save/download.",
@@ -665,9 +665,9 @@
         "P:Siemens.Engineering.Compiler.CompilerResult.Messages"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Session/AdapterRoot.cs",
-        "src/Adapters/Native/Plc/PlcOfflineChecks.cs",
-        "src/Adapters/Native/Plc/PlcOfflinePolicy.cs"
+        "src/Openness/Adapters/Native/Session/AdapterRoot.cs",
+        "src/Openness/Adapters/Native/Plc/PlcOfflineChecks.cs",
+        "src/Openness/Adapters/Native/Plc/PlcOfflinePolicy.cs"
       ],
       "nextStep": "Compile valid/invalid sources on each release and compare native counts/diagnostics. Siemens still requires all devices Offline; independently confirm devices whose state is not exposed. No native acceptance is claimed.",
       "sdkEvidence": {
@@ -794,7 +794,7 @@
       ],
       "sdkIdentifiers": [],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs",
+        "src/Host/FoundationHost/FoundationTools.cs",
         "src/Engine/Siemens/Portal/Portal.Software.ExternalSources.cs"
       ],
       "nextStep": "Complete and test individual stages first; compose existing operations instead of implementing a second native pipeline.",
@@ -917,9 +917,9 @@
       ],
       "sdkIdentifiers": [],
       "sourceFiles": [
-        "src/FoundationHost/OfflineXmlBuilders.cs",
-        "src/FoundationHost/OfflineLadderBuilders.cs",
-        "src/FoundationHost/OfflineCompositionBuilders.cs"
+        "src/Host/FoundationHost/OfflineXmlBuilders.cs",
+        "src/Host/FoundationHost/OfflineLadderBuilders.cs",
+        "src/Host/FoundationHost/OfflineCompositionBuilders.cs"
       ],
       "nextStep": "Complete target-specific formats for tag tables and executable blocks; whole-document/native import/CPU semantics remain unverified even when the interface fragment passes its XSD.",
       "sdkEvidence": {
@@ -1078,7 +1078,7 @@
         "T:Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDBComposition"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Plc/PlcSupplementaryRead.cs",
+        "src/Openness/Adapters/Native/Plc/PlcSupplementaryRead.cs",
         "src/Engine/Siemens/Portal/Portal.Software.TechnologyObjects.cs"
       ],
       "nextStep": "Use exact identities to check technology-object imports.",
@@ -1181,7 +1181,7 @@
         "M:Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDBComposition.Import(System.IO.FileInfo,Siemens.Engineering.ImportOptions)"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs",
+        "src/Host/FoundationHost/FoundationTools.cs",
         "src/Engine/Siemens/Portal/Portal.Software.TechnologyObjects.cs"
       ],
       "nextStep": "Implement V16-V18 root import and V19 group-aware import; reuse single-item execution for directory batches.",
@@ -1275,7 +1275,7 @@
         "P:Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDBGroup.Groups"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Plc/PlcSupplementaryRead.cs",
+        "src/Openness/Adapters/Native/Plc/PlcSupplementaryRead.cs",
         "src/Engine/Siemens/Portal/Portal.Software.TechnologyObjects.cs"
       ],
       "nextStep": "Preserve the version boundary when importing, exporting or resolving object paths.",
@@ -1383,8 +1383,8 @@
         "M:Siemens.Engineering.SW.TechnologicalObjects.TechnologicalInstanceDB.Export(System.IO.FileInfo,Siemens.Engineering.ExportOptions)"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs",
-        "src/Adapters/Native/Plc/PlcSpecialExportPolicy.cs"
+        "src/Host/FoundationHost/FoundationTools.cs",
+        "src/Openness/Adapters/Native/Plc/PlcSpecialExportPolicy.cs"
       ],
       "nextStep": "Run separate real-machine regression on V14 SP1, V15.1 and V21: verify fresh preview/project/plan confirmation, offline/protection/consistency refusals and unchanged native XML. Check root-object export independently of the unavailable old-release collection import API; native acceptance remains NOT RUN.",
       "sdkEvidence": {
@@ -1496,8 +1496,8 @@
         "M:Siemens.Engineering.SW.WatchAndForceTables.PlcWatchTableComposition.Import(System.IO.FileInfo,Siemens.Engineering.ImportOptions)"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs",
-        "src/Adapters/Native/Plc/PlcSpecialExport.cs"
+        "src/Host/FoundationHost/FoundationTools.cs",
+        "src/Openness/Adapters/Native/Plc/PlcSpecialExport.cs"
       ],
       "nextStep": "Add offline XML import using the per-release collection API; leave online watch/force behavior as a separate feature.",
       "sdkEvidence": {
@@ -1614,10 +1614,10 @@
         "T:Siemens.Engineering.HW.HardwareCatalog.HardwareCatalog"
       ],
       "sourceFiles": [
-        "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
-        "src/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
-        "src/Adapters/Native/Hardware/HardwareDevices.cs",
-        "src/Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs"
+        "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
+        "src/Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
+        "src/Openness/Adapters/Native/Hardware/HardwareDevices.cs",
+        "src/Openness/Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs"
       ],
       "nextStep": "Compare V18 search/provider signatures with V19 and expose only the supported search contract.",
       "sdkEvidence": {
@@ -1712,8 +1712,8 @@
         "M:Siemens.Engineering.HW.DeviceComposition.CreateWithItem(System.String,System.String,System.String)"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Hardware/PlcDeviceAdd.cs",
-        "src/Adapters/Native/Hardware/PlcDeviceAddPolicy.cs"
+        "src/Openness/Adapters/Native/Hardware/PlcDeviceAdd.cs",
+        "src/Openness/Adapters/Native/Hardware/PlcDeviceAddPolicy.cs"
       ],
       "nextStep": "Verify the requested device and initial item on each target.",
       "sdkEvidence": {
@@ -1822,10 +1822,10 @@
         "T:Siemens.Engineering.HW.Features.NetworkInterface"
       ],
       "sourceFiles": [
-        "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
-        "src/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
-        "src/Adapters/Native/Hardware/HardwareNetwork.cs",
-        "src/Adapters/Native/Hardware/HardwareNetworkLegacy.cs"
+        "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
+        "src/Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
+        "src/Openness/Adapters/Native/Hardware/HardwareNetwork.cs",
+        "src/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.cs"
       ],
       "nextStep": "Split interface addressing, subnets, IO systems, domains and communication connections into exact API-supported subfeatures.",
       "sdkEvidence": {
@@ -1921,7 +1921,7 @@
         "T:Siemens.Engineering.Cax.CaxProvider"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Hardware/HardwareAml.cs"
+        "src/Openness/Adapters/Native/Hardware/HardwareAml.cs"
       ],
       "nextStep": "Verify imported device identities and the release-specific import result.",
       "sdkEvidence": {
@@ -2034,8 +2034,8 @@
         "T:Siemens.Engineering.Library.ProjectLibrary"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Libraries/LibraryService.cs",
-        "src/Adapters/Native/Libraries/LibraryService.Manage.cs"
+        "src/Openness/Adapters/Native/Libraries/LibraryService.cs",
+        "src/Openness/Adapters/Native/Libraries/LibraryService.Manage.cs"
       ],
       "nextStep": "Verify supported lifecycle and instantiation actions on each target.",
       "sdkEvidence": {
@@ -2172,8 +2172,8 @@
         "T:Siemens.Engineering.VersionControl.VersionControlInterface"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Vci/VersionControlAdapter.cs",
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Openness/Adapters/Native/Vci/VersionControlAdapter.cs",
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Compile the native operations against each API, reusing the Native/Vci version-control adapter.",
       "sdkEvidence": {
@@ -2276,8 +2276,8 @@
         "T:Siemens.Engineering.Hmi.HmiTarget"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Hmi/ClassicHmiLogic.cs",
-        "src/Adapters/Native/Hmi/HmiExchangeAdapter.cs"
+        "src/Openness/Adapters/Native/Hmi/ClassicHmiLogic.cs",
+        "src/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.cs"
       ],
       "nextStep": "Verify the supported screen and script operations on each target.",
       "sdkEvidence": {
@@ -2412,7 +2412,7 @@
         "T:Siemens.Engineering.HmiUnified.HmiSoftware"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Verify the intended older-release SDK/API scope; port V19 read/import/export contracts where the inspected API exists.",
       "sdkEvidence": {
@@ -2507,7 +2507,7 @@
         "T:Siemens.Engineering.SW.Units.PlcUnit"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Port explicit unit readers and exchange; resolve per-version access enums and unit dependencies.",
       "sdkEvidence": {
@@ -2604,8 +2604,8 @@
         "T:Siemens.Engineering.Safety.SafetyAdministration"
       ],
       "sourceFiles": [
-        "src/Adapters/Native/Plc/PlcCompilePolicy.cs",
-        "src/Adapters/Native/Session/AdapterRoot.cs"
+        "src/Openness/Adapters/Native/Plc/PlcCompilePolicy.cs",
+        "src/Openness/Adapters/Native/Session/AdapterRoot.cs"
       ],
       "nextStep": "Verify the compiled path and native test target separately from ordinary PLC compilation.",
       "sdkEvidence": {
@@ -2720,7 +2720,7 @@
       ],
       "sourceFiles": [
         "src/Engine/Siemens/Services/StartdriveService.cs",
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Port version-specific parameter contracts, teaching returned parameter references, ordinary values and null through the shared example library.",
       "sdkEvidence": {
@@ -2811,7 +2811,7 @@
         "T:Siemens.Engineering.SiVArc.AlarmRule"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Audit rule/table/definition actions by exact release and optional installed service.",
       "sdkEvidence": {
@@ -2907,7 +2907,7 @@
         "T:Siemens.Engineering.MC.Drives.Dcc.DriveControlChart"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Audit read/chart exchange before chart/pin/library mutations.",
       "sdkEvidence": {
@@ -3003,7 +3003,7 @@
         "T:Siemens.Engineering.SW.FunctionCharts.ChartProvider"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Inspect each available ChartProvider and import/export semantics before admitting a legacy route.",
       "sdkEvidence": {
@@ -3097,7 +3097,7 @@
         "T:Siemens.Engineering.TestSuite.TestSuiteService"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Port reading and case exchange before execution, using per-version official case formats.",
       "sdkEvidence": {
@@ -3194,7 +3194,7 @@
         "T:Siemens.Engineering.TeamcenterGateway.TcGatewaySearchAndDownloadProvider"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Check exact gateway service contracts before sharing full-engine wrappers.",
       "sdkEvidence": {
@@ -3290,7 +3290,7 @@
         "T:Siemens.Engineering.Upload.StationUploadProvider"
       ],
       "sourceFiles": [
-        "src/FoundationHost/FoundationTools.cs"
+        "src/Host/FoundationHost/FoundationTools.cs"
       ],
       "nextStep": "Keep separate from offline authoring and require an explicit target for eventual native acceptance.",
       "sdkEvidence": {

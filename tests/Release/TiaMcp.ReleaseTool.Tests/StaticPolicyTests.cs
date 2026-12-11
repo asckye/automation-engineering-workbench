@@ -146,7 +146,7 @@ public sealed class StaticPolicyTests
     public void TiaFeatureCasesNoLongerIncludeStudioOpennessProjects()
     {
         var cases = TiaFeatures.ProjectCases(StaticCheckVectorTests.Root);
-        Assert.Contains(cases, row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal));
+        Assert.Contains(cases, row => row.Project.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal));
         Assert.DoesNotContain(cases, row => row.Project.StartsWith("src/Workbench/", StringComparison.Ordinal));
     }
 
@@ -161,9 +161,9 @@ public sealed class StaticPolicyTests
             ["kept-code"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
         }.ToJsonString());
         foreach (var row in TiaReleaseMatrix.Projects(tree.Root).Where(row => row.Kind == "Adapter")) tree.Write(row.Path, "<Project />");
-        Assert.Equal(8, TiaFeatures.ProjectCases(tree.Root).Count(row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal)));
-        tree.Write("src/Adapters/V22/Adapter.22.csproj", "<Project />");
-        Assert.Contains("src/Adapters/V22/Adapter.22.csproj", Assert.Throws<ReleaseException>(() => TiaFeatures.ProjectCases(tree.Root)).Message);
+        Assert.Equal(8, TiaFeatures.ProjectCases(tree.Root).Count(row => row.Project.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal)));
+        tree.Write("src/Openness/Adapters/V22/Adapter.22.csproj", "<Project />");
+        Assert.Contains("src/Openness/Adapters/V22/Adapter.22.csproj", Assert.Throws<ReleaseException>(() => TiaFeatures.ProjectCases(tree.Root)).Message);
     }
 
     [Fact]
@@ -172,10 +172,10 @@ public sealed class StaticPolicyTests
         var root = StaticCheckVectorTests.Root;
         var keys = TiaReleaseMatrix.Releases(root).Select(release => release.Key).ToArray();
         Assert.Equal(8, keys.Length);
-        var cases = TiaFeatures.ProjectCases(root).Where(row => row.Project.StartsWith("src/Adapters/", StringComparison.Ordinal)).ToArray();
+        var cases = TiaFeatures.ProjectCases(root).Where(row => row.Project.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal)).ToArray();
         // Fewer than eight distinct releases would mean that a release is silently not evaluated.
         Assert.Equal(8, cases.Select(row => row.Properties.GetValueOrDefault("TiaReleaseKey")).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(cases, row => Assert.Equal("src/Adapters/TiaMcp.Adapter.csproj", row.Project));
+        Assert.All(cases, row => Assert.Equal("src/Openness/Adapters/TiaMcp.Adapter.csproj", row.Project));
         Assert.All(cases, row => Assert.Equal(["TiaReleaseKey"], row.Properties.Keys));
         Assert.Equal(keys.Order(StringComparer.Ordinal), cases.Select(row => row.Properties["TiaReleaseKey"]).Order(StringComparer.Ordinal));
     }
@@ -261,7 +261,7 @@ public sealed class StaticPolicyTests
     public void AdapterReferenceSentinels(string kind, string name, bool fails)
     {
         using var tree = new StaticTree();
-        tree.Write("src/Adapters/Adapter.csproj", $"<Project><ItemGroup><{kind} Include=\"{name}\" /></ItemGroup></Project>");
+        tree.Write("src/Openness/Adapters/Adapter.csproj", $"<Project><ItemGroup><{kind} Include=\"{name}\" /></ItemGroup></Project>");
         Assert.Equal(fails, AdapterBoundary.Check(tree.Root).Count > 0);
     }
 
@@ -269,15 +269,16 @@ public sealed class StaticPolicyTests
     public void AdapterChecksTransitiveReferencesAndSourceButIgnoresBuildHelpers()
     {
         using var tree = new StaticTree();
-        tree.Write("src/Adapters/Adapter.csproj", "<Project><ItemGroup><ProjectReference Include=\"$(MSBuildThisFileDirectory)Dependency.csproj\" /></ItemGroup></Project>");
-        tree.Write("src/Adapters/Dependency.csproj", "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
+        tree.Write("src/Openness/Adapters/Adapter.csproj",
+            "<Project><ItemGroup><ProjectReference Include=\"$(MSBuildThisFileDirectory)Dependency.csproj\" /></ItemGroup></Project>");
+        tree.Write("src/Openness/Adapters/Dependency.csproj", "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
         Assert.Single(AdapterBoundary.Check(tree.Root));
-        tree.Write("src/Adapters/Dependency.csproj", "<Project />");
-        tree.Write("src/Adapters/build/Test-AdapterInputs.cs", "using System.Text.Json;");
-        tree.Write("src/Adapters/build/Test-WorkerIsolation.cs", "using TiaMcp.Logic;");
-        tree.Write("src/Adapters/obj/Generated.cs", "using System.Text.Json;");
+        tree.Write("src/Openness/Adapters/Dependency.csproj", "<Project />");
+        tree.Write("src/Openness/Adapters/build/Test-AdapterInputs.cs", "using System.Text.Json;");
+        tree.Write("src/Openness/Adapters/build/Test-WorkerIsolation.cs", "using TiaMcp.Logic;");
+        tree.Write("src/Openness/Adapters/obj/Generated.cs", "using System.Text.Json;");
         Assert.Empty(AdapterBoundary.Check(tree.Root));
-        tree.Write("src/Adapters/Native.cs", "using System.Text.Json;");
+        tree.Write("src/Openness/Adapters/Native.cs", "using System.Text.Json;");
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
 
@@ -287,7 +288,8 @@ public sealed class StaticPolicyTests
         var tree = new StaticTree();
         tree.Write("src/Core/Logic/Siemens/Policy.cs", "namespace TiaMcp.Logic.Siemens { internal static class Policy { } }");
         tree.Write("src/Core/Logic/V4/Envelope.cs", "namespace TiaMcp.Logic.V4 { internal static class Envelope { } }");
-        tree.Write("src/Adapters/Adapter.csproj", "<Project><PropertyGroup><SourceRoot>$(MSBuildThisFileDirectory)../</SourceRoot></PropertyGroup>" +
+        tree.Write("src/Openness/Adapters/Adapter.csproj",
+            "<Project><PropertyGroup><SourceRoot>$(MSBuildThisFileDirectory)../../</SourceRoot></PropertyGroup>" +
             "<ItemGroup><AdapterSource Include=\"$(SourceRoot)Core/Logic/Siemens/Policy.cs\" /></ItemGroup></Project>");
         return tree;
     }
@@ -296,7 +298,7 @@ public sealed class StaticPolicyTests
     public void AdapterBoundaryAllowsTheNamespaceOfALinkedLogicSource()
     {
         using var tree = LinkedLogicTree();
-        tree.Write("src/Adapters/Native.cs",
+        tree.Write("src/Openness/Adapters/Native.cs",
             "using TiaMcp.Logic.Siemens;\nnamespace TiaMcp.Adapters { class N { object p = typeof(TiaMcp.Logic.Siemens.Policy); } }");
         Assert.Empty(AdapterBoundary.Check(tree.Root));
     }
@@ -305,11 +307,11 @@ public sealed class StaticPolicyTests
     public void AdapterBoundaryRefusesALogicNamespaceThatNoLinkedSourceDeclares()
     {
         using var tree = LinkedLogicTree();
-        tree.Write("src/Adapters/Native.cs", "namespace TiaMcp.Adapters { class N { object p = typeof(TiaMcp.Logic.V4.Envelope); } }");
+        tree.Write("src/Openness/Adapters/Native.cs", "namespace TiaMcp.Adapters { class N { object p = typeof(TiaMcp.Logic.V4.Envelope); } }");
         Assert.Single(AdapterBoundary.Check(tree.Root));
-        tree.Write("src/Adapters/Native.cs", "using TiaMcp.Logic.Unknown;");
+        tree.Write("src/Openness/Adapters/Native.cs", "using TiaMcp.Logic.Unknown;");
         Assert.Single(AdapterBoundary.Check(tree.Root));
-        tree.Write("src/Adapters/Native.cs", "using TiaMcp.Logic;");
+        tree.Write("src/Openness/Adapters/Native.cs", "using TiaMcp.Logic;");
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
 
@@ -318,7 +320,7 @@ public sealed class StaticPolicyTests
     {
         using var tree = LinkedLogicTree();
         tree.Write("src/Core/Logic/TiaMcp.Logic.csproj", "<Project />");
-        tree.Write("src/Adapters.Contracts/Contracts.csproj",
+        tree.Write("src/Openness/Adapters.Contracts/Contracts.csproj",
             "<Project><ItemGroup><ProjectReference Include=\"../Core/Logic/TiaMcp.Logic.csproj\" /></ItemGroup></Project>");
         Assert.Contains(AdapterBoundary.Check(tree.Root), error => error.Contains("forbidden ProjectReference", StringComparison.Ordinal));
     }
@@ -327,7 +329,7 @@ public sealed class StaticPolicyTests
     public void AdapterBoundaryStillRefusesJsonLibrariesNextToALinkedLogicNamespace()
     {
         using var tree = LinkedLogicTree();
-        tree.Write("src/Adapters/Native.cs", "using Newtonsoft.Json;\nusing TiaMcp.Logic.Siemens;");
+        tree.Write("src/Openness/Adapters/Native.cs", "using Newtonsoft.Json;\nusing TiaMcp.Logic.Siemens;");
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
 
@@ -349,11 +351,11 @@ public sealed class StaticPolicyTests
     public void AdapterBoundaryRejectsTheJsonProtocolLibraryInTheAdapterClosure()
     {
         using var tree = new StaticTree();
-        tree.Write("src/Adapters/Adapter.csproj", "<Project />");
+        tree.Write("src/Openness/Adapters/Adapter.csproj", "<Project />");
         tree.Write("src/Core/Protocol/TiaMcp.Core.Protocol.csproj",
             "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
         Assert.Empty(AdapterBoundary.Check(tree.Root));
-        tree.Write("src/Adapters/Adapter.csproj",
+        tree.Write("src/Openness/Adapters/Adapter.csproj",
             "<Project><ItemGroup><ProjectReference Include=\"../Core/Protocol/TiaMcp.Core.Protocol.csproj\" /></ItemGroup></Project>");
         tree.Write("src/Core/Protocol/TiaMcp.Core.Protocol.csproj",
             "<Project><ItemGroup><PackageReference Include=\"System.Text.Json\" /></ItemGroup></Project>");
@@ -363,7 +365,7 @@ public sealed class StaticPolicyTests
     [Fact]
     public void ContractsAndAdaptersDoNotReferenceTheProtocolLibrary()
     {
-        foreach (var folder in new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security" })
+        foreach (var folder in new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Core/Security" })
             foreach (var path in Directory.EnumerateFiles(Path.Combine(Root, folder), "*", SearchOption.AllDirectories)
                 .Where(p => Path.GetExtension(p) is ".csproj" or ".props" or ".targets"
                     && !Path.GetRelativePath(Root, p).Replace('\\', '/').Split('/').Any(part => part is "bin" or "obj")))
@@ -373,7 +375,7 @@ public sealed class StaticPolicyTests
     public void ExternalInstallerMatchesUpstreamToml()
     {
         var expected = Directory.EnumerateFiles(Path.Combine(Root, "third_party/siemens-plc-tools"), "pyproject.toml", SearchOption.AllDirectories).SelectMany(p => ProjectDependencies.Read(Repository.ReadSource(p))).ToHashSet();
-        var installer = Source("src/FoundationHost/Cli/InstallPlcToolsCommand.cs");
+        var installer = Source("src/Host/FoundationHost/Cli/InstallPlcToolsCommand.cs");
         var actual = Regex.Match(installer, @"ExternalPackages\s*=\s*\{(.*?)\n\s*\};", RegexOptions.Singleline);
         Assert.True(actual.Success);
         Assert.True(expected.SetEquals(Regex.Matches(actual.Groups[1].Value, "\"([^\"\\n]+)\"").Select(m => m.Groups[1].Value)));
@@ -391,8 +393,8 @@ public sealed class StaticPolicyTests
         Assert.Equal("rejected, doctor not ready or no successful config writes", (string?)cli["exitCodes"]?["2"]);
         Assert.Contains("install-plc-tools preserves pip's exit status.", (string?)cli["description"]);
         // P8-04l: the engine projects that also linked the installer are deleted; the host keeps it.
-        Assert.True(File.Exists(Path.Combine(Root, "src/FoundationHost/Cli/InstallPlcToolsCommand.cs")));
-        var hostProject = Source("src/FoundationHost/TiaMcp.FoundationHost.csproj");
+        Assert.True(File.Exists(Path.Combine(Root, "src/Host/FoundationHost/Cli/InstallPlcToolsCommand.cs")));
+        var hostProject = Source("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj");
         Assert.DoesNotContain("EnableDefaultCompileItems", hostProject, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("Compile Remove", hostProject, StringComparison.OrdinalIgnoreCase);
         foreach (var project in new[] { "src/Engine/TiaMcp.Engine.V20.csproj", "src/Engine/TiaMcp.Engine.V21.csproj" })

@@ -120,7 +120,7 @@ public sealed partial class MergeCheckTests
                 if (index >= 0)
                 {
                     Directory.CreateDirectory(args[index + 1]);
-                    string file = args.Contains("src/Adapters/build/Test-AdapterInputs.cs") ? "input-results.json" : "worker-isolation-results.json";
+                    string file = args.Contains("src/Openness/Adapters/build/Test-AdapterInputs.cs") ? "input-results.json" : "worker-isolation-results.json";
                     File.WriteAllText(Path.Combine(args[index + 1], file), "{}");
                 }
             }
@@ -185,7 +185,7 @@ public sealed partial class MergeCheckTests
             ["eng/scripts/checks/a.cs"], "dotnet", "python", "sdk", "output");
 
     [Theory]
-    [InlineData("src/FoundationHost/FoundationTools.cs", true)]
+    [InlineData("src/Host/FoundationHost/FoundationTools.cs", true)]
     [InlineData("src/Core/Logic/Approval/ApprovalSettings.cs", true)]
     [InlineData("eng/msbuild/CodeAnalysis.props", true)]
     [InlineData("eng/release/Packaging/PrepareContents.cs", true)]
@@ -331,8 +331,8 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Adapters/build/Adapter.Common.targets", false)]
-    [InlineData("src/Adapters/TiaMcp.Adapter.csproj", false)]
+    [InlineData("src/Openness/Adapters/build/Adapter.Common.targets", false)]
+    [InlineData("src/Openness/Adapters/TiaMcp.Adapter.csproj", false)]
     [InlineData("eng/msbuild/TiaReleases.props", true)]
     [InlineData("eng/msbuild/TiaReleases.proj", true)]
     [InlineData("eng/msbuild/TiaPublicApi.props", true)]
@@ -434,7 +434,7 @@ public sealed partial class MergeCheckTests
     [Fact]
     public void PreSuiteProgramsAlwaysBuildBeforeNoBuildRunsOnNarrowPlans()
     {
-        var plan = Select(["src/Adapters/Policy/changed.cs"]);
+        var plan = Select(["src/Openness/Adapters/Policy/changed.cs"]);
         Assert.False(plan.Wide);
         foreach (var name in new[] { "adapter-inputs", "worker-isolation" })
         {
@@ -505,8 +505,8 @@ public sealed partial class MergeCheckTests
         var python = tree.Write("python.exe", "fixture");
         tree.Write("scripts/a.cs", "#:project ../shared.csproj\nConsole.WriteLine(1);");
         tree.Write("scripts/b.cs", "#:project ../shared.csproj\nConsole.WriteLine(2);");
-        tree.Write("src/Adapters/build/Test-AdapterInputs.cs", "Console.WriteLine(1);");
-        tree.Write("src/Adapters/build/Test-WorkerIsolation.cs", "#:project ../../shared.csproj\nConsole.WriteLine(1);");
+        tree.Write("src/Openness/Adapters/build/Test-AdapterInputs.cs", "Console.WriteLine(1);");
+        tree.Write("src/Openness/Adapters/build/Test-WorkerIsolation.cs", "#:project ../../shared.csproj\nConsole.WriteLine(1);");
         Directory.CreateDirectory(Path.Combine(tree.Root, "eng"));
         const string project = "<Project><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>";
         tree.Write("tests/ordinary.csproj", project); tree.Write("tests/updater.csproj", project); tree.Write("tests/plc.csproj", project);
@@ -853,20 +853,20 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/FoundationHost/StdioFrameTransport.cs")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs")]
+    [InlineData("src/Host/FoundationHost/StdioFrameTransport.cs")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs")]
     [InlineData("src/Channels/WorkerChannel/Channel.cs")]
-    [InlineData("src/PlcWorker/Program.cs")]
+    [InlineData("src/Openness/PlcWorker/Program.cs")]
     [InlineData("src/Core/Shared/ProgressHeartbeat.cs")]
     [InlineData("src/Host/Pipeline/ProgressHeartbeat.cs")]
     [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
     [InlineData("eng/scripts/checks/Test-FoundationTransport.py")]
     [InlineData("eng/scripts/checks/Test-ResourceDiscovery.py")]
     [InlineData("eng/scripts/checks/Test-StdioFraming.py")]
-    [InlineData("src/Adapters/Diagnostics/NativeCallDiagnostics.cs")]
-    [InlineData("src/Adapters/Session/WorkerSessionCallbacks.cs")]
-    [InlineData("src/Adapters/Native/Session/SessionCallbackPrimitives.cs")]
-    [InlineData("src/Adapters/Native/Session/SessionProcessIdentity.cs")]
+    [InlineData("src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.cs")]
+    [InlineData("src/Openness/Adapters/Session/WorkerSessionCallbacks.cs")]
+    [InlineData("src/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs")]
+    [InlineData("src/Openness/Adapters/Native/Session/SessionProcessIdentity.cs")]
     public void TransportInputsSelectTheRealStdioFramingJob(string path)
     {
         var plan = Select([path], closures: new() { ["foundation-api"] = new(StringComparer.OrdinalIgnoreCase) { path } });
@@ -877,7 +877,7 @@ public sealed partial class MergeCheckTests
         Assert.True(job.Isolated);
         Assert.DoesNotContain("--self-test", job.Arguments);
         Assert.Equal(new[] { "eng/scripts/checks/Test-StdioFraming.py", "--exe",
-            "src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", "--release", "19", "--iterations", "2000",
+            "src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", "--release", "19", "--iterations", "2000",
             "--output", Path.Combine("output", "stdio-framing") }, job.Arguments);
         Assert.Contains(MergeCheck.SourceHostProject, plan.Builds.Keys);
         Assert.Contains(MergeCheck.TransportFixtureProject, plan.Builds.Keys);
@@ -937,6 +937,39 @@ public sealed partial class MergeCheckTests
         Assert.Contains(plan.Checks, job => job.Name == "foundation-transport");
     }
 
+    // E-SEL for ARCH-6E-2: the folders moved under src/Openness and src/Host select exactly what their former top-level folders selected
+    // (measured with MergeCheck.Select on the base commit). src/Host now also contains FoundationHost and ToolPipeline, so the
+    // pipeline and tool folders (unchanged controls) must still not select the adapter input or native diagnostics jobs.
+    [Theory]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcBlockPrimitives.cs", true, true, false)]
+    [InlineData("src/Openness/Adapters/Policy/PlcLifecyclePolicy.cs", true, true, false)]
+    [InlineData("src/Openness/Adapters/build/Adapter.Common.props", true, true, false)]
+    [InlineData("src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.cs", true, true, true)]
+    [InlineData("src/Openness/Adapters/Session/WorkerSessionCallbacks.cs", true, true, true)]
+    [InlineData("src/Openness/Adapters.Contracts/Releases/OpennessApi.cs", true, false, false)]
+    [InlineData("src/Openness/PlcWorker/Program.cs", true, false, true)]
+    [InlineData("src/Openness/PlcWorker/Directory.Build.props", true, false, true)]
+    [InlineData("src/Host/FoundationHost/FoundationTools.cs", false, false, true)]
+    [InlineData("src/Host/FoundationHost/StdioFrameTransport.cs", false, false, true)]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", false, false, true)]
+    [InlineData("src/Host/Pipeline/McpServer.Worker.cs", false, false, true)]
+    [InlineData("src/Host/Tools/Plc/PlcOfflineTools.cs", false, false, true)]
+    public void OpennessAndHostFoldersSelectWhatTheirFormerFoldersSelected(string path, bool adapterInputs, bool nativeDiagnostics, bool transport)
+    {
+        var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("foundation-api", plan.Suites.Keys);
+        Assert.True(plan.Table);
+        Assert.Contains("eight-release-table", plan.Builds.Keys);
+        foreach (var name in new[] { "adapter-inputs", "worker-isolation" })
+            Assert.Equal(adapterInputs, plan.Checks.Any(job => job.Name == name));
+        Assert.Equal(nativeDiagnostics, plan.Checks.Any(job => job.Name == "native-diagnostics"));
+        Assert.Equal(nativeDiagnostics, plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
+        foreach (var name in new[] { "foundation-transport", "foundation-transport-plc", "stdio-framing" })
+            Assert.Equal(transport, plan.Checks.Any(job => job.Name == name));
+        Assert.Equal(transport, plan.Builds.ContainsKey(MergeCheck.TransportFixtureProject));
+    }
+
     // E-SEL for ARCH-TAIL-1b: a file moved out of src/Shared (now src/Core/Shared) selects at least the checks its old path selected.
     [Theory]
     [InlineData(ToolUsageGenerator.Output, "src/Core/Shared/ToolUsageData.json")]
@@ -986,9 +1019,9 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Adapters/TiaMcp.Adapter.csproj")]
-    [InlineData("src/Adapters/Native/x.cs")]
-    [InlineData("src/PlcWorker/new.cs")]
+    [InlineData("src/Openness/Adapters/TiaMcp.Adapter.csproj")]
+    [InlineData("src/Openness/Adapters/Native/x.cs")]
+    [InlineData("src/Openness/PlcWorker/new.cs")]
     [InlineData("src/Core/Security/LocalPipeSecurity.cs")]
     public void AdapterChangesBuildEightReleasesAndSelectSourceReaders(string path)
     {
@@ -997,13 +1030,13 @@ public sealed partial class MergeCheckTests
         Assert.False(plan.Wide);
         foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" }) Assert.Contains(name, plan.Suites.Keys);
         Assert.Contains(MergeCheck.ConfigurationProject, Select([path], closures: new() { ["configuration-page"] = new() { path } }).Builds.Keys);
-        Assert.Equal(path.StartsWith("src/Adapters/", StringComparison.Ordinal), plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
+        Assert.Equal(path.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal), plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
     }
 
     [Theory]
-    [InlineData("src/PlcWorker/x.cs")]
-    [InlineData("src/Adapters/Native/x.cs")]
-    [InlineData("src/Adapters/Diagnostics/x.cs")]
+    [InlineData("src/Openness/PlcWorker/x.cs")]
+    [InlineData("src/Openness/Adapters/Native/x.cs")]
+    [InlineData("src/Openness/Adapters/Diagnostics/x.cs")]
     [InlineData("eng/msbuild/TiaReleases.props")]
     [InlineData("tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/x.cs")]
     public void WorkerAndMatrixInputsRunAdapterDiagnosticsOnTheEightReleaseTable(string path)
@@ -1090,7 +1123,7 @@ public sealed partial class MergeCheckTests
 
     [Theory]
     [InlineData("src/Core/Logic/a.cs", false)]
-    [InlineData("src/FoundationHost/a.cs", false)]
+    [InlineData("src/Host/FoundationHost/a.cs", false)]
     [InlineData("src/Core/Protocol/V4/a.cs", true)]
     [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
     [InlineData("src/Workbench/a.cs", true)]
@@ -1496,7 +1529,7 @@ public sealed partial class MergeCheckTests
             if (args[0].EndsWith("Test-FoundationTransport.py", StringComparison.Ordinal))
             {
                 Assert.Contains("--host-exe", args);
-                Assert.Equal("src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", args[Array.IndexOf(args, "--host-exe") + 1]);
+                Assert.Equal("src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", args[Array.IndexOf(args, "--host-exe") + 1]);
                 Assert.StartsWith(Path.GetFullPath(Path.Combine(tree.Root, "bin-build/merge-check/checks/foundation-transport")), env!["TIA_MCP_DATA_DIRECTORY"]);
                 Assert.True(File.Exists(Path.Combine(env["TIA_MCP_DATA_DIRECTORY"]!, "config/approval.settings")));
                 Assert.Equal(env["TEMP"], env["TMP"]);

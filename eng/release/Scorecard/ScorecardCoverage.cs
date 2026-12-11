@@ -17,7 +17,7 @@ internal static class ScorecardCoverage
         string name = "TiaMcp.Adapter." + key + ".dll";
         foreach (string checkout in new[] { root, primary }.Distinct())
         {
-            string candidate = Path.Combine(checkout, "src/PlcWorker/bin", key, "Release/net48", name);
+            string candidate = Path.Combine(checkout, "src/Openness/PlcWorker/bin", key, "Release/net48", name);
             if (File.Exists(candidate)) return candidate;
         }
         return Scorecard.Prepared(primary, Path.Combine("runtime", "v" + key, "worker", name), delivery: true);

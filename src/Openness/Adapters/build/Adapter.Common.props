@@ -1,13 +1,13 @@
 <Project>
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/ReproducibleBuild.props" Condition="'$(TiaReproducibleBuildImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../../eng/msbuild/ReproducibleBuild.props" Condition="'$(TiaReproducibleBuildImported)' != 'true'" />
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props);
        the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup><TiaPublicApiReleaseKey>$(AdapterReleaseKey)</TiaPublicApiReleaseKey></PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaPublicApi.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../../eng/msbuild/TiaPublicApi.props" />
   <PropertyGroup><TiaFeatureProfile>Adapter</TiaFeatureProfile></PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../../eng/msbuild/TiaFeatures.props" />
   <!-- The release matrix (eng/msbuild/TiaReleases.props) declares the module identities before the SDK directory is defaulted.
        Rebase those items while preserving their exact identity metadata. -->
   <ItemGroup>
@@ -24,7 +24,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
     <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
-    <AdapterSourceRoot Condition="'$(AdapterSourceRoot)' == ''">$(MSBuildThisFileDirectory)../../</AdapterSourceRoot>
+    <AdapterSourceRoot Condition="'$(AdapterSourceRoot)' == ''">$(MSBuildThisFileDirectory)../../../</AdapterSourceRoot>
     <OutputType>Library</OutputType>
     <AssemblyName>TiaMcp.Adapter.$(AdapterReleaseKey)</AssemblyName>
     <RootNamespace>TiaMcp.Adapters</RootNamespace>
@@ -37,7 +37,7 @@
     <UseReferenceAssemblyPackage Condition="'$(UseReferenceAssemblyPackage)' == ''">true</UseReferenceAssemblyPackage>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <NuGetAudit>false</NuGetAudit>
-    <NativeCallWeaverPath Condition="'$(NativeCallWeaverPath)' == ''">$(MSBuildThisFileDirectory)../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll</NativeCallWeaverPath>
+    <NativeCallWeaverPath Condition="'$(NativeCallWeaverPath)' == ''">$(MSBuildThisFileDirectory)../../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll</NativeCallWeaverPath>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>

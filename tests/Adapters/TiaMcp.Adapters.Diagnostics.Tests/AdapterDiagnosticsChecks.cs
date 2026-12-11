@@ -108,7 +108,7 @@ public sealed class AdapterDiagnosticsChecks
             var modules = matrix.Descendants("ItemGroup")
                 .Single(group => (string?)group.Attribute("Condition") == "'$(AdapterReleaseKey)' == '" + key + "'").Elements("AdapterApi")
                 .ToDictionary(api => api.Element("ApiName")!.Value, api => new AssemblyName(api.Element("ExpectedIdentity")!.Value), StringComparer.Ordinal);
-            string folder = Path.Combine(root, "src", "PlcWorker", "bin", key, "Release", "net48");
+            string folder = Path.Combine(root, "src", "Openness", "PlcWorker", "bin", key, "Release", "net48");
             string workerPath = Path.Combine(folder, $"TiaMcp.PlcWorker.{key}.exe"), adapterPath = Path.Combine(folder, $"TiaMcp.Adapter.{key}.dll");
             if (!File.Exists(workerPath) || !File.Exists(adapterPath))
                 throw new FileNotFoundException($"{key}: missing {workerPath} or {adapterPath}; build eng/msbuild/TiaReleases.proj first.");

@@ -12,7 +12,7 @@
       SkipGetTargetFrameworkProperties="true" OutputItemType="IconApplication" />
     <ProjectReference Include="../../../src/Tooling/PluginLauncher/TiaMcp.PluginLauncher.csproj" ReferenceOutputAssembly="false"
       OutputItemType="IconApplication" AdditionalProperties="UseAppHost=true" />
-    <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" ReferenceOutputAssembly="false" OutputItemType="LifecycleHostOutput" />
+    <ProjectReference Include="../../../src/Host/FoundationHost/TiaMcp.FoundationHost.csproj" ReferenceOutputAssembly="false" OutputItemType="LifecycleHostOutput" />
     <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
     <EmbeddedResource Include="../../../src/Workbench/App/**/*.xaml;../../../src/Workbench/App/**/*.cs"
       Exclude="../../../src/Workbench/App/bin/**;../../../src/Workbench/App/obj/**" LinkBase="Source" WithCulture="false" />

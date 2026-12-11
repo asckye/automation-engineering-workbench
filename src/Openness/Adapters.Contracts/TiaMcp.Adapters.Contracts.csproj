@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <TargetFrameworks>net48;net10.0</TargetFrameworks>
     <LangVersion>latest</LangVersion>
@@ -12,8 +12,8 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48' and '$(UseReferenceAssemblyPackage)' == 'true'" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../Core/Logic/ModelContextProtocol/Builders/PlcDeclarationXmlFormat.cs" Link="PlcDeclarationXmlFormat.cs" />
-    <ProjectReference Include="../Core/Security/TiaMcp.Core.Security.csproj" />
+    <Compile Include="../../Core/Logic/ModelContextProtocol/Builders/PlcDeclarationXmlFormat.cs" Link="PlcDeclarationXmlFormat.cs" />
+    <ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" />
   </ItemGroup>
   <!-- Include resolved references so transitive JSON/native dependencies also fail the build. -->
   <Target Name="RejectNativeAndJsonDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">

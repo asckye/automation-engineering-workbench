@@ -15,7 +15,7 @@ namespace TiaMcp.FoundationHost.Tests;
 // PLCSIM Advanced adapter for F04) gets its handler's return type from the built worker binaries (bytes only, no load),
 // and the host's reply check must accept that type's documented shape and refuse a bare number. A family operation whose
 // reply type has no accepted shape fails with its name. Like ApiMetadataChecks it needs the built workers
-// (src/PlcWorker/bin/<key>/Release/net48), so it runs in the foundation-api suite.
+// (src/Openness/PlcWorker/bin/<key>/Release/net48), so it runs in the foundation-api suite.
 public sealed class FamilyReplyApiMetadataChecks
 {
     public static IEnumerable<object[]> Operations() =>
@@ -81,7 +81,7 @@ public sealed class FamilyReplyApiMetadataChecks
                 string key = release + "|" + ns + "." + typeName;
                 if (cache.TryGetValue(key, out var known)) return known;
                 string path = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                    "src/PlcWorker/bin", release, "Release/net48", file);
+                    "src/Openness/PlcWorker/bin", release, "Release/net48", file);
                 Assert.True(File.Exists(path), "Build the PlcWorker projects first: " + path);
                 using var stream = File.OpenRead(path);
                 using var pe = new PEReader(stream);

@@ -1,14 +1,14 @@
 <Project>
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
   <PropertyGroup><TiaFeatureProfile>Worker</TiaFeatureProfile></PropertyGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/TiaFeatures.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)../Core/Shared/UnifiedHmiPropertyPolicy.cs" Link="Shared/UnifiedHmiPropertyPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/UnifiedHmiPropertyPolicy.cs" Link="Shared/UnifiedHmiPropertyPolicy.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="$(MSBuildThisFileDirectory)../Core/Logic/Siemens/ProjectBindingIdentity.cs" Link="Shared/ProjectBindingIdentity.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Logic/Siemens/ProjectBindingIdentity.cs" Link="Shared/ProjectBindingIdentity.cs" />
   </ItemGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" /><PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" /><PropertyGroup>
   <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/$(TiaReleaseKey)/</BaseIntermediateOutputPath>
   <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
   <BaseOutputPath>$(MSBuildThisFileDirectory)bin/$(TiaReleaseKey)/</BaseOutputPath>

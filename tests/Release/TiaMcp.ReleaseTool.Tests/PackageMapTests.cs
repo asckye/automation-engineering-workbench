@@ -256,4 +256,25 @@ public sealed class PackageMapTests
         Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Logic/V4/Error.cs", map, delivered));
         Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Core/Logic/V4/Error.cs", map, delivered));
     }
+
+    [Fact]
+    public void Archived_documents_follow_the_source_folders_moved_under_openness_and_host()
+    {
+        using var tree = new StaticTree();
+        tree.Write(PackageMap.MapPath, Map(("content/templates/", "templates/")));
+        foreach (var path in new[] { "src/Openness/Adapters/Native/Plc/PlcBlockPrimitives.cs", "src/Openness/Adapters.Contracts/Releases/OpennessApi.cs",
+                     "src/Openness/PlcWorker/Program.cs", "src/Host/FoundationHost/Program.cs", "src/Host/ToolPipeline/SharedToolCatalog.cs" })
+            tree.Write(path, "fixture");
+        var archived = tree.Write("docs/archive/development/old.md", "fixture");
+        var developer = tree.Write("docs/standards/x.md", "fixture");
+        var map = PackageMap.Load(tree.Root);
+        Func<string, bool> delivered = _ => false;
+        foreach (var link in new[] { "../../../src/Adapters/Native/Plc/PlcBlockPrimitives.cs", "../../../src/Adapters.Contracts/Releases/OpennessApi.cs",
+                     "../../../src/PlcWorker/Program.cs", "../../../src/FoundationHost/Program.cs", "../../../src/ToolPipeline/SharedToolCatalog.cs" })
+            Assert.Null(RepositoryChecks.LocalTarget(tree.Root, archived, link, map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, archived, "../../../src/Adapters/Native/Plc/Missing.cs", map, delivered));
+        // Current documents link by today's checkout path only.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/PlcWorker/Program.cs", map, delivered));
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Openness/PlcWorker/Program.cs", map, delivered));
+    }
 }

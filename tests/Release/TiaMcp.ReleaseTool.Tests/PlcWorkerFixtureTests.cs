@@ -85,7 +85,7 @@ public sealed class PlcWorkerFixtureTests
     public void Production_outputs_refuse_fixture_build_properties(string property)
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        var result = ProcessRunner.Run("dotnet", ["msbuild", Path.Combine(root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"),
+        var result = ProcessRunner.Run("dotnet", ["msbuild", Path.Combine(root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj"),
             "-t:ValidateWorkerAdapter", "-p:TiaReleaseKey=19", "-p:" + property, "-m:1", "-nodeReuse:false"], root);
         Assert.NotEqual(0, result.ExitCode);
         Assert.Contains("production outputs cannot enable fixtures", result.StandardOutput + result.StandardError, StringComparison.Ordinal);

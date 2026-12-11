@@ -84,7 +84,7 @@ namespace TiaMcp.Engine.Tests
                 ("DeviceSelection", "src/Core/Logic/Siemens/SivarcLogic.cs:144", """{"PLC_1":true,"HMI_1":false}""", """{"PLC_1":"true"}"""),
                 ("LibrarySelection", "src/Core/Logic/Siemens/LibraryDeepLogic.cs:80", """[{"folder":" / "},{"type":" /Folder/Type/ "}]""",
                     """[{"type":"T"},{"type":"t"}]"""),
-                ("DynamizationMapping", "src/Adapters/Native/Hmi/UnifiedUiModelLogic.cs:281", """[{"kind":"Simple","properties":{"Value":1}},{"kind":"Range","properties":{"Lower":0,"Upper":2}},{"kind":"Bitmask","properties":{"Mask":3}}]""", """[{"kind":"Simple","properties":{"ReadOnly":1}}]"""),
+                ("DynamizationMapping", "src/Openness/Adapters/Native/Hmi/UnifiedUiModelLogic.cs:281", """[{"kind":"Simple","properties":{"Value":1}},{"kind":"Range","properties":{"Lower":0,"Upper":2}},{"kind":"Bitmask","properties":{"Mask":3}}]""", """[{"kind":"Simple","properties":{"ReadOnly":1}}]"""),
                 ("XPathRule", "src/Core/Logic/ModelContextProtocol/Builders/EngineeringQualityAudit.cs:23",
                     """[{"id":"name","xpath":"//Name","minCount":0,"maxCount":2}]""", """[{"id":"name","xpath":"//Name","minCount":2,"maxCount":1}]"""),
                 ("LintRules", "src/Core/Logic/ModelContextProtocol/Builders/PlcDocumentationLogic.cs:526",

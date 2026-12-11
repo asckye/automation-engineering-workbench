@@ -1,43 +1,43 @@
 # One use of each fragment is allowed in the named source. Repeated lines represent distinct occurrences.
 # Approved runtime policies and real-machine guards (U3, U4, U6, VMFIX).
-Adapters/Native/Session/AdapterRoot.cs|throw new InvalidOperationException(releaseKey == "20" || releaseKey == "21"
-Adapters/Policy/PlcLifecyclePolicy.cs|release == "20" || release == "21" ? System.Threading.ApartmentState.MTA
-Adapters/Policy/PlcLifecyclePolicy.cs|throw new InvalidOperationException(release == "20" || release == "21"
-PlcWorker/Program.cs|if (options.ReleaseKey != "20" && options.ReleaseKey != "21") return Run(options)
-ToolPipeline/ReleaseCatalogData.cs|DeclaredPortReleases = TiaMcp.Adapters.Contracts.ReleaseRange.Since("20")
+Openness/Adapters/Native/Session/AdapterRoot.cs|throw new InvalidOperationException(releaseKey == "20" || releaseKey == "21"
+Openness/Adapters/Policy/PlcLifecyclePolicy.cs|release == "20" || release == "21" ? System.Threading.ApartmentState.MTA
+Openness/Adapters/Policy/PlcLifecyclePolicy.cs|throw new InvalidOperationException(release == "20" || release == "21"
+Openness/PlcWorker/Program.cs|if (options.ReleaseKey != "20" && options.ReleaseKey != "21") return Run(options)
+Host/ToolPipeline/ReleaseCatalogData.cs|DeclaredPortReleases = TiaMcp.Adapters.Contracts.ReleaseRange.Since("20")
 # Exact SDK identities in the API table.
-Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs|public const string SplitAssemblyRelease = "21";
-Adapters.Contracts/Releases/OpennessApi.cs|public const string DeviceEditorEmptyViewGuardRelease = "20";
-Adapters.Contracts/Releases/OpennessApi.cs|public const string PlcDocumentFbdSclRelease = "21";
+Openness/Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs|public const string SplitAssemblyRelease = "21";
+Openness/Adapters.Contracts/Releases/OpennessApi.cs|public const string DeviceEditorEmptyViewGuardRelease = "20";
+Openness/Adapters.Contracts/Releases/OpennessApi.cs|public const string PlcDocumentFbdSclRelease = "21";
 # Exact release identities, file extensions, catalog entries and SDK fixture directories.
-Adapters.Contracts/Releases/ReleaseRange.cs|"14sp1", "15.1", "16", "17", "18", "19", "20", "21"
-Adapters.Contracts/PlcExchange/SimaticMlImportWindow.cs|"16" or "17" or "18" or "19" or "20" or "21" => new Version
-Adapters/Native/Session/MutationIdentityPolicy.cs|&& releaseKey!="20" && releaseKey!="21")
-Adapters/Native/Session/MutationIdentityPolicy.cs|major!="19" && major!="20" && major!="21")
-FoundationHost/BatchImportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
-FoundationHost/ExternalSourceDeleteContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
-FoundationHost/ExternalSourcePlanContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
-FoundationHost/ExternalSourceWorkflowContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
-FoundationHost/SpecialExportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
-FoundationHost/SupplementaryReadContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Openness/Adapters.Contracts/Releases/ReleaseRange.cs|"14sp1", "15.1", "16", "17", "18", "19", "20", "21"
+Openness/Adapters.Contracts/PlcExchange/SimaticMlImportWindow.cs|"16" or "17" or "18" or "19" or "20" or "21" => new Version
+Openness/Adapters/Native/Session/MutationIdentityPolicy.cs|&& releaseKey!="20" && releaseKey!="21")
+Openness/Adapters/Native/Session/MutationIdentityPolicy.cs|major!="19" && major!="20" && major!="21")
+Host/FoundationHost/BatchImportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Host/FoundationHost/ExternalSourceDeleteContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Host/FoundationHost/ExternalSourcePlanContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Host/FoundationHost/ExternalSourceWorkflowContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Host/FoundationHost/SpecialExportContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
+Host/FoundationHost/SupplementaryReadContract.cs|"14sp1" or "15.1" or "16" or "17" or "18" or "19" or "20" or "21"
 Core/Logic/Generation/GenerationProjectPath.cs|suffix != "19" && suffix != "20" && suffix != "21")
 Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("20", "V20", 20)
 Core/Protocol/Locations/TiaVersionCatalog.cs|Foundation("21", "V21", 21)
 Core/Protocol/Locations/BundleLayout.cs|{ "20", new Product("20", "TiaMcp.FoundationHost.exe", "--release-key") }
 Core/Protocol/Locations/BundleLayout.cs|{ "21", new Product("21", "TiaMcp.FoundationHost.exe", "--release-key") }
 # Explicit output formats (U7), builder defaults and validation fixtures.
-FoundationHost/OfflineBlockCompositionBuilders.cs|if (release != "21") throw new ArgumentException("Explicit output release 21 required.")
-FoundationHost/OfflineBlockCompositionBuilders.cs|OfflineCompositionBuilders.Build("BuildStructuredText", "21",
-FoundationHost/OfflineBlockCompositionBuilders.cs|["outputReleaseKey"] = "21",
-FoundationHost/OfflineBlockCompositionTools.cs|["enum"] = new JsonArray("21")
-FoundationHost/OfflineCompositionBuilders.cs|if (format == null && outputReleaseKey != "21")
-FoundationHost/OfflineCompositionTools.cs|supportsInnerOnly ? new JsonArray("21")
-FoundationHost/OfflineLadderBuilders.cs|if (release != "21") throw new ArgumentException("Explicit release 21 required.")
-FoundationHost/OfflineLadderBuilders.cs|if (toolName == "BuildFlgNetCall" && release != "21")
-FoundationHost/OfflineLadderTools.cs|["enum"] = new JsonArray("21")
-FoundationHost/OfflineLadderTools.cs|if (outputReleaseKey != "21") throw new ArgumentException("Explicit release 21 required.")
-FoundationHost/OfflineXmlBuilders.cs|if (format == null && !servingDefault && outputReleaseKey != "21")
-FoundationHost/OfflineXmlTools.cs|: new JsonArray("21")
+Host/FoundationHost/OfflineBlockCompositionBuilders.cs|if (release != "21") throw new ArgumentException("Explicit output release 21 required.")
+Host/FoundationHost/OfflineBlockCompositionBuilders.cs|OfflineCompositionBuilders.Build("BuildStructuredText", "21",
+Host/FoundationHost/OfflineBlockCompositionBuilders.cs|["outputReleaseKey"] = "21",
+Host/FoundationHost/OfflineBlockCompositionTools.cs|["enum"] = new JsonArray("21")
+Host/FoundationHost/OfflineCompositionBuilders.cs|if (format == null && outputReleaseKey != "21")
+Host/FoundationHost/OfflineCompositionTools.cs|supportsInnerOnly ? new JsonArray("21")
+Host/FoundationHost/OfflineLadderBuilders.cs|if (release != "21") throw new ArgumentException("Explicit release 21 required.")
+Host/FoundationHost/OfflineLadderBuilders.cs|if (toolName == "BuildFlgNetCall" && release != "21")
+Host/FoundationHost/OfflineLadderTools.cs|["enum"] = new JsonArray("21")
+Host/FoundationHost/OfflineLadderTools.cs|if (outputReleaseKey != "21") throw new ArgumentException("Explicit release 21 required.")
+Host/FoundationHost/OfflineXmlBuilders.cs|if (format == null && !servingDefault && outputReleaseKey != "21")
+Host/FoundationHost/OfflineXmlTools.cs|: new JsonArray("21")
 Core/Logic/ModelContextProtocol/Builders/ClassicHmiTagTableXmlBuilder.cs|PlcDeclarationXmlFormat.ForRelease("21")
 Core/Logic/ModelContextProtocol/Builders/ClassicHmiValidationFixture.cs|PlcDeclarationXmlFormat.ForRelease("21")
 Core/Logic/ModelContextProtocol/Builders/ClassicHmiValidationFixture.cs|PlcDeclarationXmlFormat.ForRelease("21")
@@ -66,86 +66,86 @@ Core/Logic/V4/Construction/ConstructionJson.cs|string outputReleaseKey = "21"
 Core/Logic/V4/Construction/FoundationConstructionValidation.Ladder.cs|string outputReleaseKey = "21"
 Core/Logic/V4/Construction/FoundationConstructionValidation.Ladder.cs|string outputReleaseKey = "21"
 # Default arguments, fallback release keys and initial values.
-FoundationHost/HostCliOptions.cs|File.ReadAllText(marker).Trim() : "21"
-FoundationHost/PlcCrossReferenceAnalysis.cs|string release = "21"
-FoundationHost/FamilyToolContract.cs|string release = "21"
+Host/FoundationHost/HostCliOptions.cs|File.ReadAllText(marker).Trim() : "21"
+Host/FoundationHost/PlcCrossReferenceAnalysis.cs|string release = "21"
+Host/FoundationHost/FamilyToolContract.cs|string release = "21"
 Workbench/App/Configuration/ClientProfiles.cs|string releaseKey = "21"
 Workbench/App/Configuration/ConfigCore.cs|string version = "21"
-ToolPipeline/ToolHostPipeline.cs|static string ReleaseKey = "21";
+Host/ToolPipeline/ToolHostPipeline.cs|static string ReleaseKey = "21";
 
 # These 80 numeric version comparisons predate LOW-E. Migrate them to the capability table in 4.1.
 # Each row permits one occurrence. Remove its row when the comparison is migrated.
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareObject" || name == "HardwareManageHardwareObject") && action == "changeType" && version < 18)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 15)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 16)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ExchangeSystemDiagnosticsSettings" || name == "HardwareExchangeSystemDiagnosticsSettings") && version < 17)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if (family == "certificateServices" && version < 18) return "CertificateManagementConfiguration requires V18.";
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareUtilities" || name == "HardwareManageHardwareUtilities") && action == "exportCardReaderPsc" && version < 15)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareUtilities" || name == "HardwareManageHardwareUtilities") && action == "normalizeTypeIdentifier" && version < 17)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageTransferArea" || name == "HardwareManageTransferArea") && family == "multicast" && version < 19)
-Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 16
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && request.DriveObjectIndex > 0)
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && (request.Operation == "ManageStartdriveParameter" && request.Action == "write"
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && request.Operation == "ManageDriveTelegrams"
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.DriveObjectNumber != 0)
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ListDccCharts" && (request.IncludeLibraries || request.IncludeBlocks || request.IncludePins))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "GetDriveParameters" && request.Source == "read")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 15 && request.Operation == "ManageSivarcRule" && request.Action == "create")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation is "ResolveSivarcExpression" or "UpgradeSivarcDefinitions")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 21 && request.Operation is "ManageSivarcScreenLayout" or "ManageDriveSafetyAcceptanceTest")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDcbLibraries" && request.Action == "read")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "create")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "readSequence" && !string.IsNullOrEmpty(request.ChartName))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 15 && request.Operation == "GenerateSivarc" && request.Inputs.TryGetValue(request.AdditionalHmiDeviceNamesJson, out var devices) && devices
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Category == "advancedTags") return "AdvancedTagRules requires V20 or later.";
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageSivarcRuleContainer")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation is "ListSivarcRules" or "ManageSivarcRule")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && (request.SequenceIndex >= 0
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation is "GetSivarcRuleTree" or "ManageSivarcTableRule" && !string.IsNullOrEmpty(request.TablePath))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDccPin" && request.Action == "publish" && request.ArrayIndex >= 0)
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|&& (major < 19 || major < 20 && request.InterfaceKind == "torque"))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveTelegrams" && request.TelegramType == "MainTelegram" && request.Action is "check" or "insert")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDriveTelegrams" && request.TelegramType == "EdgeTelegram")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 17 && request.Operation == "ManageDriveFunctions" && request.Action == "setSimoGearMlfb")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveFunctions" && request.Action == "setMotorType"
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && options.Any(value => value is "UserCreatedRules" or "EnergySuiteRules" or "AllRules"))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && options.Contains("AdvancedTags", StringComparer.Ordinal))
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "showEditor")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDriveFunctions" && request
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveFunctions" && request
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageTechnologyExtensions" && request.Action == "installAndGetIdentifier")
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageTechnologyExtensions" && request.IncludeParameters)
-Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageSivarcTableRule")
-Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version == 21 && request.Operation == "ManageTechnologyObject" && request.Action == "create"
-Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (request.Operation == "ManagePlcSoftwareUnit" && version < 18 && request.Properties.ContainsKey("NamespacePreset"))
-Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version < 16 && (request.Aspect.StartsWith("conveyor", StringComparison.Ordinal) || request.Aspect == "synchronousDelayed"))
-Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version < 15 && request.Aspect == "torque") return "TorqueHardwareConnectionInterface requires V15.1.";
-Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (request.Operation == "ConfigureMotionHardwareConnection" && version < 15 && request.Aspect == "torque")
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if ((tool == "ListPlcSoftwareUnits" || tool == "ManagePlcSoftwareUnit") && unitKind == "safety" && version < 18)
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcSoftwareUnit" && copyMode.Length != 0 && version < 20) return "Software-unit master-copy modes require V20.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcBlockProtection" && version < 15) return "PlcBlockProtectionProvider requires V15.1.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && family == "watchTables" && version < 15) return "Watch-table user groups require V15.1.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && action == "rename" && (family == "blocks" || family == "types" || family == "watchTables") && version < 21)
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && action == "rename" && family == "tags" && version < 20)
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "CreatePlcInstanceDb" && version < 15) return "CreateInstanceDB requires V15.1.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "SetPlcProgram" && version < 18) return "UpdateProgram requires V18.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "GetPlcCrossReferences" && version < 18) return "CrossReferenceService requires V18.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (!string.IsNullOrEmpty(unitName) && (version < OpennessApi.PlcUnits.FirstMajor || unitKind == "safety" && version < 18))
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 17 && targetKind.Length != 0)
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 20 && copyMode.Length != 0) return "External-source master-copy modes require V20 or later.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 15 && generateOption != "None") return "GenerateBlockOption requires V15.1 or later.";
-Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "BuildAndImportPlcArtifact" && version < 21)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (Array.IndexOf(PlcProtectionRules.MasterSecretActions, action) >= 0 && version < 17)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageDeviceUsers" && scope == "simpleWebserver" && version < 18)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageSyslogServers" && scope == "project" && version < 20)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "GetProjectUserManagement" && category == "passwordPolicy" && version < 18)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageProjectUserManagement" && action == "deleteDeviceRight" && version < 20)
-Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManagePlcCertificate" && action == "export" && version < 19
-Adapters.Contracts/PlcExchange/SimaticMlImportWindow.cs|return api.Major >= 19 ? new Version(api.Major - 3, 0) : null;
-Adapters/Native/Libraries/LibraryPolicy.cs|if (major != 21 || !properties.Contains("Name", StringComparer.Ordinal)) return;
-Adapters/Native/Plc/PlcB5Alarms.cs|var before = Version >= 17 ? Snapshot() : null;
-FoundationHost/FoundationTools.cs|return TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion >= 15
-FoundationHost/HostOptions.cs|&& !(version.MajorVersion >= 17 && string.Equals(extension, ".als" + major, StringComparison.OrdinalIgnoreCase)))
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareObject" || name == "HardwareManageHardwareObject") && action == "changeType" && version < 18)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 15)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 16)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ExchangeSystemDiagnosticsSettings" || name == "HardwareExchangeSystemDiagnosticsSettings") && version < 17)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if (family == "certificateServices" && version < 18) return "CertificateManagementConfiguration requires V18.";
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareUtilities" || name == "HardwareManageHardwareUtilities") && action == "exportCardReaderPsc" && version < 15)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageHardwareUtilities" || name == "HardwareManageHardwareUtilities") && action == "normalizeTypeIdentifier" && version < 17)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|if ((name == "ManageTransferArea" || name == "HardwareManageTransferArea") && family == "multicast" && version < 19)
+Openness/Adapters.Contracts/Hardware/HardwareCapabilities.cs|&& version < 16
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && request.DriveObjectIndex > 0)
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && (request.Operation == "ManageStartdriveParameter" && request.Action == "write"
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 14 && request.Operation == "ManageDriveTelegrams"
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.DriveObjectNumber != 0)
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ListDccCharts" && (request.IncludeLibraries || request.IncludeBlocks || request.IncludePins))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "GetDriveParameters" && request.Source == "read")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 15 && request.Operation == "ManageSivarcRule" && request.Action == "create")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation is "ResolveSivarcExpression" or "UpgradeSivarcDefinitions")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 21 && request.Operation is "ManageSivarcScreenLayout" or "ManageDriveSafetyAcceptanceTest")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDcbLibraries" && request.Action == "read")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "create")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "readSequence" && !string.IsNullOrEmpty(request.ChartName))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major == 15 && request.Operation == "GenerateSivarc" && request.Inputs.TryGetValue(request.AdditionalHmiDeviceNamesJson, out var devices) && devices
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Category == "advancedTags") return "AdvancedTagRules requires V20 or later.";
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageSivarcRuleContainer")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation is "ListSivarcRules" or "ManageSivarcRule")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && (request.SequenceIndex >= 0
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation is "GetSivarcRuleTree" or "ManageSivarcTableRule" && !string.IsNullOrEmpty(request.TablePath))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDccPin" && request.Action == "publish" && request.ArrayIndex >= 0)
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|&& (major < 19 || major < 20 && request.InterfaceKind == "torque"))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveTelegrams" && request.TelegramType == "MainTelegram" && request.Action is "check" or "insert")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDriveTelegrams" && request.TelegramType == "EdgeTelegram")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 17 && request.Operation == "ManageDriveFunctions" && request.Action == "setSimoGearMlfb")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveFunctions" && request.Action == "setMotorType"
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && options.Any(value => value is "UserCreatedRules" or "EnergySuiteRules" or "AllRules"))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && options.Contains("AdvancedTags", StringComparer.Ordinal))
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 18 && request.Operation == "ManageDccChart" && request.Action == "showEditor")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageDriveFunctions" && request
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 19 && request.Operation == "ManageDriveFunctions" && request
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageTechnologyExtensions" && request.Action == "installAndGetIdentifier")
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageTechnologyExtensions" && request.IncludeParameters)
+Openness/Adapters.Contracts/Optional/OptionalEngineeringCapabilities.cs|if (major < 20 && request.Operation == "ManageSivarcTableRule")
+Openness/Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version == 21 && request.Operation == "ManageTechnologyObject" && request.Action == "create"
+Openness/Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (request.Operation == "ManagePlcSoftwareUnit" && version < 18 && request.Properties.ContainsKey("NamespacePreset"))
+Openness/Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version < 16 && (request.Aspect.StartsWith("conveyor", StringComparison.Ordinal) || request.Aspect == "synchronousDelayed"))
+Openness/Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (version < 15 && request.Aspect == "torque") return "TorqueHardwareConnectionInterface requires V15.1.";
+Openness/Adapters.Contracts/Plc/PlcB4Capabilities.cs|if (request.Operation == "ConfigureMotionHardwareConnection" && version < 15 && request.Aspect == "torque")
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if ((tool == "ListPlcSoftwareUnits" || tool == "ManagePlcSoftwareUnit") && unitKind == "safety" && version < 18)
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcSoftwareUnit" && copyMode.Length != 0 && version < 20) return "Software-unit master-copy modes require V20.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcBlockProtection" && version < 15) return "PlcBlockProtectionProvider requires V15.1.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && family == "watchTables" && version < 15) return "Watch-table user groups require V15.1.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && action == "rename" && (family == "blocks" || family == "types" || family == "watchTables") && version < 21)
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcUserGroup" && action == "rename" && family == "tags" && version < 20)
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "CreatePlcInstanceDb" && version < 15) return "CreateInstanceDB requires V15.1.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "SetPlcProgram" && version < 18) return "UpdateProgram requires V18.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "GetPlcCrossReferences" && version < 18) return "CrossReferenceService requires V18.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (!string.IsNullOrEmpty(unitName) && (version < OpennessApi.PlcUnits.FirstMajor || unitKind == "safety" && version < 18))
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 17 && targetKind.Length != 0)
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 20 && copyMode.Length != 0) return "External-source master-copy modes require V20 or later.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "ManagePlcExternalSources" && version < 15 && generateOption != "None") return "GenerateBlockOption requires V15.1 or later.";
+Openness/Adapters.Contracts/Plc/PlcSoftwareCapabilities.cs|if (tool == "BuildAndImportPlcArtifact" && version < 21)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (Array.IndexOf(PlcProtectionRules.MasterSecretActions, action) >= 0 && version < 17)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageDeviceUsers" && scope == "simpleWebserver" && version < 18)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageSyslogServers" && scope == "project" && version < 20)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "GetProjectUserManagement" && category == "passwordPolicy" && version < 18)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManageProjectUserManagement" && action == "deleteDeviceRight" && version < 20)
+Openness/Adapters.Contracts/Security/SecurityCapabilities.cs|if (operation == "ManagePlcCertificate" && action == "export" && version < 19
+Openness/Adapters.Contracts/PlcExchange/SimaticMlImportWindow.cs|return api.Major >= 19 ? new Version(api.Major - 3, 0) : null;
+Openness/Adapters/Native/Libraries/LibraryPolicy.cs|if (major != 21 || !properties.Contains("Name", StringComparer.Ordinal)) return;
+Openness/Adapters/Native/Plc/PlcB5Alarms.cs|var before = Version >= 17 ? Snapshot() : null;
+Host/FoundationHost/FoundationTools.cs|return TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion >= 15
+Host/FoundationHost/HostOptions.cs|&& !(version.MajorVersion >= 17 && string.Equals(extension, ".als" + major, StringComparison.OrdinalIgnoreCase)))
 Core/Logic/Siemens/EngineeringAuditLogic.cs|if (major == 20 && (installedUpdate == null || installedUpdate < 4))
 Core/Logic/Siemens/EngineeringAuditLogic.cs|if (major == 20)
 Core/Logic/Siemens/EngineeringAuditLogic.cs|["patchSupportKnown"] = major > 20 || major == 20 && installedUpdate >= 4,

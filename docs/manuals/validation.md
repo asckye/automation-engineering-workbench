@@ -22,7 +22,7 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 
 正常退出的 Windows 命令最多等待 2 分钟，以确认本次启动的后代进程已结束，再读完标准输出和错误流。命令剩余时限较短时按剩余时间等待。清理失败会报告命令名与原因。
 
-命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/FoundationHost/`、`src/Core/Logic/` 命中可以按 D1 不选 GUI。
+命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/Host/FoundationHost/`、`src/Core/Logic/` 命中可以按 D1 不选 GUI。
 
 `tests/test-suites.json` 的改动若只是数量变化，计划保持窄范围：读取 merge-base 与工作树中的注册表，把两边每个条目顶层及 `platforms.<os>` 下的 `minimumPassed`、`maximumSkipped` 替换为占位值后，条目集合、顺序、键和其他值都相同，即为纯数量变化。此时只选数量变化的套件（原因 `tests/test-suites.json count (<套件>)`）和读取注册表的 `release-tool`，同一改动集中的其他路径照常按项目闭包映射；派生子集随其超集选择，数量变化的派生子集（如 `workbench-control`、`foundation`）同时选其超集，仍由超集合并后的 TRX 判定。新增或删除条目、改动过滤条件或其他字段、任一侧 JSON 无法解析时，仍按宽范围选择全集。`manifest/`、`content/reference/` 等规则六路径不在此列。
 
@@ -159,7 +159,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 562 | 0 |
+| `source-contracts` | 567 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |
@@ -182,7 +182,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | 捆绑运行时 | 宿主与工作台确实加载随包 .NET；不借用开发机器上的运行时证明交付完整 |
 | 写入保护 | 随包 `TiaMcp.WriteGuard.exe` 拒绝未知 V4 工具，读工具通过；默认审批对八个版本均在派发前拒绝无工作台的写请求 |
 | 原生边界 | 八版适配器的 weaver 校验；`native-mcp-session-self-test` 至少 8 项，`nativelifecycle-self-test` 至少 1 项（必须大于 0），保留现有判定 |
-| 合并门：适配器输入与 worker 隔离 | `src/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
+| 合并门：适配器输入与 worker 隔离 | `src/Openness/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
 | 合并门：原生诊断夹具 | `Test-NativeDiagnostics.py --fixture <诊断测试程序>`：行为检查至少 36 项、拒绝检查至少 5 项，`nativeTiaExecuted` 必须为 false |
 | 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `engine-harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `engine-harness` |
 | 合并门：传输与行为 | `foundation-transport`、`foundation-transport-plc` 在套件之后运行，使用源码宿主、独立数据目录和 V20/V21 SDK worker 夹具。FoundationHost、ToolPipeline、WorkerChannel、PlcWorker、Shared、传输脚本或夹具变更，以及宽范围计划时选择；HTTP 使用本机回环合成服务 |

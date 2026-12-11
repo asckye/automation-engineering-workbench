@@ -3,7 +3,7 @@
   <ItemGroup>
     <!-- The V4 result contract comes from the protocol library, which also brings Adapters.Contracts. -->
     <ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" />
-    <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <ProjectReference Include="../../Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../Contracts/TiaOpenness.Contracts.csproj" />
     <ProjectReference Include="../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" />

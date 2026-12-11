@@ -19,7 +19,7 @@ public sealed class FamilyPlainReplyTests
 {
     private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
 
-    // SessionCallbackPrimitives.Snapshot (src/Adapters/Native/Session/SessionCallbackPrimitives.cs) as WorkerJson writes it.
+    // SessionCallbackPrimitives.Snapshot (src/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs) as WorkerJson writes it.
     private static JsonObject Binding(JsonNode? identity) => new()
     {
         ["identity"] = identity, ["fault"] = null, ["instanceReserved"] = true, ["verifiedLive"] = false,

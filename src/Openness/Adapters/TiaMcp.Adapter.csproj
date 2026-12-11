@@ -6,7 +6,7 @@
     <AdapterReleaseKey>$(TiaReleaseKey)</AdapterReleaseKey>
     <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
-  <Import Project="../../eng/msbuild/TiaReleases.props" />
+  <Import Project="../../../eng/msbuild/TiaReleases.props" />
   <Import Project="build/Adapter.Common.props" />
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <Import Project="build/Adapter.Sources.props" />

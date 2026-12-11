@@ -1,6 +1,6 @@
 namespace TiaMcp.Adapters
 {
-    // Stand-in for src/Adapters/Native/Safety/SafetyOperations.Ports.cs: the linked SafetyOperations.cs reaches the same shim names.
+    // Stand-in for src/Openness/Adapters/Native/Safety/SafetyOperations.Ports.cs: the linked SafetyOperations.cs reaches the same shim names.
     public sealed partial class SafetyOperations
     {
         private readonly AdapterRoot engine;

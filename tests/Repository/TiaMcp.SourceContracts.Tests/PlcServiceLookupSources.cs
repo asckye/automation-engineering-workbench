@@ -10,7 +10,7 @@ public sealed class PlcServiceLookupSources
     [Fact]
     public void Unified_theme_summary_uses_verified_screen_writes()
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
         Assert.Contains("return HmiExchangePolicy.UnifiedDesignSummary(screenName, writeResults, screenWriteCount, changed.Count, failed.Count);", source);
         int screen = source.IndexOf("ApplyJsonProperties(screen, screenProps", StringComparison.Ordinal);
         int count = source.IndexOf("screenWriteCount = writeResults.Count;", screen, StringComparison.Ordinal);
@@ -23,7 +23,7 @@ public sealed class PlcServiceLookupSources
     [Fact]
     public void WorkerResolverAsksPlcSoftwareBeforeCpuItemAndDevice()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcSessionPort.cs");
         source = source[source.IndexOf("public T? ResolvePlcService<T>", StringComparison.Ordinal)..];
         int plc = source.IndexOf("plc.GetService<T>()", StringComparison.Ordinal);
         int selection = source.IndexOf("domains.PlcRead.ReadSelection(path)", StringComparison.Ordinal);
@@ -37,12 +37,12 @@ public sealed class PlcServiceLookupSources
     [Fact]
     public void LoadableProviderUsesSharedResolver()
     {
-        string source = Read("src/Adapters/Native/Online/OnlineDataAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Online/OnlineDataAdapter.cs");
         Assert.Contains("_session.ResolvePlcService<LoadableProvider>(softwarePath, plc)", source);
         Assert.Contains("_session.ResolvePlcService<FingerprintDataProvider>(softwarePath, plc)", source);
-        string session = Read("src/Adapters/Native/Online/OnlineSession.cs");
+        string session = Read("src/Openness/Adapters/Native/Online/OnlineSession.cs");
         Assert.Contains("required: _request.Operation is \"GetPlcBlockFingerprints\" or \"GeneratePlcLoadableFile\"", session);
-        string worker = Read("src/Adapters/Native/Plc/PlcSessionPort.cs");
+        string worker = Read("src/Openness/Adapters/Native/Plc/PlcSessionPort.cs");
         Assert.Contains("PlcServiceLookup.Missing(typeof(T).Name, selected.ExactPath, cpu?.TypeIdentifier, searched, orderNumber, firmware)", worker);
         foreach (string provider in new[] { "LoadableProvider", "FingerprintDataProvider" })
         {
@@ -73,7 +73,7 @@ public sealed class PlcServiceLookupSources
     [Fact]
     public void MonitorProbeUsesSharedResolverForOnlineAndDownloadProviders()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcWatchTables.Online.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcWatchTables.Online.cs");
         Assert.Contains("_session.ResolvePlcService<Siemens.Engineering.Online.OnlineProvider>(softwarePath, plc)", source);
         Assert.Contains("_session.ResolvePlcService<Siemens.Engineering.Download.DownloadProvider>(softwarePath, plc)", source);
         foreach (string row in new[] { "OnlineService", "PlcOnlineProvider", "WatchTableProvider" }) Assert.Contains(row, source);

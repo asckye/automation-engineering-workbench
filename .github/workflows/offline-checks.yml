@@ -141,7 +141,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "TIA_MCP_DECODER_RUNTIME=$env:GITHUB_WORKSPACE/runtime/decoder-python" >> $env:GITHUB_ENV
       - name: Build the development host that the host CLI tests start
-        run: dotnet build src/FoundationHost/TiaMcp.FoundationHost.csproj -c Release
+        run: dotnet build src/Host/FoundationHost/TiaMcp.FoundationHost.csproj -c Release
       - name: Foundation contracts and functional tests
         run: >-
           dotnet run --project eng/release -- test-suites -Shards 8 -MaxParallelism 2 -ResultsDirectory bin-build/runner-results

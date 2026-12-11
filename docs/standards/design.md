@@ -48,7 +48,7 @@
 | MUST：八个发布键使用同一个宿主程序、同一条调用路径和同一种 worker；除注册的工具集合和官方 API 要求的差异外，不按版本区分逻辑、默认值、文字或包装 | [ADR 0005](decisions/0005-v20-v21-on-foundation-host.md)、[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md) |
 | MUST：每个 MCP 会话一个 worker：stdio 是一个会话一个 worker，HTTP 的 N 个存活会话对应 N 个 worker | [ADR 0007](decisions/0007-one-worker-per-mcp-session.md) |
 | MUST：只有 worker 接触 Siemens 对象；宿主与 worker 之间只用 worker 协议 2（第 5 节）；Siemens 对象不跨请求持有、不跨进程传递 | 1.1 VND-01 |
-| MUST：worker 在所属线程上串行原生调用，V14 SP1–V19 为 STA，V20/V21 为 MTA（`src/Adapters/Policy/PlcLifecyclePolicy.cs`）；不得通过替换某个工具的名称或线程原语改变一个版本的所属单元 | 1.1 VND-02 |
+| MUST：worker 在所属线程上串行原生调用，V14 SP1–V19 为 STA，V20/V21 为 MTA（`src/Openness/Adapters/Policy/PlcLifecyclePolicy.cs`）；不得通过替换某个工具的名称或线程原语改变一个版本的所属单元 | 1.1 VND-02 |
 | MUST：每个会话一条 Openness 通道，原生调用在会话内串行；不调用 TIA 的工具登记在 `ToolTaxonomy.WithoutTia`，走并发的本地通道，不等待正在运行的原生调用 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
 | MUST：一个 TIA 进程同时只租给一个 MCP 会话（第 2.4 节） | [ADR 0011](decisions/0011-tia-process-lease-on-all-releases.md) |
 | MUST：MCP 写调用默认在工作台审批，先预检再审批，批准后复核再执行（第 4.10 节） | [ADR 0003](decisions/0003-workbench-approval-for-mcp-writes.md)、[ADR 0004](decisions/0004-precheck-before-approval.md)、SEC-01 |
@@ -151,23 +151,23 @@
 
 | 关注点 | 主要位置 |
 |---|---|
-| 宿主入口、选项、传输 | `src/FoundationHost/Program.cs`、`HostOptions.cs`、`SharedReleaseHost.cs` |
-| 会话对象、人与 AI 归属、会话视图 | `src/FoundationHost/HostSession.cs`、`SharedSessionState.cs`、`src/Core/Security/ActorScope.cs` |
-| 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`FamilyToolContract.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Shared/SessionBehavior.cs` |
-| 桥接、批次、导出句柄 | `src/ToolPipeline/ToolHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs` |
+| 宿主入口、选项、传输 | `src/Host/FoundationHost/Program.cs`、`HostOptions.cs`、`SharedReleaseHost.cs` |
+| 会话对象、人与 AI 归属、会话视图 | `src/Host/FoundationHost/HostSession.cs`、`SharedSessionState.cs`、`src/Core/Security/ActorScope.cs` |
+| 工具注册与准入、结果映射 | `src/Host/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`FamilyToolContract.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Shared/SessionBehavior.cs` |
+| 桥接、批次、导出句柄 | `src/Host/ToolPipeline/ToolHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs` |
 | Openness 通道 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
-| worker 客户端与 job object | `src/FoundationHost/WorkerClient.cs`、`WorkerJob.cs` |
+| worker 客户端与 job object | `src/Host/FoundationHost/WorkerClient.cs`、`WorkerJob.cs` |
 | worker 协议 | `src/Channels/WorkerChannel/` |
-| PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Core/Logic/Siemens/PortalProcessLease.cs` |
-| 族与发布键注册表 | `src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
-| Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
+| PLC worker 与租约 | `src/Openness/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Core/Logic/Siemens/PortalProcessLease.cs` |
+| 族与发布键注册表 | `src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
+| Foundation 适配器 | `src/Openness/Adapters/Native/`、`src/Openness/Adapters/Policy/`、`src/Openness/Adapters/build/Adapter.Sources.props` |
 | 版本目录与编译特性 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
 | 工具分类、执行位置、档案、用法 | `src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
 | 审批 | `src/Core/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
 | 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Core/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`eng/native-call-weaver` |
-| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Workbench/App/Control/` |
+| 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/Host/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Workbench/App/Control/` |
 | 生成框架 | `src/Core/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
 | 导入暂存 | `src/Core/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/Channels/OnlineChannels/` |
@@ -176,7 +176,7 @@
 
 | 项目 | 现状 | 计划 |
 |---|---|---|
-| 引擎残留 | 引擎程序已删除，宿主以退出码 64 拒绝 `--engine-*`；Q2/Q3 已删除 `src/Engine` 残余源码、宿主引擎客户端和死条件分支；worker 协议的 `ChannelProfile.Engine` 仍在；共享工具流程目录已改为 `src/ToolPipeline` | 后续精简（[开发计划](../plan/plan.md)） |
+| 引擎残留 | 引擎程序已删除，宿主以退出码 64 拒绝 `--engine-*`；Q2/Q3 已删除 `src/Engine` 残余源码、宿主引擎客户端和死条件分支；worker 协议的 `ChannelProfile.Engine` 仍在；共享工具流程目录已改为 `src/Host/ToolPipeline` | 后续精简（[开发计划](../plan/plan.md)） |
 | Studio 桥接与 Studio 适配器 | 已删除：桥接、客户端与 8 个 Studio Openness 工程（ARCH-2B-1），交付包不再含 `runtime/studio/bridge/`，更新时由更新器清除；Studio Core 内桥接残留、`TiaSharedAdapterPaths` 开关和 `BundleLayout` 桥接路径（ARCH-2B-2）；Foundation 适配器中的 Studio 原生源码随 ARCH-4（P8-21f） | ARCH-4（P8-21f） |
 | 八版对外呈现 | 八版默认精简目录、共用服务器说明，公开档案名统一为 `plc-foundation`；工具集合按各版能力提供 | P8-04n1 已合并（N1-PORT）；行为路由统一仍见 UNIFY-1 |
 | 一项功能一个实现 | V21 上部分重复的旧工具失败 | DES-2 |
@@ -211,7 +211,7 @@ runtime/v<发布键>/        （八个发布键相同）
 - 宿主用 EXE 旁的 `release-key.txt` 选择并核对发布键（`--release-key <发布键>` 须与之一致），从 `BundleLayout` 定位 `worker/TiaMcp.PlcWorker.<发布键>.exe`；显式 `--worker-exe` 选择开发 worker。宿主自己生成工具目录，交付包不含引擎程序与 `tool-catalog.json`。
 - 宿主支持 stdio 与带鉴权的 HTTP、`--catalog`、`--public-api`、`--release-key` 和 `--profile`（默认 `lite`，也可用 `TIA_MCP_PROFILE`；八版均有 lite 档，展示名称统一为 `plc-foundation`）。`--offline` 显式禁用原生 worker 调用；正常启动不附着 TIA，worker 在第一次调用原生工具时启动。
 - `CallTool` 是 MCP 工具，不是命令行动词。八版宿主的命令行动词为 `doctor`、`audit verify`、`schema`、`version`、`config`、`install-plc-tools` 和 `help`。
-- 审批请求、审计和调用日志的 host 标记沿用原值：`FoundationV4Tool` 执行的工具为 `foundation`，`src/ToolPipeline` 的宿主流程（桥接、批次及其审批路径）为 `engine`，八版相同（`src/ToolPipeline/ReleaseCatalogData.cs`）。
+- 审批请求、审计和调用日志的 host 标记沿用原值：`FoundationV4Tool` 执行的工具为 `foundation`，`src/Host/ToolPipeline` 的宿主流程（桥接、批次及其审批路径）为 `engine`，八版相同（`src/Host/ToolPipeline/ReleaseCatalogData.cs`）。
 
 工具数量由以下目录块生成。
 
@@ -258,8 +258,8 @@ runtime/v<发布键>/        （八个发布键相同）
 |---|---|
 | 包根 | 含 `manifest/package-manifest.json` 的目录 |
 | MCP 安装输出 | `runtime/v14sp1`、`runtime/v15.1`、`runtime/v16`–`runtime/v21` |
-| PLC worker 开发输出 | `src/PlcWorker/bin/<发布键>/<configuration>/net48` |
-| Foundation 开发输出 | `src/FoundationHost/bin/<configuration>/net10.0` |
+| PLC worker 开发输出 | `src/Openness/PlcWorker/bin/<发布键>/<configuration>/net48` |
+| Foundation 开发输出 | `src/Host/FoundationHost/bin/<configuration>/net10.0` |
 | 工作台安装输出 | `runtime/studio` |
 | 工作台开发输出 | `src/Workbench/App/bin/<configuration>/net10.0-windows` |
 | 随包独立工具与 .NET 运行时 | `runtime/tools`、`runtime/dotnet`；apphost 先找 `../dotnet`，再找 `DOTNET_ROOT` 和已安装的 .NET |
@@ -808,7 +808,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 | 规则 | 位置 |
 |---|---|
 | MUST：一个进程只使用一个准确的 API 身份；解析器核对所选目录和程序集身份（包括 V21 拆分的程序集）。选择发布键不转换 XML、不升级项目，也不让该版不可用的工具变得可用 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaPublicApi.props` |
-| MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
+| MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
 | MUST：编译期差异只用 `eng/msbuild/TiaFeatures.props` 的特性符号表达（如过程映像服务只在 V21），适配器按精确 PublicAPI 编译八次；运行期不靠工具名或相邻版本推断能力。`TiaFeatureProfile` 选择消费方：`Adapter` 启用 `PLC_*`，`Studio` 启用 `STUDIO_*` | `eng/msbuild/TiaFeatures.props` |
 | MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `eng/scripts/checks/tia-feature-expectations.json` |
 | MUST：产品选件、许可证和对象级支持是独立于版本可用性的检查；被动的 `InitializeEnvironment` 与 `RunCapabilitySelfTest` 只检查配置、注册表形态和操作映射，不探测原生就绪，也不调用 worker；缓存的 `GetSessionState` 不能证明原生连接存活 | 宿主被动诊断 |

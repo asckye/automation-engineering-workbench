@@ -73,14 +73,14 @@ internal sealed class CatalogData
         ValidateReviewedData(Additions, Renames, CatalogJson.Set(Archives.Values.SelectMany(v => v.Select(p => p.Key))));
         foreach (var name in Additions.Select(p => p.Key)) Renames.Add(name, name);
         var metadata = CatalogJson.Source(root, "src/Core/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs");
-        var workbench = CatalogJson.Source(root, "src/FoundationHost/WorkbenchControlTools.cs").Split("string[] Names = {", 2)[1].Split("};", 2)[0];
+        var workbench = CatalogJson.Source(root, "src/Host/FoundationHost/WorkbenchControlTools.cs").Split("string[] Names = {", 2)[1].Split("};", 2)[0];
         var wbNames = CatalogJson.Matches(workbench, "\"([A-Za-z0-9]+)\"");
         CatalogJson.Require(wbNames.Length == 8 && wbNames.Distinct().Count() == 8, "Closed Workbench roster differs");
         HostOnly = Regex.Matches(metadata, "\\[\"([^\"\\n]+)\"\\] = new Classification\\(\"L1\", \"Workbench\", \"(UI|READ)\",").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         CatalogJson.Require(CatalogJson.Set(HostOnly.Keys).SetEquals(wbNames), "Workbench classification coverage differs");
         var packages = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) is "P8-31d" or "P8-31e" or "FEAT-LIB-d")
             .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
-        var generation = CatalogJson.Source(root, "src/FoundationHost/GenerationTool.cs");
+        var generation = CatalogJson.Source(root, "src/Host/FoundationHost/GenerationTool.cs");
         CatalogJson.Require(CatalogJson.Set(CatalogJson.Matches(generation, "new GenerationTool\\(\"([^\"]+)\"")).SetEquals(packages.Keys), "Closed package roster differs");
         var classifications = Regex.Matches(metadata, "\\[\"([^\"\\n]+)\"\\] = new Classification\\(\"L1\", \"Project\", \"(READ|FILE|OFFLINE|WRITE)\",").ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         CatalogJson.Require(packages.All(p => classifications.GetValueOrDefault(p.Key) == p.Value), "Package classification differs");
@@ -88,12 +88,13 @@ internal sealed class CatalogData
         // XREF (beta.3): the export-based cross-reference analysis is served by the Foundation host on all eight releases.
         var xref = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) == "XREF").ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
         CatalogJson.Require(xref.Keys.SequenceEqual(new[] { "AnalyzePlcCrossReferences" }) &&
-            CatalogJson.Source(root, "src/FoundationHost/PlcCrossReferenceAnalysis.cs").Contains("new(\"AnalyzePlcCrossReferences\"", StringComparison.Ordinal), "Closed XREF roster differs");
+            CatalogJson.Source(root, "src/Host/FoundationHost/PlcCrossReferenceAnalysis.cs").Contains("new(\"AnalyzePlcCrossReferences\"",
+                StringComparison.Ordinal), "Closed XREF roster differs");
         foreach (var p in xref) HostOnly.Add(p.Key, p.Value);
         var ioList = Additions.Where(p => CatalogJson.Text(p.Value!["owner"]) == "IOLIST")
             .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
         CatalogJson.Require(ioList.Keys.SequenceEqual(new[] { "AnalyzePlcIoList" }) &&
-            CatalogJson.Source(root, "src/FoundationHost/PlcIoListAnalysis.cs").Contains("new(\"AnalyzePlcIoList\"", StringComparison.Ordinal),
+            CatalogJson.Source(root, "src/Host/FoundationHost/PlcIoListAnalysis.cs").Contains("new(\"AnalyzePlcIoList\"", StringComparison.Ordinal),
             "Closed IOLIST roster differs");
         foreach (var p in ioList) HostOnly.Add(p.Key, p.Value);
         // FEAT-PROD-d (4.5): the offline help and manuals search is served by the Foundation host on all eight releases.
@@ -101,7 +102,7 @@ internal sealed class CatalogData
             .ToDictionary(p => p.Key, p => CatalogJson.Text(p.Value!["operation"]));
         CatalogJson.Require(help.Keys.SequenceEqual(new[] { "SearchOfflineHelp" }) && help["SearchOfflineHelp"] == "READ"
             && metadata.Contains("[\"SearchOfflineHelp\"] = new Classification(\"L1\", \"Guide\", \"READ\",", StringComparison.Ordinal)
-            && CatalogJson.Source(root, "src/FoundationHost/OfflineHelpTool.cs")
+            && CatalogJson.Source(root, "src/Host/FoundationHost/OfflineHelpTool.cs")
                 .Contains("new OfflineHelpTool(\"SearchOfflineHelp\"", StringComparison.Ordinal),
             "Closed offline help roster differs");
         foreach (var p in help) HostOnly.Add(p.Key, p.Value);
@@ -140,7 +141,8 @@ internal sealed class CatalogData
             }
         Mapping = Resolve(historical["21"], full, Renames, true);
         foreach (var key in new[] { "20", "21" }) Rosters[key] = CatalogJson.Set(historical[key].Select(n => Mapping[n]));
-        var sources = Directory.GetFiles(Path.Combine(root, "src/FoundationHost"), "*.cs").Order(StringComparer.Ordinal).ToDictionary(p => Path.GetFileName(p)!, Repository.ReadSource);
+        var sources = Directory.GetFiles(Path.Combine(root, "src/Host/FoundationHost"),
+            "*.cs").Order(StringComparer.Ordinal).ToDictionary(p => Path.GetFileName(p)!, Repository.ReadSource);
         foreach (var line in sources["FoundationTools.cs"].Split('\n'))
         {
             var m = Regex.Match(line, "^\\s*new\\(\"([^\"]+)\"");
@@ -163,7 +165,7 @@ internal sealed class CatalogData
             Resolve(historical[key].Where(n => !withheld.Contains(Renames[n])).Concat(Reviewed[key]), registered, Renames);
             Rosters[key] = registered;
         }
-        var policy = CatalogJson.Source(root, "src/ToolPipeline/SharedToolCatalog.cs");
+        var policy = CatalogJson.Source(root, "src/Host/ToolPipeline/SharedToolCatalog.cs");
         Removed = CatalogJson.Set(CatalogJson.Matches(policy.Split("Removed =", 2)[1].Split("};", 2)[0], "\"(\\w+)\""));
         Bridge = CatalogJson.Set(CatalogJson.Matches(policy.Split("Bridge =", 2)[1].Split("};", 2)[0], "\"(\\w+)\""));
         var extras = Definitions.Where(p => p.Value is "DocumentExport" or "BatchDocumentExport" or "DocumentImport" or "BatchDocumentImport").Select(p => p.Key);

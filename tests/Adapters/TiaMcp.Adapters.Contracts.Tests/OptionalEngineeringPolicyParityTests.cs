@@ -15,7 +15,7 @@ public sealed class OptionalEngineeringPolicyParityTests
         while (root != null && !File.Exists(Path.Combine(root.FullName, "CLAUDE.md"))) root = root.Parent;
         Assert.NotNull(root);
         string host = File.ReadAllText(Path.Combine(root.FullName, "src", "Core", "Logic", "Siemens", family + "Logic.cs"));
-        string worker = File.ReadAllText(Path.Combine(root.FullName, "src", "Adapters", "Native", "Optional", family + "Policy.cs"));
+        string worker = File.ReadAllText(Path.Combine(root.FullName, "src", "Openness", "Adapters", "Native", "Optional", family + "Policy.cs"));
         host = host.Replace("JsonNode.Parse", "OptionalInputs.Parse", StringComparison.Ordinal)
             .Replace("JsonValue.Create", "HmiValues.Value", StringComparison.Ordinal)
             .Replace("JsonNode", "object", StringComparison.Ordinal).Replace("JsonObject", "HmiObject", StringComparison.Ordinal)

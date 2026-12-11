@@ -117,15 +117,15 @@ def main():
     work = args.work_dir.resolve()
     work.relative_to(ROOT)
     work.mkdir(parents=True, exist_ok=True)
-    batch = (ROOT / 'src/Adapters/Native/Plc/PlcBatchImport.cs').read_text('utf-8')
+    batch = (ROOT / 'src/Openness/Adapters/Native/Plc/PlcBatchImport.cs').read_text('utf-8')
     start = batch.index('        private static string BatchReturnedGroup(')
     end = batch.index('        private IEnumerable<PlcBatchImportObject>', start)
     (work / 'Program.cs').write_text(FAKES.replace('BATCH_RETURNED_GROUP', batch[start:end]), encoding='utf-8')
-    links = ['src/Adapters/Native/Plc/PlcExternalSourceImport.cs', 'src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs',
-             'src/Adapters/Native/Plc/PlcExternalSourceDelete.cs', 'src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs',
-             'src/Adapters/Native/Plc/PlcReadPathPolicy.cs', 'src/Adapters/Native/Session/MutationIdentityPolicy.cs',
-             'src/Adapters.Contracts/Common/AdapterPreconditionException.cs', 'src/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs',
-             'src/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs', 'src/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs']
+    links = ['src/Openness/Adapters/Native/Plc/PlcExternalSourceImport.cs', 'src/Openness/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs',
+             'src/Openness/Adapters/Native/Plc/PlcExternalSourceDelete.cs', 'src/Openness/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs',
+             'src/Openness/Adapters/Native/Plc/PlcReadPathPolicy.cs', 'src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs',
+             'src/Openness/Adapters.Contracts/Common/AdapterPreconditionException.cs', 'src/Openness/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs',
+             'src/Openness/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs', 'src/Openness/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs']
     project = work / 'ProxyChecks.csproj'
     project.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>'
                        '<Nullable>enable</Nullable></PropertyGroup><ItemGroup>' + ''.join(f'<Compile Include="{ROOT / p}" />' for p in links)

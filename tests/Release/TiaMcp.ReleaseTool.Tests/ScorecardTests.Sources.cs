@@ -46,7 +46,7 @@ public sealed partial class ScorecardTests
         var context = new Scorecard(tree.Root, tree.Root, api); ScorecardCoverage.Collect(context);
         Assert.Contains("No compiled adapter DLL", Row(context, "official-api-share", "21").Detail);
         Assert.Equal("not measured", Row(context, "official-api-share", "20").State);
-        string assembly = Path.Combine(tree.Root, "src/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll");
+        string assembly = Path.Combine(tree.Root, "src/Openness/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll");
         Directory.CreateDirectory(Path.GetDirectoryName(assembly)!);
         using (var module = ModuleDefinition.CreateModule("fixture", ModuleKind.Dll)) module.Write(assembly);
         context = new(tree.Root, tree.Root, api); ScorecardCoverage.Collect(context);

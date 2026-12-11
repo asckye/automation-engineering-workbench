@@ -154,8 +154,9 @@ internal static class DeadToolReferences
         foreach (var edit in edits.AsEnumerable().Reverse()) source = source[..edit.Start] + edit.Value + source[edit.End..];
         return (source, events);
     }
-    internal static readonly string[] Roots = ["src/ToolPipeline", "src/FoundationHost", "src/Core/Logic", "src/Core/Shared", "src/Host", "src/Core",
-        "src/PlcWorker", "src/Adapters/Diagnostics", "src/Adapters/Session", "src/Adapters/Native/Session"];
+    // src/Host holds FoundationHost and ToolPipeline: they are scanned through it once, never as roots of their own.
+    internal static readonly string[] Roots = ["src/Core/Logic", "src/Core/Shared", "src/Host", "src/Core",
+        "src/Openness/PlcWorker", "src/Openness/Adapters/Diagnostics", "src/Openness/Adapters/Session", "src/Openness/Adapters/Native/Session"];
     internal static int Run(string root, bool fix)
     {
         var sources = new Dictionary<string, string>();
@@ -164,7 +165,7 @@ internal static class DeadToolReferences
                 sources[path] = Repository.ReadSource(path);
         foreach (var name in new[] { "CrossReferenceTreeReader.cs", "OpennessReleaseContract.cs" })
         {
-            var path = Path.Combine(root, "src/Adapters/Policy", name);
+            var path = Path.Combine(root, "src/Openness/Adapters/Policy", name);
             if (File.Exists(path)) sources[path] = Repository.ReadSource(path);
         }
         if (sources.Count == 0) return 2;

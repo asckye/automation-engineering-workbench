@@ -3,15 +3,15 @@ using Xunit;
 
 namespace TiaMcp.SourceContracts.Tests;
 
-// ARCH-6E (ADR 0056): the first-level folders of src/ are the architecture folders. This is the intermediate list after 6E-1,
-// which moved Logic and Shared under Core, the channels under Channels and the tools and Updater under Tooling; 6E-2 tightens it
-// to the six (Core, Openness, Channels, Host, Workbench, Tooling).
+// ARCH-6E (ADR 0056): the first-level folders of src/ are exactly the six architecture folders (Core, Openness, Channels, Host,
+// Workbench, Tooling). 6E-1 moved Logic and Shared under Core, the channels under Channels and the tools and Updater under Tooling;
+// 6E-2 moved the adapters and the worker under Openness and the host projects under Host.
 public sealed class SourceTreeLayoutSources
 {
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
 
     private static readonly string[] Allowed =
-        ["Adapters", "Adapters.Contracts", "Channels", "Core", "FoundationHost", "Host", "PlcWorker", "ToolPipeline", "Tooling", "Workbench"];
+        ["Channels", "Core", "Host", "Openness", "Tooling", "Workbench"];
 
     // Tracked files only: ignored leftovers (publish output, .user files, emptied folders) of a developer checkout do not count.
     private static string[] Sources() => Repository.GitFiles(Root, "src").ToArray();
@@ -44,6 +44,11 @@ public sealed class SourceTreeLayoutSources
     [InlineData("OnlineChannels")]
     [InlineData("Tools")]
     [InlineData("Updater")]
+    [InlineData("Adapters")]
+    [InlineData("Adapters.Contracts")]
+    [InlineData("PlcWorker")]
+    [InlineData("FoundationHost")]
+    [InlineData("ToolPipeline")]
     public void Retired_first_level_folder_is_gone(string name)
     {
         Assert.DoesNotContain(name, Folders());

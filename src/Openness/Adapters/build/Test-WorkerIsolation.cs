@@ -1,9 +1,9 @@
 #!/usr/bin/env dotnet
 // Check release-specific worker adapter selection and woven native-call coverage.
-// Usage: dotnet run src/Adapters/build/Test-WorkerIsolation.cs -- --evidence-directory <path> --native-call-weaver <dll>
+// Usage: dotnet run src/Openness/Adapters/build/Test-WorkerIsolation.cs -- --evidence-directory <path> --native-call-weaver <dll>
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
+#:project ../../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
 #:project ../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj
 
 using System.Text;
@@ -22,8 +22,8 @@ Environment.SetEnvironmentVariable("DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "1");
 Environment.SetEnvironmentVariable("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "false");
 
 var repo = FindRoot(Directory.GetCurrentDirectory());
-var adapter = Path.Combine(repo, "src", "Adapters", "TiaMcp.Adapter.csproj");
-var worker = Path.Combine(repo, "src", "PlcWorker", "TiaMcp.PlcWorker.csproj");
+var adapter = Path.Combine(repo, "src", "Openness", "Adapters", "TiaMcp.Adapter.csproj");
+var worker = Path.Combine(repo, "src", "Openness", "PlcWorker", "TiaMcp.PlcWorker.csproj");
 var results = new JsonArray();
 var passed = 0;
 var failed = 0;
@@ -48,7 +48,7 @@ foreach (var key in TiaMcp.Adapters.Contracts.ReleaseRange.All)
         && Property(adapterIdentity.Output, "AssemblyName") == "TiaMcp.Adapter." + key && Property(adapterIdentity.Output, "AdapterReleaseKey") == key;
     Record("selection-" + key, correct, selection.ExitCode);
 
-    var binary = Path.Combine(repo, "src", "PlcWorker", "bin", key, "Release", "net48", "TiaMcp.Adapter." + key + ".dll");
+    var binary = Path.Combine(repo, "src", "Openness", "PlcWorker", "bin", key, "Release", "net48", "TiaMcp.Adapter." + key + ".dll");
     var verifyLog = Path.Combine(evidenceDirectory, "verify-" + key + ".log");
     var verify = RunValidation(dotnet, new[] { weaver, "verify", binary, Path.Combine(evidenceDirectory, "coverage-" + key + ".json") }, repo);
     await File.WriteAllTextAsync(verifyLog, verify.Output, new UTF8Encoding(false));

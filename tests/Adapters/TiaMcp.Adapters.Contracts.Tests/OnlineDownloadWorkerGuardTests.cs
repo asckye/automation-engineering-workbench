@@ -79,7 +79,7 @@ public sealed class OnlineDownloadWorkerGuardTests(Xunit.Abstractions.ITestOutpu
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root != null && !File.Exists(Path.Combine(root.FullName, "AGENTS.md"))) root = root.Parent;
         Assert.NotNull(root);
-        string source = File.ReadAllText(Path.Combine(root!.FullName, "src/PlcWorker/FoundationWorkerDispatcher.cs"));
+        string source = File.ReadAllText(Path.Combine(root!.FullName, "src/Openness/PlcWorker/FoundationWorkerDispatcher.cs"));
         Assert.Contains("OnlineDownloadGuard.Require(onlineRequest", source);
         Assert.Contains("PlcSimAdvancedWorkerModule.Adapter.ReadPlcSimAdvancedInstances()", source);
         Assert.True(source.IndexOf("OnlineDownloadGuard.Require(onlineRequest", StringComparison.Ordinal)

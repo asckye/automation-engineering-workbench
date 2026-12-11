@@ -11,9 +11,9 @@ public static class ReleaseToolFamilies
     }
     private const string ReleaseListPattern = """(?:new\[\]\s*\{[^}]+\}|ReleaseRange\.(?:All\b|Since\("[^"\n]+"\)|Between\("[^"\n]+",\s*"[^"\n]+"\)))""";
     public static Dictionary<string, Family> Load(string root, IReadOnlyList<string> releaseKeys) =>
-        Parse(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")), releaseKeys);
+        Parse(Repository.ReadSource(Path.Combine(root, "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")), releaseKeys);
     public static HashSet<string> FoundationCandidates(string root, IReadOnlyList<string> releaseKeys) =>
-        ParseFoundationCandidates(Repository.ReadSource(Path.Combine(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")), releaseKeys);
+        ParseFoundationCandidates(Repository.ReadSource(Path.Combine(root, "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")), releaseKeys);
     public static HashSet<string> ParseFoundationCandidates(string source, IReadOnlyList<string> releaseKeys)
     {
         var declarations = Regex.Matches(source, @"\bFoundationCandidates\s*=\s*(?:\{(?<body>[^}]+)\}|Array\.AsReadOnly\(new string\[\]\s*\{(?<body>[^}]+)\}\s*\))\s*;");

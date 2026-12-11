@@ -284,13 +284,14 @@ public sealed class PrepareTests
     {
         using var tree = new StaticTree();
         var stale = new List<string>();
-        foreach (var parent in new[] { "src/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
+        foreach (var parent in new[] { "src/Openness/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
         foreach (var folder in new[] { "bin", "obj" })
             stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
-        stale.Add(tree.Write("src/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28), 10)) + "/System.Security.AccessControl.dll", "long-path stale"));
+        stale.Add(tree.Write("src/Openness/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28),
+            10)) + "/System.Security.AccessControl.dll", "long-path stale"));
         var bootstrap = tree.Write("eng/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll", "running");
         var bootstrapObj = tree.Write("eng/release/obj/project.assets.json", "keep");
-        var source = tree.Write("src/PlcWorker/Program.cs", "source");
+        var source = tree.Write("src/Openness/PlcWorker/Program.cs", "source");
         PrepareBuild.CleanRuntime(tree.Root);
         Assert.All(stale, path => Assert.False(File.Exists(path), path));
         Assert.Equal("running", File.ReadAllText(bootstrap));
@@ -346,7 +347,7 @@ public sealed class PrepareTests
         Assert.Equal(releases.Select(row => row.Key), adapterRows.Select(row => row.Key));
         foreach (var row in adapterRows)
         {
-            Assert.Equal("src/Adapters/TiaMcp.Adapter.csproj", row.Path);
+            Assert.Equal("src/Openness/Adapters/TiaMcp.Adapter.csproj", row.Path);
             var project = XDocument.Load(Path.Combine(root, row.Path));
             Assert.Equal("$(TiaReleaseKey)", project.Descendants("AdapterReleaseKey").Single().Value);
             Assert.Empty(project.Descendants("AdapterApi"));
@@ -403,8 +404,8 @@ public sealed class PrepareTests
         {
             var api = Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(key).Directory);
             var properties = $"TiaReleaseKey={key};SiemensEngineeringDirectory={api}";
-            return new[] { new PrepareBuild.Project("Adapter", Path.Combine(context.Root, "src/Adapters/TiaMcp.Adapter.csproj"), properties),
-                new PrepareBuild.Project("Worker", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), properties) };
+            return new[] { new PrepareBuild.Project("Adapter", Path.Combine(context.Root, "src/Openness/Adapters/TiaMcp.Adapter.csproj"), properties),
+                new PrepareBuild.Project("Worker", Path.Combine(context.Root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj"), properties) };
         });
         Assert.Equal(expected, PrepareBuild.VersionProjects(context));
     }

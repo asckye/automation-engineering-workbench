@@ -11,7 +11,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Connection_candidates_render_only_the_public_hardware_type()
     {
-        string source = Read("src/Adapters/Native/Hardware/HardwareNetworkLegacy.Probes.cs");
+        string source = Read("src/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.Probes.cs");
         string candidates =
             source[..source.IndexOf("public HardwareProbeLines HardwareProbeHardwareHmiConnectionWhitelistedServices", StringComparison.Ordinal)];
         Assert.Contains("HardwarePublicType.Name(c.Target)", candidates);
@@ -21,7 +21,7 @@ public sealed class LowBetaFindingsSources
     [Theory]
     [InlineData("src/Host/Tools/Hardware/HardwareAddressTools.cs")]
     [InlineData("src/Host/Tools/Hardware/ModulesTools.cs")]
-    [InlineData("src/Adapters/Native/Plc/PlcOrganisationAdapter.Delete.cs")]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.Delete.cs")]
     public void Write_warnings_use_plain_text_and_separate_sentences(string path)
     {
         string source = Read(path);
@@ -34,7 +34,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Syslog_wrong_module_message_names_the_declared_item_path()
     {
-        string source = Read("src/Adapters/Native/Security/SecurityDeepAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Security/SecurityDeepAdapter.cs");
         Assert.DoesNotContain("non-empty itemPathJson", source);
         Assert.Contains("HardwareServicesPolicy.Argument(\"itemPathJson\"", source);
     }
@@ -42,7 +42,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Generated_source_result_explains_the_ASCII_import_requirement()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcSoftwareEditing.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcSoftwareEditing.cs");
         string generation = source[source.IndexOf("public HardwareAddressingReply GeneratePlcSourceFromBlocks", StringComparison.Ordinal)..];
         generation = generation[..generation.IndexOf("public HardwareAddressingReply UpdatePlcProgram", StringComparison.Ordinal)];
         Assert.Contains("re-save", generation);
@@ -53,7 +53,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Classic_HMI_worker_excludes_restored_rollbacks_from_unknown_writes()
     {
-        string source = Read("src/Adapters/Native/Hmi/HmiOperations.Classic.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/HmiOperations.Classic.cs");
         Assert.Contains("message.Meta.TryGetValue(\"rollbackCompleted\"", source);
         Assert.Contains("!restored && !partial", source);
         Assert.Contains("if (restored) reply.MayHaveChanged = false;", source);

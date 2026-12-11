@@ -73,7 +73,7 @@ public sealed class PrepSlimTests
             Assert.Equal(selected, plan.Checks.Any(job => job.Name == name));
         if (!selected) return;
         Assert.True(plan.Table);
-        Assert.Contains("src/FoundationHost/TiaMcp.FoundationHost.csproj", plan.Builds.Keys);
+        Assert.Contains("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj", plan.Builds.Keys);
         Assert.Contains("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj", plan.Builds.Keys);
         if (all) Assert.True(plan.Suites.ContainsKey("configuration-page") && plan.Builds.ContainsKey(MergeCheck.ConfigurationProject));
         Assert.All(plan.Checks.Where(job => job.Name.StartsWith("foundation-transport", StringComparison.Ordinal)),
@@ -175,7 +175,7 @@ public sealed class PrepSlimTests
 
     [Theory]
     [InlineData("src/Channels/WorkerChannel/channel.cs", true)]
-    [InlineData("src/Adapters/Native/tool.cs", true)]
+    [InlineData("src/Openness/Adapters/Native/tool.cs", true)]
     [InlineData("content/reference/tool-catalog/tools.json", true)]
     [InlineData("eng/release/Generators/ToolUsageGenerator.cs", true)]
     [InlineData("eng/release/Generators/CatalogGenerator.cs", true)]

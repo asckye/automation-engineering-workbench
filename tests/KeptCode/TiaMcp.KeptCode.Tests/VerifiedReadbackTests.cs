@@ -395,7 +395,7 @@ namespace TiaMcp.Engine.Tests
         public void Block_and_witness_share_the_verified_export_options()
         {
             string source = File.ReadAllText(Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                "src/Adapters/Native/Plc/PlcVerifiedImportBoundary.cs"));
+                "src/Openness/Adapters/Native/Plc/PlcVerifiedImportBoundary.cs"));
             Assert.Contains("const ExportOptions verifiedOptions = ExportOptions.WithDefaults | ExportOptions.WithReadOnly;", source);
             Assert.Matches(@"\.Export\(block,\s*new FileInfo\(TiaMcp.Shared.NativeInputPolicy.FullPath\(path\)\),\s*verifiedOptions\)", source);
             Assert.Contains("type.Export(file, verifiedOptions)", source);

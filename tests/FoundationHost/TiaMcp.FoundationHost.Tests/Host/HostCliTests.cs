@@ -102,7 +102,7 @@ public sealed class HostCliTests : IDisposable
 
     private readonly string scratch = Path.Combine(Root(), "bin-build", "cli-test-" + Guid.NewGuid().ToString("N"));
     private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
-    private static string HostDirectory => Path.Combine(Root(), "src/FoundationHost/bin/Release/net10.0");
+    private static string HostDirectory => Path.Combine(Root(), "src/Host/FoundationHost/bin/Release/net10.0");
     public static IEnumerable<object[]> Releases() => TiaVersionCatalog.All.Select(release => new object[] { release.Key });
 
     [Fact]
@@ -239,7 +239,11 @@ public sealed class HostCliTests : IDisposable
         .Replace(((string)fixture["data"]!).Replace("\\", "\\\\"), scratch.Replace("\\", "\\\\"), StringComparison.Ordinal)
         .Replace((string)fixture["data"]!, scratch, StringComparison.Ordinal)
         .Replace((string)fixture["root"]!, Root(), StringComparison.Ordinal)
-        .Replace(((string)fixture["root"]!).Replace("\\", "\\\\"), Root().Replace("\\", "\\\\"), StringComparison.Ordinal);
+        .Replace(((string)fixture["root"]!).Replace("\\", "\\\\"), Root().Replace("\\", "\\\\"), StringComparison.Ordinal)
+        // ARCH-6E-2: the host project moved from src\FoundationHost to src\Host\FoundationHost after the recording.
+        .Replace(Root() + "\\src\\FoundationHost", Root() + "\\src\\Host\\FoundationHost", StringComparison.Ordinal)
+        .Replace(Root().Replace("\\", "\\\\") + "\\\\src\\\\FoundationHost",
+            Root().Replace("\\", "\\\\") + "\\\\src\\\\Host\\\\FoundationHost", StringComparison.Ordinal);
 
     [Theory]
     [InlineData("gen")]

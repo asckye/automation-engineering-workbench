@@ -12,7 +12,7 @@ public sealed class ProvenOutcomeSources
     [Fact]
     public void Move_records_the_groups_it_created()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcOrganisationAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.cs");
         source = source[source.IndexOf("public HardwareAddressingReply MoveBlockToGroup", StringComparison.Ordinal)..];
         int manage = source.IndexOf("PlcGroupOperations.Manage(", StringComparison.Ordinal);
         Assert.True(manage >= 0);
@@ -29,20 +29,20 @@ public sealed class ProvenOutcomeSources
     [Fact]
     public void Verified_import_bridge_uses_plain_values()
     {
-        Assert.Contains("=> PlcVerifiedImport.PlainValue(node);", Read("src/PlcWorker/PlcVerifiedImportBridge.cs"), StringComparison.Ordinal);
+        Assert.Contains("=> PlcVerifiedImport.PlainValue(node);", Read("src/Openness/PlcWorker/PlcVerifiedImportBridge.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Worker_merges_outer_move_evidence_before_inner_evidence()
     {
         Assert.Contains("PlcMovePolicy.MergeEvidence(error, reply.Failure.Evidence)",
-            Read("src/Adapters/Native/Plc/PlcOrganisationOperations.cs"), StringComparison.Ordinal);
+            Read("src/Openness/Adapters/Native/Plc/PlcOrganisationOperations.cs"), StringComparison.Ordinal);
     }
 
     [Fact]
     public void Technology_create_registers_the_journal_entry_before_Create()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcTechnology.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcTechnology.cs");
         int create = source.IndexOf("if (action == \"create\")", StringComparison.Ordinal);
         int hook = source.IndexOf("EngineeringWriteJournal.Creating(", create, StringComparison.Ordinal);
         int branch = source.IndexOf("if (collection is TechnologicalInstanceDBComposition", create, StringComparison.Ordinal);
@@ -54,7 +54,7 @@ public sealed class ProvenOutcomeSources
     [Fact]
     public void Create_preview_says_tia_checks_the_version()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcTechnology.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcTechnology.cs");
         Assert.Contains("action == \"create\"", source, StringComparison.Ordinal);
         Assert.Contains("Create preview; no changes. TIA checks the type and version against this CPU only when the object is created.",
             source, StringComparison.Ordinal);
@@ -67,7 +67,7 @@ public sealed class ProvenOutcomeSources
     [InlineData("Hmi/UnifiedUiModelLogic.cs", "edit.Property")]
     public void Property_writes_mark_the_change_after_the_journal_hook(string path, string property)
     {
-        string source = Read("src/Adapters/Native/" + path);
+        string source = Read("src/Openness/Adapters/Native/" + path);
         int attempt = source.IndexOf("meta[\"lastAttemptedProperty\"]", StringComparison.Ordinal);
         int hook = source.IndexOf("EngineeringWriteJournal.Property(", attempt, StringComparison.Ordinal);
         int mark = source.IndexOf("meta[\"mayHaveChanged\"] = true;", attempt, StringComparison.Ordinal);
@@ -78,7 +78,7 @@ public sealed class ProvenOutcomeSources
     [Fact]
     public void Event_update_marks_the_change_only_in_apply()
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedEventsAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedEventsAdapter.cs");
         Assert.Contains("if (action != \"update\") meta[\"mayHaveChanged\"] = true;", source, StringComparison.Ordinal);
         Assert.Contains("UnifiedRequestScalar.Apply(script!,prepared!,meta)", source, StringComparison.Ordinal);
     }

@@ -17,16 +17,17 @@ public sealed class HistoricalNamespaceSources
     // file -> (historical namespace, the only types it may declare there, reason)
     private static readonly Dictionary<string, (string Namespace, string[] Types, string Reason)> Allowed = new(StringComparer.Ordinal)
     {
-        ["src/Adapters/Diagnostics/InvocationJournal.cs"] = ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
-        ["src/Adapters/Diagnostics/NativeCallDiagnostics.cs"] = ("TiaMcpServer.ModelContextProtocol", ["NativeCallDiagnostics"], "D-B0 weaver constant"),
-        ["src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs"] =
+        ["src/Openness/Adapters/Diagnostics/InvocationJournal.cs"] = ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
+        ["src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.cs"] = ("TiaMcpServer.ModelContextProtocol", ["NativeCallDiagnostics"],
+            "D-B0 weaver constant"),
+        ["src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["NativeCallDiagnostics"], "D-B0 weaver constant"),
         ["src/Core/Shared/InvocationJournal.cs"] = ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
-        ["src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs"] =
+        ["src/Host/ToolPipeline/ModelContextProtocol/InvocationJournal.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
-        ["src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"] =
+        ["src/Host/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant (the InvocationJournal part has its own block)"),
-        ["src/Adapters.Contracts/Legacy/PortalException.cs"] =
+        ["src/Openness/Adapters.Contracts/Legacy/PortalException.cs"] =
             ("TiaMcpServer.Siemens", ["PortalException"], "D-B1: the full name is MCP error text (response-bytes-v20/v21.txt)"),
     };
 
@@ -114,7 +115,7 @@ public sealed class HistoricalNamespaceSources
             var golden = File.ReadAllText(Path.Combine(Root, "tests/FoundationHost/TiaMcp.Engine.Harness/Golden/response-bytes-" + release + ".txt"));
             Assert.Contains("\"error\":\"TiaMcpServer.Siemens.PortalException: synthetic portal failure\"", golden);
         }
-        var source = File.ReadAllText(Path.Combine(Root, "src/Adapters.Contracts/Legacy/PortalException.cs"));
+        var source = File.ReadAllText(Path.Combine(Root, "src/Openness/Adapters.Contracts/Legacy/PortalException.cs"));
         Assert.Contains(Blocks(source), block => block.Namespace == "TiaMcpServer.Siemens" && block.Types.SequenceEqual(["PortalException"]));
     }
 
@@ -144,7 +145,7 @@ public sealed class HistoricalNamespaceSources
         ["EngineWorker"] = (["src/Core/Logic/CliOptions.cs", "src/Core/Logic/CliOptions.Parse.cs"],
             "CliOptions.EngineWorker is the parsed `--engine-worker` flag; the member keeps the spelling of the CLI option it carries"),
         ["EngineServices"] = (["src/Host/Pipeline/McpServer.Batch.cs", "src/Host/Pipeline/McpServer.Maintenance.cs", "src/Host/Pipeline/ToolDispatchLanes.cs",
-                "src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"],
+                "src/Host/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"],
             "the frozen enginefixture oracle (tests/TestFixtures/TiaMcp.Offline.Fixtures/Oracle/EngineServices.cs, oracle-sources.json) declares it; "
             + "the product build compiles these uses out (#if !TIA_ENGINE_HOST)"),
         ["EngineRouter"] = (["src/Host/Pipeline/McpServer.ToolBridge.cs"],
@@ -283,7 +284,7 @@ public sealed class HistoricalNamespaceSources
     [Fact]
     public void No_adapter_Worker_file_holds_an_Operations_partial()
     {
-        var offenders = Sources("*Worker*.cs").Where(file => file.StartsWith("src/Adapters/Native/", StringComparison.Ordinal)
+        var offenders = Sources("*Worker*.cs").Where(file => file.StartsWith("src/Openness/Adapters/Native/", StringComparison.Ordinal)
             && Regex.IsMatch(Code(File.ReadAllText(Path.Combine(Root, file))), @"partial\s+class\s+\w+Operations")).ToArray();
         Assert.True(offenders.Length == 0, "Worker-named files that hold an Operations partial:\n" + string.Join("\n", offenders));
     }
@@ -292,34 +293,34 @@ public sealed class HistoricalNamespaceSources
     [Fact]
     public void No_product_namespace_or_contracts_folder_is_named_Studio()
     {
-        Assert.False(Directory.Exists(Path.Combine(Root, "src/Adapters.Contracts/Studio")));
-        Assert.True(Directory.Exists(Path.Combine(Root, "src/Adapters.Contracts/Portal")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Openness/Adapters.Contracts/Studio")));
+        Assert.True(Directory.Exists(Path.Combine(Root, "src/Openness/Adapters.Contracts/Portal")));
         var offenders = Sources("*.cs").Where(file => Regex.IsMatch(Code(File.ReadAllText(Path.Combine(Root, file))),
             @"(?m)^\s*namespace\s+[\w.]*Studio")).ToArray();
         Assert.True(offenders.Length == 0, "Namespaces named Studio:\n" + string.Join("\n", offenders));
     }
 
     [Theory]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "ToolHostPipeline")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostConfiguration")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostSessionContext")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "IHostWorker")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "IHostWorkerProgress")]
-    [InlineData("src/ToolPipeline/ToolHostPipeline.cs", "HostWorkerReply")]
-    [InlineData("src/FoundationHost/FamilyToolContract.cs", "FamilyToolContract")]
-    [InlineData("src/FoundationHost/FamilyToolContract.cs", "FamilyServices")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "ToolHostPipeline")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "HostConfiguration")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "HostSessionContext")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "IHostWorker")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "IHostWorkerProgress")]
+    [InlineData("src/Host/ToolPipeline/ToolHostPipeline.cs", "HostWorkerReply")]
+    [InlineData("src/Host/FoundationHost/FamilyToolContract.cs", "FamilyToolContract")]
+    [InlineData("src/Host/FoundationHost/FamilyToolContract.cs", "FamilyServices")]
     [InlineData("src/Host/Pipeline/FamilyToolDeclarations.cs", "FamilyToolDeclarations")]
-    [InlineData("src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
+    [InlineData("src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
     [InlineData("eng/common/TiaMcp.BuildCommon/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
     [InlineData("eng/common/TiaMcp.BuildCommon/AdapterSourceList.cs", "AdapterSourceList")]
-    [InlineData("src/FoundationHost/SharedReleaseHost.cs", "SharedReleaseHost")]
+    [InlineData("src/Host/FoundationHost/SharedReleaseHost.cs", "SharedReleaseHost")]
     [InlineData("src/Workbench/App/Services/IWorkbenchClient.cs", "IWorkbenchClient")]
     [InlineData("src/Workbench/Core/HostToolResult.cs", "HostToolResult")]
     [InlineData("src/Workbench/App/Localization/ToolResultText.cs", "ToolResultText")]
-    [InlineData("src/Adapters/Native/Session/AdapterRoot.cs", "AdapterRoot")]
-    [InlineData("src/Adapters/Native/Hmi/HmiOperations.Classic.cs", "HmiOperations")]
-    [InlineData("src/Adapters/Native/Vci/VersionControlOperations.cs", "VersionControlOperations")]
-    [InlineData("src/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs", "VersionControlOperations")]
+    [InlineData("src/Openness/Adapters/Native/Session/AdapterRoot.cs", "AdapterRoot")]
+    [InlineData("src/Openness/Adapters/Native/Hmi/HmiOperations.Classic.cs", "HmiOperations")]
+    [InlineData("src/Openness/Adapters/Native/Vci/VersionControlOperations.cs", "VersionControlOperations")]
+    [InlineData("src/Openness/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs", "VersionControlOperations")]
     public void The_renamed_files_declare_the_types_they_are_named_after(string file, string type)
     {
         var source = Code(File.ReadAllText(Path.Combine(Root, file)));
@@ -327,7 +328,7 @@ public sealed class HistoricalNamespaceSources
     }
 
     [Theory]
-    [InlineData("src/FoundationHost/TestVisibility.cs")]
+    [InlineData("src/Host/FoundationHost/TestVisibility.cs")]
     [InlineData("src/Core/Logic/HostVisibility.cs")]
     public void The_visibility_files_keep_their_InternalsVisibleTo_lists(string file) =>
         Assert.Contains("InternalsVisibleTo", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);

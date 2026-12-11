@@ -16,7 +16,7 @@
   <ItemGroup><PackageReference Include="System.Net.ServerSentEvents" /></ItemGroup>
   <ItemGroup><PackageReference Include="System.Text.Json" IncludeAssets="compile;buildTransitive" /></ItemGroup>
   <Import Project="../../Shared/HostDomainBuild.targets" />
-  <ItemGroup><ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /><ProjectReference Include="../../../src/Core/Security/TiaMcp.Core.Security.csproj" Private="false" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" Private="false" /><ProjectReference Include="../../../src/Core/Security/TiaMcp.Core.Security.csproj" Private="false" /></ItemGroup>
   <!-- The worker ships neither TiaMcp.Logic nor TiaMcp.Core.Protocol; the harness loads both from its own net48 Logic build in logic-net48. -->
   <ItemGroup>
     <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" ReferenceOutputAssembly="false" Private="false"

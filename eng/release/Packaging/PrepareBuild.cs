@@ -51,7 +51,7 @@ internal sealed class PrepareBuild
             foreach (var (name, arguments) in TraversalSteps(context))
                 RunDotnet(name, [.. arguments, .. properties]);
             foreach (var key in PlcWorkerFixtures.Keys)
-                VerifyAdapter(Path.Combine(context.Root, $"src/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
+                VerifyAdapter(Path.Combine(context.Root, $"src/Openness/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
                     Path.Combine(VersionAuditDirectory, $"coverage-{key}.json"));
         });
         Prepare.Timed("host", Host);
@@ -80,7 +80,7 @@ internal sealed class PrepareBuild
     [
         "eng/native-call-weaver/NativeCallWeaver.csproj",
         "src/Core/Security/TiaMcp.Core.Security.csproj",
-        "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
+        "src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
         "src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj",
         "src/Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj"
     ];
@@ -151,7 +151,7 @@ internal sealed class PrepareBuild
     private void Host()
     {
         var publish = Path.Combine(context.OutputDirectory, "host");
-        Publish("src/FoundationHost/TiaMcp.FoundationHost.csproj", publish, "host", "-p:AppHostRelativeDotNet=../dotnet");
+        Publish("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj", publish, "host", "-p:AppHostRelativeDotNet=../dotnet");
         foreach (var key in PlcWorkerFixtures.Keys)
         {
             var target = Path.Combine(context.Root, "runtime/v" + key);
@@ -241,7 +241,7 @@ internal sealed class PrepareBuild
             var props = string.Join(';', new[] { "TiaReleaseKey=" + unit.Release,
                 "SiemensEngineeringDirectory=" + Path.Combine(context.PublicApiRoot, ReleaseCommands.PlcWorkerApi(unit.Release).Directory) }
                 .Concat(unit.Properties(Path.Combine(context.Logs, "plc-fixtures")).Select(p => p[3..])));
-            var project = new Project("Fixture", Path.Combine(context.Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj"), props);
+            var project = new Project("Fixture", Path.Combine(context.Root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj"), props);
             Restore(project);
             fixtures.Add(project);
         }

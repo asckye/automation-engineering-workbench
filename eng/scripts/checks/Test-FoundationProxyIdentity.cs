@@ -14,7 +14,7 @@ var work = Take(options, "-WorkDir", "--work-dir");
 if (options.Count != 0) throw new ArgumentException("Unexpected argument: " + options[0]);
 var sources = new AdapterSourceList(root);
 work = Required(work);
-var batch = Repository.ReadSource(Path.Combine(root, "src/Adapters/Native/Plc/PlcBatchImport.cs"));
+var batch = Repository.ReadSource(Path.Combine(root, "src/Openness/Adapters/Native/Plc/PlcBatchImport.cs"));
 var start = batch.IndexOf("        private static string BatchReturnedGroup(", StringComparison.Ordinal);
 var end = batch.IndexOf("        private IEnumerable<PlcBatchImportObject>", start, StringComparison.Ordinal);
 Require(start >= 0 && end > start, "batch member boundaries");
@@ -122,17 +122,17 @@ internal static class Program {
 }
 """".Replace("BATCH_RETURNED_GROUP", batch[start..end]);
 return ExtractedChecks.Run(root, work, program, links: [
-    "src/Adapters/Native/Plc/PlcExternalSourceImport.cs",
-    "src/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs",
-    "src/Adapters/Native/Plc/PlcExternalSourceDelete.cs",
-    "src/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs",
-    "src/Adapters/Native/Plc/PlcReadPathPolicy.cs",
-    "src/Adapters/Native/Session/MutationIdentityPolicy.cs",
-    "src/Adapters.Contracts/Common/AdapterPreconditionException.cs",
-    "src/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs",
-    "src/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs",
-    "src/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs",
-    "src/Adapters.Contracts/Common/IWorkerOperationReply.cs",
+    "src/Openness/Adapters/Native/Plc/PlcExternalSourceImport.cs",
+    "src/Openness/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs",
+    "src/Openness/Adapters/Native/Plc/PlcExternalSourceDelete.cs",
+    "src/Openness/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs",
+    "src/Openness/Adapters/Native/Plc/PlcReadPathPolicy.cs",
+    "src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs",
+    "src/Openness/Adapters.Contracts/Common/AdapterPreconditionException.cs",
+    "src/Openness/Adapters.Contracts/PlcExchange/ExternalSourceImportContract.cs",
+    "src/Openness/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs",
+    "src/Openness/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs",
+    "src/Openness/Adapters.Contracts/Common/IWorkerOperationReply.cs",
     "src/Core/Shared/NativePathSelection.cs",
     "src/Core/Shared/NativeInputPolicy.cs"
 ]);

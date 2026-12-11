@@ -9,7 +9,7 @@ public sealed class DocumentImportSafetySources
     private static readonly string ROOT = Repository.FindRoot(AppContext.BaseDirectory);
     private static readonly string SRC = Path.Combine(ROOT, "src/Engine");
     private static readonly string LOGIC = Path.Combine(ROOT, "src/Core/Logic");
-    private static readonly AdapterSourceList Sources = new(ROOT, "src/Adapters/Native/Plc");
+    private static readonly AdapterSourceList Sources = new(ROOT, "src/Openness/Adapters/Native/Plc");
     private static string Read(string path) => Repository.ReadSource(path);
     private static bool Has(string source, string value) => source.Contains(value, StringComparison.Ordinal);
     private static int Count(string source, string value) => Regex.Matches(source, Regex.Escape(value)).Count;
@@ -22,9 +22,9 @@ public sealed class DocumentImportSafetySources
     private static readonly string BATCH = Sources.Member("ImportBlocksFromDocuments", signature: "IEnumerable<PlcBlock>", owner: "PlcB5Adapter");
     private static readonly string MCP = Sources.Member("ImportBlocksFromDocuments", signature: "Task<ResponseImportBlocksFromDocuments>");
     private static readonly string V4_MCP = Sources.Member("ImportBlocksFromDocumentsV4", tool: true);
-    private static readonly string PRIMITIVES = Read(Path.Combine(ROOT, "src/Adapters/Native/Plc/PlcDocumentPrimitives.cs"));
+    private static readonly string PRIMITIVES = Read(Path.Combine(ROOT, "src/Openness/Adapters/Native/Plc/PlcDocumentPrimitives.cs"));
 
-    private static readonly string SNAPSHOT = Read(Path.Combine(ROOT, "src/Adapters/Native/Plc/PlcSdBlockSnapshot.cs"));
+    private static readonly string SNAPSHOT = Read(Path.Combine(ROOT, "src/Openness/Adapters/Native/Plc/PlcSdBlockSnapshot.cs"));
 
     [Fact]
     public void V4BoundaryKeepsTheExistingNativeAndReportingPath()
@@ -51,13 +51,13 @@ public sealed class DocumentImportSafetySources
     [Fact]
     public void WorkerRetainsUncertainDocumentEvidenceWithoutRefusingLaterCalls()
     {
-        var worker = Path.Combine(ROOT, "src/PlcWorker");
+        var worker = Path.Combine(ROOT, "src/Openness/PlcWorker");
         var program = Read(Path.Combine(worker, "FoundationWorkerDispatcher.cs"));
         Assert.DoesNotContain("sessionOutcome.RequireUsable", program, StringComparison.Ordinal);
         Assert.True(Find(program, "MutationIdentityPolicy.ValidateTarget") < Find(program, "method.Invoke(provider(), call)"));
         Assert.Contains("if (result is IWorkerOperationReply reply && !readOnly && reply.OutcomeUnknown)", program, StringComparison.Ordinal);
         Assert.Contains("sessionOutcome.MarkUncertain();", program, StringComparison.Ordinal);
-        var batch_reply = Read(Path.Combine(ROOT, "src/Adapters.Contracts/PlcExchange/PlcBatchDocumentImportContracts.cs"));
+        var batch_reply = Read(Path.Combine(ROOT, "src/Openness/Adapters.Contracts/PlcExchange/PlcBatchDocumentImportContracts.cs"));
         Assert.Contains("public sealed class PlcBatchDocumentImportResult : TiaMcp.Adapters.Contracts.IWorkerOperationReply", batch_reply, StringComparison.Ordinal);
         Assert.Contains("public bool OutcomeUnknown {get;internal set;}", batch_reply, StringComparison.Ordinal);
         Assert.DoesNotContain("batchOutcomeUnknown", program, StringComparison.Ordinal);
@@ -134,7 +134,7 @@ public sealed class DocumentImportSafetySources
         Assert.True(batchHash < Find(BATCH, "LastImportFromDocumentsAttempted++;"));
         int singleHash = Find(SINGLE, "files.RequireUnchanged(declarationFile);");
         Assert.True(Find(SINGLE, "plan.Backup();") < singleHash && singleHash < Find(SINGLE, "exchange.StartWrite("));
-        var scoped = Read(Path.Combine(ROOT, "src/Adapters/Native/Plc/PlcB5Documents.cs"));
+        var scoped = Read(Path.Combine(ROOT, "src/Openness/Adapters/Native/Plc/PlcB5Documents.cs"));
         int scopedHash = Find(scoped, "files.RequireUnchanged(declaration);");
         Assert.True(Find(scoped, "plan.Backup();") < scopedHash && scopedHash < Find(scoped, "group.Blocks.ImportFromDocuments("));
     }
@@ -142,7 +142,7 @@ public sealed class DocumentImportSafetySources
     [Fact]
     public void Scoped_import_checks_properties_before_any_optional_readback()
     {
-        var source = Read(Path.Combine(ROOT, "src/Adapters/Native/Plc/PlcB5Documents.cs"));
+        var source = Read(Path.Combine(ROOT, "src/Openness/Adapters/Native/Plc/PlcB5Documents.cs"));
         var preview = Find(source, "if (dryRun) return plan.Refusal");
         var backup = Find(source, "plan.Backup();");
         var import = Find(source, "group.Blocks.ImportFromDocuments(directory, name, option)");
@@ -170,7 +170,8 @@ public sealed class DocumentImportSafetySources
         Assert.True(Find(SNAPSHOT, "RestoreNumber(imported, (int)before!") < Find(SNAPSHOT, "after = Read(Find());"));
         Assert.Contains("difference[\"restoreError\"] = setterFailure;", SNAPSHOT, StringComparison.Ordinal);
         Assert.Contains("return differences.Count == 0;", SNAPSHOT, StringComparison.Ordinal);
-        Assert.Contains("throw new PortalException(SdBlockOverridePolicy.Failure", Read(Path.Combine(ROOT, "src/Adapters/Native/Plc/PlcB5LegacyDocuments.cs")),
+        Assert.Contains("throw new PortalException(SdBlockOverridePolicy.Failure", Read(Path.Combine(ROOT,
+            "src/Openness/Adapters/Native/Plc/PlcB5LegacyDocuments.cs")),
             StringComparison.Ordinal);
     }
 }

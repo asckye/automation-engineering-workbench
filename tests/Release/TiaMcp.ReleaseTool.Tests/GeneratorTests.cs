@@ -752,12 +752,12 @@ public sealed class GeneratorTests
     {
         using var tree = new StaticTree();
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
-        foreach (var file in Repository.GitFiles(Root, "eng/msbuild/Version.props", "src/FoundationHost/*.cs",
-            "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
+        foreach (var file in Repository.GitFiles(Root, "eng/msbuild/Version.props", "src/Host/FoundationHost/*.cs",
+            "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
             "src/Core/Logic/Siemens/ToolVersionPolicy.cs", "src/Core/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs",
                 "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
-            "src/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
+            "src/Host/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
             tree.Copy(file);
 
         const string manifestPath = "manifest/tools-list.json";

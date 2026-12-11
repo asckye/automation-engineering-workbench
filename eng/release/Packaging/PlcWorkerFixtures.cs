@@ -119,7 +119,7 @@ internal static partial class ReleaseCommands
         string output = Path.GetFullPath(options.Get("OutputDirectory", Path.Combine(Root, "bin-build/plc-worker-fixtures")));
         var keys = options.All("ReleaseKeys").ToArray();
         if (keys.Length == 0) keys = PlcWorkerFixtures.Keys;
-        string project = Path.Combine(Root, "src/PlcWorker/TiaMcp.PlcWorker.csproj");
+        string project = Path.Combine(Root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj");
         string weaver = Path.Combine(Root, "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll");
         var results = new List<object>();
         foreach (var unit in PlcWorkerFixtures.Builds(keys))
@@ -176,7 +176,7 @@ internal static partial class ReleaseCommands
         }
         foreach (string key in PlcWorkerFixtures.Keys)
         {
-            string worker = fixtureRoot == null ? Path.Combine(Root, $"src/PlcWorker/bin/{key}/Release/net48/TiaMcp.PlcWorker.{key}.exe")
+            string worker = fixtureRoot == null ? Path.Combine(Root, $"src/Openness/PlcWorker/bin/{key}/Release/net48/TiaMcp.PlcWorker.{key}.exe")
                 : new PlcWorkerFixtureBuild(key, "sdk").Worker(Path.GetFullPath(fixtureRoot));
             string api = Path.Combine(apiRoot, PlcWorkerApi(key).Directory);
             if (!Path.GetFullPath(worker).StartsWith(Path.GetFullPath(Root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))

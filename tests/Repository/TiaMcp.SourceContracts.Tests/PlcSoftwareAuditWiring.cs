@@ -9,8 +9,8 @@ public sealed class PlcSoftwareAuditWiring
 {
     private static readonly string ROOT = Repository.FindRoot(AppContext.BaseDirectory);
     private static string Read(string path) => SourceFamily.Read(Path.Combine(ROOT, path));
-    private static readonly string EXCHANGE = Read("src/Adapters/Native/Plc/PlcArtifactExchange.cs");
-    private static readonly string ORGANISATION = Read("src/Adapters/Native/Plc/PlcOrganisationAdapter.cs");
+    private static readonly string EXCHANGE = Read("src/Openness/Adapters/Native/Plc/PlcArtifactExchange.cs");
+    private static readonly string ORGANISATION = Read("src/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.cs");
     private static int Find(string source, string value, int start = 0)
     {
         var index = source.IndexOf(value, start, StringComparison.Ordinal);
@@ -33,13 +33,13 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void Technology_batch_only_marks_file_effects_at_the_native_export_boundary()
     {
-        var source = Read("src/Adapters/Native/Plc/PlcTechnologyExchange.cs");
+        var source = Read("src/Openness/Adapters/Native/Plc/PlcTechnologyExchange.cs");
         var body = Member(source, "public PlcSeedHmiReply ExportTechnologyObjectsToDirectory(");
         Assert.Contains("[\"mayHaveWrittenFiles\"] = false", body, StringComparison.Ordinal);
         Assert.Contains("() => meta[\"mayHaveWrittenFiles\"] = true", body, StringComparison.Ordinal);
         string handler = body.Substring(Find(body, "catch (Exception error)"));
         Assert.DoesNotContain("[\"mayHaveWrittenFiles\"] = true", handler, StringComparison.Ordinal);
-        var export = Read("src/Adapters/Native/Plc/EngineeringFileExport.cs");
+        var export = Read("src/Openness/Adapters/Native/Plc/EngineeringFileExport.cs");
         Assert.True(Find(export, "Directory.CreateDirectory") < Find(export, "exportStarting?.Invoke()"));
         Assert.True(Find(export, "exportStarting?.Invoke()") < Find(export, "method.Invoke(target, args)"));
     }
@@ -47,7 +47,7 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void Native_technology_batch_keeps_directory_bounds_and_no_write_preview_on_the_uniform_route()
     {
-        var source = Read("src/Adapters/Native/Plc/PlcTechnologyExchange.cs");
+        var source = Read("src/Openness/Adapters/Native/Plc/PlcTechnologyExchange.cs");
         var body = Member(source, "public PlcSeedHmiReply ExportTechnologyObjectsToDirectory(");
         Assert.Contains("part == \"..\"", body, StringComparison.Ordinal);
         Assert.Contains("part.IndexOf('/') >= 0", body, StringComparison.Ordinal);
@@ -69,7 +69,7 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void Direct_special_exports_cannot_enable_unbounded_parent_creation()
     {
-        var source = Read("src/Adapters/Native/Plc/PlcSpecialExport.cs");
+        var source = Read("src/Openness/Adapters/Native/Plc/PlcSpecialExport.cs");
         Assert.DoesNotContain("allowPlannedDirectories:true", source, StringComparison.Ordinal);
         Assert.Contains("plannedExportRoot", source, StringComparison.Ordinal);
     }
@@ -77,7 +77,7 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void Export_directory_creation_has_a_refusal_boundary_before_native_publication()
     {
-        var source = Read("src/Adapters/Native/Plc/PlcSpecialExportPolicy.cs");
+        var source = Read("src/Openness/Adapters/Native/Plc/PlcSpecialExportPolicy.cs");
         Assert.Contains("Cannot create the export directory", source, StringComparison.Ordinal);
         Assert.True(Find(source, "Cannot create the export directory") < Find(source, "var recovery=(publish"));
     }
@@ -143,7 +143,7 @@ public sealed class PlcSoftwareAuditWiring
     {
         var bridge = Read("src/Host/Pipeline/McpServer.ToolBridge.cs");
         Assert.Contains("ReleaseToolFamilies.CompatibilityTargets.ContainsKey(name)", bridge, StringComparison.Ordinal);
-        var declarations = Read("src/Adapters/Native/Plc/PlcTagDefinitions.cs");
+        var declarations = Read("src/Openness/Adapters/Native/Plc/PlcTagDefinitions.cs");
         Assert.DoesNotContain("table.Tags.Create(", declarations, StringComparison.Ordinal);
         Assert.DoesNotContain("table.UserConstants.Create(", declarations, StringComparison.Ordinal);
         Assert.Contains("Foundation CreatePlcTag/CreatePlcUserConstant route", declarations, StringComparison.Ordinal);
@@ -180,7 +180,7 @@ public sealed class PlcSoftwareAuditWiring
     public void A_move_accepts_import_consistency_and_cleans_up_before_restoration(string scenario)
     {
         var body = Member(ORGANISATION, "public HardwareAddressingReply MoveBlockToGroup(");
-        var policy = Read("src/Adapters.Contracts/Plc/PlcMovePolicy.cs");
+        var policy = Read("src/Openness/Adapters.Contracts/Plc/PlcMovePolicy.cs");
         if (scenario == "inconsistent")
         {
             Assert.DoesNotContain("!candidate.IsConsistent", body, StringComparison.Ordinal);

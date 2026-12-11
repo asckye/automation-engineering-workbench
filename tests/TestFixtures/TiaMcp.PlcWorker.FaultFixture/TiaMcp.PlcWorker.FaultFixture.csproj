@@ -2,55 +2,55 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType><TargetFramework>net48</TargetFramework><PlatformTarget>x64</PlatformTarget>
     <Nullable>enable</Nullable><LangVersion>latest</LangVersion>
-    <AppConfig>../../../src/PlcWorker/App.config</AppConfig>
+    <AppConfig>../../../src/Openness/PlcWorker/App.config</AppConfig>
     <DefineConstants>$(DefineConstants);PLC_SAFETY;SAFETY_GLOBAL;SAFETY_PROGRAM;PLC_SOURCE_RESULTS;PLC_SOFTWARE_PROTECTION</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj" Aliases="nativewrites" />
     <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="TiaMcpPlcWorkerSdkFixture" />
-    <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../../../src/Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="TiaMcpPlcWorkerSdkFixture" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
-    <Compile Include="../../../src/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
-    <Compile Include="../../../src/Adapters/Native/Reflection/OpennessReflection.cs" />
-    <Compile Include="../../../src/Adapters/Native/Reflection/ReflectionSession.cs" />
-    <Compile Include="../../../src/Adapters/Native/Reflection/PropertyPathReader.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerLaunchOptions.cs" Link="WorkerLaunchOptions.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerJson.cs" Link="WorkerJson.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerFailurePolicy.cs" Link="WorkerFailurePolicy.cs" />
-    <Compile Include="../../../src/PlcWorker/FoundationWorkerDispatcher.cs" Link="FoundationWorkerDispatcher.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerOperationModule.cs" Link="WorkerOperationModule.cs" />
-    <Compile Include="../../../src/PlcWorker/WorkerSessionOutcomeState.cs" Link="WorkerSessionOutcomeState.cs" />
-    <Compile Include="../../../src/PlcWorker/OnlineDownloadGuard.cs" Link="OnlineDownloadGuard.cs" />
-    <Compile Include="../../../src/PlcWorker/PlcSimAdvancedWorkerModule.cs" Link="PlcSimAdvancedWorkerModule.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Reflection/OpennessReflection.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Reflection/ReflectionSession.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Reflection/PropertyPathReader.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerLaunchOptions.cs" Link="WorkerLaunchOptions.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerJson.cs" Link="WorkerJson.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerFailurePolicy.cs" Link="WorkerFailurePolicy.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/FoundationWorkerDispatcher.cs" Link="FoundationWorkerDispatcher.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerOperationModule.cs" Link="WorkerOperationModule.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerSessionOutcomeState.cs" Link="WorkerSessionOutcomeState.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/OnlineDownloadGuard.cs" Link="OnlineDownloadGuard.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/PlcSimAdvancedWorkerModule.cs" Link="PlcSimAdvancedWorkerModule.cs" />
     <Compile Include="../../../src/Core/Logic/Siemens/DownloadTargetPolicy.cs" Link="DownloadTargetPolicy.cs" />
     <Compile Include="../../../src/Core/Logic/Siemens/LocalNetworkPolicy.cs" Link="LocalNetworkPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/SessionBehavior.cs" Link="SessionBehavior.cs" />
     <Compile Include="../../../src/Core/Shared/HostFailurePolicy.cs" Link="HostFailurePolicy.cs" />
     <Compile Include="../../../src/Core/Shared/ProcessLossPolicy.cs" Link="ProcessLossPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcLegacyCompile.cs" Link="PlcLegacyCompile.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcOrganisationOperations.Compile.cs" Link="PlcOrganisationOperations.Compile.cs" />
-    <Compile Include="../../../src/Adapters/Native/Session/PortalSessionGuards.Refusals.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs" Link="PlcExternalSourceWorkflow.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcCompilePolicy.cs" Link="PlcCompilePolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcObjectPath.cs" Link="PlcObjectPath.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcLegacyCompile.cs" Link="PlcLegacyCompile.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Compile.cs" Link="PlcOrganisationOperations.Compile.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Session/PortalSessionGuards.Refusals.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs" Link="PlcExternalSourceWorkflow.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcCompilePolicy.cs" Link="PlcCompilePolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcObjectPath.cs" Link="PlcObjectPath.cs" />
     <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" Link="TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Core/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
     <Compile Include="../../../src/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
-    <Compile Include="../../../src/Adapters/Native/Engineering/EngineeringWriteJournal.cs" Link="EngineeringWriteJournal.cs" />
-    <Compile Include="../../../src/Adapters/Native/Safety/SafetyManagementAdapter.cs" Link="SafetyManagementAdapter.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcSoftwareEditing.CreateInstanceDb.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcSoftwareEditing.InstanceDb.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcOrganisationOperations.cs" Link="PlcOrganisationOperations.cs" />
-    <Compile Include="../../../src/Adapters/Native/Plc/PlcOrganisationOperations.Outcome.cs" Link="PlcOrganisationOperations.Outcome.cs" />
-    <Compile Include="../../../src/Adapters/Native/Safety/SafetyPrimitives.cs" Link="SafetyPrimitives.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hmi/HmiValues.cs" Link="HmiValues.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Engineering/EngineeringWriteJournal.cs" Link="EngineeringWriteJournal.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Safety/SafetyManagementAdapter.cs" Link="SafetyManagementAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcSoftwareEditing.CreateInstanceDb.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcSoftwareEditing.InstanceDb.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcOrganisationOperations.cs" Link="PlcOrganisationOperations.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Outcome.cs" Link="PlcOrganisationOperations.Outcome.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Safety/SafetyPrimitives.cs" Link="SafetyPrimitives.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiValues.cs" Link="HmiValues.cs" />
     <Compile Include="../../../src/Core/Shared/SafetyPolicy.cs" Link="SafetyPolicy.cs" />
     <Compile Include="../../../src/Core/Logic/ModelContextProtocol/ResponseClock.cs" Link="ResponseClock.cs" />
-    <Compile Include="../../../src/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WindowsOpennessGroup.cs" Link="WindowsOpennessGroup.cs" />
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(TiaMcpPlcWorkerSdkFixture)' == 'true'">
       <_Parameter1>TiaMcpPlcWorkerSdkFixture</_Parameter1><_Parameter2>true</_Parameter2>
     </AssemblyAttribute>

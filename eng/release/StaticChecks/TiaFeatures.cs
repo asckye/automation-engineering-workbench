@@ -18,7 +18,7 @@ internal static class TiaFeatures
         if (!adapters.Select(row => row.Key).Order(StringComparer.Ordinal).SequenceEqual(keys.Order(StringComparer.Ordinal)))
             throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " adapter rows must cover each release key exactly once: "
                 + string.Join(", ", adapters.Select(row => row.Key)));
-        var adapterRoot = Path.Combine(root, "src/Adapters");
+        var adapterRoot = Path.Combine(root, "src/Openness/Adapters");
         var onDisk = Directory.Exists(adapterRoot)
             ? Directory.EnumerateFiles(adapterRoot, "*.csproj", SearchOption.AllDirectories)
                 .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
@@ -28,7 +28,8 @@ internal static class TiaFeatures
         if (unlisted.Length != 0)
             throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " must list each adapter project as its adapter rows: " + string.Join(", ", unlisted));
         foreach (var row in adapters) Add(Path.Combine(root, row.Path), new() { ["TiaReleaseKey"] = row.Key });
-        foreach (var name in new[] { "src/PlcWorker/TiaMcp.PlcWorker.csproj", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
+        foreach (var name in new[] { "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
+            "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
             foreach (var release in Releases) Add(Path.Combine(root, name), new() { ["TiaReleaseKey"] = release });
         foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {

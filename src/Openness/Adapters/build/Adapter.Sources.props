@@ -1,0 +1,492 @@
+<Project>
+  <!-- The adapter's explicit source allowlist, compiled once per exact API release by TiaMcp.Adapter.csproj. One labelled
+       ItemGroup per src/Openness/Adapters/Native/<Domain> folder lists every file of that folder (Primitive="true" marks the domain
+       primitives); then Policy, Session and the other source roots. No glob, generated placeholder or Siemens copy; DTOs come
+       from Contracts. Checked by AdapterSourceClosureTests, ReadOnlySourceContracts and AdapterProjectSources. -->
+  <!-- Version symbols of the adapter only; eng/msbuild/TiaFeatures.props is imported by other projects as well. -->
+  <PropertyGroup Label="Plc documents" Condition="'$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_EXTERNAL_SOURCE_GROUP_RENAME</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' != '14sp1'">
+    <DefineConstants>$(DefineConstants);PLC_SOFTWARE_PROTECTION;PLC_SOURCE_RESULTS</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_SOFTWARE_CROSS_REFERENCES</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '17' or '$(TiaReleaseKey)' == '18' or '$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_SOURCE_TARGET</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Label="Plc organisation" Condition="'$(TiaReleaseKey)' == '19' or '$(TiaReleaseKey)' == '20' or '$(TiaReleaseKey)' == '21'">
+    <DefineConstants>$(DefineConstants);PLC_HMI_UNIFIED</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Label="Shared host policies">
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/NativeInputPolicy.cs" Link="Shared/NativeInputPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/NativeExportPolicy.cs" Link="Shared/NativeExportPolicy.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Collaboration">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Collaboration/TeamcenterAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Collaboration/CollaborationSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Collaboration/CollaborationEvidence.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Engineering">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringWriteJournal.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringFileOutput.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringTransaction.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringServices.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringServicesOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringServicesOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringSteps.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Engineering/EngineeringSteps.Ports.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Hardware">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAddressing.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.Connect.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.Probes.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkLegacy.Read.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwarePublicType.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareLegacyWrites.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareLegacyWrites.Scalars.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareGroupCreation.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetwork.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetwork.TransferAreas.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetwork.MappingRules.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareServices.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareDevices.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareDeviceTree.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareDevices.Catalog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareModules.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareCatalogPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareOfficialService.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareServiceObjectPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareUtilityPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareGroupOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwarePath.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareScalarEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareNetworkOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareDeviceOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAml.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAddressingSteps.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAddressingPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareAddressPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwareObjectLocation.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/ProjectDeviceWalk.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/PlcHardwareCatalog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/PlcDeviceAdd.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/PlcDeviceAddPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hardware/HardwarePrimitives.cs" Primitive="true" />
+  </ItemGroup>
+  <ItemGroup Label="Hmi">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiContentTokenPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiEngineeringSteps.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/ClassicHmiFoldersAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/ClassicHmiFoldersLogic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/ClassicHmiLogic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiAccessHelpers.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiDescribeAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiValues.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiValueTypes.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiScalar.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiScalar.Values.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiDynamic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiAccessPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExactAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiInspectionPortAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiReadSafety.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiScreenTraversal.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiSnapshot.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiTagDeletion.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiTagDeletionAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.Design.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.Dynamization.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.EventScripts.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.Tags.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedScreenItemsAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiGroupsAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiInspectionAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiOperations.UnifiedHmi.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/IUnifiedHmiInspectionSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiExactAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedHmiHardware.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedMultilingualText.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedScreenItemLogic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedUiModelLogic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiEventAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiOperations.Classic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/MotionProDiagClassicHmiAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/GlobalScriptEditAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/GraphicSelectionAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/MigrationPages.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/MigrationRead.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/MigrationReadAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/IUnifiedSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/NativeExportCapture.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/RuntimeSettingsAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedCodecs.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedEngineeringAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedEventOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedEventsAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedExchangeAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedExchangeLogic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedGlobalScriptEdit.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedGraphicSelection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedNativeRead.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedObjectAddress.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedPrimitiveBridge.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedCrossReferences.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedRuntimeSettingsAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedRequestScalar.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedScriptAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedTagDefinitions.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedUiModelAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedUiModelAdapter.Dynamization.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedRequestValues.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiOperations.Unified.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiOperations.Unified.Dispatch.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Libraries">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryService.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryService.DocumentImport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryService.Manage.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryService.Selection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryService.Global.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/GlobalLibraryInfoRows.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryArchive.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryInstantiation.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryInstantiation.Targets.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Libraries/LibraryOperations.Ports.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Online">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineRoutePrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlinePrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineLog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDataAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDataPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Compare.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Transfer.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Routes.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Scan.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Upload.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Legitimation.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Optional">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalAssemblyAdmission.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/LegacyOptionalAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/LegacyOptionalAdapter.Sivarc.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/LegacyOptionalAdapter.Startdrive.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/LegacyOptionalAdapter.Dcc.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalNativeOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/DccAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/DccPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalEngineeringAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalInputs.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalObjectAddress.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalRules.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalScalars.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalSession.Dcc.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalSession.Sivarc.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalSession.Startdrive.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalEngineeringOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/OptionalEngineeringOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/SivarcAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/SivarcAdapter.Definitions.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/SivarcGeneration.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/SivarcPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/StartdriveAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/StartdriveAdapter.Telegrams.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/StartdriveAdapter.Functions.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Optional/StartdrivePolicy.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Options">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/CfcAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/CfcInventory.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductFiles.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductsAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/OptionalProductOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Options/TestSuiteAdapter.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Plc">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5LegacyDocuments.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5DocumentExchange.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Adapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Adapter.Imports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Alarms.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/AlarmWorkbookReadback.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Documents.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSdBlockSnapshot.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Dynamic.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Evidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5OpcUa.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5Supervision.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5SupervisionExchange.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcB5TypeDocuments.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.B5.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOpcUaModelAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/BlockDocumentExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcServices.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationGroups.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.Delete.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.Delete.Block.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSystemGroups.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSoftwareEditing.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSoftwareEditing.CreateInstanceDb.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSoftwareEditing.InstanceDb.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDeviceCompile.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcLegacyCompile.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcArtifactExchange.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcArtifactExchange.Export.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcArtifactTargets.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcVerifiedImportBoundary.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSources.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSourceRules.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcTagDefinitions.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcTagWrites.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSourceFileOutput.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Native.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Outcome.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSessionPort.Paths.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSessionPort.Services.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSessionPort.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSessionPort.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcObjectPath.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/IPlcOrganisationSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSoftwareValues.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcUnitScope.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcIntegrityPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcIntegrity.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcTechnology.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcCausalTrace.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcWatchProperty.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcWatchPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcWatchTables.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcWatchTables.Online.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcWatchTables.Reflection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcTechnologyExchange.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/EngineeringFileExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcMotionPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcMotion.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcMotionConnection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcTechnologyEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcCrossReferencePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcCrossReferences.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcGroupCreation.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcGroupOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/EmptyPlcGroupPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceDelete.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceDeletePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcCompilePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExchangePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExportPublication.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportRecovery.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportRunner.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcImportAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcImportTargetState.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchExportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExchangeOperations.Software.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExchangeOperations.Software.Import.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Compile.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcFoundationPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOfflineChecks.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOfflinePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcNativeReadContracts.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcReadOperations.Software.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcReadOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExchangeOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcOrganisationOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/Located.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcReadPathPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSupplementaryRead.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSupplementaryReadPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcNativeSoftwareRead.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSpecialExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcSpecialExportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDocumentExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchDocumentExport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchDocumentExportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDocumentExportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceImport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflow.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcExternalSourceImportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDocumentImport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDocumentImportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchDocumentImport.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchDocumentImportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBlockPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcDocumentPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/WatchTechnologyPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/WatchTechnologyPrimitives.Technology.cs" Primitive="true" />
+  </ItemGroup>
+  <ItemGroup Label="Reflection">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/OpennessReflection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/ReflectionSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/PropertyPathReader.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/EngineeringServicesOperations.Reflection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/OpennessObjectResolver.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Reflection/ReflectionScreenTraversal.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Safety">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyValidationAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyValidationSession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyValidationPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyFileOutput.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyManagementAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyScalars.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetySession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Safety/SafetyOperations.Ports.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Security">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/CertificateAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityCatalog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityDeepAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/DeviceUsersAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/HardwareSecurityAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/PutGetAccess.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityCatalog.Deep.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityProperties.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/ProjectProtection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/ProjectUsers.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecuritySession.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityRules.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/ProjectSecurityOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/ProjectSecurityOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/SecurityEvidence.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Security/ProjectSecurityPrimitives.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Session">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectLifecycleOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectPortalInfo.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PortalProductProbe.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/NativeCrashProbes.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/NativeCrashProbeAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectAutomationContext.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectMultiuserAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/ProjectArchive.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/BindingSnapshotContract.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/BindingSnapshotProcessSource.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/BindingSnapshotAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PlcRuntimeQueries.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/OpennessSessionContext.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterDomains.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.Project.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.CloseProject.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PlcSecondaryProjects.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/AdapterRoot.ProjectSelection.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PlcDisconnectPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PortalSessionGuards.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PortalSessionGuards.Refusals.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/PortalDialogHandlers.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/OpennessAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs" Primitive="true" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Session/SessionProcessIdentity.cs" Primitive="true" />
+  </ItemGroup>
+  <ItemGroup Label="Vci">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlAdapter.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlAdapter.Connect.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlAdapter.Create.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciExportPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciContentProof.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciStoredEqual.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciExportAttempts.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciSyncAttempts.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VciSyncTarget.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlAdapter.Policy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlOperations.Ports.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/LegacyVciPortPrimitives.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Vci/VersionControlPrimitives.cs" Primitive="true" />
+  </ItemGroup>
+  <ItemGroup Label="Adapters/Policy">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/CrossReferenceTreeReader.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/PlcRuntimeQueryPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/PlcBlockXmlPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/PlcLifecyclePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/OpennessReleaseContract.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Policy/PlcSoftwareReadPolicy.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Adapters/Session">
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Session/WorkerSessionCallbacks.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Other source roots">
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/DownloadPromptPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/SubnetTypePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Shared/SafetyPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Protocol/Locations/TiaVersionCatalog.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" />
+  </ItemGroup>
+  <ItemGroup Label="Contracts">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="@(AdapterSource)" Link="NativeShared/%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.cs" Link="Diagnostics/NativeCallDiagnostics.Shared.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.Journal.cs" Link="Diagnostics/NativeCallDiagnostics.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.Shared.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Protocol/Locations/JournalRetention.cs" Link="Diagnostics/JournalRetention.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Protocol/Locations/DataLocations.cs" Link="Diagnostics/DataLocations.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Protocol/Locations/BundleLayout.cs" Link="Diagnostics/BundleLayout.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.cs" />
+    <Compile Include="$(AdapterSourceRoot)/Core/Logic/ModelContextProtocol/ResponseClock.cs" Link="Diagnostics/ResponseClock.cs" />
+    <Compile Include="$(AdapterSourceRoot)/Core/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Diagnostics/PortalFailureClassifier.cs" />
+    <Reference Include="@(AdapterApi)">
+      <HintPath>%(Reference.Identity)</HintPath><Private>false</Private><SpecificVersion>true</SpecificVersion>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48' and '$(UseReferenceAssemblyPackage)' == 'true'" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>TiaReleaseKey</_Parameter1><_Parameter2>$(AdapterReleaseKey)</_Parameter2></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>AdapterIntegration</_Parameter1><_Parameter2>standalone-worker-preview</_Parameter2></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>NativeCallInstrumentation</_Parameter1><_Parameter2>weave-and-verify-required</_Parameter2></AssemblyAttribute>
+    <Compile Include="$(MSBuildThisFileDirectory)../../../Core/Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" />
+  </ItemGroup>
+</Project>

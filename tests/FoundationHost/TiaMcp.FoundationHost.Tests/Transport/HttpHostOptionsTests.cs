@@ -76,12 +76,12 @@ public sealed class HttpHostOptionsTests
     public void Unified_http_entry_point_builds_with_the_shared_options()
     {
         string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        string entry = File.ReadAllText(Path.Combine(root, "src", "FoundationHost", "Program.cs"));
+        string entry = File.ReadAllText(Path.Combine(root, "src", "Host", "FoundationHost", "Program.cs"));
         Assert.Contains("SharedReleaseHost.Run(options, fileLogger)", entry, StringComparison.Ordinal);
         Assert.DoesNotContain("WebApplication.CreateBuilder(", entry, StringComparison.Ordinal);
         foreach (var file in new[] { "SharedReleaseHost.cs" })
         {
-            string source = File.ReadAllText(Path.Combine(root, "src", "FoundationHost", file));
+            string source = File.ReadAllText(Path.Combine(root, "src", "Host", "FoundationHost", file));
             Assert.Contains("WebApplication.CreateBuilder(", source, StringComparison.Ordinal);
             Assert.Equal(1, source.Split("WebApplication.CreateBuilder(").Length - 1);
             foreach (var call in source.Split("WebApplication.CreateBuilder(").Skip(1))

@@ -28,7 +28,7 @@ namespace TiaMcp.Engine.Tests
         {
             Put(scratch, "manifest/package-manifest.json");
             string retired = Directory.CreateDirectory(At(scratch, "src/Engine/" + bin + "/" + configuration + "/net48")).FullName;
-            string workerOutput = Directory.CreateDirectory(At(scratch, "src/PlcWorker/bin/14sp1/" + configuration + "/net48")).FullName;
+            string workerOutput = Directory.CreateDirectory(At(scratch, "src/Openness/PlcWorker/bin/14sp1/" + configuration + "/net48")).FullName;
             const string host = "TiaMcp.FoundationHost.exe";
             string worker = "TiaMcp.PlcWorker." + release + ".exe";
             string runtime = "runtime/v" + release + "/";
@@ -36,9 +36,9 @@ namespace TiaMcp.Engine.Tests
             {
                 Assert.Equal(At(root, runtime + host), BundleLayout.HostExecutablePath(root, release, retired));
                 Assert.Equal(At(root, runtime + "worker/" + worker), BundleLayout.ResolveWorkerPath(root, release, retired));
-                Assert.Equal(At(root, "src/FoundationHost/bin/" + configuration + "/net10.0/" + host),
+                Assert.Equal(At(root, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + host),
                     BundleLayout.HostExecutablePath(root, release, workerOutput));
-                Assert.Equal(At(root, "src/PlcWorker/bin/" + release + "/" + configuration + "/net48/" + worker),
+                Assert.Equal(At(root, "src/Openness/PlcWorker/bin/" + release + "/" + configuration + "/net48/" + worker),
                     BundleLayout.ResolveWorkerPath(root, release, workerOutput));
             }
         }

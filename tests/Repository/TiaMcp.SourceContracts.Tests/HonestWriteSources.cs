@@ -9,7 +9,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Legacy_drive_telegram_action_resolves_the_after_snapshot_as_a_post_write_read()
     {
-        string source = Read("src/Adapters/Native/Optional/LegacyOptionalAdapter.Startdrive.cs");
+        string source = Read("src/Openness/Adapters/Native/Optional/LegacyOptionalAdapter.Startdrive.cs");
         Assert.Contains("meta[\"after\"] = new HmiArray(Items(OptionalNativeOperations.ResolveTelegrams(Drive, afterWrite: true))", source,
             StringComparison.Ordinal);
     }
@@ -17,7 +17,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Project_text_import_records_and_classifies_the_returned_state_enum()
     {
-        string source = Read("src/Adapters/Native/Engineering/EngineeringServices.cs");
+        string source = Read("src/Openness/Adapters/Native/Engineering/EngineeringServices.cs");
         int call = source.IndexOf("var result = PlcGroupOperations.Call(project, \"ImportProjectTexts\"", StringComparison.Ordinal);
         Assert.True(call >= 0);
         string import = source[call..source.IndexOf("return dryRun", call, StringComparison.Ordinal)];
@@ -29,7 +29,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Alarm_exports_read_engineering_detail_messages()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcB5Alarms.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcB5Alarms.cs");
         int start = source.IndexOf("private static string NativeReason(Exception error)", StringComparison.Ordinal);
         int end = source.IndexOf("public PlcB5Reply ExportAlarmClasses(", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && end > start);
@@ -56,7 +56,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Offline_compare_answers_after_the_native_call()
     {
-        string source = Read("src/Adapters/Native/Online/OnlineDownloadAdapter.Compare.cs");
+        string source = Read("src/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Compare.cs");
         int start = source.IndexOf("public OnlineCompareResult CompareSoftwareToOnline(", StringComparison.Ordinal);
         int end = source.IndexOf("private static bool WalkCompareTree", start, StringComparison.Ordinal);
         source = source[start..end];
@@ -73,7 +73,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Document_import_records_identity_read_only_after_complete_projection()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcDocumentImport.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcDocumentImport.cs");
         int overflow = source.IndexOf("if(messages.Length>256", StringComparison.Ordinal);
         int projection = source.IndexOf("outcome.Identities=imported", overflow, StringComparison.Ordinal);
         int mark = source.IndexOf("outcome.IdentitiesRead=true;", projection, StringComparison.Ordinal);
@@ -88,7 +88,7 @@ public sealed class HonestWriteSources
     [InlineData("public HmiMessage BindUnifiedHmiTagDynamization", "dyn = create.MakeGenericMethod(tagDynType).Invoke")]
     public void Unified_binding_creates_mark_mutation_before_native_call(string method, string call)
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.cs");
         int start = source.IndexOf(method, StringComparison.Ordinal);
         int native = source.IndexOf(call, start, StringComparison.Ordinal);
         Assert.True(start >= 0 && native > start);
@@ -98,7 +98,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Unified_list_export_marks_file_effects_before_native_export()
     {
-        string source = Read("src/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs");
         int start = source.IndexOf("public HmiMessage ExportUnifiedEngineeringList", StringComparison.Ordinal);
         int call = source.IndexOf("var native = PlcGroupOperations.Call(collection, \"Export\"", start, StringComparison.Ordinal);
         Assert.True(start >= 0 && call > start);
@@ -111,9 +111,9 @@ public sealed class HonestWriteSources
         Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), path)), @"\s+", " ");
 
     [Theory]
-    [InlineData("src/Adapters/Native/Plc/PlcOrganisationAdapter.cs", "PlcOrganisationPrimitives.Protect(provider, secure)")]
-    [InlineData("src/Adapters/Native/Plc/PlcIntegrity.cs", "provider.Define(secure)")]
-    [InlineData("src/Adapters/Native/Security/HardwareSecurityAdapter.cs", "secretProvider!.ChangePassword(secure!, secureNew!)")]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcOrganisationAdapter.cs", "PlcOrganisationPrimitives.Protect(provider, secure)")]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcIntegrity.cs", "provider.Define(secure)")]
+    [InlineData("src/Openness/Adapters/Native/Security/HardwareSecurityAdapter.cs", "secretProvider!.ChangePassword(secure!, secureNew!)")]
     public void Password_setters_use_the_documented_refusal_boundary(string path, string setter)
     {
         string source = Read(path);
@@ -126,7 +126,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Aml_import_uses_admission_without_exclusive_access_for_the_transfer_result_overload()
     {
-        string source = Read("src/Adapters/Native/Hardware/HardwareAml.cs");
+        string source = Read("src/Openness/Adapters/Native/Hardware/HardwareAml.cs");
         source = source[source.IndexOf("public HardwareAddressingReply ImportHardwareAml", StringComparison.Ordinal)..];
         Assert.Contains("if (!dryRun) HardwareWriteAdmission(); var cax = project!.GetService<CaxProvider>()", source, StringComparison.Ordinal);
         Assert.DoesNotContain("#if", source[..source.IndexOf("HardwareWriteAdmission();", StringComparison.Ordinal)], StringComparison.Ordinal);
@@ -138,7 +138,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Syslog_marks_only_the_selected_native_mutation()
     {
-        string source = Read("src/Adapters/Native/Security/SecurityDeepAdapter.cs");
+        string source = Read("src/Openness/Adapters/Native/Security/SecurityDeepAdapter.cs");
         int start = source.IndexOf("public SecurityResult ManageSyslogServers", StringComparison.Ordinal);
         int end = source.IndexOf(" });", start, StringComparison.Ordinal) + " });".Length;
         source = source[start..end];
@@ -161,8 +161,9 @@ public sealed class HonestWriteSources
     }
 
     [Theory]
-    [InlineData("src/Adapters/Native/Hardware/HardwareNetwork.cs", "public HardwareAddressingReply HardwareUpdateDeviceItemChannel", "using var access")]
-    [InlineData("src/Adapters/Native/Hardware/HardwareAml.cs", "public HardwareAddressingReply ImportHardwareAml", "HardwareWriteAdmission();")]
+    [InlineData("src/Openness/Adapters/Native/Hardware/HardwareNetwork.cs", "public HardwareAddressingReply HardwareUpdateDeviceItemChannel",
+        "using var access")]
+    [InlineData("src/Openness/Adapters/Native/Hardware/HardwareAml.cs", "public HardwareAddressingReply ImportHardwareAml", "HardwareWriteAdmission();")]
     public void Hardware_writes_initialize_unchanged_before_edit_admission(string path, string method, string admission)
     {
         string source = Read(path);
@@ -170,29 +171,29 @@ public sealed class HonestWriteSources
         int acquire = source.IndexOf(admission, StringComparison.Ordinal);
         Assert.Contains("RunHardwareAddressStep(", source[..acquire], StringComparison.Ordinal);
         Assert.DoesNotContain("meta[\"mayHaveChanged\"] = true;", source[..acquire], StringComparison.Ordinal);
-        string boundary = Read("src/Adapters/Native/Engineering/EngineeringSteps.cs");
+        string boundary = Read("src/Openness/Adapters/Native/Engineering/EngineeringSteps.cs");
         boundary = boundary[boundary.IndexOf("internal HardwareAddressingReply RunHardwareAddressStep", StringComparison.Ordinal)..];
         Assert.Equal(3, boundary.Split("meta[\"mayHaveChanged\"] = false;", StringSplitOptions.None).Length - 1);
         Assert.Contains("if (requiresProject && HardwareProjectMissing()) { meta[\"mayHaveChanged\"] = false;", boundary, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", boundary, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; reply.Message = action(meta);", boundary, StringComparison.Ordinal);
-        string callbacks = Read("src/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs");
+        string callbacks = Read("src/Openness/Adapters/Native/Engineering/WorkerFamilyCallbacks.cs");
         Assert.Contains("EngineeringStep = (tool, action) => domains.Steps.RunHmiStepCore(tool, action, true);", callbacks, StringComparison.Ordinal);
-        Assert.Contains("EngineeringCredentialRules.TryRecordRefusal(error, meta)", Read("src/Adapters/Native/Hmi/HmiEngineeringSteps.cs"),
+        Assert.Contains("EngineeringCredentialRules.TryRecordRefusal(error, meta)", Read("src/Openness/Adapters/Native/Hmi/HmiEngineeringSteps.cs"),
             StringComparison.Ordinal);
     }
 
     [Fact]
     public void Hmi_and_security_boundaries_seed_before_action()
     {
-        string hmi = Read("src/Adapters/Native/Hmi/HmiEngineeringSteps.cs");
+        string hmi = Read("src/Openness/Adapters/Native/Hmi/HmiEngineeringSteps.cs");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", hmi, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; reply.Message = action(meta);", hmi, StringComparison.Ordinal);
         string engineering = System.Text.RegularExpressions.Regex.Replace(AdapterSourceList.BlockAfter(SourceFamily.Read(Path.Combine(
-            Repository.FindRoot(AppContext.BaseDirectory), "src/Adapters/Native/Engineering/EngineeringSteps.cs")),
+            Repository.FindRoot(AppContext.BaseDirectory), "src/Openness/Adapters/Native/Engineering/EngineeringSteps.cs")),
             "internal HardwareAddressingReply RunEngineeringServicesStep("), @"\s+", " ");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", engineering, StringComparison.Ordinal);
-        string security = Read("src/Adapters/Native/Security/ProjectProtection.cs");
+        string security = Read("src/Openness/Adapters/Native/Security/ProjectProtection.cs");
         Assert.Contains("var meta = new HmiObject(values); try { return action(meta); }", security, StringComparison.Ordinal);
         Assert.Contains("var reply = RunHmiStep(tool, values =>", security, StringComparison.Ordinal);
     }
@@ -200,7 +201,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Both_library_document_paths_gate_count_proof()
     {
-        string source = Read("src/Adapters/Native/Libraries/LibraryService.cs");
+        string source = Read("src/Openness/Adapters/Native/Libraries/LibraryService.cs");
         Assert.Equal(2, source.Split("LibraryPolicy.CanUseDocumentImportCountProof(", StringSplitOptions.None).Length - 1);
         Assert.Contains("Count(), countProof)", source, StringComparison.Ordinal);
         Assert.Contains("LibraryTypeCount(libraryRoot), typeCountProof)", source, StringComparison.Ordinal);
@@ -210,7 +211,7 @@ public sealed class HonestWriteSources
     [Fact]
     public void Write_protection_marks_mutation_only_after_password_admission()
     {
-        string source = Read("src/Adapters/Native/Plc/PlcIntegrity.cs");
+        string source = Read("src/Openness/Adapters/Native/Plc/PlcIntegrity.cs");
         int preview = source.IndexOf("Write-protection preview; no changes.", StringComparison.Ordinal);
         int setter = source.IndexOf("EngineeringCredentialRules.TrySetPassword", preview, StringComparison.Ordinal);
         Assert.DoesNotContain("MutationStarted = true", source[preview..setter], StringComparison.Ordinal);

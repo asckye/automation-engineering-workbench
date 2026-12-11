@@ -27,7 +27,7 @@ internal static partial class MergeCheck
         internal bool Table => Builds.ContainsKey("eight-release-table");
     }
 
-    internal const string SourceHostProject = "src/FoundationHost/TiaMcp.FoundationHost.csproj";
+    internal const string SourceHostProject = "src/Host/FoundationHost/TiaMcp.FoundationHost.csproj";
     internal const string TransportFixtureProject = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj";
     internal const string ApiCompileProject = "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj";
     internal const string AdapterDiagnosticsProject = "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
@@ -230,8 +230,9 @@ internal static partial class MergeCheck
                     string[] fixtureProperties = [.. unit.Properties(Path.Combine(output, "plc-fixtures")),
                         "-p:TiaReleaseKey=" + unit.Release,
                         "-p:SiemensEngineeringDirectory=" + Path.Combine(api, ReleaseCommands.PlcWorkerApi(unit.Release).Directory)];
-                    Exec("fixture-restore-" + unit.Release, dotnet, ["restore", "src/PlcWorker/TiaMcp.PlcWorker.csproj", "-m:1", "-nodeReuse:false", .. properties, .. fixtureProperties]);
-                    Exec("fixture-build-" + unit.Release, dotnet, ["build", "src/PlcWorker/TiaMcp.PlcWorker.csproj", "--no-restore",
+                    Exec("fixture-restore-" + unit.Release, dotnet, ["restore", "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj", "-m:1", "-nodeReuse:false",
+                        .. properties, .. fixtureProperties]);
+                    Exec("fixture-build-" + unit.Release, dotnet, ["build", "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj", "--no-restore",
                         "-p:BuildProjectReferences=false", "-m:1", "-nodeReuse:false", .. properties, .. fixtureProperties]);
                 }
             if (plan.Builds.ContainsKey("campaign-file-program"))

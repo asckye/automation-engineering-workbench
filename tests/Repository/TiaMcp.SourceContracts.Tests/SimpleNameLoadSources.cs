@@ -10,7 +10,7 @@ public sealed class SimpleNameLoadSources
     public void Native_assembly_loads_use_assembly_identities()
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-        string[] files = Directory.GetFiles(Path.Combine(root, "src/Adapters/Native"), "*.cs", SearchOption.AllDirectories);
+        string[] files = Directory.GetFiles(Path.Combine(root, "src/Openness/Adapters/Native"), "*.cs", SearchOption.AllDirectories);
         Assert.NotEmpty(files);
         foreach (string file in files)
         {

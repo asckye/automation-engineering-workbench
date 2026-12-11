@@ -96,7 +96,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "058233add0f5d873e9bcecc31e65ed3ec5a0fb8b5403a57334b5f036d2992b80",
-      "path": "src/FoundationHost/HostDoctorProbe.cs",
+      "path": "src/Host/FoundationHost/HostDoctorProbe.cs",
       "line": 81,
       "cjk": 17,
       "literal": "\"请修复所选版本的 worker 与 Openness 安装，然后重新运行 `tia doctor`。\"",
@@ -166,7 +166,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "0b7855e46d41611a0d56e41cffc06453afb39b0b8833d9531e1f03c2d8672c7c",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 137,
       "cjk": 4,
       "literal": "\"（修复模式）\"",
@@ -186,7 +186,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "0c5246627eb9749af68e0fdd8746fad34412eaef70477f18cde9971951b6707d",
-      "path": "src/FoundationHost/FoundationPassiveDiagnostics.cs",
+      "path": "src/Host/FoundationHost/FoundationPassiveDiagnostics.cs",
       "line": 55,
       "cjk": 23,
       "literal": [
@@ -274,7 +274,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "125f0bc7c8ab5987b315e191a268c2a7cd684f9e722059b608e7c2376cd507c6",
-      "path": "src/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
+      "path": "src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
       "line": 239,
       "cjk": 2,
       "literal": "\"启动 (Start)\"",
@@ -322,7 +322,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "1531cfd512c885763ec9e8f8ab8dc4923b499896e493576e3841862e1ea3f2e8",
-      "path": "src/Adapters/Native/Hmi/UnifiedHmiAdapter.Tags.cs",
+      "path": "src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.Tags.cs",
       "line": 188,
       "cjk": 2,
       "literal": "\"内部\"",
@@ -362,7 +362,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "1a2f3926a2633aad4ecedc39c4a8683076b34d6c8ecdf867ef3dfc1064fe2ec1",
-      "path": "src/PlcWorker/CompilerDiagnostics.cs",
+      "path": "src/Openness/PlcWorker/CompilerDiagnostics.cs",
       "line": 140,
       "cjk": 2,
       "literal": "@\"warnings?|Warnungen?|警告\"",
@@ -392,7 +392,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "1bed8e9df50efbfcb52b11bb5582212ace83d33dfbd65a0454ce299bde2ed364",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 154,
       "cjk": 2,
       "literal": "\"修法\"",
@@ -442,7 +442,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "21dc3e140a5a50028b06e25af3fc7cb904376f9abac30fb12f1f940c2f78e43c",
-      "path": "src/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
+      "path": "src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
       "line": 254,
       "cjk": 2,
       "literal": "\"停止 (Stop)\"",
@@ -692,7 +692,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "2ba80fe1aa5e5eb7b10ec50a9ec5e211259b0ef89eca7c0f3406cc66c32ddce7",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 196,
       "cjk": 22,
       "literal": "\"运行 `tia doctor --fix`（会弹 UAC），或用 lusrmgr.msc 把当前 Windows 用户加入本地组 'Siemens TIA Openness'，然后注销重登。\"",
@@ -772,7 +772,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "2e179370e532ee470256a103df7f215f26e4fad78a5f03d679a1a63852aaf622",
-      "path": "src/Adapters/Native/Hardware/HardwareDevices.Catalog.cs",
+      "path": "src/Openness/Adapters/Native/Hardware/HardwareDevices.Catalog.cs",
       "line": 420,
       "cjk": 2,
       "literal": "\"Portrait 立式\"",
@@ -782,7 +782,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "2e179370e532ee470256a103df7f215f26e4fad78a5f03d679a1a63852aaf622",
-      "path": "src/Adapters/Native/Hardware/HardwareDevices.Catalog.cs",
+      "path": "src/Openness/Adapters/Native/Hardware/HardwareDevices.Catalog.cs",
       "line": 423,
       "cjk": 2,
       "literal": "\"Portrait 立式\"",
@@ -912,7 +912,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "3b690741dc650011d394f3e2cc42ea7c5dab9a678ccf09cf818db0789d1c5d5b",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 229,
       "cjk": 16,
       "literal": "\"NOT READY —— 请按上面的『修法』处理 FAIL 项，然后重新运行 tia doctor。\"",
@@ -962,7 +962,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "3e8871fd94440cad90602f87d8b1720e7bb24f3420bcf6f56a1069ea638376b3",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 227,
       "cjk": 16,
       "literal": "\"READY —— 环境正常。下一步：重启 AI 客户端，让它调用 InitializeEnvironment。\"",
@@ -1060,7 +1060,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "449c4012288be8eab1689cd5b2004972f0ac433b8cdb30550a2050c67c783135",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 193,
       "cjk": 4,
       "literal": "\"检查失败：\"",
@@ -1180,7 +1180,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "483ab1ef5e39449d2c986ed5bc86a4bc81a7277618f56367fe3ea567f07297bd",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 187,
       "cjk": 7,
       "literal": "\"当前用户不在 'Siemens TIA Openness' 组\"",
@@ -1630,7 +1630,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "6a4d270739a6daa5a1ab4b0fffd4db9684affcf4d28af045061ac5baeb017c17",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 215,
       "cjk": 5,
       "literal": "\"AI 客户端配置\"",
@@ -1720,7 +1720,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "725998329182b516e18e508065c9144e10b02288a7a09a8c06771baffa6e7189",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 223,
       "cjk": 14,
       "literal": "\"         （一次性写入所有检测到的客户端：tia config）\"",
@@ -1740,7 +1740,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7532c06cdc582eae068dcd372447e9773825512f198de51343448b3d4afea775",
-      "path": "src/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
+      "path": "src/Openness/Adapters/Native/Hmi/UnifiedHmiAdapter.StartStop.cs",
       "line": 222,
       "cjk": 7,
       "literal": "\"MCP 验证 · 起停与状态\"",
@@ -1870,7 +1870,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7f544931d29693c0659d3863050440df4dc86c2dc9c621b3e5bddccdf313efd8",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 211,
       "cjk": 3,
       "literal": "\"未注册\"",
@@ -1880,7 +1880,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "7fb96b26654a0f6a6c51ee0d3b23f2249fd6bb1bede87880cf2818d52a66476e",
-      "path": "src/Adapters.Contracts/Hmi/UnifiedHmiDefaults.cs",
+      "path": "src/Openness/Adapters.Contracts/Hmi/UnifiedHmiDefaults.cs",
       "line": 5,
       "cjk": 5,
       "literal": "\"默认变量表\"",
@@ -2324,7 +2324,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "a1b0a8a62946858ffc4006bbd53f40af873d69446474f163ecfc1cac90cea648",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 195,
       "cjk": 3,
       "literal": "\"Openness 用户组\"",
@@ -2344,7 +2344,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "a358ff8411389c728ddb157435c1ad45c9cf0ebf6fe4817c5bcd828010b727ae",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 213,
       "cjk": 3,
       "literal": "\"已注册 tia-portal\"",
@@ -2394,7 +2394,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "aa2ff94d5be8076571244ede18515f67bb670efd80f6f8d43e6310ca2814dad8",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 137,
       "cjk": 14,
       "literal": "\"（只读；加 --fix 可自动把当前用户加入 Openness 组）\"",
@@ -2484,7 +2484,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b2c848ccacf535a4a019ddc31aba8097bd101c3ea65e381a32175d5f51ffa733",
-      "path": "src/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
+      "path": "src/Openness/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
       "line": 7,
       "cjk": 3,
       "literal": "\"程序块\"",
@@ -2544,7 +2544,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "b59e91448803fb475f84877b4644c9ebb0714cdeca679694b721025cc71b6526",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 137,
       "cjk": 4,
       "literal": "\"tia doctor —— 环境体检\"",
@@ -2840,7 +2840,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "cdb3f7eb2e7aa4c21e30e9dd81604790a3e94f79b0e00d9fe7f02175c1c818aa",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 186,
       "cjk": 7,
       "literal": "\"当前用户已在 'Siemens TIA Openness' 组\"",
@@ -2910,7 +2910,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "d2c79ba79416248a5483a8d202e5a2679cc76c983fa4500c6b8713900a1bccbf",
-      "path": "src/PlcWorker/CompilerDiagnostics.cs",
+      "path": "src/Openness/PlcWorker/CompilerDiagnostics.cs",
       "line": 140,
       "cjk": 2,
       "literal": "@\"errors?|Fehler|错误\"",
@@ -2940,7 +2940,7 @@
     {
       "kind": "exception",
       "fingerprint": "d5207c63e523e251016614a464639038a4ea9768377faf7fa7b520958729fb0f",
-      "path": "src/Adapters/Native/Security/HardwareSecurityAdapter.cs",
+      "path": "src/Openness/Adapters/Native/Security/HardwareSecurityAdapter.cs",
       "line": 283,
       "cjk": 2,
       "literal": "\"'; give the CPU item path (e.g. [\\\"导轨_0\\\",\\\"PLC_1\\\"]).\"",
@@ -2950,7 +2950,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "d67e33a9a3776a09a78e9b7433e468bdc65ceaa581113a0657c13b103b38f459",
-      "path": "src/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
+      "path": "src/Openness/Adapters.Contracts/Plc/PlcOrganisationPaths.cs",
       "line": 12,
       "cjk": 4,
       "literal": "\"PLC 数据类型\"",
@@ -3060,7 +3060,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "ded2067b6e37cf9fd05133bab2fdb307923d0514782429d46448a28d68278954",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 214,
       "cjk": 12,
       "literal": "\"已注册，但指向的引擎不存在：\"",
@@ -3148,7 +3148,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e470c719c594f32add44d4eb3b675542ca9c7464fc7b2946073740fd3d229bed",
-      "path": "src/PlcWorker/CompilerDiagnostics.cs",
+      "path": "src/Openness/PlcWorker/CompilerDiagnostics.cs",
       "line": 142,
       "cjk": 1,
       "literal": "@\"(?i)(\\d+)\\s*(?:个\\s*)?(?:\"",
@@ -3158,7 +3158,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "e56f01729bf896e7a607b8261a6cfb4e1f7c1676a9d2c69daaca64cc7e061f40",
-      "path": "src/FoundationHost/FoundationPassiveDiagnostics.cs",
+      "path": "src/Host/FoundationHost/FoundationPassiveDiagnostics.cs",
       "line": 56,
       "cjk": 26,
       "literal": "\"请将当前 Windows 用户添加到本机“Siemens TIA Openness”组，注销并重新登录，然后重启 MCP 客户端。\"",
@@ -3268,7 +3268,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "f093763d27fa1890ba39aac2f925a8a5d7c1f49d461aa7919bfe56db8a9e0a5d",
-      "path": "src/FoundationHost/HostCliCommands.cs",
+      "path": "src/Host/FoundationHost/HostCliCommands.cs",
       "line": 218,
       "cjk": 15,
       "literal": [
@@ -3366,7 +3366,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "f7de009fdc54521dd2bc6476302c8cbc6868c9773376d62bcdc187ebbc0d52fe",
-      "path": "src/Adapters/Native/Hmi/UnifiedTagDefinitions.cs",
+      "path": "src/Openness/Adapters/Native/Hmi/UnifiedTagDefinitions.cs",
       "line": 105,
       "cjk": 4,
       "literal": "\"<内部变量>\"",
@@ -3446,7 +3446,7 @@
     {
       "kind": "other-literal",
       "fingerprint": "fa5c30a1b9a184b6cc55a29c037d287ecf5c045a2a64c0ba04dbecdc07af3474",
-      "path": "src/PlcWorker/CompilerDiagnostics.cs",
+      "path": "src/Openness/PlcWorker/CompilerDiagnostics.cs",
       "line": 114,
       "cjk": 14,
       "literal": "@\"(?i)(maximum|maximal|limit|truncat|最多|最大|上限|超过).{0,100}(1[,.]?000|display|显示|messages|meldungen)|1[,.]?000.{0,60}(maximum|limit|最多|最大)\"",

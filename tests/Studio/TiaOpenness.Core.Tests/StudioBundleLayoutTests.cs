@@ -89,7 +89,7 @@ public sealed class StudioBundleLayoutTests : IDisposable
             Assert.Equal("--release-key", product.VersionOption);
             string configuration = anchor.Contains("/Debug/", StringComparison.Ordinal) ? "Debug" : "Release";
             string expectedEngine = anchor.StartsWith("src/Workbench/", StringComparison.Ordinal)
-                ? At(scratch, "src/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable)
+                ? At(scratch, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable)
                 : At(scratch, "runtime/v" + release.Key + "/" + product.Executable);
             Assert.Equal(expectedEngine, BundleLayout.WorkbenchHostPath(scratch, release.Key, output));
             Assert.Equal(At(scratch, "runtime/v" + release.Key + "/worker/" + product.WorkerExecutable), BundleLayout.WorkerPath(scratch, release.Key));

@@ -57,7 +57,7 @@ namespace TiaOpenness.Gui.Configuration
             {
                 Reject<FileNotFoundException>(() => ConfigCore.Engine(temp, version.Key), version.DisplayName + " missing runtime is rejected");
                 if (version.HostKind == "foundation") {
-                string sourceEngine = Path.Combine(temp, "src", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
+                string sourceEngine = Path.Combine(temp, "src", "Host", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
                 Directory.CreateDirectory(Path.GetDirectoryName(sourceEngine)); File.WriteAllText(sourceEngine, "stub");
                 Reject<FileNotFoundException>(() => ConfigCore.Engine(temp, version.Key), version.DisplayName + " missing install never probes source output");
                 string gui = Path.Combine(temp, "src", "Workbench", "App", "bin", "Release", "net10.0-windows");

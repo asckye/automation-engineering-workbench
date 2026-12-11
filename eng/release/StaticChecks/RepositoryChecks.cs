@@ -42,7 +42,9 @@ internal static class RepositoryChecks
         ("scripts/mcp_results.py", "eng/scripts/mcp_results.py"), ("Version.props", "eng/msbuild/Version.props"),
         ("src/Logic", "src/Core/Logic"), ("src/Shared", "src/Core/Shared"), ("src/WorkerChannel", "src/Channels/WorkerChannel"),
         ("src/OnlineChannels", "src/Channels/OnlineChannels"), ("src/Updater", "src/Tooling/Updater"),
-        ("src/Tools/PluginLauncher", "src/Tooling/PluginLauncher"), ("src/Tools/WriteGuard", "src/Tooling/WriteGuard")];
+        ("src/Tools/PluginLauncher", "src/Tooling/PluginLauncher"), ("src/Tools/WriteGuard", "src/Tooling/WriteGuard"),
+        ("src/Adapters", "src/Openness/Adapters"), ("src/Adapters.Contracts", "src/Openness/Adapters.Contracts"),
+        ("src/PlcWorker", "src/Openness/PlcWorker"), ("src/FoundationHost", "src/Host/FoundationHost"), ("src/ToolPipeline", "src/Host/ToolPipeline")];
     private static string ArchivedCheckoutPath(string root, string path)
     {
         if (!Within(root, path)) return path;

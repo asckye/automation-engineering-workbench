@@ -247,7 +247,7 @@ dotnet_diagnostic.CA2000.severity = none
 dotnet_diagnostic.CA2007.severity = none
 
 # A 级库：异步库代码要求 ConfigureAwait
-[src/{Channels/WorkerChannel,Core/Logic,Adapters.Contracts}/**.cs]
+[src/{Channels/WorkerChannel,Core/Logic,Openness/Adapters.Contracts}/**.cs]
 dotnet_diagnostic.CA2007.severity = suggestion
 
 # 测试与脚本（docs/standards/development.md 第 5.9 节）

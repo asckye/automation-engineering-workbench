@@ -42,7 +42,7 @@ internal static class AdapterBoundary
                 }
             }
         }
-        var folders = new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security" };
+        var folders = new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Core/Security" };
         IEnumerable<string> Files(string folder) => (Directory.Exists(Path.Combine(root, folder))
                 ? Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories) : [])
             .Where(path => !Relative(path).Split('/').Any(p => p is "bin" or "obj"));
@@ -50,7 +50,7 @@ internal static class AdapterBoundary
         var (linked, declared) = LogicNamespaces(root, sourceItems, properties);
         foreach (var path in folders.SelectMany(Files).Where(path => Path.GetExtension(path) == ".cs"))
         {
-            if (Relative(path) is "src/Adapters/build/Test-AdapterInputs.cs" or "src/Adapters/build/Test-WorkerIsolation.cs") continue;
+            if (Relative(path) is "src/Openness/Adapters/build/Test-AdapterInputs.cs" or "src/Openness/Adapters/build/Test-WorkerIsolation.cs") continue;
             var source = Repository.ReadSource(path);
             // JSON and host libraries: any occurrence fails, as before. TiaMcp.Logic: only a namespace declared by a src/Core/Logic source that
             // the adapter projects compile through a link (that code is part of the adapter itself); any other Logic namespace fails.

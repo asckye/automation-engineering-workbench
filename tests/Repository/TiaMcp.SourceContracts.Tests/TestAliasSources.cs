@@ -85,7 +85,7 @@ public sealed class TestAliasSources
         "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj|nativewrites|TiaMcp.NativeWrites.Fixture",
         "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj|plcsim|TiaMcp.PlcSimAdvanced",
         // Product: TiaMcp.PlcSimAdvanced recompiles ResponseMeta and related types that the worker also compiles (ARCH-TAIL-1).
-        "src/PlcWorker/TiaMcp.PlcWorker.csproj|plcsim|TiaMcp.PlcSimAdvanced",
+        "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj|plcsim|TiaMcp.PlcSimAdvanced",
         // One test talks to several builds of the engine slice that each define the same types.
         "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|caxfixture|TiaMcp.CaxTransfer.Fixture",
         "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|legacycax|TiaMcp.CaxLegacy.Fixture",

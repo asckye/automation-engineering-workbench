@@ -76,7 +76,7 @@
 
 ### 2.3 线程与 Openness 调用
 
-各发布键 PLC worker 的所属线程和单元以 `src/Adapters/Policy/PlcLifecyclePolicy.cs` 为准（线程模型仍待决定，见 [开发进度](../plan/progress.md)）。对应章节是 1.1 [领域 C.1](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/c-vendor-api.md#pc-isolation)。
+各发布键 PLC worker 的所属线程和单元以 `src/Openness/Adapters/Policy/PlcLifecyclePolicy.cs` 为准（线程模型仍待决定，见 [开发进度](../plan/progress.md)）。对应章节是 1.1 [领域 C.1](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/c-vendor-api.md#pc-isolation)。
 
 | ID | 级别 | 规则 |
 |---|---|---|
@@ -181,7 +181,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | B-03 | MUST NOT | 手改生成文件和 manifest 哈希（第 5.5 节） |
 | B-04 | MUST NOT | 删除、跳过、过滤、放宽或重设检查；棘轮基线只减不增（第 5.8 节） |
 | B-05 | MUST | 移动或重命名源文件时同步更新 `<Compile Include>` 链接、测试工程和文档路径，并按 [AGENTS.md](../../AGENTS.md)“验证”运行带必需文件清单的两项检查 |
-| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Workbench`、`src/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
+| B-07 | MUST | 共享构建设置用显式导入的 props（`TiaPublicApi.props`、`TiaFeatures.props`、`CodeAnalysis.props` 等）；`src/Workbench`、`src/Openness/PlcWorker` 有自己的 `Directory.Build.props`，不继承根目录的同名文件 |
 
 ## 3 仓库结构
 
@@ -189,7 +189,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 
 | 路径 | 内容 |
 |---|---|
-| `src/` | 产品源码：八个发布键共用的 FoundationHost 宿主、PlcWorker、按发布键编译的适配器及其契约（`Adapters.Contracts` 按领域子文件夹分组，对应 `Adapters/Native`）、WorkerChannel、OnlineChannels、纯逻辑库 `Logic`、MCP 管线源码 `src/Host/Pipeline`、共享源码 `Shared`、工作台 `Studio`、Updater 和随包工具。`src/Engine` 残余源码已由 Q2 删除；`src/ToolPipeline` 是八版共享的工具流程代码 |
+| `src/` | 产品源码，按 ADR 0056 分六个一级文件夹：`Core`（`Protocol`、`Security`、纯逻辑库 `Logic`、共享源码 `Shared`）、`Openness`（按发布键编译的适配器 `Adapters`、其契约 `Adapters.Contracts`（按领域子文件夹分组，对应 `Adapters/Native`）和 `PlcWorker`）、`Channels`（WorkerChannel、OnlineChannels）、`Host`（八个发布键共用的 `FoundationHost` 宿主、八版共享的工具流程代码 `ToolPipeline`，以及它编译的 MCP 管线源码 `Pipeline` 和工具源码 `Tools`）、`Workbench`（工作台）、`Tooling`（Updater 和随包工具）。`src/Engine` 残余源码已由 Q2 删除 |
 | `tests/` | 测试工程，按 Shared、FoundationHost、Adapters、WorkerChannel、Studio、Generation、Release、Tools、Updater 等分组；`tests/FoundationHost/` 保留迁移工程的命名空间，其中 `TiaMcp.FoundationHost.Tests` 的测试源码按领域分在 Adapters、Admission、Analysis、Approval、Catalog、Ecosystem、Generation、Hardware、Hmi、Host、HostPorts、Infrastructure、Online、Outcomes、Plc、PlcExchange、Regression、Replies、Session、Transport、Worker 文件夹，命名空间与类名不变，套件过滤器仍按类名，`Program.cs`、`Fixtures/` 和 `PortedTargetCatalog.txt` 留在工程根，共享工具流程测试的工程、程序集与套件现分别为 `TiaMcp.ToolPipeline.Tests`、`TiaMcp.ToolPipeline.Tests` 和 `tool-pipeline`；仅供测试启动、加载或复制的子进程夹具、假 Siemens API 与夹具库统一放在 `tests/TestFixtures/`；测试目录必有自己的工程，链接的源码只来自 `tests/Shared` 和已列出的共享根（契约 `TestAliasSources`）；`extern alias` 只用于白名单内的夹具族（同一契约，只减不增）；`tests/test-suites.json` 是套件注册表 |
 | `eng/` | `msbuild/` 存放跨工程共享的 MSBuild 属性文件和产品版本的唯一来源 `Version.props`；`scripts/` 存放开发用的检查（`checks/`）与手动诊断（`diagnostics/`）脚本；`common/TiaMcp.BuildCommon`（构建与检查共用库）、`native-call-weaver/`（织入器）、`assets/AppIcon.ico`、`bundled-dotnet.json`（随包运行时固定值）、`TiaPortalOpenness.Offline.slnf`（离线解决方案筛选）；`release/` 是构建、检查与发布自动化的唯一入口 |
 | `content/scripts/` | 随包交付的脚本：`ecosystem/`（PLC Tools 与 SimaticML Python 桥接）和 `operations/`（交付规则 `delivery-files.json`、不随包的 vci-watch）；包内路径为 `scripts/ecosystem/`、`scripts/operations/`，开发时 `BundleLayout` 与桥接脚本按包映射从 `content/` 读取 |
@@ -211,8 +211,8 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 
 ### 4.1 现行工具归属
 
-- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被多个工程按不同符号或类型名编译的共用源码留在 `src/Core/Shared`（含 `EnvironmentDoctor.cs`）；只由 PlcWorker 编译的源码在 `src/PlcWorker`，只由适配器编译的原生调用诊断和会话接线在 `src/Adapters/Diagnostics`、`src/Adapters/Session`（会话原语在 `src/Adapters/Native/Session`）。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
-- 原生实现在 `src/Adapters/Native`，经 `IOpennessAdapter` 的 facet 暴露，按发布键编译；版本 API 差异只放在适配器中，用 `TiaFeatures.props` 的特性符号区分（U-26）。
+- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被多个工程按不同符号或类型名编译的共用源码留在 `src/Core/Shared`（含 `EnvironmentDoctor.cs`）；只由 PlcWorker 编译的源码在 `src/Openness/PlcWorker`，只由适配器编译的原生调用诊断和会话接线在 `src/Openness/Adapters/Diagnostics`、`src/Openness/Adapters/Session`（会话原语在 `src/Openness/Adapters/Native/Session`）。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
+- 原生实现在 `src/Openness/Adapters/Native`，经 `IOpennessAdapter` 的 facet 暴露，按发布键编译；版本 API 差异只放在适配器中，用 `TiaFeatures.props` 的特性符号区分（U-26）。
 - 工具分类在 [`ToolMetadata`](../../src/Core/Logic/ModelContextProtocol/ToolMetadata.cs) 或 `[ToolClassification]` 中显式登记。
 - 注册与动作范围以生成目录为准：一个工具在某个发布键上至少有一个动作能在该版 API 上运行时才注册，不支持的动作明确拒绝（[ADR 0012](decisions/0012-old-release-tool-registration.md)、[ADR 0014](decisions/0014-tool-counts-follow-official-api.md)）。
 
@@ -384,7 +384,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | CS-20 | 不用 `#region`（S-15） | 38 处，引擎 33 处 | 4.0 后；引擎部分已随 `src/Engine` 删除（Q2） |
 | CS-22 | 不出现连续空行 | 209 处 | 4.0 后格式化提交 |
 | CS-24 | 总是写访问修饰符 | 约 22 处，多在 native-call-weaver | 与下一次必要的织入器改动合并（改动会改变织入器指纹，须重新织入全部产物） |
-| CS-30 | 命名空间根（N-07） | 已完成，织入器固定的 `InvocationJournal`、`NativeCallDiagnostics` 除外（D-B0）；出现在 MCP 错误文本中的 `TiaMcpServer.Siemens.PortalException` 保留原名（D-B1）。其余已按“程序集根 + 原后缀”迁入 `TiaMcp.*`（ARCH-6B-1a、6B-1b；`src/Host` 与 `src/ToolPipeline` 为 `TiaMcp.ToolPipeline.*`），`HistoricalNamespaceSources` 固定 | `src/Workbench` 的 `TiaOpenness.*` 是有意偏差 |
+| CS-30 | 命名空间根（N-07） | 已完成，织入器固定的 `InvocationJournal`、`NativeCallDiagnostics` 除外（D-B0）；出现在 MCP 错误文本中的 `TiaMcpServer.Siemens.PortalException` 保留原名（D-B1）。其余已按“程序集根 + 原后缀”迁入 `TiaMcp.*`（ARCH-6B-1a、6B-1b；`src/Host` 与 `src/Host/ToolPipeline` 为 `TiaMcp.ToolPipeline.*`），`HistoricalNamespaceSources` 固定 | `src/Workbench` 的 `TiaOpenness.*` 是有意偏差 |
 | CS-31 | 可变静态状态（U-24） | 多会话宿主中 32 个：进程级钩子、环境诊断状态、桥接目录 | 4.0 后改为一次性初始化或注入 |
 | CS-32 | 默认 `internal`、`sealed`（T-03） | 公共类型 1,251 个，未密封的公共类 238 个，多为旧响应 POCO | 4.0 后随旧族移除处理；契约 DTO 密封；工作台按 WPF 需要保留 |
 | CS-33 | 不暴露公共实例字段 | 对外可见类型上 244 个，12 个文件 | 4.0 后逐类型附契约与序列化行为测试结果 |

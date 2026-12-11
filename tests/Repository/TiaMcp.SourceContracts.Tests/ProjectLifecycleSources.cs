@@ -11,11 +11,11 @@ namespace TiaMcp.SourceContracts.Tests;
 public sealed class ProjectLifecycleSources
 {
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
-    private static string Native(string file) => File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Native", file));
-    private const string GuardsFile = "src/Adapters/Native/Session/PortalSessionGuards.cs";
+    private static string Native(string file) => File.ReadAllText(Path.Combine(Root, "src", "Openness", "Adapters", "Native", file));
+    private const string GuardsFile = "src/Openness/Adapters/Native/Session/PortalSessionGuards.cs";
 
     private static IEnumerable<(string Relative, string Source)> AdapterSources()
-        => new[] { Path.Combine(Root, "src", "Adapters", "Native"), Path.Combine(Root, "src", "Adapters", "Session") }
+        => new[] { Path.Combine(Root, "src", "Openness", "Adapters", "Native"), Path.Combine(Root, "src", "Openness", "Adapters", "Session") }
             .SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
             .Select(file => (Path.GetRelativePath(Root, file).Replace('\\', '/'), File.ReadAllText(file)));
@@ -69,7 +69,7 @@ public sealed class ProjectLifecycleSources
             Assert.Contains("public void " + method, adopters, StringComparison.Ordinal);
             Assert.DoesNotContain("void " + method, Native("Session/ProjectLifecycleOperations.cs"), StringComparison.Ordinal);
         }
-        string program = File.ReadAllText(Path.Combine(Root, "src", "PlcWorker", "Program.cs"));
+        string program = File.ReadAllText(Path.Combine(Root, "src", "Openness", "PlcWorker", "Program.cs"));
         string[] order = { "engine.ProjectLifecycle.ProjectLaunchWithUserInterface = options.WithUi;",
             "engine.ProjectLifecycle.ProjectEnsureGroup = () =>", "engine.ProjectLifecycle.ProjectConnectionCreated = connection =>",
             "engine.AdoptCreatedProjectLifecycleProcess(processId, session.ReserveCreatedProcess(processId));",
@@ -84,7 +84,7 @@ public sealed class ProjectLifecycleSources
             Assert.True(next > at, statement);
             at = next;
         }
-        string observations = File.ReadAllText(Path.Combine(Root, "src", "PlcWorker", "WorkerObservations.cs"));
+        string observations = File.ReadAllText(Path.Combine(Root, "src", "Openness", "PlcWorker", "WorkerObservations.cs"));
         Assert.Contains("var cached = JsonSerializer.SerializeToNode(engine.ProjectLifecycle.ReadProjectLifecycleBinding());", observations,
             StringComparison.Ordinal);
         Assert.Contains("FixGroup = engine.ProjectLifecycle.EnsureOpennessUserGroup,", observations, StringComparison.Ordinal);
@@ -117,8 +117,8 @@ public sealed class ProjectLifecycleSources
     {
         foreach (string call in new[] { "domains.Context.SetLocalSession(null);", "domains.Context.SetProject(null);" })
         {
-            var planted = AdapterSources().Append(("src/Adapters/Native/Session/NewSession.cs", "class NewSession { void Close() { " + call + " } }"));
-            Assert.Equal(new[] { "src/Adapters/Native/Session/NewSession.cs" }, HandleSetterFiles(planted));
+            var planted = AdapterSources().Append(("src/Openness/Adapters/Native/Session/NewSession.cs", "class NewSession { void Close() { " + call + " } }"));
+            Assert.Equal(new[] { "src/Openness/Adapters/Native/Session/NewSession.cs" }, HandleSetterFiles(planted));
         }
     }
 
@@ -127,7 +127,7 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void Worker_project_handle_is_cleared_with_the_binding()
     {
-        string callbacks = File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Session", "WorkerSessionCallbacks.cs"));
+        string callbacks = File.ReadAllText(Path.Combine(Root, "src", "Openness", "Adapters", "Session", "WorkerSessionCallbacks.cs"));
         Assert.Contains("_workerBinding = null;\n            if (sessionContext.Project == null) { _workerProject = null; return; }",
             AdapterSourceList.BlockAfter(callbacks.Replace("\r\n", "\n", StringComparison.Ordinal), "private void CaptureWorkerSessionBinding()"),
             StringComparison.Ordinal);
@@ -154,9 +154,9 @@ public sealed class ProjectLifecycleSources
 
     private static readonly HashSet<string> KnownOwnershipSetters = new(StringComparer.Ordinal) {
         // ARCH-4D-5d: the engine's forwarder ownsPortal (PlcFoundationEngine.cs, now AdapterRoot.cs) is gone; its one true write is now this property write.
-        "src/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
-        "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
-        "src/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"
+        "src/Openness/Adapters/Native/Session/AdapterRoot.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal",
+        "src/Openness/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:ownsPortal:OwnsPortal",
+        "src/Openness/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs:workerStartedPortal:WorkerStartedPortal"
     };
 
     // Every assignment to an OwnsPortal or WorkerStartedPortal property (other than false) in the adapter and worker sources, as
@@ -191,7 +191,7 @@ public sealed class ProjectLifecycleSources
     }
 
     private static IEnumerable<(string Relative, string Source)> OwnershipSources()
-        => AdapterSources().Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "PlcWorker"), "*.cs", SearchOption.AllDirectories)
+        => AdapterSources().Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "Openness", "PlcWorker"), "*.cs", SearchOption.AllDirectories)
             .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
             .Select(file => (Path.GetRelativePath(Root, file).Replace('\\', '/'), File.ReadAllText(file))));
 
@@ -204,11 +204,11 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void A_planted_portal_ownership_setter_fails_the_contract()
     {
-        var sources = OwnershipSources().Append(("src/Adapters/Native/Session/NewPortal.cs",
+        var sources = OwnershipSources().Append(("src/Openness/Adapters/Native/Session/NewPortal.cs",
             "class NewPortal { void Start() {\n#if TIA21\n domains.Root.WorkerStartedPortal = true; domains.Context.OwnsPortal = started;\n#endif\n} }"));
         var sites = OwnershipSetterSites(sources);
-        Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:WorkerStartedPortal", sites);
-        Assert.Contains("src/Adapters/Native/Session/NewPortal.cs:Start:OwnsPortal", sites);
+        Assert.Contains("src/Openness/Adapters/Native/Session/NewPortal.cs:Start:WorkerStartedPortal", sites);
+        Assert.Contains("src/Openness/Adapters/Native/Session/NewPortal.cs:Start:OwnsPortal", sites);
         Assert.NotEqual(KnownOwnershipSetters.Order(StringComparer.Ordinal), sites);
     }
 }

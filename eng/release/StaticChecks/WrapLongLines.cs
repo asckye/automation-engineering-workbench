@@ -11,13 +11,13 @@ internal static partial class WrapLongLines
     internal static readonly string[] ExcludedFiles =
     [
         // CatalogData and Snapshot-ToolContracts.py read one registration per line.
-        "src/FoundationHost/FoundationTools.cs", "src/FoundationHost/Offline*Tools.cs",
+        "src/Host/FoundationHost/FoundationTools.cs", "src/Host/FoundationHost/Offline*Tools.cs",
         // CatalogData and ToolsListChecks read one classification per line.
         "src/Core/Logic/ModelContextProtocol/ToolMetadata*.cs",
         // ToolsListChecks.Classifier splits single-line conditions on ||.
         "src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs",
         // BuildCommon/ReleaseToolFamilies and release_tool_families.py read the source table.
-        "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
+        "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
         // BundleLayoutChecks reads the resource table.
         "src/Core/Protocol/Locations/BundleLayout.cs"
     ];
@@ -26,8 +26,8 @@ internal static partial class WrapLongLines
     [
         // OptionalEngineeringPolicyParityTests compares the literal tokens.
         "src/Core/Logic/Siemens/StartdriveLogic.cs", "src/Core/Logic/Siemens/SivarcLogic.cs", "src/Core/Logic/Siemens/DccLogic.cs",
-        "src/Adapters/Native/Optional/StartdrivePolicy.cs", "src/Adapters/Native/Optional/SivarcPolicy.cs",
-        "src/Adapters/Native/Optional/DccPolicy.cs",
+        "src/Openness/Adapters/Native/Optional/StartdrivePolicy.cs", "src/Openness/Adapters/Native/Optional/SivarcPolicy.cs",
+        "src/Openness/Adapters/Native/Optional/DccPolicy.cs",
         // AnalyzerWarnings baseline members include Description argument tokens.
         "src/Host/Tools/Hardware/HardwareNetworkTools.cs",
         // AnalyzerWarnings anchors the ArgumentException in ImportStagingStore.Validate.

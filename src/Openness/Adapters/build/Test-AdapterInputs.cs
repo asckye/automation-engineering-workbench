@@ -1,9 +1,9 @@
 #!/usr/bin/env dotnet
 // Validate adapter source allowlists and PublicAPI identities without compiling or loading Siemens assemblies.
-// Usage: dotnet run src/Adapters/build/Test-AdapterInputs.cs -- --source-root src --public-api-root <sdk> --evidence-directory <path>
+// Usage: dotnet run src/Openness/Adapters/build/Test-AdapterInputs.cs -- --source-root src --public-api-root <sdk> --evidence-directory <path>
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
+#:project ../../../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj
 
 using System.Text;
 using static TiaMcp.BuildCommon.ProcessDeadline;
@@ -23,7 +23,7 @@ Environment.SetEnvironmentVariable("DOTNET_SKIP_FIRST_TIME_EXPERIENCE", "1");
 Environment.SetEnvironmentVariable("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "false");
 
 var repositoryRoot = FindRepositoryRoot(Directory.GetCurrentDirectory());
-var adapterRoot = Path.Combine(repositoryRoot, "src", "Adapters");
+var adapterRoot = Path.Combine(repositoryRoot, "src", "Openness", "Adapters");
 // One adapter project, built once per release; the release keys and SDK folders come from the release matrix.
 var project = Path.Combine(adapterRoot, "TiaMcp.Adapter.csproj");
 var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1048576 };

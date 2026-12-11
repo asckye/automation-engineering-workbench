@@ -22,5 +22,5 @@ public sealed class ApiMetadataChecks
 
     private static string AdapterRoot([CallerFilePath] string currentFile = "") =>
         Environment.GetEnvironmentVariable("TIA_MCP_TEST_ADAPTER_ROOT")
-        ?? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!, "../../../../src/Adapters"));
+        ?? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!, "../../../../src/Openness/Adapters"));
 }

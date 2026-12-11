@@ -12,13 +12,13 @@
     <CustomAdditionalCompileInputs Include="../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll" />
     <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="System.Text.Json" />
-    <Compile Include="../../../src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" Link="InvocationJournal.cs" />
-    <Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
+    <Compile Include="../../../src/Host/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" Link="InvocationJournal.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
   </ItemGroup>
   <Target Name="InstrumentFixture" AfterTargets="CoreCompile">
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="dotnet &quot;../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll&quot; weave &quot;@(IntermediateAssembly)&quot;" />
   </Target>
-  <ItemGroup><Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../../src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>

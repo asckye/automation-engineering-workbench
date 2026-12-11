@@ -165,10 +165,10 @@ namespace TiaMcp.Adapters
         internal string _hmiTokenGeneration = "fixture-start";
         internal static object DefaultHmiSoftware(IPlcOrganisationSession session, string path) => session.GetSoftwareContainer(path).Software;
         private IPlcOrganisationSession EngineeringPlcSession => domains.PlcSession;
-        // Same body as src/Adapters/Native/Hmi/UnifiedHmiHardware.cs (pinned by EngineDomainSplitSources).
+        // Same body as src/Openness/Adapters/Native/Hmi/UnifiedHmiHardware.cs (pinned by EngineDomainSplitSources).
         internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content)
             => HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);
-        // Same statements, in the same order, as src/Adapters/Native/Hmi/HmiOperations.Ports.cs (pinned by EngineDomainSplitSources).
+        // Same statements, in the same order, as src/Openness/Adapters/Native/Hmi/HmiOperations.Ports.cs (pinned by EngineDomainSplitSources).
         internal void ResetReadFaultAndToken()
         {
             domains.Steps.hmiReadFault = null;
@@ -191,7 +191,7 @@ namespace TiaMcp.Adapters
         internal object? UnifiedReadFault => throw new NotSupportedException();
         internal MigrationPages UnifiedPages => throw new NotSupportedException();
     }
-    // Stand-in for the Teamcenter half of the version-control facade (src/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs, not linked
+    // Stand-in for the Teamcenter half of the version-control facade (src/Openness/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs, not linked
     // here): the session-reset observer that the linked WorkerFamilyCallbacks.cs registers drops the cached Teamcenter adapter.
     public sealed partial class VersionControlOperations
     {

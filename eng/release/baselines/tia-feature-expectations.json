@@ -1,6 +1,6 @@
 [
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "14sp1"
     },
@@ -18,7 +18,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "15.1"
     },
@@ -52,7 +52,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "16"
     },
@@ -101,7 +101,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "17"
     },
@@ -173,7 +173,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "18"
     },
@@ -267,7 +267,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "19"
     },
@@ -376,7 +376,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "20"
     },
@@ -503,7 +503,7 @@
     ]
   },
   {
-    "project": "src/Adapters/TiaMcp.Adapter.csproj",
+    "project": "src/Openness/Adapters/TiaMcp.Adapter.csproj",
     "properties": {
       "TiaReleaseKey": "21"
     },
@@ -636,7 +636,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "14sp1"
     },
@@ -653,7 +653,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "15.1"
     },
@@ -670,7 +670,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "16"
     },
@@ -686,7 +686,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "17"
     },
@@ -702,7 +702,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "18"
     },
@@ -718,7 +718,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "19"
     },
@@ -735,7 +735,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "20"
     },
@@ -752,7 +752,7 @@
     ]
   },
   {
-    "project": "src/PlcWorker/TiaMcp.PlcWorker.csproj",
+    "project": "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
     "properties": {
       "TiaReleaseKey": "21"
     },

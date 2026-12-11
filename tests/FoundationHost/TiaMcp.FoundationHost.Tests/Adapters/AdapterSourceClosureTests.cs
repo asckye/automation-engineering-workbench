@@ -11,7 +11,7 @@ internal static class AdapterSourceClosureTests
     internal static void Run(Action<bool,string> check,[CallerFilePath] string currentFile="")
     {
         var src=Path.GetFullPath(Path.Combine(Path.GetDirectoryName(currentFile)!,"../../../../src"));
-        var props=XDocument.Load(Path.Combine(src,"Adapters/build/Adapter.Sources.props"));
+        var props=XDocument.Load(Path.Combine(src,"Openness/Adapters/build/Adapter.Sources.props"));
         bool IsPrimitive(XElement item)=>(string?)item.Attribute("Primitive")=="true";
         var files=props.Descendants("AdapterSource").Where(item=>!IsPrimitive(item)).Select(x=>(string)x.Attribute("Include")!).Select(path=>
         {
@@ -27,10 +27,10 @@ internal static class AdapterSourceClosureTests
             return Path.GetFullPath(Path.Combine(src,include.Substring("$(AdapterSourceRoot)/".Length)));
         }).ToArray();
         // The eight primitives are pinned by name: one more or one fewer is a design change, not an inventory edit.
-        var pinned=new[]{"Adapters/Native/Hardware/HardwarePrimitives.cs","Adapters/Native/Plc/PlcBlockPrimitives.cs",
-            "Adapters/Native/Plc/PlcDocumentPrimitives.cs","Adapters/Native/Plc/WatchTechnologyPrimitives.cs",
-            "Adapters/Native/Plc/WatchTechnologyPrimitives.Technology.cs","Adapters/Native/Session/SessionCallbackPrimitives.cs",
-            "Adapters/Native/Session/SessionProcessIdentity.cs","Adapters/Native/Vci/VersionControlPrimitives.cs"};
+        var pinned=new[]{"Openness/Adapters/Native/Hardware/HardwarePrimitives.cs","Openness/Adapters/Native/Plc/PlcBlockPrimitives.cs",
+            "Openness/Adapters/Native/Plc/PlcDocumentPrimitives.cs","Openness/Adapters/Native/Plc/WatchTechnologyPrimitives.cs",
+            "Openness/Adapters/Native/Plc/WatchTechnologyPrimitives.Technology.cs","Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs",
+            "Openness/Adapters/Native/Session/SessionProcessIdentity.cs","Openness/Adapters/Native/Vci/VersionControlPrimitives.cs"};
         check(primitives.Select(path=>Path.GetRelativePath(src,path).Replace('\\','/')).Order(StringComparer.Ordinal)
             .SequenceEqual(pinned.Order(StringComparer.Ordinal)),"Adapter primitives are exactly the eight pinned domain primitives");
         files=files.Concat(primitives).ToArray();
@@ -45,7 +45,7 @@ internal static class AdapterSourceClosureTests
             code[relative]=File.ReadAllText(path);
         }
         foreach(var folder in new[]{"Native","Policy"})
-            foreach(var file in Directory.GetFiles(Path.Combine(src,"Adapters",folder),"*.cs",SearchOption.AllDirectories))
+            foreach(var file in Directory.GetFiles(Path.Combine(src,"Openness","Adapters",folder),"*.cs",SearchOption.AllDirectories))
                 check(code.ContainsKey(Path.GetRelativePath(src,file).Replace('\\','/')),"Every native source/policy has explicit adapter inclusion: "+Path.GetFileName(file));
         foreach(var type in typeof(TiaMcp.Adapters.PlcObjectInfo).Assembly.GetExportedTypes().Where(t=>t.Namespace=="TiaMcp.Adapters"))
             check(!code.Values.Any(text=>Regex.IsMatch(text,@"\b(?:class|enum)\s+"+Regex.Escape(type.Name)+@"\b")),"Moved DTO is not recompiled in adapters: "+type.Name);
@@ -83,7 +83,7 @@ internal static class AdapterSourceClosureTests
     // Evaluation only: no targets, restore, native compiler, worker, or Siemens assembly load.
     private static void CheckEvaluatedCompileItems(string src,string[] files,string[] primitives,Action<bool,string> check)
     {
-        var adapters=Path.Combine(src,"Adapters");
+        var adapters=Path.Combine(src,"Openness","Adapters");
         // One adapter project, evaluated once per release key of the release matrix.
         var project=Path.Combine(adapters,"TiaMcp.Adapter.csproj");
         var keys=XDocument.Load(Path.Combine(src,"../eng/msbuild/TiaReleases.props")).Descendants("TiaRelease")
@@ -92,7 +92,7 @@ internal static class AdapterSourceClosureTests
         var others=Directory.GetFiles(adapters,"*.csproj",SearchOption.AllDirectories)
             .Where(path=>!Path.GetRelativePath(adapters,path).Split('\\','/').Any(part=>part is "bin" or "obj"))
             .Where(path=>!string.Equals(Path.GetFullPath(path),Path.GetFullPath(project),StringComparison.OrdinalIgnoreCase)).ToArray();
-        check(File.Exists(project) && others.Length==0,"No other adapter project under src/Adapters: "+string.Join(", ",others));
+        check(File.Exists(project) && others.Length==0,"No other adapter project under src/Openness/Adapters: "+string.Join(", ",others));
         var comparer=OperatingSystem.IsWindows()?StringComparer.OrdinalIgnoreCase:StringComparer.Ordinal;
         var expected=files.ToHashSet(comparer);
         foreach(var key in keys)
@@ -123,7 +123,7 @@ internal static class AdapterSourceClosureTests
             check(result.RootElement.GetProperty("Properties").GetProperty("AssemblyName").GetString()=="TiaMcp.Adapter."+key,
                 "Adapter assembly name is per release: "+release);
             var compile=Paths("Compile");
-            var contracts=Path.Combine(src,"Adapters.Contracts");
+            var contracts=Path.Combine(src,"Openness","Adapters.Contracts");
             check(Paths("ProjectReference").Count(path=>comparer.Equals(path,Path.Combine(contracts,"TiaMcp.Adapters.Contracts.csproj")))==1,"Adapter references Contracts exactly once: "+release);
             check(!compile.Any(path=>path.StartsWith(contracts+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)),"Adapter does not source-link contract DTOs: "+release);
             check(result.RootElement.GetProperty("Properties").GetProperty("DefineConstants").GetString()!.Split(';').Contains("TIA_ADAPTER_INTERNAL_VERSIONING"),"Adapter version catalog copies are internal: "+release);
@@ -138,7 +138,8 @@ internal static class AdapterSourceClosureTests
             foreach(var source in expected)
                 check(compile.Count(path=>comparer.Equals(path,source))==1,"Allowlisted source is compiled exactly once: "+release+" / "+Path.GetFileName(source));
             foreach(var name in new[]{"PlcDeviceAdd.cs","PlcDeviceAddPolicy.cs"})
-                check(compile.Any(path=>comparer.Equals(path,Path.Combine(src,"Adapters","Native","Hardware",name))),"Device-add source survives MSBuild item evaluation: "+release+" / "+name);
+                check(compile.Any(path=>comparer.Equals(path,Path.Combine(src,"Openness","Adapters","Native","Hardware",name))),
+                    "Device-add source survives MSBuild item evaluation: "+release+" / "+name);
         }
         var studio=Path.GetFullPath(Path.Combine(src,"Studio/Openness"));
         foreach(var name in new[]{"EngineeringExtensions","HmiNavigator","OpennessSession","OpennessVersionControl","PlcNavigator"})

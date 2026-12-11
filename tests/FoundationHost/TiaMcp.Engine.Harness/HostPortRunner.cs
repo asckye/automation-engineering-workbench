@@ -12,7 +12,7 @@ internal static class HostPortRunner
         return root?.FullName ?? throw new DirectoryNotFoundException("Harness requires a repository root.");
     }
     // FoundationHost honors the retired engine options only through the repository's
-    // private cross-check route (src/FoundationHost/HostOptions.cs) until P8-04l.
+    // private cross-check route (src/Host/FoundationHost/HostOptions.cs) until P8-04l.
     internal static string CompatibilityRoot(string root) => Path.Combine(root, "bin-build", "engine-compat");
     private static readonly System.Collections.Generic.Dictionary<string, string> privateHosts =
         new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -26,7 +26,7 @@ internal static class HostPortRunner
         string directory = Path.GetDirectoryName(full)!;
         if (full.StartsWith(compatibility + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
             new[] { "Release", "Debug" }.Any(configuration => string.Equals(directory,
-                Path.Combine(root, "src", "FoundationHost", "bin", configuration, "net10.0"), StringComparison.OrdinalIgnoreCase)))
+                Path.Combine(root, "src", "Host", "FoundationHost", "bin", configuration, "net10.0"), StringComparison.OrdinalIgnoreCase)))
             return full;
         lock (privateHosts)
         {

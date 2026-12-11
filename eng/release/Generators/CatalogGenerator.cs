@@ -59,8 +59,9 @@ internal static class CatalogGenerator
                 .SetEquals(Strings(Read(root, "manifest/history/contracts-v3/baseline/21.json")["liteTools"])), "Frozen engine lite rosters differ");
         Require(Source(root, "src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs").Contains("JsonObject Examples(", StringComparison.Ordinal)
                 && Source(root, "src/Core/Logic/ModelContextProtocol/ToolRecipes.cs").Contains("ToolUsageCatalog.Sequences(", StringComparison.Ordinal)
-                && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("ToolUsageCatalog.Examples(", StringComparison.Ordinal)
-                && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("exampleId", StringComparison.Ordinal),
+                && Source(root, "src/Host/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("ToolUsageCatalog.Examples(",
+                    StringComparison.Ordinal)
+                && Source(root, "src/Host/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("exampleId", StringComparison.Ordinal),
                 "Guide merge proof differs");
         var calls = Read(root, "content/reference/tool-examples/calls.json")["profiles"]!; var sourceExamples =
             Read(root, "content/reference/tool-catalog/EngineSourceExamples.json");
@@ -68,7 +69,7 @@ internal static class CatalogGenerator
             Require(data.Rosters[key].All(name => calls.AsObject().Any(profile => profile.Value!.AsObject().ContainsKey(name))), "Missing call examples: "
                 + key);
         var foundation = string
-            .Join('\n', Directory.GetFiles(Path.Combine(root, "src/FoundationHost"), "*.cs").Order(StringComparer.Ordinal).Select(Repository.ReadSource));
+            .Join('\n', Directory.GetFiles(Path.Combine(root, "src/Host/FoundationHost"), "*.cs").Order(StringComparer.Ordinal).Select(Repository.ReadSource));
         var foundationCurrent = Keys.Take(6)
             .ToDictionary(k => k, k => CatalogData.Resolve(tools[k].Select(p => p.Key), Set(data.Rosters[k].Except(data.HostOnly.Keys)), data.Renames));
         foreach (var key in Keys.Take(6)) foreach (var (old, row) in tools[key])
@@ -106,7 +107,7 @@ internal static class CatalogGenerator
         }
         if (foundation.Contains("new FoundationV4Tool(", StringComparison.Ordinal))
         {
-            var adapter = Source(root, "src/FoundationHost/FoundationV4Tool.cs");
+            var adapter = Source(root, "src/Host/FoundationHost/FoundationV4Tool.cs");
             foreach (var key in Keys.Take(6)) foreach (var (old, row) in tools[key])
             {
                 if (data.FamilyTools[key].Contains(foundationCurrent[key][old])) continue;
@@ -232,14 +233,14 @@ internal static class CatalogGenerator
             servedEngineReleases[key] = new JsonArray(rows!.AsArray().Select(row => { var copy = row!.DeepClone(); var name = Text(copy["currentName"]);
                 copy["arguments"] = CurrentArguments(name, copy["arguments"]!.AsObject(), calls["full-engine"]?[name]?["arguments"] as JsonObject, sourceKeys: true); return (JsonNode?)copy; }).ToArray());
         var offlineFoundation = Set(data.Definitions.Where(pair => pair.Value is "PlcRender" or "ImportStaging").Select(pair => pair.Key));
-        foreach (var path in Directory.GetFiles(Path.Combine(root, "src/FoundationHost"), "Offline*Tools.cs"))
+        foreach (var path in Directory.GetFiles(Path.Combine(root, "src/Host/FoundationHost"), "Offline*Tools.cs"))
             offlineFoundation.UnionWith(Matches(Repository.ReadSource(path), "new Offline\\w+Tool\\(\"([^\"]+)\"")
                 .Concat(Matches(Repository.ReadSource(path), "\\bName\\s*=\\s*\"([^\"]+)\"")));
         for (int index = entries.Count - 1; index >= 0; index--)
             if (offlineFoundation.Contains(Text(entries[index]!["entry"]))) entries.RemoveAt(index);
         var nativeFoundation = Set(data.Definitions.Keys.Except(offlineFoundation));
-        nativeFoundation.Add(Matches(Source(root, "src/FoundationHost/PlcCrossReferenceAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
-        nativeFoundation.Add(Matches(Source(root, "src/FoundationHost/PlcIoListAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
+        nativeFoundation.Add(Matches(Source(root, "src/Host/FoundationHost/PlcCrossReferenceAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
+        nativeFoundation.Add(Matches(Source(root, "src/Host/FoundationHost/PlcIoListAnalysis.cs"), "new\\(\"([^\"]+)\"").Single());
         foreach (var key in Keys)
         {
             policies.Add(new JsonObject { ["releaseKey"] = key, ["family"] = "FOUNDATION", ["state"] = "current", ["l5"] = "NOT RUN" });

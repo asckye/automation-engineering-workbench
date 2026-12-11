@@ -756,7 +756,7 @@ def verified_contracts(directory, root, parameters=None):
         for r in catalog['behaviorPolicies'] if r['releaseKey'] == release] for release in RELEASES}
     contracts = parameters if parameters is not None else current_parameters(root)
     source_engine = {name for (profile, name) in contracts if profile == 'full-engine'}
-    policy = (root / 'src/ToolPipeline/SharedToolCatalog.cs').read_text('utf-8')
+    policy = (root / 'src/Host/ToolPipeline/SharedToolCatalog.cs').read_text('utf-8')
     removed = set(re.findall(r'"(\w+)"', policy.split('Removed =', 1)[1].split('};', 1)[0]))
     source_engine = (source_engine | foundation_registered_names(root, contracts)) - removed
     catalog_engine = rosters['20'][0] | rosters['21'][0]
@@ -830,8 +830,8 @@ def current_parameters(root):
         raise ValueError('GetCallResult must retain its declared host tool and required string requestId parameter')
     for profile in ('full-engine', 'plc-foundation'):
         params[(profile, 'GetCallResult')] = {'requestId': None}
-    text = (root / 'src/FoundationHost/FoundationTools.cs').read_text(encoding='utf-8-sig')
-    wrapper = (root / 'src/FoundationHost/FoundationV4Tool.cs').read_text(encoding='utf-8-sig')
+    text = (root / 'src/Host/FoundationHost/FoundationTools.cs').read_text(encoding='utf-8-sig')
+    wrapper = (root / 'src/Host/FoundationHost/FoundationV4Tool.cs').read_text(encoding='utf-8-sig')
     construction_parameters = dict(re.findall(r'case "([^"\n]+)": Construction<\w+>\("([^"\n]+)"\)', wrapper))
     for line in text.splitlines():
         match = re.match(r'\s*new\("([^"\n]+)"', line)
@@ -842,7 +842,7 @@ def current_parameters(root):
         if 'Dry()' in line:
             fields.update(dryRun=True, confirm=False, expectedProjectFile='')
         params[('plc-foundation', match[1])] = fields
-    for path in (root / 'src/FoundationHost').glob('Offline*Tools.cs'):
+    for path in (root / 'src/Host/FoundationHost').glob('Offline*Tools.cs'):
         text = path.read_text(encoding='utf-8-sig')
         registrations = re.findall(r'new Offline\w+Tool\("([^"\n]+)",\s*"([^"\n]+)"(?:,\s*(true|false))?\)', text)
         if not registrations:
@@ -880,7 +880,7 @@ def foundation_registered_names(root, parameters=None, releases=RELEASES):
     names = {name for (profile, name) in parameters if profile == 'plc-foundation'}
     import release_tool_families
     names.difference_update(FOUNDATION_UNAVAILABLE_BELOW_20)
-    for path in (root / 'src/FoundationHost').glob('*.cs'):
+    for path in (root / 'src/Host/FoundationHost').glob('*.cs'):
         text = path.read_text(encoding='utf-8-sig')
         names.update(name for name in re.findall(
             r'new\s+(?:Offline\w+Tool|PassiveDiagnosticTool|GenerationTool)\("([^"\n]+)"', text))
@@ -892,9 +892,9 @@ def foundation_registered_names(root, parameters=None, releases=RELEASES):
     for family in families:
         names.difference_update(set(family['tools']) - enabled)
     for filename in ('ToolUsageTool.cs', 'ImportOrderTool.cs', 'OfflineSymbolManifestTools.cs'):
-        text = (root / 'src/FoundationHost' / filename).read_text(encoding='utf-8-sig')
+        text = (root / 'src/Host/FoundationHost' / filename).read_text(encoding='utf-8-sig')
         names.update(name for name in re.findall(r'\bName\s*=\s*"([^"\n]+)"', text))
-    control = (root / 'src/FoundationHost/WorkbenchControlTools.cs').read_text('utf-8-sig')
+    control = (root / 'src/Host/FoundationHost/WorkbenchControlTools.cs').read_text('utf-8-sig')
     names.update(re.findall(r'"([A-Za-z0-9]+)"', control.split('string[] Names = {', 1)[1].split('};', 1)[0]))
     return names
 
@@ -918,7 +918,7 @@ def self_test(args):
     from unittest.mock import patch
     root = ROOT
     import release_tool_families
-    availability = (root / 'src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs').read_text(encoding='utf-8-sig')
+    availability = (root / 'src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs').read_text(encoding='utf-8-sig')
     parsed = release_tool_families.parse(availability)
     assert parsed['F20']['tool_releases']['ListCommunicationConnections'] == ['21']
     snapshots = load_snapshots(root / 'manifest/contracts/v4/baseline')

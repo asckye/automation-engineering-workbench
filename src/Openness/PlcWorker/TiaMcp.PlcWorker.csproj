@@ -2,7 +2,7 @@
   <!-- One PLC foundation worker per release; it references the single adapter project built for the same TiaReleaseKey. -->
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props);
        the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup>
     <RootNamespace>TiaMcp.PlcWorker</RootNamespace>
@@ -26,77 +26,77 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(TiaReleaseKey)' == '19' Or '$(TiaReleaseKey)' == '20' Or '$(TiaReleaseKey)' == '21'">
     <Compile Include="$(WorkerSourceRoot)/UnifiedScriptFileCodec.cs" />
-    <Compile Include="../Core/Shared/NativeInputPolicy.cs" />
-    <Compile Include="../Core/Shared/NativePathSelection.cs" />
+    <Compile Include="../../Core/Shared/NativeInputPolicy.cs" />
+    <Compile Include="../../Core/Shared/NativePathSelection.cs" />
     <Compile Include="$(WorkerSourceRoot)/UnifiedDocumentCodec.cs" />
     <Compile Include="$(WorkerSourceRoot)/UnifiedWorkerCodecs.cs" />
-    <Compile Include="../Core/Logic/Siemens/JavaScriptEvidence.cs" />
+    <Compile Include="../../Core/Logic/Siemens/JavaScriptEvidence.cs" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <ItemGroup Condition="'$(TiaReleaseKey)' != '14sp1'">
     <Compile Include="$(WorkerSourceRoot)/OpcUaModelledNative.cs" Link="Shared/OpcUaModelledNative.cs" />
-    <Compile Include="../../third_party/SiemensOpcUaModelled/**/*.cs" LinkBase="SiemensOpcUaModelled" />
-    <Compile Include="../Core/Logic/Siemens/NativeFileOutput.cs" Link="NativeFileOutput.cs" />
-    <Compile Include="../Core/Logic/Siemens/ArgumentRules.cs" Link="ArgumentRules.cs" />
-    <EmbeddedResource Include="../../third_party/SiemensOpcUaModelled/Phases/Phase1/InterfaceTemplate.xml" LogicalName="TiaMcp.OpcUa.InterfaceTemplate.xml" />
+    <Compile Include="../../../third_party/SiemensOpcUaModelled/**/*.cs" LinkBase="SiemensOpcUaModelled" />
+    <Compile Include="../../Core/Logic/Siemens/NativeFileOutput.cs" Link="NativeFileOutput.cs" />
+    <Compile Include="../../Core/Logic/Siemens/ArgumentRules.cs" Link="ArgumentRules.cs" />
+    <EmbeddedResource Include="../../../third_party/SiemensOpcUaModelled/Phases/Phase1/InterfaceTemplate.xml" LogicalName="TiaMcp.OpcUa.InterfaceTemplate.xml" />
     <Reference Include="Siemens.Engineering" Condition="'$(TiaReleaseKey)' != '21'"><HintPath>$(SiemensEngineeringDirectory)/Siemens.Engineering.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Siemens.Engineering.Base, Version=21.0.0.0, Culture=neutral, PublicKeyToken=29bfe5fdf4ba5d3b" Condition="'$(TiaReleaseKey)' == '21'"><HintPath>$(SiemensEngineeringDirectory)/Siemens.Engineering.Base.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Siemens.Engineering.Step7, Version=21.0.0.0, Culture=neutral, PublicKeyToken=29bfe5fdf4ba5d3b" Condition="'$(TiaReleaseKey)' == '21'"><HintPath>$(SiemensEngineeringDirectory)/Siemens.Engineering.Step7.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.Xml.Linq" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../Core/Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
+    <Compile Include="../../Core/Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
     <Compile Include="$(WorkerSourceRoot)/WindowsOpennessGroup.cs" Link="Shared/WindowsOpennessGroup.cs" />
     <Compile Include="$(WorkerSourceRoot)/WindowsOpennessGroupPlatform.cs" Link="Shared/WindowsOpennessGroupPlatform.cs" />
     <Reference Include="Siemens.Engineering" Condition="'$(TiaReleaseKey)' == '14sp1'"><HintPath>$(SiemensEngineeringDirectory)/Siemens.Engineering.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../Core/Logic/Siemens/EngineeringAuditLogic.cs" Link="EngineeringAuditLogic.cs" />
+    <Compile Include="../../Core/Logic/Siemens/EngineeringAuditLogic.cs" Link="EngineeringAuditLogic.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="PlcVerifiedImportBridge.cs" />
     <Compile Include="$(WorkerSourceRoot)/CompilerDiagnostics.cs" Link="CompilerDiagnostics.cs" />
     <Compile Include="$(WorkerSourceRoot)/PlcVerifiedImport.cs" Link="PlcVerifiedImport.cs" />
-    <Compile Include="../Core/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" Link="PlcDocumentEditing.cs" />
-    <ProjectReference Include="../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
-    <ProjectReference Include="../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+    <Compile Include="../../Core/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" Link="PlcDocumentEditing.cs" />
+    <ProjectReference Include="../../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+    <ProjectReference Include="../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <Compile Include="$(WorkerSourceRoot)/WorkerObservations.cs" Link="WorkerObservations.cs" />
-    <Compile Include="../Core/Shared/EnvironmentDoctor.cs" Link="EnvironmentDoctor.cs" />
-    <Compile Include="../Core/Logic/Siemens/Engineering.cs" Link="Engineering.cs" />
-    <Compile Include="../Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
-    <Compile Include="../Core/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
+    <Compile Include="../../Core/Shared/EnvironmentDoctor.cs" Link="EnvironmentDoctor.cs" />
+    <Compile Include="../../Core/Logic/Siemens/Engineering.cs" Link="Engineering.cs" />
+    <Compile Include="../../Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
+    <Compile Include="../../Core/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
 
     <Compile Include="$(WorkerSourceRoot)/Program.cs" Link="Program.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerLaunchOptions.cs" Link="WorkerLaunchOptions.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerAssemblyResolver.cs" Link="WorkerAssemblyResolver.cs" />
     <Compile Include="$(WorkerSourceRoot)/PlcSimAdvancedWorkerModule.cs" Link="PlcSimAdvancedWorkerModule.cs" />
     <Compile Include="$(WorkerSourceRoot)/OnlineDownloadGuard.cs" Link="OnlineDownloadGuard.cs" />
-    <Compile Include="$(WorkerSourceRoot)/../Core/Logic/Siemens/DownloadTargetPolicy.cs" Link="Safety/DownloadTargetPolicy.cs" />
-    <Compile Include="$(WorkerSourceRoot)/../Core/Logic/Siemens/LocalNetworkPolicy.cs" Link="Safety/LocalNetworkPolicy.cs" />
+    <Compile Include="$(WorkerSourceRoot)/../../Core/Logic/Siemens/DownloadTargetPolicy.cs" Link="Safety/DownloadTargetPolicy.cs" />
+    <Compile Include="$(WorkerSourceRoot)/../../Core/Logic/Siemens/LocalNetworkPolicy.cs" Link="Safety/LocalNetworkPolicy.cs" />
     <Compile Include="$(WorkerSourceRoot)/FoundationWorkerDispatcher.cs" Link="FoundationWorkerDispatcher.cs" />
     <Compile Include="$(WorkerSourceRoot)/ProjectTextProbeWorker.cs" Link="ProjectTextProbeWorker.cs" />
     <Compile Include="$(WorkerSourceRoot)/ProjectTextProbe.cs" Link="ProjectTextProbe.cs" />
-    <Compile Include="../Core/Logic/Exchange/TableFile.cs" Link="Exchange/TableFile.cs" />
-    <Compile Include="../Core/Logic/Exchange/TableFile.Xlsx.cs" Link="Exchange/TableFile.Xlsx.cs" />
+    <Compile Include="../../Core/Logic/Exchange/TableFile.cs" Link="Exchange/TableFile.cs" />
+    <Compile Include="../../Core/Logic/Exchange/TableFile.Xlsx.cs" Link="Exchange/TableFile.Xlsx.cs" />
     <Reference Include="System.IO.Compression" />
     <Compile Include="$(WorkerSourceRoot)/FoundationProcessLease.cs" Link="FoundationProcessLease.cs" />
-    <Compile Include="../Core/Logic/Siemens/PortalProcessLease.cs" Link="Shared/PortalProcessLease.cs" />
-    <Compile Include="../Core/Protocol/Locations/DataLocations.cs" Link="Shared/DataLocations.cs" />
-    <Compile Include="../Core/Protocol/Locations/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
-    <Compile Include="../Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
+    <Compile Include="../../Core/Logic/Siemens/PortalProcessLease.cs" Link="Shared/PortalProcessLease.cs" />
+    <Compile Include="../../Core/Protocol/Locations/DataLocations.cs" Link="Shared/DataLocations.cs" />
+    <Compile Include="../../Core/Protocol/Locations/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
+    <Compile Include="../../Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerJson.cs" Link="WorkerJson.cs" />
     <Compile Include="$(WorkerSourceRoot)/UnifiedHmiPropertyAdmission.cs" Link="Shared/UnifiedHmiPropertyAdmission.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerOperations.cs" Link="WorkerOperations.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerProjectScaffold.cs" Link="WorkerProjectScaffold.cs" />
-    <Compile Include="../Core/Logic/ModelContextProtocol/Builders/S7ResScanner.cs" Link="S7ResScanner.cs" />
+    <Compile Include="../../Core/Logic/ModelContextProtocol/Builders/S7ResScanner.cs" Link="S7ResScanner.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerOperationModule.cs" Link="WorkerOperationModule.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerSessionOutcomeState.cs" Link="WorkerSessionOutcomeState.cs" />
     <Compile Include="$(WorkerSourceRoot)/WorkerFailurePolicy.cs" Link="WorkerFailurePolicy.cs" />
-    <Compile Include="../Core/Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
-    <Compile Include="../Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
-    <Compile Include="../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
+    <Compile Include="../../Core/Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
+    <Compile Include="../../Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+    <Compile Include="../../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
     <ProjectReference Include="$(SelectedAdapterProject)" Condition="'$(SelectedAdapterProject)' != ''"
                       GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;TargetFramework;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <PackageReference Include="System.Text.Json" />
@@ -108,14 +108,14 @@
   <Target Name="ValidateWorkerAdapter" BeforeTargets="PrepareForBuild;CollectPackageReferences;ResolveProjectReferences;_GenerateRestoreGraphProjectEntry">
     <PropertyGroup>
       <WorkerFixtureFullPath Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != ''">$([MSBuild]::NormalizeDirectory('$(TiaMcpPlcWorkerFixtureRoot)'))</WorkerFixtureFullPath>
-      <WorkerFixtureAllowedRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)/../../bin-build'))</WorkerFixtureAllowedRoot>
+      <WorkerFixtureAllowedRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)/../../../bin-build'))</WorkerFixtureAllowedRoot>
     </PropertyGroup>
     <Error Condition="('$(TiaMcpPlcWorkerSdkFixture)' == 'true' or '$(TiaMcpTestPolicy)' != '') and '$(TiaMcpPlcWorkerFixtureRoot)' == ''" Text="PlcWorker test metadata requires an isolated TiaMcpPlcWorkerFixtureRoot; production outputs cannot enable fixtures." />
     <Error Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != '' and !$([System.String]::Copy('$(WorkerFixtureFullPath)').StartsWith('$(WorkerFixtureAllowedRoot)', System.StringComparison.OrdinalIgnoreCase))" Text="PlcWorker fixture outputs must be isolated under this worktree's bin-build directory." />
     <Error Condition="'$(SelectedAdapterProject)' == '' or !Exists('$(SelectedAdapterProject)')" Text="Worker requires one of eight exact release adapters; original V14/V15 excluded. No default version is selected." />
     <Error Condition="'$(TargetFramework)' != '$(WorkerExpectedFramework)'" Text="Worker framework mismatch for $(TiaReleaseKey)." />
     <Error Condition="'$(PlatformTarget)' != 'x64' or '$(OutputType)' != 'Exe'" Text="The source-preview worker requires an x64 executable." />
-    <ItemGroup><WorkerAdapterReference Include="@(ProjectReference)" Condition="'%(ProjectReference.Identity)' != '../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj' and '%(ProjectReference.Identity)' != '../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj' and '%(ProjectReference.Identity)' != '../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj'" /></ItemGroup>
+    <ItemGroup><WorkerAdapterReference Include="@(ProjectReference)" Condition="'%(ProjectReference.Identity)' != '../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj' and '%(ProjectReference.Identity)' != '../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj' and '%(ProjectReference.Identity)' != '../../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj'" /></ItemGroup>
     <Error Condition="'@(ProjectReference->Count())' != '4' or '@(WorkerAdapterReference->Count())' != '1' or '@(WorkerAdapterReference)' != '$(SelectedAdapterProject)'" Text="Worker must reference exactly one selected adapter, never the former Foundation or multiple adapters." />
     <Error Condition="'$(EnableDefaultCompileItems)' != 'false'" Text="Worker sources must use the explicit allowlist." />
   </Target>

@@ -5,13 +5,13 @@
   <Folder Name="/Engine/">
     <Project Path="src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <Project Path="src/Core/Security/TiaMcp.Core.Security.csproj" />
-    <Project Path="src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <Project Path="src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <Project Path="src/Core/Protocol/TiaMcp.Core.Protocol.csproj" />
     <Project Path="src/Core/Logic/TiaMcp.Logic.csproj" />
-    <Project Path="src/FoundationHost/TiaMcp.FoundationHost.csproj" />
+    <Project Path="src/Host/FoundationHost/TiaMcp.FoundationHost.csproj" />
   </Folder>
   <Folder Name="/PlcAdapters/">
-    <Project Path="src/Adapters/TiaMcp.Adapter.csproj">
+    <Project Path="src/Openness/Adapters/TiaMcp.Adapter.csproj">
       <BuildDependency Project="eng/native-call-weaver/NativeCallWeaver.csproj" />
     </Project>
   </Folder>

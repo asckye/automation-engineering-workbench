@@ -83,7 +83,7 @@ public sealed partial class VersionCatalogWiring
     [Fact]
     public void MoveRefusalAndRecoveryPrecedeCleanup()
     {
-        var source = new AdapterSourceList(ROOT, "src/Adapters/Native/Plc").Member("MoveBlockToGroup", owner: "PlcOrganisationAdapter", tool: false);
+        var source = new AdapterSourceList(ROOT, "src/Openness/Adapters/Native/Plc").Member("MoveBlockToGroup", owner: "PlcOrganisationAdapter", tool: false);
         Assert.True(Find(source, "if (block is OB)") < Find(source, "var plan ="));
         Assert.True(Find(source, "if (block is OB)") < Find(source, "PlcMovePolicy.ExportDeleteImportRestore"));
         Assert.Contains("object.Equals(parent, target)", source, StringComparison.Ordinal);
@@ -150,5 +150,5 @@ public sealed partial class VersionCatalogWiring
         Assert.DoesNotContain("Opt(args", source, StringComparison.Ordinal);
     }
 
-    private static string ReadHost(string name) => File.ReadAllText(Path.Combine(ROOT, "src/FoundationHost", name));
+    private static string ReadHost(string name) => File.ReadAllText(Path.Combine(ROOT, "src/Host/FoundationHost", name));
 }

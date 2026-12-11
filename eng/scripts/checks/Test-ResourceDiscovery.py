@@ -217,7 +217,7 @@ def stdio_reader_failure_self_test():
 
 def prompt_requirements(root):
     """Derive dependencies from the prompt source, including shared rules and forwarding methods."""
-    source = (root / 'src/ToolPipeline/ModelContextProtocol/McpPrompts.cs').read_text(encoding='utf-8-sig')
+    source = (root / 'src/Host/ToolPipeline/ModelContextProtocol/McpPrompts.cs').read_text(encoding='utf-8-sig')
     universe = set()
     for path in (root / 'manifest/contracts/v4/baseline').glob('*.json'):
         universe.update(tool['name'] for tool in json.loads(path.read_text(encoding='utf-8'))['tools'])
@@ -261,7 +261,7 @@ def foundation_host_executable(exe=None):
         packaged = exe.parent.parent / 'TiaMcp.FoundationHost.exe'
         if exe.parent.name == 'worker' and packaged.is_file():
             return packaged
-    return Path(__file__).resolve().parents[3] / 'src/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe'
+    return Path(__file__).resolve().parents[3] / 'src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe'
 
 
 def plc_fixture_evidence(worker, exe):

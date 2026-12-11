@@ -65,7 +65,7 @@ internal static class ReleaseMigrationGenerator
         }
         var oldNames = Set(oldDocs.Values.SelectMany(d => d["tools"]!.AsArray().Select(t => Text(t!["name"]))));
         Require(Set(mapping.Keys).SetEquals(oldNames), "Frozen rename coverage differs from archived contracts");
-        var policy = Source(root, "src/ToolPipeline/SharedToolCatalog.cs"); var removed =
+        var policy = Source(root, "src/Host/ToolPipeline/SharedToolCatalog.cs"); var removed =
             Set(Matches(policy.Split("Removed =", 2)[1].Split("};", 2)[0], "\"(\\w+)\""));
         var lines = new List<string> {
             "# 4.0.0 tool and input migration tables", "",
@@ -77,7 +77,7 @@ internal static class ReleaseMigrationGenerator
                 "Historical names below are not registered as aliases.",
                 ""
         };
-        var compatibilitySource = Source(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")
+        var compatibilitySource = Source(root, "src/Openness/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")
             .Split("CompatibilityTargets =", 2)[1].Split("};", 2)[0];
         var compatibility = System.Text.RegularExpressions.Regex.Matches(compatibilitySource, "\\[\"([^\"]+)\"\\]\\s*=\\s*\"([^\"]+)\"")
             .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);

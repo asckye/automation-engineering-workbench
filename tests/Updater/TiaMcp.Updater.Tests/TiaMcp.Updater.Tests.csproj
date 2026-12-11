@@ -18,7 +18,7 @@
     <Compile Include="../../../src/Core/Protocol/Locations/BundleLayout.cs" Link="Shared/BundleLayout.cs" />
     <Compile Include="../../../src/Core/Shared/ProductReleaseVersion.cs" Link="Shared/ProductReleaseVersion.cs" />
     <Compile Include="../../../src/Core/Shared/DeliveryPackage.cs" Link="Shared/DeliveryPackage.cs" />
-    <Compile Include="../../../src/Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs" Link="Shared/OpennessApi.AssemblyIdentity.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Releases/OpennessApi.AssemblyIdentity.cs" Link="Shared/OpennessApi.AssemblyIdentity.cs" />
     <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" Link="Shared/TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Tooling/Updater/UpdaterText.cs" Link="Updater/UpdaterText.cs" />
     <EmbeddedResource Include="../../../src/Tooling/Updater/UpdaterMessages.resx" Link="Updater/UpdaterMessages.resx">

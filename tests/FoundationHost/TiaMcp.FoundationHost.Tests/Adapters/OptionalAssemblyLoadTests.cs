@@ -188,7 +188,7 @@ public sealed class OptionalAssemblyLoadTests
         Assert.Equal(original, core.FullName);
     }
 
-    // The adapter module rows of one release in the release matrix (formerly src/Adapters/<folder>/Release.props).
+    // The adapter module rows of one release in the release matrix (formerly src/Openness/Adapters/<folder>/Release.props).
     private static IEnumerable<XElement> ReleaseModules(string root, string key) =>
         XDocument.Load(System.IO.Path.Combine(root, "eng/msbuild/TiaReleases.props")).Descendants("ItemGroup")
             .Single(group => (string?)group.Attribute("Condition") == "'$(AdapterReleaseKey)' == '" + key + "'").Elements("AdapterApi");

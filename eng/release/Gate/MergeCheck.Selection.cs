@@ -233,7 +233,7 @@ internal static partial class MergeCheck
                 else if (name == "native-diagnostics") Reason(plan.Builds, DiagnosticsProject, path);
                 else Suite(name, path);
             }
-            bool product = new[] { "src/Adapters", "src/Adapters.Contracts", "src/Core/Security", "src/PlcWorker",
+            bool product = new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Core/Security", "src/Openness/PlcWorker",
                 "eng/native-call-weaver", "sdk" }.Any(dir => Under(path, dir));
             if (product)
             {
@@ -257,7 +257,7 @@ internal static partial class MergeCheck
         if (!plan.Wide && (WorkerChange(false, changes) || EngineHarnessChange(changes))) Suite("engine-harness", string.Join(", ", changes));
         if (!plan.Wide)
             foreach (var name in plan.Suites.Keys.Where(name => name == "studio-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "studio-gui").ToArray())
-                if (plan.Suites[name].All(path => Under(path, "src/FoundationHost") || Under(path, "src/Core/Logic"))) plan.Suites.Remove(name);
+                if (plan.Suites[name].All(path => Under(path, "src/Host/FoundationHost") || Under(path, "src/Core/Logic"))) plan.Suites.Remove(name);
         foreach (var name in plan.Suites.Keys.ToArray())
             foreach (var companion in DotnetSuites.WithCompanions([name], catalog))
                 foreach (var reason in plan.Suites[name].ToArray()) Suite(companion, reason);

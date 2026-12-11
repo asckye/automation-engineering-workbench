@@ -337,7 +337,7 @@ namespace TiaMcp.Core.Protocol.Tests
             var allowed = new System.Collections.Generic.Dictionary<string, int>
             {
                 ["src/Workbench/App/Configuration/ClientProfiles.cs"] = 2,
-                ["src/FoundationHost/Cli/McpConfigInstaller.cs"] = 1,
+                ["src/Host/FoundationHost/Cli/McpConfigInstaller.cs"] = 1,
                 ["src/Tooling/Updater/Program.cs"] = 1,
                 ["src/Tooling/Updater/Updater.cs"] = 1
             };

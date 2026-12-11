@@ -10,7 +10,7 @@ public sealed class WorkerRegistrySources
     [Fact]
     public void Dispatcher_invokes_registry_instances_without_facade_special_cases()
     {
-        string source = SourceFamily.Read(Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src/PlcWorker/FoundationWorkerDispatcher.cs"));
+        string source = SourceFamily.Read(Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src/Openness/PlcWorker/FoundationWorkerDispatcher.cs"));
         Assert.DoesNotContain("typeof(ProjectTextProbeWorker)", source, StringComparison.Ordinal);
         Assert.DoesNotContain("DeclaringType ==", source, StringComparison.Ordinal);
         Assert.Contains("WorkerOperations.FacadesFor(releaseKey)", source, StringComparison.Ordinal);

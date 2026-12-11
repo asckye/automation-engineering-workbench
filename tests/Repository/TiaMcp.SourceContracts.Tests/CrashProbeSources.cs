@@ -20,8 +20,8 @@ public sealed class CrashProbeSources
     [Fact]
     public void Sivarc_probe_bindings_never_enumerate_a_definition_composition()
     {
-        string adapter = Between(Read("src/Adapters/Native/Session/NativeCrashProbeAdapter.cs"), "ReadProbeSivarc(", "ExecuteProbeMasterCopy(");
-        string logic = Read("src/Adapters/Native/Session/NativeCrashProbes.cs");
+        string adapter = Between(Read("src/Openness/Adapters/Native/Session/NativeCrashProbeAdapter.cs"), "ReadProbeSivarc(", "ExecuteProbeMasterCopy(");
+        string logic = Read("src/Openness/Adapters/Native/Session/NativeCrashProbes.cs");
         foreach (var source in new[] { adapter, logic })
             foreach (var member in new[] { "GetEnumerator", "IEnumerable", "Items(", ".Cast<", "PlcGroupOperations.Find" })
                 Assert.DoesNotContain(member, source, StringComparison.Ordinal);
@@ -31,7 +31,7 @@ public sealed class CrashProbeSources
     [Fact]
     public void Disabled_probes_return_before_confirmation_and_project_identity_reads()
     {
-        string dispatch = Between(Read("src/PlcWorker/FoundationWorkerDispatcher.cs"), "internal ChannelResponse Dispatch(", "catch (Exception ex)");
+        string dispatch = Between(Read("src/Openness/PlcWorker/FoundationWorkerDispatcher.cs"), "internal ChannelResponse Dispatch(", "catch (Exception ex)");
         int refusal = dispatch.IndexOf("WorkerOperations.DisabledProbeReply(", StringComparison.Ordinal);
         Assert.True(refusal > 0);
         foreach (var later in new[] { "WorkerJson.ParseArguments(", "var confirm=", "MutationIdentityPolicy.ValidateTarget(", "RequireProjectIdentity",
@@ -42,7 +42,8 @@ public sealed class CrashProbeSources
     [Fact]
     public void Master_copy_probe_acquires_no_exclusive_access()
     {
-        string adapter = Between(Read("src/Adapters/Native/Session/NativeCrashProbeAdapter.cs"), "ExecuteProbeMasterCopy(", "ExportProbeAlarmTextLists(");
+        string adapter = Between(Read("src/Openness/Adapters/Native/Session/NativeCrashProbeAdapter.cs"), "ExecuteProbeMasterCopy(",
+            "ExportProbeAlarmTextLists(");
         foreach (var member in new[] { "ExclusiveAccess", "EditAccess", "Transaction" })
             Assert.DoesNotContain(member, adapter, StringComparison.Ordinal);
         Assert.Contains("MasterCopies", adapter, StringComparison.Ordinal);

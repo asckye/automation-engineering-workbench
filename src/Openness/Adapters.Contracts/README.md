@@ -11,13 +11,13 @@ Step G added the Studio session facets (hardware, VCI and HMI export) for the op
 returned null for them; the interfaces (`IStudioSession` and the facets) were deleted in ARCH-6B-3. The `Portal/` values (namespace `TiaMcp.Adapters.Contracts.Portal`) preserve the
 original Studio DTO shapes in a distinct namespace; Studio Core keeps its original DTOs. The Workbench uses only the MCP operator
 session; the Studio bridge and Studio adapter projects are deleted (ARCH-2B-1), and the Studio-native implementation (`StudioAdapter`
-and its sources under `src/Adapters/Native/Studio`) was retired in ARCH-4D-5s ([adapter documentation](../Adapters/README.md)).
+and its sources under `src/Openness/Adapters/Native/Studio`) was retired in ARCH-4D-5s ([adapter documentation](../Adapters/README.md)).
 
-This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Core/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
+This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Openness/Adapters/Native`; shared declarations and host mappings live in `src/Core/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
 
 ## Layout
 
-Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src/Host/Tools`. Namespaces do not follow folders; they keep their original values (`TiaMcp.Adapters.Contracts`, `TiaMcp.Adapters`, `.Candidates`, `.Paging`, `.Portal`, `TiaMcp.Adapters.Contracts.Siemens`), except `PortalException`, which stays in `TiaMcpServer.Siemens` because its full name is MCP error text (ARCH-6B decision D-B1).
+Sources are grouped by domain folders that mirror `src/Openness/Adapters/Native` and `src/Host/Tools`. Namespaces do not follow folders; they keep their original values (`TiaMcp.Adapters.Contracts`, `TiaMcp.Adapters`, `.Candidates`, `.Paging`, `.Portal`, `TiaMcp.Adapters.Contracts.Siemens`), except `PortalException`, which stays in `TiaMcpServer.Siemens` because its full name is MCP error text (ARCH-6B decision D-B1).
 
 - `Common/`: adapter exceptions, shared adapter interfaces, refusal and result-state helpers, safe XML, path and file-name encoding.
 - `Legacy/`: portal error types (`TiaMcp.Adapters.Contracts.Siemens`; `PortalException` in `TiaMcpServer.Siemens`) and legacy response metadata.
@@ -30,7 +30,7 @@ Sources are grouped by domain folders that mirror `src/Adapters/Native` and `src
 - `Hmi/`: HMI and Unified contracts, capabilities, defaults and codecs.
 - `Online/`: online capabilities, completion, offline, target and transition policies, PLCSIM instance names.
 - `Libraries/`, `Engineering/`, `Optional/`, `Safety/`, `Security/`, `Vci/`: the matching library, engineering-services, optional product, safety, security and version-control contracts.
-- `Portal/` (namespace `TiaMcp.Adapters.Contracts.Portal`, formerly `Studio/`): the session, project and version-control DTOs, enums and process selection. The folder is `Portal`, not `Workbench`, because `src/PlcWorker/WorkerJson.cs` and the adapters consume these DTOs, not only the Workbench (which links its own copy).
+- `Portal/` (namespace `TiaMcp.Adapters.Contracts.Portal`, formerly `Studio/`): the session, project and version-control DTOs, enums and process selection. The folder is `Portal`, not `Workbench`, because `src/Openness/PlcWorker/WorkerJson.cs` and the adapters consume these DTOs, not only the Workbench (which links its own copy).
 
 `AssemblyInfo.cs`, `README.md`, the project file, `packages.lock.json` and `VendorDiagnostics.resx` stay at the project root: the resx manifest name `TiaMcp.Adapters.Contracts.VendorDiagnostics` depends on its folder and `PlcAlarmExportPolicy` loads it by that literal name.
 
@@ -204,7 +204,7 @@ references and non-contract facet parameter/return types.
 
 The fifth fake-SDK project is `TiaMcp.Engine.DiagnosticMembership.Tests`; it links the full
 engine's `Siemens/Openness.cs`, so it has no Foundation path to update. Worker isolation lives
-at `src/Adapters/build/Test-WorkerIsolation.cs` (there is no checks-directory copy) and has
+at `src/Openness/Adapters/build/Test-WorkerIsolation.cs` (there is no checks-directory copy) and has
 no old Foundation source path. Its selection checks now require exactly the selected adapter
 plus Contracts, correcting the obsolete single-reference assumption from before step B.
 The three required-file lists and solution files likewise have

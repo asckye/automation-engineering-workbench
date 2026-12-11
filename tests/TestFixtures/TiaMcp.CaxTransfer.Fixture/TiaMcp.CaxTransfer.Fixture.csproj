@@ -9,10 +9,10 @@
   </PropertyGroup>
   <Import Project="../../../eng/msbuild/TiaFeatures.props" />
   <ItemGroup>
-    <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
-    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAml.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
+    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareAml.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />
   </ItemGroup>

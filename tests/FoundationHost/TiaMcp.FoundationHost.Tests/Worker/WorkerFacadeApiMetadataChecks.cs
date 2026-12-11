@@ -12,7 +12,7 @@ using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
 
-// Metadata checks over the built workers (src/PlcWorker/bin/<key>/Release/net48, bytes only, no load) for every facade type that
+// Metadata checks over the built workers (src/Openness/PlcWorker/bin/<key>/Release/net48, bytes only, no load) for every facade type that
 // the worker registry binds in a release. Like ApiMetadataChecks they need the built workers, so they run in the foundation-api suite.
 // - worker-operation-signatures: per release, sorted operation -> return type and parameters (name, type, default) of the bound
 //   method (the "<name>Scoped" overload where the module selects it), without the declaring type. Parameter binding is by name, so
@@ -524,7 +524,7 @@ public sealed class WorkerFacadeApiMetadataChecks
 
         internal Binaries(string release)
         {
-            string folder = Path.Combine(Root, "src/PlcWorker/bin", release, "Release/net48");
+            string folder = Path.Combine(Root, "src/Openness/PlcWorker/bin", release, "Release/net48");
             foreach (string file in new[] { "TiaMcp.Adapter." + release + ".dll", "TiaMcp.PlcWorker." + release + ".exe", "TiaMcp.PlcSimAdvanced.dll" })
             {
                 string path = Path.Combine(folder, file);

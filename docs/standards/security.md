@@ -31,13 +31,13 @@
 
 | 边界 | 穿过边界的内容 | 主要控制 | 代码 |
 |---|---|---|---|
-| MCP 客户端与模型 → FoundationHost | 工具调用、参数、批次 | V4 准入与类型化参数；写调用审批；预览不执行 | `src/Core/Protocol/V4/`（信封、错误与校验）、`src/Core/Logic/V4/`（参数准入与宿主行为）、`src/FoundationHost/FoundationTools.cs` |
+| MCP 客户端与模型 → FoundationHost | 工具调用、参数、批次 | V4 准入与类型化参数；写调用审批；预览不执行 | `src/Core/Protocol/V4/`（信封、错误与校验）、`src/Core/Logic/V4/`（参数准入与宿主行为）、`src/Host/FoundationHost/FoundationTools.cs` |
 | 项目内容、导入文件 → 模型 | 块注释、变量名、导出的 XML 与源 | 作为数据返回，不作为指令执行；写入仍须审批 | 同上 |
-| 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/FoundationHost/SharedReleaseHost.cs`、`src/FoundationHost/HostOptions.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs` |
+| 宿主机 → 虚拟机中的 HTTP 端点 | MCP over HTTP | 可信局域网或虚拟机仅主机网络；绑定的 IP 字面量与 Host/Origin 校验；防火墙规则只开放本地子网 | `src/Host/FoundationHost/SharedReleaseHost.cs`、`src/Host/FoundationHost/HostOptions.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs` |
 | FoundationHost ↔ 工作台审批管道 | 待批请求与决定 | 受保护 DACL、拒绝远程客户端、双方核对 SID；宿主生成 nonce；重放请求被拒绝 | `src/Core/Security/LocalPipeSecurity.cs`、`src/Core/Shared/ApprovalPipe.cs` |
 | AI → 工作台控制通道 | 显示、读取、预填 | 同上，另核对工作台映像路径；协议中没有审批操作 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`src/Core/Protocol/WorkbenchControlProtocol.cs`、`src/Workbench/App/WorkbenchControl.cs` |
 | 工作台 ↔ MCP 会话（操作端管道） | 项目页发起的调用 | 同上，另核对映像路径；发起的写调用同样须审批 | `src/Core/Security/OperatorPipe.cs` |
-| FoundationHost ↔ PLC worker | JSON-RPC 帧（STDIO） | 启动前计算 worker 与适配器的 SHA-256，`hello` 帧必须回显协议、发布键、两个哈希、PID 和 32 字节 nonce；作业对象在宿主退出时结束 worker | `src/FoundationHost/WorkerClient.cs`、`src/Channels/WorkerChannel/ChannelCodec.cs`、`src/FoundationHost/WorkerJob.cs` |
+| FoundationHost ↔ PLC worker | JSON-RPC 帧（STDIO） | 启动前计算 worker 与适配器的 SHA-256，`hello` 帧必须回显协议、发布键、两个哈希、PID 和 32 字节 nonce；作业对象在宿主退出时结束 worker | `src/Host/FoundationHost/WorkerClient.cs`、`src/Channels/WorkerChannel/ChannelCodec.cs`、`src/Host/FoundationHost/WorkerJob.cs` |
 | 标准包 zip → 生成框架 | 包清单、分部文件 | 只在内存中读取；路径、数量与大小限制；逐个按 JSON Schema 校验；不执行包内代码 | `src/Core/Logic/Generation/StandardPackageLoader.cs`、`reference/schemas/standards/v1/README.md` |
 | 宿主机上的 AI → 导入暂存 | 文本源文件 | 文件数、批次数与大小上限；文件名与扩展名规则；拒绝重解析点；XML 禁用 DTD | `src/Core/Logic/ModelContextProtocol/ImportStagingStore.cs` |
 | FoundationHost → 生态工具子进程 | Python 桥接与参数 | 不经 shell 启动，参数经 stdin 以 JSON 传递；超时与输出上限；只允许固定的命令组；分类为 ONLINE-WRITE，默认 `dryRun` | `src/Host/Tools/Ecosystem/EcosystemTools.cs`、`src/Core/Shared/LocalProcess.cs`、`scripts/ecosystem/plc_tools_bridge.py` |
@@ -85,7 +85,7 @@
 - `ONLINE-WRITE` 的预览 `planHash` 默认 900 秒到期；`approval.settings` 可由本机维护者增加 `onlinePlanLifetimeSeconds=1..86400`，MCP 不能改写。计划绑定原始参数与目标指纹并按宿主会话记录；前半有效期内相同参数与目标的预览复用原哈希且不续期，超过半有效期后的显式预览生成新哈希与期限；原哈希只保留原到期时间，内部审批预览不发新哈希。过期、宿主重启或换会话后以 `PLAN_STALE`、reason `expired` 拒绝。执行前再次检查，防止等待审批期间到期。
 - ConnectOnlinePlc / DownloadPlc 在调用前读取本机网卡 IPv4、掩码和运行状态，结果 `data.localNetwork` 只列出 Up 且与目标同子网的网卡地址，不报告 down、VPN、隧道、环回或不匹配地址的清单；所有状态的非 PLCSIM 接口（包括未公开的 down、VPN、环回接口）只要子网覆盖目标，仍阻止模拟器判定；0.0.0.0、比 /8 更宽或不连续的 PLCSIM 掩码不能证明模拟器子网。不发探测包、不做 DNS 解析。没有匹配子网时警告并要求核对 PG/PC 路由；静态网卡不包含路由和 PLCSIM Softbus 的可达性证据，因此不据此拒绝。此警告不证明可达或安全。
 - 宿主生成请求 nonce，MCP 参数和元数据都不能充当审批令牌；重复的请求号被拒绝；迟到、不匹配或格式错误的决定一律按拒绝处理。
-- 实现：`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/Core/Shared/ApprovalPipe.cs`、`src/Core/Shared/ApprovalProtocol.cs`、`src/FoundationHost/FoundationTools.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
+- 实现：`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/Core/Shared/ApprovalPipe.cs`、`src/Core/Shared/ApprovalProtocol.cs`、`src/Host/FoundationHost/FoundationTools.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Logic/V4/OnlinePlanLifetime.cs`、`src/Host/Pipeline/McpServer.ToolBridge.cs`、`src/Openness/Adapters/Native/Online/OnlineDownloadAdapter.Download.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/OutputRootApprovalTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalHostTests.cs`、`tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyHostTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DownloadProjectPolicyTests.cs`。
 
 ### SEC-02 控制通道和操作端不能审批
@@ -118,7 +118,7 @@
 - `/mcp/health` 返回版本、发布键和档位；`/mcp/ready` 返回宿主就绪状态。
 - 配置网络时，以提升权限添加只授予当前用户的 URL ACL，并添加只允许本地子网（`LocalSubnet`）的入站防火墙规则；规则对全部网络配置文件生效，含公用网络。
 - 远程客户端使用随包 stdio 中继连接远程 HTTP 端点，中继不添加 HTTP 访问密钥。工具调用可能包含 PLC 或工程凭据。私网、回环和链路本地地址绕过代理，其他地址遵守环境/系统代理及 NO_PROXY。不跟随重定向，不记录 HTTP 异常正文或凭据，不自动重放请求。
-- 实现：`src/FoundationHost/HostOptions.cs`、`SharedReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Workbench/App/Configuration/ConfigCore.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs`。
+- 实现：`src/Host/FoundationHost/HostOptions.cs`、`SharedReleaseHost.cs`、`HttpRequestBoundary.cs`、`StdioHttpRelay.cs`、`src/Core/Security/HttpEndpoint.cs`、`RemoteProxyPolicy.cs`、`src/Workbench/App/Configuration/ConfigCore.cs`、`src/Workbench/Core/Environment/WindowsFirewallRule.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/EngineHttpSessionTests.cs`、`HttpHostOptionsTests.cs`、`HttpRequestBoundaryTests.cs`、`HttpRelayTests.cs`、`tests/Studio/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/WindowsFirewallRuleTests.cs`。
 
 ### SEC-06 敏感值与诊断信息不外泄
@@ -136,7 +136,7 @@
 ### SEC-07 worker 身份核对
 
 - 宿主不经 shell 启动 PLC worker，经 STDIO 交换 JSON-RPC 帧。启动前计算 worker 可执行文件和适配器的 SHA-256 并生成 32 字节 nonce；worker 的第一帧必须是回显协议版本、发布键、两个哈希、PID 和 nonce 的 `hello`，否则宿主拒绝。作业对象保证宿主退出时 worker 随之结束。
-- 实现：`src/FoundationHost/WorkerClient.cs`、`src/Channels/WorkerChannel/ChannelCodec.cs`、`src/Channels/WorkerChannel/ChannelMessage.cs`、`src/FoundationHost/WorkerJob.cs`。
+- 实现：`src/Host/FoundationHost/WorkerClient.cs`、`src/Channels/WorkerChannel/ChannelCodec.cs`、`src/Channels/WorkerChannel/ChannelMessage.cs`、`src/Host/FoundationHost/WorkerJob.cs`。
 - 测试：`tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/ProtocolTests.cs`、`ProcessTests.cs`（注册套件 `worker-channel`）。
 
 ### SEC-08 标准包按数据处理
@@ -155,7 +155,7 @@
 
 - 生态工具以 `python -I -X utf8` 运行桥接脚本，参数经 stdin 以 JSON 传递；`LocalProcess` 不使用 shell，限制超时、输出大小和参数数量，并要求绝对工作目录。桥接脚本只接受固定的命令组。该工具分类为 ONLINE-WRITE，默认 `dryRun`。
 - Openness 用户组修复以 `runas` 运行 `net.exe localgroup`，不经 shell，并拒绝含引号和控制字符的账户名（[ADR 0017](decisions/0017-own-openness-group-code.md)）。
-- 实现：`src/Host/Tools/Ecosystem/EcosystemTools.cs`、`src/Core/Shared/LocalProcess.cs`、`scripts/ecosystem/plc_tools_bridge.py`、`src/PlcWorker/WindowsOpennessGroup.cs`。
+- 实现：`src/Host/Tools/Ecosystem/EcosystemTools.cs`、`src/Core/Shared/LocalProcess.cs`、`scripts/ecosystem/plc_tools_bridge.py`、`src/Openness/PlcWorker/WindowsOpennessGroup.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/McpLocalProcessTests.cs`、`tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/WindowsOpennessGroupTests.cs`。
 
 ### SEC-11 更新器核对完整性
@@ -172,7 +172,7 @@
 
 - 写入、传输或 worker 通道中断时返回 `OUTCOME_UNKNOWN`，会话按需要锁定，恢复前拒绝后续原生调用；宿主和客户端都不得自动重放写调用（[ADR 0008](decisions/0008-worker-timeouts-and-faults.md)，[设计规范](design.md) 第 4.11 节）。TIA 进程租约把一个 TIA 进程保留给一个 MCP 会话（[ADR 0011](decisions/0011-tia-process-lease-on-all-releases.md)）。
 - 写入可能已派发之后发生的异常（包括非 Foundation 内部工具，例如 `ApplyGenerationPlan` 调用的工具）报告 `OUTCOME_UNKNOWN`；只有能证明未开始时才报未开始。
-- 实现：`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Logic/ModelContextProtocol/RecoveryHints.cs`、`src/PlcWorker/FoundationProcessLease.cs`、`src/FoundationHost/FoundationV4Tool.cs`。
+- 实现：`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Logic/ModelContextProtocol/RecoveryHints.cs`、`src/Openness/PlcWorker/FoundationProcessLease.cs`、`src/Host/FoundationHost/FoundationV4Tool.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/FoundationProcessLeaseTests.cs`；注册套件 `worker-robustness`。
 - [B6TransactionRoutingTests](../../tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B6TransactionRoutingTests.cs) 验证事务关闭异常后的未决状态，以及八个版本的 `GetToolUsage` 均提示核查工程、避免重放。
 
@@ -189,7 +189,7 @@
 - 白名单位于数据配置目录的 `online-targets.settings`，每行 `target=<IPv4>` 或 `target=<IPv4>/<0..32>`；支持空行和 `#` 注释。文件不存在时不限制合法显式地址，读取不创建目录或锁文件，非地址工具不读取该文件；已保存的空文件拒绝全部地址；文件格式无效或无法读取时按 `online-target-list-invalid` 拒绝，未列出的地址按 `online-target-not-allowed` 拒绝，不返回列表内容。
 - MCP 不能写入 `online-targets.settings`，包括短文件名和文件身份别名。人工保存白名单使用文件锁及原子替换，只审计设置变更事件，不记录地址。在同一把锁内先追加审计，再创建、替换或删除白名单；审计失败时向调用方报错并保留原文件状态。若审计写入后替换或删除文件失败，日志会多记一次未生效的变更，每次生效的变更都有审计记录。工作台在设置的 AI 控制分区提供人工编辑入口；添加或移除后须显式保存，空列表明确提示拒绝全部目标。无效或不可读文件锁定编辑区，只有明确确认替换才解锁；保存锁内比对加载时的时间和摘要，并发变化会拒绝保存并提示重新加载。
 - V14 SP1 不再注册 `ConnectOnlinePlc`；`GetOnlineState`、断开和在线比较等原有入口保留。V15.1–V20 连接先成功应用调用方的地址再调用无地址重载；V21 使用地址重载。R/H 在 V15.1–V20 同样先应用精确地址，V21 只用地址重载。已在线的标准 PLC 保留当前连接并报告此前状态。
-- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Pages/Settings/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/FoundationHost/FamilyToolContract.cs`、`src/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
+- 实现：`src/Openness/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Pages/Settings/SettingsView.Safety.cs`、`src/Core/Protocol/Settings/ApprovalSettings.cs`、`src/Host/FoundationHost/FamilyToolContract.cs`、`src/Openness/Adapters/Native/Online/OnlineDownloadAdapter.cs`。
 - 测试：`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlineTargetPolicyTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Online/OnlineTargetAdmissionTests.cs`、`OnlineTargetSettingsTests.cs`、`tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/VersionControlAdmissionTests.cs` 与 `tests/Repository/TiaMcp.SourceContracts.Tests/OnlineTargetSourceContracts.cs`。原生连接尚待八版真机验收，见[真机台账](../reference/real-machine-ledger.md)。
 
 ### SEC-15 运行时通道复用在线地址白名单
@@ -199,7 +199,7 @@
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
 - `RunPlcCompanionTool mode=run` 运行的第三方工具自行选择主机，无法逐主机约束：它属于在线写入，即使关闭写入审批也必须经工作台人工批准（`WriteApprovalPolicy.AlwaysConfirmed`）；白名单文件存在时被拒绝（见风险表）。文件不存在时不检查其目标地址。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
-- 实现：`src/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/FamilyToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
+- 实现：`src/Openness/Adapters.Contracts/Online/OnlineTargetPolicy.cs`、`src/Core/Protocol/Settings/OnlineTargetSettings.cs`、`src/Host/ToolPipeline/WorkerToolInvoker.cs`、`src/Host/FoundationHost/FamilyToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
 ### SEC-16 工作台凭据引用
 
 - 31 个指定凭据参数支持 `workbench:<名称>`。工作台在审批卡上以密码框收集请求列出的值。即使关闭写入审批，解析引用的每次调用（含读取）仍须人工确认。预览及审批预检派发空字符串并附警告。预检中的原生认证失败、可能由空密码引起的原生失败或引用字段校验失败会显示脱敏警告；显式禁止执行、无关参数及前置条件错误仍会拒绝调用。
@@ -212,7 +212,7 @@
 - 八版 `GetApprovalStatus` 为 L0/Diagnostics/READ 的宿主工具，不进入 Openness 通道，审批等待期间仍可读取。仅人工工作台可决定审批，此工具不接受审批或设置修改参数。
 - 状态板以宿主审批会话对象为弱引用键，记录当前 pending 和最近 16 个审批结果；仅保留请求 ID、工具、风险、风险动作、期限及开始/结束时间，不保留参数、工程路径或机密值。共享管线与 Foundation 直接审批写入同一状态板；其他会话不可见。普通审批关闭而直接执行的写入不保留为 recent，避免挤出人工决定；审批和在线计划路径在缺少活动会话时仍拒绝，只有此状态工具允许返回空状态板。
 - 返回普通审批开关、等待时间和在线写入计划有效期，另明确返回不能通过普通开关关闭的物理在线写入审批规则。白名单只返回格式化条目。
-- 实现：`src/Core/Shared/ApprovalStatusBoard.cs`、`src/Host/Pipeline/McpServer.Worker.cs`、`src/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Pages/Settings/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
+- 实现：`src/Core/Shared/ApprovalStatusBoard.cs`、`src/Host/Pipeline/McpServer.Worker.cs`、`src/Host/ToolPipeline/ModelContextProtocol/Tools/McpServer.Approval.cs`、`src/Host/FoundationHost/FoundationV4Tool.cs`。设置编辑器：`src/Workbench/App/Services/SafetySettingsService.cs`、`src/Workbench/App/Pages/Settings/SettingsView.Safety.cs`。测试：`ApprovalStatusTests`、`SafetySettingsServiceTests`、`SafetySettingsViewTests`。
 
 ### SEC-18 AI 调用的输入文件只用本地路径
 
@@ -220,7 +220,7 @@
 - 盘符映射到 DFS 命名空间时，若文件最终路径的服务器名与映射根的服务器名不同，该输入会被拒绝，可将目标共享直接映射为盘符或使用本地副本。
 - 此策略限制远程位置，最终路径检查和文件读取会按同一路径名分别打开一次，有输入目录写权限的本地进程在两次打开之间替换链接时，检查无法察觉。
 - 用户提供的 XML 文件经共用的安全读取器读取：禁止 DTD，不使用解析器。
-- 实现：`src/Core/Logic/V4/CallerInputFiles.cs`、`src/Core/Shared/NativeInputPolicy.cs`、`src/Adapters.Contracts/Common/SafeXml.cs`。
+- 实现：`src/Core/Logic/V4/CallerInputFiles.cs`、`src/Core/Shared/NativeInputPolicy.cs`、`src/Openness/Adapters.Contracts/Common/SafeXml.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/CallerInputFilesTests.cs`、`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs`。
 
 ### SEC-19 覆盖导入先备份
@@ -228,7 +228,7 @@
 - 覆盖导入在原生导入前导出被替换的对象作为恢复文件。应能备份的目标备份失败，或读不到目标状态时，覆盖在原生导入前拒绝（条件 `backup-unavailable`），消息列出每个对象和原因。
 - 只有已证明无法导出备份的目标仍然覆盖，并给出写明原因的 `BACKUP_SKIPPED` 警告：不一致的目标、有专有技术保护的目标，以及 V14 SP1 上只能导出接口的 SCL 目标。
 - 覆盖时要求同一调用预览的计划哈希，并在导入前复核目标状态（`PLAN_STALE`）：`ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`、`BuildAndImportPlcArtifact`；`ImportPlcBlockVerified` 以预览令牌绑定导出的块内容。`SeedProjectFromReference` 的 `overwrite=true` 暂不复核被替换的 PLC 类型和块的状态，其计划哈希只覆盖参数、参考文件和绑定的工程。
-- 实现：`src/Core/Shared/NativeExportPolicy.cs`、`src/Adapters/Native/Plc/PlcExchangeOperations.Software.cs`、`src/Adapters/Native/Plc/PlcArtifactExchange.cs`、`src/Adapters/Native/Plc/PlcArtifactTargets.cs`。
+- 实现：`src/Core/Shared/NativeExportPolicy.cs`、`src/Openness/Adapters/Native/Plc/PlcExchangeOperations.Software.cs`、`src/Openness/Adapters/Native/Plc/PlcArtifactExchange.cs`、`src/Openness/Adapters/Native/Plc/PlcArtifactTargets.cs`。
 - 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`SingleImportGuardTests.cs`，`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ArtifactPlanDispatchTests.cs`，`tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ArtifactReplacementPlanTests.cs`。
 
 ## 6 已知缺口与已决定未实现的事项

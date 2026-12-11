@@ -16,7 +16,7 @@ public sealed class AdapterSourceListTests : IDisposable
     public void Dispose() => scratch.Dispose();
     private string Add(string relative, string text)
     {
-        var path = Path.Combine(scratch.DirectoryPath, "src/ToolPipeline", relative);
+        var path = Path.Combine(scratch.DirectoryPath, "src/Host/ToolPipeline", relative);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllText(path, text, new UTF8Encoding(true));
         return path;
@@ -27,9 +27,9 @@ public sealed class AdapterSourceListTests : IDisposable
     public void MemberSurvivesMoveAndPreservesUtf8()
     {
         var before = Sources().Member("Read", signature: "string text");
-        var moved = Path.Combine(scratch.DirectoryPath, "src/ToolPipeline/ModelContextProtocol/Tools/Renamed.cs");
+        var moved = Path.Combine(scratch.DirectoryPath, "src/Host/ToolPipeline/ModelContextProtocol/Tools/Renamed.cs");
         Directory.CreateDirectory(Path.GetDirectoryName(moved)!);
-        File.Move(Path.Combine(scratch.DirectoryPath, "src/ToolPipeline/Original.cs"), moved);
+        File.Move(Path.Combine(scratch.DirectoryPath, "src/Host/ToolPipeline/Original.cs"), moved);
         Assert.Equal(before, Sources().Member("Read", signature: "string text"));
         Assert.EndsWith("return text;\n    }", before);
         Add("Utf8.cs", "class Utf8 { public string Label() => \"中文\"; }");

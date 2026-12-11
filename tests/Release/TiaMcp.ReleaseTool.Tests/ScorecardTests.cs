@@ -470,8 +470,8 @@ public sealed partial class ScorecardTests
     {
         using var tree = new StaticTree();
         string prepared = tree.Write($"primary/bin-build/prepared/candidate/{package}/runtime/v21/worker/TiaMcp.Adapter.21.dll", "");
-        string primary = tree.Write("primary/src/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll", "");
-        string current = tree.Write("worktree/src/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll", "");
+        string primary = tree.Write("primary/src/Openness/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll", "");
+        string current = tree.Write("worktree/src/Openness/PlcWorker/bin/21/Release/net48/TiaMcp.Adapter.21.dll", "");
         string root = Path.Combine(tree.Root, "worktree"), main = Path.Combine(tree.Root, "primary");
         Assert.Equal(Path.GetFullPath(current), Path.GetFullPath(ScorecardCoverage.Adapter(root, main, "21")!));
         File.Delete(current); Assert.Equal(Path.GetFullPath(primary), Path.GetFullPath(ScorecardCoverage.Adapter(root, main, "21")!));

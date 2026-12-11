@@ -46,7 +46,7 @@ a dictionary. Input errors do not echo JSON, values, keys or parser diagnostics.
 | W | `WriteValue[]` / `WriteValueValidator` | 1–500, trimmed ordinal unique names, channel-specific value policy, dryRun or confirmWrite required. `RuntimeChannelsLogic.cs:111–160`, `RuntimeChannelTools.cs:103–121,378–392`. Simulation may explicitly retain duplicate names (`uniqueNames:false`) from `PlcSimAdvancedLogic.cs:122–145`; per-tag primitive policy uses the type already read by the caller. |
 
 Retained source paths above are under `src/Core/Logic/Siemens`, `src/Core/Logic/Runtime`,
-`src/Core/Shared` and `src/Adapters/Native`. Historical engine paths refer to commit
+`src/Core/Shared` and `src/Openness/Adapters/Native`. Historical engine paths refer to commit
 `ab5a89af`; Q2 removes those engine-only subjects. KeptCode tests retain the
 executable legacy samples and their source citations.
 
