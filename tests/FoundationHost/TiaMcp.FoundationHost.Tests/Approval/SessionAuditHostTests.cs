@@ -69,8 +69,12 @@ public sealed class SessionAuditHostTests
         internal int Previews, Writes;
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {
+            // Every dispatch of the constant operation counts; only an explicit dryRun=true is a preview.
             bool preview = (bool?)arguments["dryRun"] == true;
-            if (preview) Previews++; else if (arguments.ContainsKey("dryRun")) Writes++;
+            if (operation == "CreateUserConstant")
+            {
+                if (preview) Previews++; else Writes++;
+            }
             return Task.FromResult<JsonNode?>(new JsonObject { ["Executed"] = !preview, ["ProjectFile"] = ProjectFile });
         }
         public void Dispose() { }

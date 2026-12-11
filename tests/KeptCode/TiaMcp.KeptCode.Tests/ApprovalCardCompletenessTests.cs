@@ -82,8 +82,32 @@ namespace TiaMcp.Engine.Tests
             string json = card.ToJsonString();
             Assert.DoesNotContain("plain-fixture-secret", json, StringComparison.Ordinal);
             Assert.DoesNotContain(PendingApproval.Hash("plain-fixture-secret"), json, StringComparison.Ordinal);
-            Assert.Null(JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", Items("writes", 1).ToJsonString(), null, 30)
-                .ParametersJson)!["$masked"]);
+            // Every online-write card carries the count, also when nothing is hidden: it marks the card as host-masked only.
+            Assert.Equal(0, (int)JsonNode.Parse(PendingApproval.Create("fixture", "21", "WritePlcWebVars", Items("writes", 1).ToJsonString(), null, 30)
+                .ParametersJson)!["$masked"]!);
+            Assert.Null(JsonNode.Parse(PendingApproval.Create("fixture", "21", "WriteFixture", args.ToJsonString(), null, 30).ParametersJson)!["$masked"]);
+        }
+
+        [Fact]
+        public void Online_write_value_containing_a_secret_parameter_is_refused_with_that_reason()
+        {
+            var args = Items("writes", 1);
+            args["password"] = "1";
+            args["writes"]![0]!["value"] = "line 1 ready";
+            Assert.Equal(("writes", PendingApproval.OnlineWriteSecretTextMessage), PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", args));
+            Assert.Contains("contains text equal to a secret parameter", PendingApproval.OnlineWriteSecretTextMessage, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void Online_write_name_the_host_shows_is_neither_masked_nor_refused()
+        {
+            var args = new JsonObject { ["confirmRun"] = true, ["dryRun"] = false, ["scenario"] = new JsonObject { ["instance"] = "OwnedFixture",
+                ["steps"] = new JsonArray(new JsonObject { ["write"] = new JsonObject { ["resetToken"] = 1 } }) } };
+            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("RunPlcSimAdvancedTestScenario", args));
+            var card = JsonNode.Parse(PendingApproval.Create("fixture", "21", "RunPlcSimAdvancedTestScenario", args.ToJsonString(), null, 30)
+                .ParametersJson)!;
+            Assert.Equal(1, (int)card["scenario"]!["steps"]![0]!["write"]!["resetToken"]!);
+            Assert.Equal(0, (int)card["$masked"]!);
         }
 
         [Theory]
