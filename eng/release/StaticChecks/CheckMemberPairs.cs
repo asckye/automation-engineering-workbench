@@ -18,10 +18,14 @@ internal sealed class CheckMemberPairs<T>(IEnumerable<T> before, IEnumerable<T> 
         remainingAfter.Remove(current);
     }
 
-    internal void MatchBy<TKey>(Func<T, TKey> key, bool unique = false, Func<T, bool>? include = null)
+    internal void MatchBy<TKey>(Func<T, TKey> key, bool unique = false, Func<T, bool>? include = null) =>
+        MatchBy(key, key, unique, include);
+
+    // The before side may use a different key, for example tokens rewritten by an approved rename.
+    internal void MatchBy<TKey>(Func<T, TKey> previousKey, Func<T, TKey> currentKey, bool unique = false, Func<T, bool>? include = null)
     {
-        var oldGroups = remainingBefore.Where(item => include == null || include(item)).ToLookup(key);
-        var newGroups = remainingAfter.Where(item => include == null || include(item)).ToLookup(key);
+        var oldGroups = remainingBefore.Where(item => include == null || include(item)).ToLookup(previousKey);
+        var newGroups = remainingAfter.Where(item => include == null || include(item)).ToLookup(currentKey);
         foreach (var group in oldGroups)
         {
             var candidates = newGroups[group.Key];
