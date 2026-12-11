@@ -67,7 +67,7 @@ public sealed class ProjectLifecycleSources
             "RefreshProjectLifecyclePath()", "AdoptProjectLifecycleRetrieved(object returned)", "ReleaseProjectLifecycleProject()" })
         {
             Assert.Contains("public void " + method, adopters, StringComparison.Ordinal);
-            Assert.DoesNotContain("void " + method, Native("Session/ProjectLifecycleWorker.cs"), StringComparison.Ordinal);
+            Assert.DoesNotContain("void " + method, Native("Session/ProjectLifecycleOperations.cs"), StringComparison.Ordinal);
         }
         string program = File.ReadAllText(Path.Combine(Root, "src", "PlcWorker", "Program.cs"));
         string[] order = { "engine.ProjectLifecycle.ProjectLaunchWithUserInterface = options.WithUi;",

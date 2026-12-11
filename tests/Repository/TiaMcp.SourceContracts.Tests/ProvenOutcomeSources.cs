@@ -36,7 +36,7 @@ public sealed class ProvenOutcomeSources
     public void Worker_merges_outer_move_evidence_before_inner_evidence()
     {
         Assert.Contains("PlcMovePolicy.MergeEvidence(error, reply.Failure.Evidence)",
-            Read("src/Adapters/Native/Plc/PlcOrganisationWorker.cs"), StringComparison.Ordinal);
+            Read("src/Adapters/Native/Plc/PlcOrganisationOperations.cs"), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -4,7 +4,7 @@ using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
 {
-    // Stand-in for the engineering-services facade (src/Adapters/Native/Engineering/EngineeringServicesWorker.cs and the four other
+    // Stand-in for the engineering-services facade (src/Adapters/Native/Engineering/EngineeringServicesOperations.cs and the four other
     // files moved in ARCH-4C-1). The host callbacks and lookup paths that the linked WorkerFamilyCallbacks.cs sets, the transaction
     // flag and ambient access that the linked HardwareNetworkPrimitives.cs and WorkerSessionCallbacks.cs read, moved here from the
     // engine stand-ins; the members the linked engine forwarders reach and these tests never call throw.

@@ -19,20 +19,20 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcSessionPort.cs", "PlcSessionPort")]
     [InlineData("Plc/PlcSessionPort.Paths.cs", "PlcSessionPort")]
     [InlineData("Plc/PlcSessionPort.Services.cs", "PlcSessionPort")]
-    [InlineData("Vci/VersionControlWorker.cs", "VersionControlOperations")]
-    [InlineData("Collaboration/TeamcenterWorker.cs", "VersionControlOperations")]
+    [InlineData("Vci/VersionControlOperations.cs", "VersionControlOperations")]
+    [InlineData("Collaboration/VersionControlOperations.Teamcenter.cs", "VersionControlOperations")]
     [InlineData("Vci/VersionControlOperations.Ports.cs", "VersionControlOperations")]
-    [InlineData("Safety/SafetyWorker.cs", "SafetyOperations")]
+    [InlineData("Safety/SafetyOperations.cs", "SafetyOperations")]
     [InlineData("Safety/SafetyOperations.Ports.cs", "SafetyOperations")]
-    [InlineData("Online/OnlineWorker.cs", "OnlineOperations")]
+    [InlineData("Online/OnlineOperations.cs", "OnlineOperations")]
     [InlineData("Online/OnlineOperations.Ports.cs", "OnlineOperations")]
-    [InlineData("Options/OptionalProductWorker.cs", "OptionalProductOperations")]
+    [InlineData("Options/OptionalProductOperations.cs", "OptionalProductOperations")]
     [InlineData("Options/OptionalProductOperations.Ports.cs", "OptionalProductOperations")]
     [InlineData("Engineering/EngineeringServices.cs", "EngineeringServicesOperations")]
-    [InlineData("Engineering/EngineeringServicesWorker.cs", "EngineeringServicesOperations")]
+    [InlineData("Engineering/EngineeringServicesOperations.cs", "EngineeringServicesOperations")]
     [InlineData("Engineering/EngineeringTransaction.cs", "EngineeringServicesOperations")]
     [InlineData("Engineering/EngineeringServicesOperations.Ports.cs", "EngineeringServicesOperations")]
-    [InlineData("Reflection/OpennessReflectionWorker.cs", "EngineeringServicesOperations")]
+    [InlineData("Reflection/EngineeringServicesOperations.Reflection.cs", "EngineeringServicesOperations")]
     [InlineData("Reflection/OpennessObjectResolver.cs", "EngineeringServicesOperations")]
     [InlineData("Libraries/LibraryInstantiation.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryInstantiation.Targets.cs", "LibraryOperations")]
@@ -44,18 +44,18 @@ public sealed class EngineDomainSplitSources
     [InlineData("Libraries/LibraryService.Selection.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryOperations.cs", "LibraryOperations")]
     [InlineData("Libraries/LibraryOperations.Ports.cs", "LibraryOperations")]
-    [InlineData("Hmi/HmiWorker.cs", "HmiOperations")]
-    [InlineData("Hmi/UnifiedHmiWorker.cs", "HmiOperations")]
-    [InlineData("Hmi/UnifiedWorker.cs", "HmiOperations")]
-    [InlineData("Hmi/UnifiedWorker.Dispatch.cs", "HmiOperations")]
+    [InlineData("Hmi/HmiOperations.Classic.cs", "HmiOperations")]
+    [InlineData("Hmi/HmiOperations.UnifiedHmi.cs", "HmiOperations")]
+    [InlineData("Hmi/HmiOperations.Unified.cs", "HmiOperations")]
+    [InlineData("Hmi/HmiOperations.Unified.Dispatch.cs", "HmiOperations")]
     [InlineData("Hmi/UnifiedHmiHardware.cs", "HmiOperations")]
     [InlineData("Hmi/HmiOperations.Ports.cs", "HmiOperations")]
-    [InlineData("Optional/OptionalWorker.cs", "OptionalEngineeringOperations")]
+    [InlineData("Optional/OptionalEngineeringOperations.cs", "OptionalEngineeringOperations")]
     [InlineData("Optional/OptionalEngineeringOperations.Ports.cs", "OptionalEngineeringOperations")]
-    [InlineData("Security/SecurityWorker.cs", "ProjectSecurityOperations")]
+    [InlineData("Security/ProjectSecurityOperations.cs", "ProjectSecurityOperations")]
     [InlineData("Security/ProjectProtection.cs", "ProjectSecurityOperations")]
     [InlineData("Security/ProjectSecurityOperations.Ports.cs", "ProjectSecurityOperations")]
-    [InlineData("Session/ProjectLifecycleWorker.cs", "ProjectLifecycleOperations")]
+    [InlineData("Session/ProjectLifecycleOperations.cs", "ProjectLifecycleOperations")]
     [InlineData("Session/ProjectAutomationContext.cs", "ProjectLifecycleOperations")]
     [InlineData("Session/ProjectPortalInfo.cs", "ProjectLifecycleOperations")]
     [InlineData("Session/ProjectLifecycleOperations.Ports.cs", "ProjectLifecycleOperations")]
@@ -79,10 +79,10 @@ public sealed class EngineDomainSplitSources
     [InlineData("Plc/PlcExchangeOperations.Software.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExchangeOperations.Software.Import.cs", "PlcExchangeOperations")]
     [InlineData("Plc/PlcExchangeOperations.Ports.cs", "PlcExchangeOperations")]
-    [InlineData("Plc/PlcOrganisationWorker.cs", "PlcOrganisationOperations")]
-    [InlineData("Plc/PlcOrganisationWorker.Outcome.cs", "PlcOrganisationOperations")]
-    [InlineData("Plc/PlcOrganisationWorker.Native.cs", "PlcOrganisationOperations")]
-    [InlineData("Plc/PlcB5Worker.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.Outcome.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.Native.cs", "PlcOrganisationOperations")]
+    [InlineData("Plc/PlcOrganisationOperations.B5.cs", "PlcOrganisationOperations")]
     [InlineData("Plc/PlcOrganisationOperations.Compile.cs", "PlcOrganisationOperations")]
     [InlineData("Plc/PlcOrganisationOperations.Ports.cs", "PlcOrganisationOperations")]
     [InlineData("Hardware/HardwareNetwork.cs", "HardwareNetworkOperations")]
@@ -573,7 +573,7 @@ public sealed class EngineDomainSplitSources
     [InlineData("ExecuteSafetyValidation", "SafetyValidationRequest", "Siemens.Engineering.SafetyValidation")]
     public void Safety_facade_keeps_the_admission_wrapper_and_non_inlined_core(string operation, string request, string assembly)
     {
-        string source = Native("Safety/SafetyWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        string source = Native("Safety/SafetyOperations.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("public HardwareAddressingReply " + operation + "(" + request + " request, bool dryRun = true)\n"
             + "        => OptionalAssemblyAdmission.Run(ReleaseKey, \"" + assembly + "\", () => " + operation + "Core(request, dryRun));",
             source, StringComparison.Ordinal);
@@ -593,7 +593,7 @@ public sealed class EngineDomainSplitSources
         + "            () => OptionalAssemblyAdmission.Run(ReleaseKey, \"Siemens.Engineering.DCC\", () => ExecuteDccCore(request, dryRun)));")]
     public void Optional_engineering_facade_keeps_the_admission_wrapper_and_non_inlined_core(string operation, string wrapper)
     {
-        string source = Native("Optional/OptionalWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        string source = Native("Optional/OptionalEngineeringOperations.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Matches(@"\bpublic\s+sealed\s+partial\s+class\s+OptionalEngineeringOperations\b", source);
         Assert.Contains("public HardwareAddressingReply " + operation + "(OptionalEngineeringRequest request, bool dryRun = true)\n        "
             + wrapper, source, StringComparison.Ordinal);
@@ -607,7 +607,7 @@ public sealed class EngineDomainSplitSources
     [Fact]
     public void Optional_product_core_and_branches_are_not_inlined()
     {
-        string source = Native("Options/OptionalProductWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        string source = Native("Options/OptionalProductOperations.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("try { return ExecuteOptionalProductCore(session, request); }\n"
             + "        catch (Exception error) when (OptionalProductFailures.IsAssemblyLoadFailure(error))", source, StringComparison.Ordinal);
         foreach (string method in new[] { "ExecuteOptionalProductCore", "ExecuteCfc", "ExecuteTestSuite" })
@@ -629,7 +629,7 @@ public sealed class EngineDomainSplitSources
     [Fact]
     public void Teamcenter_facade_keeps_the_admission_wrapper_non_inlined_core_and_reset()
     {
-        string source = Native("Collaboration/TeamcenterWorker.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
+        string source = Native("Collaboration/VersionControlOperations.Teamcenter.cs").Replace("\r\n", "\n", StringComparison.Ordinal);
         Assert.Contains("public VersionControlResult ExecuteTeamcenter(TeamcenterRequest request, bool dryRun = true)\n"
             + "        => OptionalAssemblyAdmission.RunAs(ReleaseKey, \"Siemens.Engineering.TeamcenterGateway\","
             + " () => ExecuteTeamcenterCore(request, dryRun),\n"
@@ -692,7 +692,7 @@ public sealed class EngineDomainSplitSources
     [InlineData("ExecuteDcc")]
     public void Optional_engineering_core_restores_the_ambient_inputs_in_finally(string operation)
     {
-        string source = Native("Optional/OptionalWorker.cs");
+        string source = Native("Optional/OptionalEngineeringOperations.cs");
         int start = source.IndexOf("private HardwareAddressingReply " + operation + "Core(", StringComparison.Ordinal);
         Assert.True(start >= 0, operation + "Core not found");
         int end = source.IndexOf("throw new NotSupportedException(\"The requested optional-product operation is unavailable on this release.\");",

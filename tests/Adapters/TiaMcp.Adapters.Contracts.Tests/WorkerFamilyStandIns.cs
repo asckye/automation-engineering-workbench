@@ -150,7 +150,7 @@ namespace TiaMcp.Adapters
             return (Siemens.Engineering.HW.Device)FamilyObject; }
         internal Siemens.Engineering.HW.DeviceItem HardwareLegacyItem(string path) { FamilyCalls.Add("item:" + path); return FamilyItem; }
     }
-    // Stand-in for the HMI facade (ARCH-4C-3 moved HmiWorker.cs, UnifiedHmiWorker.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
+    // Stand-in for the HMI facade (ARCH-4C-3 moved HmiOperations.Classic.cs, HmiOperations.UnifiedHmi.cs, UnifiedWorker*.cs and UnifiedHmiHardware.cs into
     // HmiOperations; this project links none of them). It holds the members that moved off the engine stand-in, which the linked
     // WorkerFamilyCallbacks.cs, WorkerSessionCallbacks.cs, PlcFoundationEngine.ProjectSelection.cs and the linked per-request sessions
     // reach through domains.Hmi.
@@ -191,14 +191,14 @@ namespace TiaMcp.Adapters
         internal object? UnifiedReadFault => throw new NotSupportedException();
         internal MigrationPages UnifiedPages => throw new NotSupportedException();
     }
-    // Stand-in for the Teamcenter half of the version-control facade (src/Adapters/Native/Collaboration/TeamcenterWorker.cs, not linked
+    // Stand-in for the Teamcenter half of the version-control facade (src/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs, not linked
     // here): the session-reset observer that the linked WorkerFamilyCallbacks.cs registers drops the cached Teamcenter adapter.
     public sealed partial class VersionControlOperations
     {
         internal object? teamcenter;
         internal void ResetTeamcenter() => teamcenter = null;
     }
-    // Stand-in for the SiVArc/Startdrive/DCC facade (ARCH-4C-4 moved OptionalWorker.cs into OptionalEngineeringOperations; this project
+    // Stand-in for the SiVArc/Startdrive/DCC facade (ARCH-4C-4 moved OptionalEngineeringOperations.cs into OptionalEngineeringOperations; this project
     // does not link it). OptionalLibraryKind moved here from the engine stand-in, which the linked WorkerFamilyCallbacks.cs now
     // qualifies; the helpers are reached only through the per-request sessions (not linked here), and no test here calls them.
     public sealed partial class OptionalEngineeringOperations

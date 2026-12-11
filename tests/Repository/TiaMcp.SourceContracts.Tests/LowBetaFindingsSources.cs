@@ -53,7 +53,7 @@ public sealed class LowBetaFindingsSources
     [Fact]
     public void Classic_HMI_worker_excludes_restored_rollbacks_from_unknown_writes()
     {
-        string source = Read("src/Adapters/Native/Hmi/HmiWorker.cs");
+        string source = Read("src/Adapters/Native/Hmi/HmiOperations.Classic.cs");
         Assert.Contains("message.Meta.TryGetValue(\"rollbackCompleted\"", source);
         Assert.Contains("!restored && !partial", source);
         Assert.Contains("if (restored) reply.MayHaveChanged = false;", source);

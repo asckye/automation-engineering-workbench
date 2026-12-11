@@ -7,9 +7,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
-    <Compile Include="../../../src/Adapters/Native/Safety/SafetyWorker.cs" Link="SafetyWorker.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hmi/HmiWorker.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedHmiWorker.cs" Link="UnifiedHmiWorker.cs" />
-    <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedWorker.cs" Link="UnifiedWorker.cs" />
+    <Compile Include="../../../src/Adapters/Native/Safety/SafetyOperations.cs" Link="SafetyOperations.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hmi/HmiOperations.Classic.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hmi/HmiOperations.UnifiedHmi.cs" Link="HmiOperations.UnifiedHmi.cs" />
+    <Compile Include="../../../src/Adapters/Native/Hmi/HmiOperations.Unified.cs" Link="HmiOperations.Unified.cs" />
   </ItemGroup>
 </Project>

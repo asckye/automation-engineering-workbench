@@ -261,7 +261,7 @@ public sealed class ReadOnlySourceContracts
     {
         var engine = Read("src/Adapters/Native/Session/PlcFoundationEngine.cs");
         var guards = Read("src/Adapters/Native/Session/PortalSessionGuards.cs");
-        var lifecycle = Read("src/Adapters/Native/Session/ProjectLifecycleWorker.cs");
+        var lifecycle = Read("src/Adapters/Native/Session/ProjectLifecycleOperations.cs");
         // F5: the primary-project precheck runs before the native Open/Create.
         foreach (var entry in new[] { "public PlcMutationResult OpenProject(", "public PlcMutationResult CreateProject(" })
         {

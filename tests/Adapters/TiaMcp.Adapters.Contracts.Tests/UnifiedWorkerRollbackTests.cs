@@ -89,7 +89,7 @@ public sealed class UnifiedWorkerRollbackTests
         Assert.Equal(before, Worker.Ambient());
     }
 
-    // ExecuteUnified (UnifiedWorker.cs) swaps eight statics, including UnifiedCodecs.Current (the facade itself while the call runs),
+    // ExecuteUnified (HmiOperations.Unified.cs) swaps eight statics, including UnifiedCodecs.Current (the facade itself while the call runs),
     // and restores every one of them in its finally block after a failed call.
     [Fact]
     public void Unified_model_worker_restores_all_eight_ambient_values_after_a_failed_call()

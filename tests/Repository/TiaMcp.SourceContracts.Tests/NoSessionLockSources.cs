@@ -54,8 +54,8 @@ public sealed class NoSessionLockSources
     {
         const string isolated = "project-lifecycle.ConnectIsolatedPortal";
         var sites = new Dictionary<string, string>(StringComparer.Ordinal) {
-            ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:workerStartedPortal"] = isolated,
-            ["src/Adapters/Native/Session/ProjectLifecycleWorker.cs:ConnectIsolatedPortal:ownsPortal"] = isolated,
+            ["src/Adapters/Native/Session/ProjectLifecycleOperations.cs:ConnectIsolatedPortal:workerStartedPortal"] = isolated,
+            ["src/Adapters/Native/Session/ProjectLifecycleOperations.cs:ConnectIsolatedPortal:ownsPortal"] = isolated,
             ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:workerStartedPortal"] = isolated,
             // ARCH-4D-5d: the engine writes portal ownership through its session context (the 4A-1 forwarder ownsPortal is gone).
             ["src/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs:AdoptCreatedProjectLifecycleProcess:OwnsPortal"] = isolated

@@ -62,7 +62,7 @@ namespace TiaMcp.Adapters
         private static PlcFoundationEngine.FixtureProject Project() => PlcFoundationEngine.Project();
     }
     // ARCH-4D-3: stand-in port shims of the organisation facade over the engine stand-in (SafetyLoginDispatcher.cs), which the linked
-    // PlcOrganisationWorker.cs and PlcOrganisationOperations.Compile.cs use; no behaviour of their own.
+    // PlcOrganisationOperations.cs and PlcOrganisationOperations.Compile.cs use; no behaviour of their own.
     public sealed partial class PlcOrganisationOperations
     {
         private readonly PlcFoundationEngine engine;

@@ -11,7 +11,7 @@ public sealed class PlcSelectionSources
     [InlineData("PlcWatchTables.cs")]
     [InlineData("PlcTechnologyExchange.cs")]
     [InlineData("PlcB5LegacyDocuments.cs")]
-    [InlineData("PlcOrganisationWorker.Native.cs")]
+    [InlineData("PlcOrganisationOperations.Native.cs")]
     [InlineData("PlcSessionPort.cs")]
     public void Files_with_a_selected_plc_never_call_the_reverse_lookup(string file)
     {

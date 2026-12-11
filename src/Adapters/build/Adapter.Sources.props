@@ -29,7 +29,7 @@
   </ItemGroup>
   <ItemGroup Label="Collaboration">
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/TeamcenterAdapter.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/TeamcenterWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/VersionControlOperations.Teamcenter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/CollaborationSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/CollaborationEvidence.cs" />
   </ItemGroup>
@@ -40,7 +40,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringFileOutput.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringTransaction.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServices.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringServicesOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Engineering/EngineeringSteps.Ports.cs" />
@@ -123,7 +123,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedScreenItemsAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedHmiGroupsAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedHmiInspectionAdapter.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedHmiWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiOperations.UnifiedHmi.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedHmiAccess.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedHmiSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/IUnifiedHmiInspectionSession.cs" />
@@ -133,7 +133,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedScreenItemLogic.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedUiModelLogic.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiEventAccess.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiOperations.Classic.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/MotionProDiagClassicHmiAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/GlobalScriptEditAdapter.cs" />
@@ -165,8 +165,8 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedUiModelAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedUiModelAdapter.Dynamization.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedRequestValues.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/UnifiedWorker.Dispatch.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiOperations.Unified.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Hmi/HmiOperations.Unified.Dispatch.cs" />
   </ItemGroup>
   <ItemGroup Label="Libraries">
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Libraries/LibraryService.cs" />
@@ -188,7 +188,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlinePrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineLog.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineDataAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Online/OnlineDataPolicy.cs" />
@@ -220,7 +220,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalSession.Dcc.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalSession.Sivarc.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalSession.Startdrive.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalEngineeringOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/OptionalEngineeringOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/SivarcAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Optional/SivarcAdapter.Definitions.cs" />
@@ -238,7 +238,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductFiles.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductsAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductSession.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/OptionalProductOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Options/TestSuiteAdapter.cs" />
   </ItemGroup>
@@ -257,7 +257,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcB5Supervision.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcB5SupervisionExchange.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcB5TypeDocuments.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcB5Worker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationOperations.B5.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOpcUaModelAccess.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/BlockDocumentExport.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcServices.cs" />
@@ -280,9 +280,9 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcTagWrites.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSourceFileOutput.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationPrimitives.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.Native.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationWorker.Outcome.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationOperations.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationOperations.Native.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcOrganisationOperations.Outcome.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSessionPort.Paths.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSessionPort.Services.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Plc/PlcSessionPort.cs" />
@@ -363,7 +363,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/OpennessReflection.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/ReflectionSession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/PropertyPathReader.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/OpennessReflectionWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/EngineeringServicesOperations.Reflection.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/OpennessObjectResolver.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Reflection/ReflectionScreenTraversal.cs" />
   </ItemGroup>
@@ -376,7 +376,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyScalars.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetySession.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Safety/SafetyOperations.Ports.cs" />
   </ItemGroup>
   <ItemGroup Label="Security">
@@ -392,13 +392,13 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectUsers.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecuritySession.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityRules.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectSecurityOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectSecurityOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/SecurityEvidence.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Security/ProjectSecurityPrimitives.cs" />
   </ItemGroup>
   <ItemGroup Label="Session">
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectLifecycleOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/PlcFoundationEngine.ProjectLifecycle.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Session/ProjectPortalInfo.cs" />
@@ -439,7 +439,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VciSyncAttempts.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VciSyncTarget.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlAdapter.Policy.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlWorker.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlOperations.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlOperations.Ports.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/LegacyVciPortPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Vci/VersionControlPrimitives.cs" Primitive="true" />

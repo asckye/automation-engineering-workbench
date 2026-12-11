@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TiaMcp.Adapters
 {
-    // Stand-in for the online facade (src/Adapters/Native/Online/OnlineWorker.cs, ARCH-4B-3): only the two host callbacks that
+    // Stand-in for the online facade (src/Adapters/Native/Online/OnlineOperations.cs, ARCH-4B-3): only the two host callbacks that
     // the linked WorkerFamilyCallbacks.cs sets moved here from the engine stand-in.
     public sealed partial class OnlineOperations
     {
