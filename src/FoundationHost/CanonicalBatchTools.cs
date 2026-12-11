@@ -1,5 +1,5 @@
-using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
-using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
+using InvocationHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using AuditCallTool = TiaMcp.ToolPipeline.ModelContextProtocol.AuditCallTool;
 using BatchPlanStore = TiaMcp.Logic.ModelContextProtocol.BatchPlanStore;
 using System.Security.Cryptography;
 using System.Text;

@@ -13,7 +13,7 @@ public sealed class PromptRegistrationChecks
     [Fact]
     public void StartStopPromptAppliesTheReviewedPlan()
     {
-        string prompt = TiaMcpServer.ModelContextProtocol.McpPrompts.CreateStartStopHmi("HMI", "Screen");
+        string prompt = TiaMcp.ToolPipeline.ModelContextProtocol.McpPrompts.CreateStartStopHmi("HMI", "Screen");
         Assert.Contains("dryRun=true", prompt);
         Assert.Contains("dryRun=false", prompt);
         Assert.Contains("expectedPlanHash", prompt);
@@ -25,7 +25,7 @@ public sealed class PromptRegistrationChecks
     [Fact]
     public void LayoutPromptAppliesAfterInspectingThePreview()
     {
-        string recipe = TiaMcpServer.ModelContextProtocol.McpPrompts.ApplyHmiLayout("HMI", "Screen")
+        string recipe = TiaMcp.ToolPipeline.ModelContextProtocol.McpPrompts.ApplyHmiLayout("HMI", "Screen")
             .Split("V4 operating rules:", StringSplitOptions.None)[0];
         Assert.Contains("dryRun=true", recipe);
         Assert.Contains("dryRun=false", recipe);
@@ -36,7 +36,7 @@ public sealed class PromptRegistrationChecks
     [Fact]
     public void AllPromptsCarrySchemaAwareWriteApplyInstructions()
     {
-        var methods = typeof(TiaMcpServer.ModelContextProtocol.McpPrompts).GetMethods(BindingFlags.Public | BindingFlags.Static)
+        var methods = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.McpPrompts).GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(method => method.GetCustomAttributesData().Any(attribute => attribute.AttributeType.Name == "McpServerPromptAttribute"));
         foreach (var method in methods)
         {
@@ -104,7 +104,7 @@ public sealed class PromptRegistrationChecks
 
     private static void VerifyCurrentPromptText(Action<bool, string> Check)
     {
-        var methods = typeof(TiaMcpServer.ModelContextProtocol.McpPrompts)
+        var methods = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.McpPrompts)
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(method => method.GetCustomAttributesData().Any(attribute =>
                 attribute.AttributeType.Name == "McpServerPromptAttribute"))

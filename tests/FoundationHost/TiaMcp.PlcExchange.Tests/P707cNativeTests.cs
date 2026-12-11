@@ -9,8 +9,8 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace PlcExchangeTests
 {
@@ -20,7 +20,7 @@ namespace PlcExchangeTests
         public P707cNativeTests() => PlcExchangeTarget.ConfigureHost();
 #endif
         static P707cNativeTests() => RuntimeHelpers.RunClassConstructor(typeof(PlcExchangeContractsTests).TypeHandle);
-        private static Type EngineType(string name) => typeof(McpServer).Assembly.GetType("TiaMcpServer.ModelContextProtocol." + name, true)!;
+        private static Type EngineType(string name) => typeof(McpServer).Assembly.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + name, true)!;
 
         [Theory]
         [InlineData("EngineeringToolContract")]

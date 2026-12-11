@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Builders = TiaMcp.Logic.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 

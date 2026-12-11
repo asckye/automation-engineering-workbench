@@ -14,8 +14,9 @@ using TiaMcp.Adapters.Contracts;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // The group boundary retains domain evidence; messages never establish success.
     internal static partial class RuntimeToolContract

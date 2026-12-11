@@ -5,9 +5,9 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Testing;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using Tools = TiaMcpServer.ModelContextProtocol.PlcTestLibraryTools;
-using Simulator = TiaMcpServer.Siemens.Services.PlcSimAdvancedPortService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using Tools = TiaMcp.ToolPipeline.ModelContextProtocol.PlcTestLibraryTools;
+using Simulator = TiaMcp.ToolPipeline.Siemens.Services.PlcSimAdvancedPortService;
 using Suite = TiaMcp.Shared.TestSuitePortService;
 using Engine = TiaMcp.FoundationHost;
 using Audit = TiaMcp.Core.Protocol.Audit.AuditInvocation;
@@ -207,8 +207,8 @@ public sealed class PlcTestRunTests
         fixture.Reply = call => call == 1 ? reply.DeepClone().AsObject() : ScenarioReply("passed");
         JsonNode expected;
         using (fixture.Pipeline.EnterSession())
-            expected = TiaMcpServer.ModelContextProtocol.OptionalPackageContract.Map("RunTestSuiteCase",
-                new TiaMcpServer.ModelContextProtocol.ResponseMessage {
+            expected = TiaMcp.ToolPipeline.ModelContextProtocol.OptionalPackageContract.Map("RunTestSuiteCase",
+                new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage {
                     Message = (string?)reply["Message"], Meta = reply["Meta"]!.DeepClone().AsObject() }, true).StructuredContent!;
         var result = await fixture.Execute();
         Assert.Equal(outcome, (string?)expected["meta"]?["outcome"]);
@@ -252,7 +252,7 @@ public sealed class PlcTestRunTests
     [InlineData("21")]
     public void Batch_runner_is_a_host_tool_on_every_release(string release)
     {
-        Assert.True(PortedFamilies.Contains("RunPlcTestLibrary") && PortedFamilies.Available(release, "RunPlcTestLibrary"));
+        Assert.True(ReleaseToolFamilies.Contains("RunPlcTestLibrary") && ReleaseToolFamilies.Available(release, "RunPlcTestLibrary"));
     }
 
     [Theory]
@@ -516,13 +516,13 @@ public sealed class PlcTestRunTests
         string root = Path.Combine(AppContext.BaseDirectory, "report-run-record-" + Guid.NewGuid().ToString("N"));
         using var worker = new Worker(document.Kind == "testSuite");
         var registry = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-        using var pipeline = new Engine.EngineHostPipeline("21", worker, registry);
+        using var pipeline = new Engine.ToolHostPipeline("21", worker, registry);
         using var scope = pipeline.EnterSession();
-        var runner = new TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner(
+        var runner = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcTestLibraryRunner(
             new Simulator((_, _) => reply.DeepClone()), new Suite((_, _) => reply.DeepClone(), () => Fixture.Project));
         try
         {
-            runner.Execute(new[] { new TiaMcpServer.ModelContextProtocol.PlcTestLibraryRunner.Entry {
+            runner.Execute(new[] { new TiaMcp.ToolPipeline.ModelContextProtocol.PlcTestLibraryRunner.Entry {
                 Case = document, Hash = document.Sha256 } }, root, "21", "plan-hash", Fixture.Project,
                 new[] { document.Id }, Array.Empty<string>());
             return PlcTestRunRecord.Read(root, "latest");
@@ -561,13 +561,13 @@ public sealed class PlcTestRunTests
     private sealed class Fixture : IDisposable
     {
         private readonly string root = Path.Combine(AppContext.BaseDirectory, "plc-run-" + Guid.NewGuid().ToString("N"));
-        private readonly string previousRelease = Engine.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = Engine.HostConfiguration.ReleaseKey;
         private readonly Func<Pending, Settings, CancellationToken, Task<Approval>>? previousApproval = Host.ApprovalWaitOverrideForTests;
         internal const string Project = "D:\\Fixture\\Line.ap21";
         internal string Library => Path.Combine(root, "test-library");
         internal string Runs => Path.Combine(root, "test-runs");
         internal readonly Worker Worker;
-        internal readonly Engine.EngineHostPipeline Pipeline;
+        internal readonly Engine.ToolHostPipeline Pipeline;
         internal readonly Tools Tools;
         internal readonly List<JsonObject> Requests = new();
         internal Func<int, JsonObject> Reply = _ => ScenarioReply("passed");
@@ -579,7 +579,7 @@ public sealed class PlcTestRunTests
             Tools = defaultServices ? new Tools(() => Library, () => Runs)
                 : new Tools(() => Library, () => Runs, new Simulator(CallWorker), new Suite(CallWorker, () => Project));
             var shared = LegacyHostToolRegistry.Create(Worker, release, false, hostPorts: false);
-            Pipeline = new Engine.EngineHostPipeline(release, Worker, shared);
+            Pipeline = new Engine.ToolHostPipeline(release, Worker, shared);
             Host.ApprovalWaitOverrideForTests = (pending, _, _) => {
                 Approvals++; return Task.FromResult(new Approval(pending, false, Deny ? "denied" : null)); };
             using var scope = Pipeline.EnterSession();
@@ -618,13 +618,13 @@ public sealed class PlcTestRunTests
         public void Dispose()
         {
             Host.ApprovalWaitOverrideForTests = previousApproval; Pipeline.Dispose(); Worker.Dispose();
-            Engine.EngineHostConfiguration.ReleaseKey = previousRelease;
+            Engine.HostConfiguration.ReleaseKey = previousRelease;
             if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }
 
-    private sealed class Worker(bool bound) : IFoundationWorker, Engine.IEngineWorker,
-        TiaMcpServer.ModelContextProtocol.IHostToolServices
+    private sealed class Worker(bool bound) : IFoundationWorker, Engine.IHostWorker,
+        TiaMcp.ToolPipeline.ModelContextProtocol.IHostToolServices
     {
         internal int StatusCalls;
         internal Func<string, JsonObject, JsonNode>? RawCall;
@@ -636,7 +636,7 @@ public sealed class PlcTestRunTests
         public Task<JsonObject> Status(CancellationToken token) { StatusCalls++; return Task.FromResult(Snapshot()); }
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No worker restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
             => Task.FromResult<JsonNode?>(RawCall!(operation, arguments));

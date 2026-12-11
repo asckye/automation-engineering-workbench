@@ -1,7 +1,7 @@
 using System.Reflection;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 

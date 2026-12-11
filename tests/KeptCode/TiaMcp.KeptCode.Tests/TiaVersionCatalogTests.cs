@@ -90,23 +90,30 @@ namespace TiaMcp.Engine.Tests
                     "V20 library option retains native validation " + option);
                 check(ToolVersionPolicy.CallProblem("21", "ImportLibraryTypeDocuments", key => key == "importOptions" ? option : null).Length == 0, "V21 library option retains native validation " + option);
             }
-            TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls = 0;
-            bool isV20 = TiaMcpServer.Siemens.EngineRouter.CompiledTiaMajorVersion == 20;
-            var preflight = TiaMcpServer.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"action\":\"import\"}");
+            TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls = 0;
+            bool isV20 = TiaMcp.ToolPipeline.Siemens.EngineRouter.CompiledTiaMajorVersion == 20;
+            var preflight = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"action\":\"import\"}");
             check(preflight.Meta?["ok"]?.GetValue<bool?>() == true, "preflight agrees with compiled adapter action gate");
-            var imported = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"import\"}")));
+            var imported = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"import\"}")));
             check(imported.IsError != true, "bridge agrees with compiled adapter action gate");
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == 1, "supported import invokes mutation body once");
-            var read = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == 1, "supported import invokes mutation body once");
+            var read = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
             check(read.IsError != true, "mixed-action read remains callable in both builds");
-            int callsBeforeUnknown = TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls;
-            TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"futureAction\"}")));
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "unknown action cannot invoke body");
-            TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"ACTION\":\"read\",\"action\":\"import\"}")));
-            check(TiaMcpServer.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "case-duplicate bridge selectors are rejected before dispatch");
-            check(TiaMcpServer.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries", "{\"ACTION\":\"read\",\"action\":\"import\"}").Meta?["ok"]?.GetValue<bool?>() == false,
+            int callsBeforeUnknown = TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls;
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"action\":\"futureAction\"}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown, "unknown action cannot invoke body");
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ManageDcbLibraries",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{\"ACTION\":\"read\",\"action\":\"import\"}")));
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.ToolBridgeProbes.VersionProbeCalls == callsBeforeUnknown,
+                "case-duplicate bridge selectors are rejected before dispatch");
+            check(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.PreflightToolCall("ManageDcbLibraries",
+                "{\"ACTION\":\"read\",\"action\":\"import\"}").Meta?["ok"]?.GetValue<bool?>() == false,
                 "preflight refuses case-duplicate selectors");
-            var safety = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ListSafetyActivationTests", new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
+            var safety = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ListSafetyActivationTests",
+                new ToolArguments(JsonSerializer.Deserialize<JsonElement>("{}")));
             check((safety.IsError != true) != isV20, "whole-tool gate also applies to bridge");
             foreach (var key in new[] { "14", "15", "22", "" })
                 check(ToolVersionPolicy.ToolProblem(key, "Connect").Length > 0, key + " tool routing has no implicit adapter");
@@ -183,7 +190,7 @@ namespace TiaMcp.Engine.Tests
             check(ToolVersionPolicy.CallProblem("20", "ManagePlcDocuments", key => key == "objectKind" ? "type" : key == "action" ? "createFromMasterCopy" : null).Length == 0, "V20 PLC type master-copy route retained");
             foreach (string kind in new[] { "tagDefinition", "textDefinition" })
                 check(ToolVersionPolicy.CallProblem("20", "ManageSivarcBlockDefinition", key => key == "kind" ? kind : null).Length != 0, "V20 SiVArc definition withheld " + kind);
-            check(!isV20 || (string?)TiaMcpServer.ModelContextProtocol.McpServer.ResultBody(safety)?["error"]?["code"] == "UNSUPPORTED_CAPABILITY",
+            check(!isV20 || (string?)TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResultBody(safety)?["error"]?["code"] == "UNSUPPORTED_CAPABILITY",
                 "known unavailable tool is distinguished from unknown tool");
             try { OpennessReleaseContract.For("14sp1").RequireAssembly(typeof(TiaVersionCatalogTests).Assembly); check(false, "unbound legacy adapter cannot dispatch"); }
             catch (NotSupportedException) { check(true, "unbound legacy adapter cannot dispatch"); }
@@ -226,14 +233,14 @@ namespace TiaMcp.Engine.Tests
                 check(entry.MajorVersion == major && entry.RuntimeDirectory == "v" + major, "runtime path preserves V" + major);
                 var product = TiaMcp.Core.Protocol.Locations.BundleLayout.GetProduct(entry.Key);
                 check(product.RuntimeDirectory == "v" + major && product.Executable == "TiaMcp.FoundationHost.exe", "packaged host path preserves V" + major);
-                TiaVersionCatalog.RequireMatchingEngine(major, major);
+                TiaVersionCatalog.RequireMatchingRelease(major, major);
                 foreach (var flag in new[] { "--tia-version", "--tia-major-version", "-tia-major-version" })
                     check(CliOptions.ParseArgs(new[] { flag, major.ToString() }).TiaMajorVersion == major, flag + " preserves V" + major);
             }
-            check(Rejects(() => TiaVersionCatalog.RequireMatchingEngine(20, 21)), "V21 engine cannot execute V20 request after failed redirect");
-            check(Rejects(() => TiaVersionCatalog.RequireMatchingEngine(21, 20)), "V20 engine cannot execute V21 request after failed redirect");
-            TiaVersionCatalog.RequireMatchingEngine("15.1", "15.1");
-            check(Rejects(() => TiaVersionCatalog.RequireMatchingEngine("15.1", "14sp1")), "minor/SP release identity is enforced");
+            check(Rejects(() => TiaVersionCatalog.RequireMatchingRelease(20, 21)), "V21 engine cannot execute V20 request after failed redirect");
+            check(Rejects(() => TiaVersionCatalog.RequireMatchingRelease(21, 20)), "V20 engine cannot execute V21 request after failed redirect");
+            TiaVersionCatalog.RequireMatchingRelease("15.1", "15.1");
+            check(Rejects(() => TiaVersionCatalog.RequireMatchingRelease("15.1", "14sp1")), "minor/SP release identity is enforced");
             check(Rejects(() => CliOptions.ParseArgs(new[] { "--tia-version" })), "missing precise version rejected");
             check(Rejects(() => CliOptions.ParseArgs(new[] { "--tia-major-version", "nonsense" })), "malformed legacy version no longer silently auto-detects");
             check(Rejects(() => CliOptions.ParseArgs(new[] { "--tia-version", "20", "--tia-major-version", "21" })), "conflicting aliases rejected");
@@ -247,10 +254,11 @@ namespace TiaMcp.Engine.Tests
             check(Capability.IsSupported(TiaFeature.DocumentExport, 20) && Capability.IsSupported(TiaFeature.DocumentExport, 21), "existing document export gates unchanged");
             check(!Capability.IsSupported((TiaFeature)999, 21), "unregistered feature fails closed");
             CheckDoctorVersions(check, keys);
-            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(20, 20, _ => throw new Exception("must not look up matching engine")).Ok,
+            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(20, 20, _ => throw new Exception("must not look up matching engine")).Ok,
                 "doctor accepts matching existing engine");
-            check(!TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => null).Ok, "doctor reports missing V20 sibling");
-            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(21, 20, _ => "sibling.exe").Ok, "doctor preserves existing V20 sibling discovery");
+            check(!TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(21, 20, _ => null).Ok, "doctor reports missing V20 sibling");
+            check(TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(21, 20, _ => "sibling.exe").Ok,
+                "doctor preserves existing V20 sibling discovery");
             TiaMcp.Shared.Runtime.OpennessReadiness.MarkUnavailable(
                 "TIA Portal V20 or its Openness API files were not found.",
                 "Install TIA Portal V20 with the Openness option, or set TiaPortalLocation to its installation folder; run `tia doctor` for details.",
@@ -271,13 +279,13 @@ namespace TiaMcp.Engine.Tests
         {
             foreach (var (key, detected) in keys.Zip(Enumerable.Range(14, keys.Length)))
             {
-                var matching = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(detected, detected,
+                var matching = TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(detected, detected,
                     _ => throw new InvalidOperationException("matching release searched for a sibling"));
                 check(matching.Ok && matching.Gating && matching.FixEn == null && matching.FixZh == null, "doctor accepts matching release " + key);
 
                 int compiled = detected == 21 ? 20 : 21;
                 var lookups = new List<string>();
-                var missing = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
+                var missing = TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(compiled, detected,
                     requested => { lookups.Add(requested); return null; });
                 check(!missing.Ok && missing.Gating && lookups.SequenceEqual(new[] { key }), "doctor checks the exact missing sibling " + key);
                 string command = $"TiaMcp.FoundationHost.exe doctor --release-key {key}";
@@ -285,7 +293,7 @@ namespace TiaMcp.Engine.Tests
                     && missing.FixZh == $"请运行 `{command}` 检查 TIA Openness 安装并查看修复步骤。", "doctor gives the exact release command " + key);
 
                 lookups.Clear();
-                var found = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected,
+                var found = TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(compiled, detected,
                     requested => { lookups.Add(requested); return "host.exe"; });
                 check(found.Ok && found.Gating && lookups.SequenceEqual(new[] { key }) && found.FixEn == null && found.FixZh == null,
                     "doctor accepts the exact available sibling " + key);
@@ -293,7 +301,7 @@ namespace TiaMcp.Engine.Tests
             foreach (var (compiled, detected) in new[] { (21, 22), (22, 21) })
             {
                 int lookups = 0;
-                var diagnostic = TiaMcp.Shared.Runtime.EnvironmentDoctor.EngineVersionMatch(compiled, detected, _ => { lookups++; return "fake.exe"; });
+                var diagnostic = TiaMcp.Shared.Runtime.EnvironmentDoctor.ReleaseVersionMatch(compiled, detected, _ => { lookups++; return "fake.exe"; });
                 check(!diagnostic.Ok && diagnostic.Gating && lookups == 0,
                     $"doctor denies unsupported version without searching sibling: {compiled}/{detected}");
                 check(diagnostic.FixEn == "Select a supported release with TiaMcp.FoundationHost.exe doctor --release-key <key>."

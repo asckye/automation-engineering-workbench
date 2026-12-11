@@ -27,7 +27,7 @@ public sealed class V4ProtocolRulesTests
         using var worker = new ApprovalWorker();
         var tools = LegacyHostToolRegistry.Create(worker, release, false);
         var matches = tools.Where(t => t.ProtocolTool.Name == "ExchangeTestSuiteCase").ToArray();
-        Assert.Equal(PortedFamilies.Available(release, "ExchangeTestSuiteCase"), matches.Length == 1);
+        Assert.Equal(ReleaseToolFamilies.Available(release, "ExchangeTestSuiteCase"), matches.Length == 1);
         foreach (var implementation in matches)
         {
             var tool = implementation.ProtocolTool;

@@ -83,7 +83,7 @@ namespace TiaMcp.Engine.Tests
         }
 
         [Theory]
-        [MemberData(nameof(TiaOpenness.Shared.Tests.BundleLayoutTests.Anchors), MemberType = typeof(TiaOpenness.Shared.Tests.BundleLayoutTests))]
+        [MemberData(nameof(TiaMcp.Core.Protocol.Tests.BundleLayoutTests.Anchors), MemberType = typeof(TiaMcp.Core.Protocol.Tests.BundleLayoutTests))]
         public void Guidance_uses_the_chosen_root_without_requiring_the_python_bridge(string anchor)
         {
             Put(scratch, "manifest/package-manifest.json");

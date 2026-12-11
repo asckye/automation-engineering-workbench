@@ -149,7 +149,8 @@ namespace TiaMcp.Shared.Runtime
         {
 #if TIA_ENGINE_HOST
             return System.Text.Json.JsonSerializer
-                .Deserialize<List<Check>>(TiaMcpServer.ModelContextProtocol.HostToolServices.Observe("environment", new System.Text.Json.Nodes.JsonObject())!
+                .Deserialize<List<Check>>(TiaMcp.ToolPipeline.ModelContextProtocol.HostToolServices.Observe("environment",
+                    new System.Text.Json.Nodes.JsonObject())!
                     .ToJsonString(), new System.Text.Json.JsonSerializerOptions { IncludeFields = true })!;
 #else
 
@@ -157,7 +158,7 @@ namespace TiaMcp.Shared.Runtime
             {
                 TiaInstall(detectedTiaMajorVersion),
                 OpennessAssemblies(compiledTiaMajorVersion),
-                EngineVersionMatch(compiledTiaMajorVersion, detectedTiaMajorVersion),
+                ReleaseVersionMatch(compiledTiaMajorVersion, detectedTiaMajorVersion),
                 DotNetFramework48(),
                 FilesNotBlocked(),
             };
@@ -190,7 +191,7 @@ namespace TiaMcp.Shared.Runtime
                 install.FixEn = install.FixEn!.Replace(SupportedVersions, supported);
                 install.FixZh = install.FixZh!.Replace(SupportedVersions, supported);
             }
-            var version = EngineVersionMatch(release.MajorVersion, detected, _ => "host");
+            var version = ReleaseVersionMatch(release.MajorVersion, detected, _ => "host");
             var checks = new List<Check> { install, OpennessAssemblies(assemblies, release), version, DotNetFramework48(), FilesNotBlocked(binaryDirectories) };
             if (startup != null && (bool?)startup["ready"] != true)
                 checks.Add(new Check {
@@ -250,13 +251,13 @@ namespace TiaMcp.Shared.Runtime
             };
         }
 
-        private static Check EngineVersionMatch(int compiled, int? detected)
+        private static Check ReleaseVersionMatch(int compiled, int? detected)
         {
             #if TIA_ENGINE_HOST || WORKER_SESSION_LIFECYCLE
-            return EngineVersionMatch(compiled, detected, _ => null);
+            return ReleaseVersionMatch(compiled, detected, _ => null);
 #else
             // The offline fixture is the only build that probes for a sibling executable.
-            return EngineVersionMatch(compiled, detected, key =>
+            return ReleaseVersionMatch(compiled, detected, key =>
             {
                 try
                 {
@@ -270,7 +271,7 @@ namespace TiaMcp.Shared.Runtime
 #endif
         }
 
-        internal static Check EngineVersionMatch(int compiled, int? detected, Func<string, string?> findSibling)
+        internal static Check ReleaseVersionMatch(int compiled, int? detected, Func<string, string?> findSibling)
         {
             var releases = TiaMcp.Versioning.TiaVersionCatalog.Runnable;
             var target = releases.FirstOrDefault(v => v.MajorVersion == detected);

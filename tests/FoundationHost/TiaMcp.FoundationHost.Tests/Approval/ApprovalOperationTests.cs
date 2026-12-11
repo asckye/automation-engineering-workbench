@@ -11,7 +11,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
-using McpServer = TiaMcpServer.ModelContextProtocol.McpServer;
+using McpServer = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
 using TiaMcp.Shared;
 
@@ -69,7 +69,7 @@ public sealed class ApprovalOperationTests
         using var session = fixture.EnterSession();
         var args = new JsonObject { ["action"] = action, [field] = "workbench:operator" };
         var input = JsonSerializer.SerializeToElement(args);
-        Assert.Null(TiaMcpServer.ModelContextProtocol.CredentialScope.Resolve(name, input, true, out var fields, out var previewed));
+        Assert.Null(TiaMcp.ToolPipeline.ModelContextProtocol.CredentialScope.Resolve(name, input, true, out var fields, out var previewed));
         Assert.True(previewed);
         var value = fields![field];
         Assert.Equal("", value);
@@ -84,9 +84,9 @@ public sealed class ApprovalOperationTests
                     TiaMcp.Logic.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest(action, field == "password" ? value : "current",
                         field == "newPassword" ? value : "next", false, true); break;
                 case "ManageProjectUserManagement":
-                    TiaMcpServer.Siemens.ProjectSecurityLogic.ValidateUserManagement(action, "user", value, "", "", "", "[]"); break;
+                    TiaMcp.ToolPipeline.Siemens.ProjectSecurityLogic.ValidateUserManagement(action, "user", value, "", "", "", "[]"); break;
                 case "ManageUmcUsers":
-                    TiaMcpServer.Siemens.SecurityDeepLogic.ValidateUmcRequest("server", action, "", "", "", "operator", value, false, true);
+                    TiaMcp.ToolPipeline.Siemens.SecurityDeepLogic.ValidateUmcRequest("server", action, "", "", "", "operator", value, false, true);
                     break;
                 case "ConnectOnlinePlc": TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ValidateOnlineCredentials("operator", value, ""); break;
                 default: TiaMcp.Adapters.Contracts.EngineeringCredentialRules.ValidateUmacCredentials("operator", value, ""); break;
@@ -94,7 +94,7 @@ public sealed class ApprovalOperationTests
         });
         Assert.Equal(field, refusal.ParamName);
         var failure = McpServer.TargetFailure(name, refusal, false, args.ToJsonString());
-        var body = TiaMcpServer.ModelContextProtocol.CredentialScope.Finish(failure, previewed, fields.Keys).StructuredContent;
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.CredentialScope.Finish(failure, previewed, fields.Keys).StructuredContent;
         AssertPreviewWarning(body);
         Assert.Equal("PRECONDITION_FAILED", (string?)body!["error"]?["code"]);
         Assert.Equal("workbench-credential-required", (string?)body["error"]?["details"]?["condition"]);
@@ -132,9 +132,9 @@ public sealed class ApprovalOperationTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.TeamcenterPortService((_, _) => throw new Xunit.Sdk.XunitException("Dispatched."),
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.TeamcenterPortService((_, _) => throw new Xunit.Sdk.XunitException("Dispatched."),
             () => "fixture");
-        var tool = new TiaMcpServer.ModelContextProtocol.TeamcenterTools(service);
+        var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.TeamcenterTools(service);
         var reply = tool.ManageTeamcenterConnection("disconnect", password: "fixture").StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
         Assert.Equal("/password", (string?)reply["error"]?["details"]?["parameter"]);
@@ -146,14 +146,14 @@ public sealed class ApprovalOperationTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.DeviceUserPortService((operation, args) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.DeviceUserPortService((operation, args) =>
         {
             Assert.Equal("project-security.ExecuteDeviceUsers", operation);
             var request = args["request"]!.Deserialize<TiaMcp.Adapters.Contracts.DeviceUserRequest>()!;
             return JsonSerializer.SerializeToNode(adaptertests::SecurityPortTests.ExecuteDeviceUsers(request));
         }, () => true, () => "fixture");
         var response = service.ManageDeviceUsers("[\"PLC\"]", "[\"CPU\"]", "webserver", "setPassword", "Operator", password: "");
-        var reply = TiaMcpServer.ModelContextProtocol.HardwareToolContract.MapResult("ManageDeviceUsers", response,
+        var reply = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareToolContract.MapResult("ManageDeviceUsers", response,
             readOnly: true, current: true).StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)reply["error"]?["code"]);
         Assert.Equal("/password", (string?)reply["error"]?["details"]?["parameter"]);
@@ -396,7 +396,7 @@ public sealed class ApprovalOperationTests
     {
         const string name = "ManageUmcUsers";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        var declaration = PortedToolContract.Create(worker, "21").Single(tool => tool.ProtocolTool.Name == name).ProtocolTool;
+        var declaration = FamilyToolContract.Create(worker, "21").Single(tool => tool.ProtocolTool.Name == name).ProtocolTool;
         string value = Guid.NewGuid().ToString("N");
         var dispatch = new CountingTool(declaration, value);
         int grants = 0;
@@ -582,7 +582,7 @@ public sealed class ApprovalOperationTests
         var passwords = new System.Collections.Concurrent.ConcurrentQueue<string?>();
         await using var web = new LoopbackWebApi(false) { AcceptPassword = value => { passwords.Enqueue(value); return false; } };
         using var transport = new LoopbackTransport(web.Host);
-        var tools = new TiaMcpServer.ModelContextProtocol.RuntimeChannelTools();
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.RuntimeChannelTools();
         string address = web.Host;
         const string password = "workbench:admin";
         var writes = new[] { new WriteValue("Tag", new NativeValue(JsonSerializer.SerializeToElement(1))) };

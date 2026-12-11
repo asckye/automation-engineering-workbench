@@ -9,8 +9,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     public sealed class EcosystemTools

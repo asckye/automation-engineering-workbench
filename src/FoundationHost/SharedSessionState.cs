@@ -63,7 +63,7 @@ internal sealed class SharedSessionState
             ["canDetachOnUncertainShutdown"] = !attached || ((bool?)cached?["CanDetachOnUncertainShutdown"] ?? true),
             ["sessionState"] = state, ["outputRoot"] = DataLocations.Current.OutputRoot,
             ["presets"] = System.Text.Json.JsonSerializer.SerializeToNode(
-                EngineHostConfiguration.CurrentOrNull?.Presets ?? TiaMcp.Logic.V4.ParameterPresets.Empty) };
+                HostConfiguration.CurrentOrNull?.Presets ?? TiaMcp.Logic.V4.ParameterPresets.Empty) };
         // Silent unless a component library is enabled for AI use; never loads or hashes packages here.
         if (DataLocations.Current.Root is string root
             && TiaMcp.Logic.Generation.StandardPackageStore.LibrarySummary(Path.Combine(root, "standards")) is JsonObject libraries)

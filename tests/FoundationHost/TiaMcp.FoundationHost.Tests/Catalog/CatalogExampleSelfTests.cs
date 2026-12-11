@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using ModelContextProtocol.Server;
 using Xunit;
 

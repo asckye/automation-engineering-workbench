@@ -7,8 +7,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Locations;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Pipeline = TiaMcp.FoundationHost.ToolHostPipeline;
 using Xunit;
 using TiaMcp.Logic;
 
@@ -109,12 +109,12 @@ public sealed class OfflineReadinessTests
 
     private sealed class ReleaseScope : IDisposable
     {
-        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        internal ReleaseScope(string release) => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-        public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+        private readonly string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        internal ReleaseScope(string release) => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
+        public void Dispose() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
     }
 
-    private sealed class ForbiddenWorker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class ForbiddenWorker : IFoundationSessionWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal int Calls;
         public bool Bundled => true;
@@ -128,7 +128,7 @@ public sealed class OfflineReadinessTests
         public JsonObject Snapshot() => new() { ["readiness"] = Unready() };
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         { Calls++; throw new InvalidOperationException("Offline tool dispatched " + operation); }
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         { Calls++; throw new InvalidOperationException("Offline tool dispatched " + name); }
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();

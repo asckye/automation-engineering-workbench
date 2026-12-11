@@ -1,8 +1,8 @@
 using ModelContextProtocol.Protocol;
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class ClassicHmiFoldersTools

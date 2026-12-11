@@ -15,7 +15,7 @@ import http.server
 import io
 import os
 from pathlib import Path
-from ported_families import RELEASES
+from release_tool_families import RELEASES
 import queue
 import re
 import subprocess

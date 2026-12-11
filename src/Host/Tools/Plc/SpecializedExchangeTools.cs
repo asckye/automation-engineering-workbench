@@ -3,8 +3,8 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4.Domain;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class SpecializedExchangeTools

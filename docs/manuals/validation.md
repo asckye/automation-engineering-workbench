@@ -69,6 +69,8 @@ dotnet run --project eng/release -- check-loosening -Base master -RecordApproval
 
 审批保存到 [`approved-check-changes.json`](../../eng/release/baselines/approved-check-changes.json)，格式为 `{"format":2,"tasks":[]}`；每组包含 `task`、`maintainerDate`、`reason`，以及具有精确 `path`、`kind`、`identifier` 的 `items`。用 `-ApprovalOutput <file>` 可先写到草稿。记录命令不自动批准或提交：审查生成项后，只提交审批文件，英文提交主题必须以 `Record maintainer approval` 开头。检查单独列出新增审批及来源违规。审批文件的每次修改，无论是否同时修改代码，都必须来自这种独立审批提交；未提交编辑、只有 JSON 的普通提交、混合提交均不能批准发现，删除或只改格式也报告来源违规。记录命令拒绝当前差异中不存在的新增审批项（包括手改的未提交审批和已有输出草稿中的额外项）；已提交且来源有效的历史审批仍保留。缺少 `-Reason` 时不写入文件，也没有默认批准理由。不支持格式 1、通配符或整类豁免。
 
+纯改名可在任务记录中写可选的 `renames` 列表 `[{"from": "...", "to": "..."}]`，代替逐条记录只因改名而变化的断言。记录时加 `-Renames <JSON 数组或 JSON 文件路径>`（只能与 `-RecordApprovals` 同用）：命令把通过核验的条目写入该任务记录，只记录应用改名后仍然存在的发现；重新记录时保留已提交的 `renames`（包括只有改名没有条目的任务记录），未提交草稿中的改名只有再次用 `-Renames` 提供并通过核验才保留，否则从重写的草稿中去掉。控制台和 `-Output` JSON 的 `renameMatches` 按任务列出应用的改名和 `matched by rename` 计数。只有 merge-base..HEAD 内由独立审批提交新增的改名条目生效，merge-base 之前或其他提交加入的条目不生效。每个条目再由历史逐条核验，不通过的条目输出 `Rename rejected` 及原因，不会被静默忽略。核验规则如下：空名、`from` 等于 `to`、同一 `from` 指向不同目标的条目拒绝；在本次生效的全部任务中，多个不同 `from` 指向同一目标的条目全部拒绝，目标按核验方式比较（标识符和点分名取 `to` 的末段，路径取去掉末尾 `/` 的 `to`），因此 `Mode.Strict -> Mode.Any` 与 `Lenient -> Any` 不能同时成立；`from` 或 `to` 的任一名字段是断言接收者、断言辅助或数据属性名（`Assert`、`CollectionAssert`、`StringAssert`、`Check`/`check`、`InlineData` 等）、xUnit `Assert` 成员名（`Equal`、`StrictEqual`、`Contains`、`Subset`、`Throws`、`InRange` 等固定名单），或在 merge-base 或 HEAD 的 `.cs` 文件中作为断言接收者上调用的成员名出现（包括 `Assert` 与 `.Near(...)` 分行书写的调用）时拒绝；任何已跟踪或未跟踪的 `.cs` 文件与 HEAD 不同，或任何已跟踪 `.cs` 文件带 skip-worktree 或 assume-unchanged 标记（`git ls-files -v` 显示 `S` 或小写标记）时，全部条目拒绝，因为扫描读取工作树而核验读取 HEAD。判断名字是否为标识符时按解析后的值比较，用 Unicode 转义书写的标识符（如 `\u0053trict`）也计入。标识符或点分名条目要求 `from` 的末段在 merge-base 的某个 `.cs` 文件中是标识符、在 HEAD 的所有 `.cs` 文件中都不是标识符，且 `to` 的末段在 merge-base 的所有 `.cs` 文件中都不是标识符、在 HEAD 是标识符。路径条目（含 `/`）要求 merge-base 有 `from` 前缀下的路径而 HEAD 没有、merge-base 没有 `to` 前缀下的路径，且 `git diff -M --name-status <merge-base> HEAD` 至少有一项从 `from` 下改名到 `to` 下。也就是说，新名字必须是这段历史中新出现的名字；改名到已经存在的名字（例如删除 `Mode.Strict` 后把断言改为已有的 `Mode.Lenient`）不能通过。这些规则只证明旧名消失、新名新增，不判断改名是否改变了语义，审查者仍须核对改名列表本身。应用时长条目优先、每处只替换一次：标识符条目替换同名标识符，点分名条目替换点分名中连续的同名段，字符串字面量中只应用路径和点分名条目，且须在开头、结尾、`/`、`\`、`.`、`"` 或空白处分界。改名后与新断言逐词相同才算同一断言；测试方法改名后方法体逐词相同按同一测试配对，数据行同理。改名之外还改了运算符、数值或其他词的断言仍报告；文件删除、跳过、`#if false`、超时及其他类别不受改名影响。
+
 ### 安全规则和漏洞扫描
 
 默认分析器配置为 `merge`；`release` 增加数据流规则，跨过程方法与 lambda 调用链均限制为 1。配置及当前 profile 参与增量编译输入，分析器收据记录 profile；旧四字段收据按 `merge` 处理。仅发布配置发出的警告在合并配置中休眠，不报缺失或 STALE；发布构建仍拒绝新增警告。
@@ -153,7 +155,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 313 | 0 |
+| `source-contracts` | 341 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |

@@ -68,10 +68,10 @@ Logic/V4/Construction/FoundationConstructionValidation.Ladder.cs|string outputRe
 # Default arguments, fallback release keys and initial values.
 FoundationHost/HostCliOptions.cs|File.ReadAllText(marker).Trim() : "21"
 FoundationHost/PlcCrossReferenceAnalysis.cs|string release = "21"
-FoundationHost/PortedToolContract.cs|string release = "21"
+FoundationHost/FamilyToolContract.cs|string release = "21"
 Workbench/App/Configuration/ClientProfiles.cs|string releaseKey = "21"
 Workbench/App/Configuration/ConfigCore.cs|string version = "21"
-ToolPipeline/EngineHostPipeline.cs|static string ReleaseKey = "21";
+ToolPipeline/ToolHostPipeline.cs|static string ReleaseKey = "21";
 
 # These 80 numeric version comparisons predate LOW-E. Migrate them to the capability table in 4.1.
 # Each row permits one occurrence. Remove its row when the comparison is migrated.

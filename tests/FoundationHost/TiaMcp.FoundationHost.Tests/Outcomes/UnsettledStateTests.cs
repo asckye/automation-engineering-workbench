@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Xunit;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -14,11 +14,11 @@ public sealed class UnsettledStateTests
     [Fact]
     public async Task Forwarding_does_not_install_a_progress_or_cancellation_context_for_the_bridge()
     {
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(new SharedPipelineTests.Worker()));
         using var scope = new SharedPipelineTests.Scope();
         var services = FoundationHostPorts.CreateServices(scope.Worker, "21", () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         using var cancellation = new CancellationTokenSource();
         var inner = new SessionStateTests.HostOnlyTool(_ => {
@@ -47,13 +47,13 @@ public sealed class UnsettledStateTests
     [Fact]
     public async Task CallTool_records_only_its_target_even_when_the_wrapper_has_its_own_request_id()
     {
-        using var context = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
+        using var context = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(new SharedPipelineTests.Worker()));
         using var scope = new SharedPipelineTests.Scope();
         const string name = "CreatePlcTag";
         scope.Worker.FoundationUnknown = true;
         var services = FoundationHostPorts.CreateServices(scope.Worker, "21", () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", services, new[] { scope.Foundation(name) });
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, new[] { scope.Foundation(name) });
         using var session = pipeline.EnterSession();
         var args = new JsonObject { ["plc"] = "PLC_1", ["table"] = "T", ["name"] = "Ready", ["dataType"] = "Bool", ["address"] = "%M0.0",
             ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = "C:/fixture.ap21" };
@@ -118,7 +118,7 @@ public sealed class UnsettledStateTests
         var services = FoundationHostPorts.CreateServices(worker, "20", () => new JsonObject(), null);
         var getState = new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "GetSessionState"), worker);
         var stateTool = new FoundationV4Tool(getState, "20");
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("20", services, new[] { stateTool });
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("20", services, new[] { stateTool });
         using var context = pipeline.EnterSession();
         var current = await stateTool.InvokeAsync(Request("GetSessionState"));
         var settled = current.StructuredContent!["data"]!["sessionState"]!["settled"]!.AsArray();
@@ -176,7 +176,7 @@ public sealed class UnsettledStateTests
             return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, null));
         };
         using var metadataWorker = new FakeWorker();
-        var schema = TiaMcp.FoundationHost.EngineHostConfiguration.Current.Catalog!.All.TryGetValue(name, out var descriptor)
+        var schema = TiaMcp.FoundationHost.HostConfiguration.Current.Catalog!.All.TryGetValue(name, out var descriptor)
             ? descriptor.Tool.InputSchema : FoundationTools.Create(metadataWorker).Single(item => item.ProtocolTool.Name == name).ProtocolTool.InputSchema;
         var tool = Host.WrapTools(new McpServerTool[] { new SessionStateTests.HostOnlyTool(_ => {
             calls++;
@@ -193,7 +193,7 @@ public sealed class UnsettledStateTests
     public async Task Host_only_success_carries_no_reset_recovery()
     {
         using var worker = new WorkerClient("21", "missing", "missing", false) { Bundled = false };
-        var inner = PortedToolContract.Create(worker, "21").OfType<FoundationTool>()
+        var inner = FamilyToolContract.Create(worker, "21").OfType<FoundationTool>()
             .Single(t => t.ProtocolTool.Name == "PlanOnlineReadOnlyMonitoring");
         inner.Unsettled.Record("unknown-request", "CreatePlcTag", "digest", DateTimeOffset.UtcNow);
         var result = await new FoundationV4Tool(inner, "21").InvokeAsync(Request("PlanOnlineReadOnlyMonitoring", new JsonObject {

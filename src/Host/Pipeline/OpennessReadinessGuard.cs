@@ -8,11 +8,11 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Runtime;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Runtime;
 
-namespace TiaMcpServer.Dispatch
+namespace TiaMcp.ToolPipeline.Dispatch
 {
     internal static class OpennessReadinessGuard
     {

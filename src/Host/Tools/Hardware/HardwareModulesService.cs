@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed class HardwareModulesService
     {

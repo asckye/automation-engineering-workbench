@@ -106,8 +106,8 @@ internal static class TechnologyMappingShapeChecks
         foreach (var domain in new[] { "Alarms", "OpcUa", "PlcTechnology" })
         {
             string serviceName = domain == "PlcTechnology" ? "PlcOrganisationPort" : domain;
-            var service = server.GetType("TiaMcpServer.Siemens.Services." + serviceName + "Service", true)!;
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain + "Tools", true)!;
+            var service = server.GetType("TiaMcp.ToolPipeline.Siemens.Services." + serviceName + "Service", true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain + "Tools", true)!;
             foreach (var type in new[] { service, tools })
                 check(type.IsSealed && !typeof(IDisposable).IsAssignableFrom(type)
                     && !type.GetInterfaces().Any(item => item.Name == "IAsyncDisposable"), type.Name + " is sealed and non-disposable");

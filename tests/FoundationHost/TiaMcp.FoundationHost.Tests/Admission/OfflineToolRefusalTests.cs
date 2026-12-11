@@ -5,7 +5,7 @@ using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Domain;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OfflineToolRefusalTests : IDisposable

@@ -188,7 +188,7 @@ public sealed class HonestWriteSources
         string hmi = Read("src/Adapters/Native/Hmi/HmiEngineeringSteps.cs");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", hmi, StringComparison.Ordinal);
         Assert.Contains("meta[\"mayHaveChanged\"] = false; reply.Message = action(meta);", hmi, StringComparison.Ordinal);
-        string engineering = System.Text.RegularExpressions.Regex.Replace(EngineSources.BlockAfter(SourceFamily.Read(Path.Combine(
+        string engineering = System.Text.RegularExpressions.Regex.Replace(AdapterSourceList.BlockAfter(SourceFamily.Read(Path.Combine(
             Repository.FindRoot(AppContext.BaseDirectory), "src/Adapters/Native/Engineering/EngineeringSteps.cs")),
             "internal HardwareAddressingReply RunEngineeringServicesStep("), @"\s+", " ");
         Assert.Contains("meta[\"mayHaveChanged\"] = false; return action(meta);", engineering, StringComparison.Ordinal);

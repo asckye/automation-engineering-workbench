@@ -13,10 +13,10 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
-using static TiaMcpServer.ModelContextProtocol.McpServer;
+using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic.ModelContextProtocol;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class PlcReadModifyTools

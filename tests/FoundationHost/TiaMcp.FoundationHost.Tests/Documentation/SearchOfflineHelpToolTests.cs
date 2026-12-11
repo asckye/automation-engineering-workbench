@@ -10,8 +10,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Versioning;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
-using HelpTools = TiaMcpServer.ModelContextProtocol.OfflineHelpTools;
-using Server = TiaMcpServer.ModelContextProtocol.McpServer;
+using HelpTools = TiaMcp.ToolPipeline.ModelContextProtocol.OfflineHelpTools;
+using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 // SearchOfflineHelp (FEAT-PROD-d2) through the served tool roster. The installation is a temporary folder named by TiaPortalLocation
 // holding synthetic help zips in the verified V20/V21 layout (<install>\Help\<culture>\*.zip); the data root is temporary and gets

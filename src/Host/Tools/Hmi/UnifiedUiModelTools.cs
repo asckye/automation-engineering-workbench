@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using System.Collections.Generic;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class UnifiedUiModelTools

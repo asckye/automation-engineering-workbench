@@ -16,10 +16,10 @@ using System.Xml.Linq;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed partial class UnifiedHmiTools

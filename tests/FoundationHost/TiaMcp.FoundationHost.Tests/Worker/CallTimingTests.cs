@@ -11,7 +11,7 @@ using TiaMcp.Core.Protocol;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Session = TiaMcp.FoundationHost.HostSession;
-using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
+using ResponseGuard = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseGuardTool;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -74,8 +74,8 @@ public sealed class CallTimingTests
         var clock = new FixtureSessionClock();
         var resume = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var worker = new SharedPipelineTests.Worker();
-        var late = ((Engine.IEngineWorker)worker).LateResults;
-        using var engine = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        var late = ((Engine.IHostWorker)worker).LateResults;
+        using var engine = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker));
         var original = new FixtureTool(async () => {
             clock.Advance(TimeSpan.FromMilliseconds(12));
             using (ToolCallTiming.BeginApprovalWait())
@@ -88,7 +88,7 @@ public sealed class CallTimingTests
             if (lateFailure) throw new InvalidOperationException("Detached fixture failed");
             return FoundationV4Result.Composite("19", name, id, new JsonObject(), Outcome.Succeeded, Execution.Completed);
         }, name);
-        var lookup = new FixtureTool(() => Task.FromResult(TiaMcpServer.ModelContextProtocol.McpServer.GetCallResult(id)), "GetCallResult");
+        var lookup = new FixtureTool(() => Task.FromResult(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.GetCallResult(id)), "GetCallResult");
         using var session = new Session("19", "", true, [], [original, lookup], () => new JsonObject(), () => { },
             lateResults: late, unsettled: worker.Unsettled, clock: clock);
         var interim = await InvokeTool(session, name, preview ? true : null);
@@ -214,9 +214,9 @@ public sealed class CallTimingTests
     public async Task Timed_export_page_stays_within_the_served_text_limit()
     {
         using var worker = new SharedPipelineTests.Worker();
-        var context = new Engine.EngineSessionContext(worker);
+        var context = new Engine.HostSessionContext(worker);
         using var exports = context.Exports;
-        using var session = Engine.EngineHostConfiguration.Enter(context);
+        using var session = Engine.HostConfiguration.Enter(context);
         var result = await Invoke(new FixtureSessionClock(), () => {
             var large = FoundationV4Result.Composite("19", "GetSessionState", "page",
                 new JsonObject { ["value"] = new string('a', 24000) }, Outcome.Succeeded, Execution.ReadOnly);
@@ -245,9 +245,9 @@ public sealed class CallTimingTests
     public async Task Disclosure_warnings_and_export_paging_preserve_an_existing_measurement()
     {
         using var worker = new SharedPipelineTests.Worker();
-        var context = new Engine.EngineSessionContext(worker);
+        var context = new Engine.HostSessionContext(worker);
         using var exports = context.Exports;
-        using var session = Engine.EngineHostConfiguration.Enter(context);
+        using var session = Engine.HostConfiguration.Enter(context);
         var meta = new Meta(DateTimeOffset.UtcNow, "19", "GetSessionState", "prior", Outcome.Succeeded, Execution.ReadOnly,
             BehaviorPolicy.NotApplicable, Completeness.Complete, null, [], 91, 19, 87);
         var original = Envelope.Create(new { value = new string('a', 24000) }, null, meta);

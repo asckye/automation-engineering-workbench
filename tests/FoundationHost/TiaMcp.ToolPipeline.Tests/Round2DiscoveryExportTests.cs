@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class PipelineTests
 {

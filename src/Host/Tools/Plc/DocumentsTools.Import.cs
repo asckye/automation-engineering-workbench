@@ -14,10 +14,10 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using static TiaMcpServer.ModelContextProtocol.McpServer;
+using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class DocumentsTools
     {

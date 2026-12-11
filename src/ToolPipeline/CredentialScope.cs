@@ -14,7 +14,7 @@ using TiaMcp.Core.Protocol;
 using Matcher = TiaMcp.Shared.CallJournalPayload.CredentialMatcher;
 using TiaMcp.Shared;
 
-namespace TiaMcpServer.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol;
 
 internal sealed class CredentialScope : IDisposable
 {

@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Service = TiaMcpServer.Siemens.Services.HmiDescribeService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Service = TiaMcp.ToolPipeline.Siemens.Services.HmiDescribeService;
 using Xunit;
 
 public sealed class HmiDescribeToolsTests

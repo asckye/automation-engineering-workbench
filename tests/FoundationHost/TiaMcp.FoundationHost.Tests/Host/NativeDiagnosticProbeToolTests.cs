@@ -1,5 +1,5 @@
 using Host = TiaMcp.FoundationHost;
-using Pipeline = TiaMcpServer.ModelContextProtocol;
+using Pipeline = TiaMcp.ToolPipeline.ModelContextProtocol;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;

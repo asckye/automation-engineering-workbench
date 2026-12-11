@@ -13,8 +13,8 @@ using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

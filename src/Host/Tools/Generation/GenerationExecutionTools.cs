@@ -18,13 +18,14 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Shared;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class GenerationTools
     {
         internal bool FoundationPagesApply { get; init; }
-        internal GenerationExecutionSession ExecutionSession => executionSession ?? TiaMcp.FoundationHost.EngineHostConfiguration.Current.Generation;
+        internal GenerationExecutionSession ExecutionSession => executionSession ?? TiaMcp.FoundationHost.HostConfiguration.Current.Generation;
 
         [McpServerTool(Name = "PlanProjectGeneration"),
                 Description("[L1][Project][READ] Expand an exact standard package and structured machine against the bound project's complete READ " +
@@ -573,7 +574,7 @@ namespace TiaMcpServer.ModelContextProtocol
             int succeeded = 0; bool dispatched = false; string status = "rejected-before-operation", stopping = "approval", activePhase = ""; JsonObject? last =
                 null;
             var facts = new RunFacts(plan);
-            object sessionKey = TiaMcp.FoundationHost.EngineHostConfiguration.Current.Worker.SessionKey;
+            object sessionKey = TiaMcp.FoundationHost.HostConfiguration.Current.Worker.SessionKey;
             var requestCancellation = McpServer.WorkerDispatchCancellation;
             bool Cancelled() => cancelled() || requestCancellation.IsCancellationRequested || GenerationWriteFence.Ended(sessionKey);
             IDisposable? fence = null;

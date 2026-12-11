@@ -56,7 +56,7 @@ internal static class ReleaseMigrationGenerator
     internal static string Render(string root, bool legacyNames = false)
     {
         var mapping = Read(root, "content/reference/tool-catalog/v3-v4-renames.json").AsObject().ToDictionary(p => p.Key, p => Text(p.Value)); var families =
-            PortedFamilies.Load(root, CatalogJson.Keys);
+            ReleaseToolFamilies.Load(root, CatalogJson.Keys);
         var oldDocs = new Dictionary<string, JsonNode>(); var newDocs = new Dictionary<string, JsonNode>();
         foreach (var key in Keys) {
             oldDocs[key] = Read(root, $"manifest/history/contracts-v3/baseline/{key}.json"); newDocs[key] =
@@ -77,7 +77,8 @@ internal static class ReleaseMigrationGenerator
                 "Historical names below are not registered as aliases.",
                 ""
         };
-        var compatibilitySource = Source(root, "src/Adapters.Contracts/Releases/PortedFamilies.cs").Split("CompatibilityTargets =", 2)[1].Split("};", 2)[0];
+        var compatibilitySource = Source(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")
+            .Split("CompatibilityTargets =", 2)[1].Split("};", 2)[0];
         var compatibility = System.Text.RegularExpressions.Regex.Matches(compatibilitySource, "\\[\"([^\"]+)\"\\]\\s*=\\s*\"([^\"]+)\"")
             .ToDictionary(match => match.Groups[1].Value, match => match.Groups[2].Value);
         lines
@@ -117,12 +118,12 @@ internal static class ReleaseMigrationGenerator
             var oldTools = oldDocs[key]["tools"]!.AsArray().ToDictionary(t => Text(t!["name"]), t => t!); var newTools = newDocs[key]["tools"]!.AsArray()
                 .ToDictionary(t => Text(t!["name"]), t => t!);
             var targets = oldTools.Keys.ToDictionary(n => n, n => mapping[n]);
-            var withheld = targets.Where(p => PortedFamilies.Withheld(families, key).Contains(p.Value)).ToDictionary();
+            var withheld = targets.Where(p => ReleaseToolFamilies.Withheld(families, key).Contains(p.Value)).ToDictionary();
             var retired = targets.Where(p => key is "20" or "21" && removed.Contains(p.Value) && !withheld.ContainsKey(p.Key)).ToDictionary();
             foreach (var old in retired.Keys.Concat(withheld.Keys)) targets.Remove(old);
             foreach (var p in targets) Require(newTools.ContainsKey(p.Value), key + ": archived tool maps to missing V4 tool: " + p.Key);
             // A port extends the old-release roster only through the reviewed per-tool table.
-            foreach (var name in PortedFamilies.Additions(families, key))
+            foreach (var name in ReleaseToolFamilies.Additions(families, key))
                 Require(newTools.ContainsKey(name), "Reviewed port absent from V4 baseline: " + key + "/" + name);
             var additions = Sorted(newTools.Keys.Except(targets.Values)).ToArray(); var groups = targets.GroupBy(p => p.Value)
                 .ToDictionary(g => g.Key, g => g.Select(p => p.Key).ToArray());
@@ -142,7 +143,7 @@ internal static class ReleaseMigrationGenerator
                 .Add($"| Removed duplicate lifecycle (P7-04) | {Code(old)} | {Code(retired[old])} retired; use the shared Foundation session |");
             foreach (var old in Sorted(withheld.Keys))
             {
-                string reason = "Removed: " + PortedFamilies.WithheldReason(families, key, withheld[old]);
+                string reason = "Removed: " + ReleaseToolFamilies.WithheldReason(families, key, withheld[old]);
                 if (key == "20" && withheld[old] is "GetOpcUaAccessControl" or "ManageOpcUaAccessControl")
                     reason = "Removed: no API on this release";
                 lines.Add($"| {reason} | {Code(old)} | {Code(withheld[old])} is not listed on {key} |");

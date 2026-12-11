@@ -35,7 +35,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
-from ported_families import RELEASES
+from release_tool_families import RELEASES
 from offline_fixtures import HANG_GUARD_SECONDS
 import queue
 import shutil

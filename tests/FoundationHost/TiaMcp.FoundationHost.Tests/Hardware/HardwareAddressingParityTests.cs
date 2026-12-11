@@ -2,8 +2,8 @@ extern alias enginefixture;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using Xunit;
-using HostContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
-using HostResponse = TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using HostContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
+using HostResponse = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage;
 
 public sealed class HardwareAddressingParityTests
 {
@@ -29,7 +29,7 @@ public sealed class HardwareAddressingParityTests
     public void Released_hardware_mapping_matches_the_host(string tool, string evidence, bool write, string outcome)
     {
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation("hardware-parity");
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var release = HostContract.UseRelease("21");
         var expected = Normalize(enginefixture::TiaMcp.Engine.Tests.HardwareAddressingParityEngine.Map(tool, evidence, write));
         var actual = Normalize(HostContract.Map(tool, new HostResponse { Message = "fixture", Meta = JsonNode.Parse(evidence)!.AsObject() }, write, false));
@@ -51,9 +51,9 @@ public sealed class HardwareAddressingParityTests
              "After":{"IoType":"Input","StartAddress":2,"Length":1},"OutcomeUnknown":false,"MayHaveChanged":false}
             """)!.AsObject();
         if (olderWorker) worker.Remove("MayHaveChanged");
-        var service = new TiaMcpServer.ModelContextProtocol.HardwareAddressingService(
+        var service = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareAddressingService(
             (_, _) => worker, () => true, () => @"C:\Fixtures\Line.ap21");
-        var response = new TiaMcpServer.ModelContextProtocol.AddressesTools(service).SetDeviceItemIoAddress("PLC/IO", "Input", 8, false);
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.AddressesTools(service).SetDeviceItemIoAddress("PLC/IO", "Input", 8, false);
         var evidence = Assert.IsType<JsonObject>(response.Meta);
         Assert.Equal(changed, (bool?)evidence["mayHaveChanged"]);
         if (!olderWorker) Assert.False(evidence.ContainsKey("nextActions"));
@@ -106,7 +106,7 @@ public sealed class HardwareAddressingParityTests
     [InlineData("21")]
     public void Unsupported_action_uses_the_selected_release(string selected)
     {
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var release = HostContract.UseRelease(selected);
         var result = Normalize(HostContract.Run("GetDeviceAddressing",
             () => throw new NotSupportedException("action is unavailable"), false, true));

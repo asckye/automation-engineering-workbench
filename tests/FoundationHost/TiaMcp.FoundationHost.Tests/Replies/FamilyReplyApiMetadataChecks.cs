@@ -20,7 +20,7 @@ public sealed class FamilyReplyApiMetadataChecks
 {
     public static IEnumerable<object[]> Operations() =>
         from release in TiaVersionCatalog.Runnable.Select(r => r.Key)
-        from family in PortedFamilies.All.Where(f => f.Available(release))
+        from family in ReleaseToolFamilies.All.Where(f => f.Available(release))
         from name in WorkerOperations.FamilyNames(family.Name)
         select new object[] { release, family.OperationPrefix + "." + name };
 

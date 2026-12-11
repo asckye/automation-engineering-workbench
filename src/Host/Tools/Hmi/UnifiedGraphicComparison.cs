@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal static class UnifiedGraphicComparison
     {

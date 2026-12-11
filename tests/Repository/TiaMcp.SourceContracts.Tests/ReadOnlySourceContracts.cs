@@ -12,9 +12,9 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void Sivarc_layout_export_preview_and_import_refusal_precede_mutation()
     {
-        var method = EngineSources.BlockAfter(Read("src/Adapters/Native/Optional/SivarcAdapter.Definitions.cs"),
+        var method = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Optional/SivarcAdapter.Definitions.cs"),
             "public HardwareAddressingReply ManageSivarcScreenLayout(");
-        var export = EngineSources.BlockAfter(method, "if (action == \"export\")");
+        var export = AdapterSourceList.BlockAfter(method, "if (action == \"export\")");
         int plan = export.IndexOf("NativeFileOutput.Plan(filePath)", StringComparison.Ordinal);
         int preview = export.IndexOf("if (dryRun) return", StringComparison.Ordinal);
         int write = export.IndexOf("meta[\"mayHaveWrittenFiles\"] = true", StringComparison.Ordinal);
@@ -35,7 +35,7 @@ public sealed class ReadOnlySourceContracts
     public void Test_suite_editor_requires_ui_and_previews_before_any_show_call()
     {
         var source = Read("src/Adapters/Native/Options/TestSuiteAdapter.cs");
-        var manage = EngineSources.BlockAfter(source, "public OptionalProductReply ManageTestSuiteCase(");
+        var manage = AdapterSourceList.BlockAfter(source, "public OptionalProductReply ManageTestSuiteCase(");
         int mode = manage.IndexOf("mode != TiaPortalMode.WithUserInterface", StringComparison.Ordinal);
         int preview = manage.IndexOf("if (dryRun) return \"Test Suite showInEditor preview", StringComparison.Ordinal);
         int show = manage.IndexOf("rs.ShowInEditor()", StringComparison.Ordinal);
@@ -48,16 +48,16 @@ public sealed class ReadOnlySourceContracts
     public void Legacy_editor_binding_check_uses_the_shared_project_requirement()
     {
         var source = Read("src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs");
-        var validation = EngineSources.BlockAfter(source, "private static void ValidateReadyRuntimeTool(");
+        var validation = AdapterSourceList.BlockAfter(source, "private static void ValidateReadyRuntimeTool(");
         Contains(validation, "PreflightLogic.NeedsProject(", "portal.VerifyBinding(name)");
-        Contains(EngineSources.BlockAfter(source, "static partial void ValidateRuntimeBinding("), "ValidateRuntimeTool(method.Name,");
+        Contains(AdapterSourceList.BlockAfter(source, "static partial void ValidateRuntimeBinding("), "ValidateRuntimeTool(method.Name,");
     }
 
     [Fact]
     public void Editor_opening_keeps_exact_lookup_and_native_refusals_before_the_ui_call()
     {
         var source = Read("src/Adapters/Native/Engineering/EngineeringServices.cs");
-        var show = EngineSources.BlockAfter(source, "public HardwareAddressingReply ShowObjectInEditor(");
+        var show = AdapterSourceList.BlockAfter(source, "public HardwareAddressingReply ShowObjectInEditor(");
         Contains(show, "EngineeringServicesPolicy.EditorSelection(", "ExactIdentifiableObject(", "target as IShowable",
             "throw new NotSupportedException", "mode != TiaPortalMode.WithUserInterface", "throw new AdapterPreconditionException",
             "if (dryRun) return", "showable!.ShowInEditor();", "((Device)target).ShowInEditor(", "View.Device", "View.Network", "View.Topology");
@@ -65,7 +65,7 @@ public sealed class ReadOnlySourceContracts
             < show.IndexOf("showable!.ShowInEditor();", StringComparison.Ordinal));
         Assert.True(show.IndexOf("if (dryRun) return", StringComparison.Ordinal)
             < show.IndexOf("((Device)target).ShowInEditor(", StringComparison.Ordinal));
-        var lookup = EngineSources.BlockAfter(source, "private IEngineeringObject ExactIdentifiableObject(");
+        var lookup = AdapterSourceList.BlockAfter(source, "private IEngineeringObject ExactIdentifiableObject(");
         Contains(lookup, "ExactHardware(", "ExactPlcForEngineering(", "PlcObjectPath.Parts(objectPath", "PlcGroupOperations.Find(",
             "throw new PlcSoftwareException(\"NotFound\"");
         Contains(lookup, "plc.WatchAndForceTableGroup", "PlcObjectPath.Parts(objectPath", "tableParts.Last()", "\"WatchTables\" : \"ForceTables\"");
@@ -92,7 +92,7 @@ public sealed class ReadOnlySourceContracts
     }
 
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
-    private static readonly EngineSources Sources = new(Root);
+    private static readonly AdapterSourceList Sources = new(Root);
 
     [Fact]
     public void Pipeline_source_is_available_to_member_lookup()
@@ -123,13 +123,13 @@ public sealed class ReadOnlySourceContracts
         foreach (string signature in new[] { "public HardwareAddressingReply HardwareEnsureSubnet(",
             "public HardwareAddressingReply HardwareAttachDeviceNodeToSubnet(" })
         {
-            string body = EngineSources.BlockAfter(legacy, signature);
-            Assert.Contains("AcquireHmiEditAccess()", EngineSources.BlockAfter(body, "try"));
+            string body = AdapterSourceList.BlockAfter(legacy, signature);
+            Assert.Contains("AcquireHmiEditAccess()", AdapterSourceList.BlockAfter(body, "try"));
             Assert.Contains("[\"mayHaveChanged\"] = false", body);
         }
-        string connect = EngineSources.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareNetworkLegacy.cs"),
+        string connect = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareNetworkLegacy.cs"),
             "public string HardwareProbeConnectDeviceNodesToSubnet(");
-        string guarded = EngineSources.BlockAfter(connect, "EngineeringWriteJournal.RunReported(evidence, () =>");
+        string guarded = AdapterSourceList.BlockAfter(connect, "EngineeringWriteJournal.RunReported(evidence, () =>");
         Assert.Contains("AcquireHmiEditAccess()", guarded);
         Assert.Contains("exclusive access refused; nothing changed", connect);
         Assert.Contains("[\"failureCode\"] = \"PRECONDITION_FAILED\"", connect);
@@ -172,11 +172,12 @@ public sealed class ReadOnlySourceContracts
         Excludes(branches[0], "ReadOpennessGroup(", "ReadPortalState(");
         Contains(branches[1], "await ReadOpennessGroup(fix: true)"); Contains(branches[2], "await ReadOpennessGroup(fix: false)");
         Count(doctor, "ReadOpennessGroup(", 2); Count(doctor, "ReadPortalState()", 1);
-        Contains(EngineSources.BlockAfter(doctor, "if (Runtime.OpennessReadiness.Ready)"), "ReadPortalState()");
+        Contains(AdapterSourceList.BlockAfter(doctor, "if (Runtime.OpennessReadiness.Ready)"), "ReadPortalState()");
         Contains(doctorGroup, "HostToolServices.Observe(fix ? \"group.fix\" : \"group\", new JsonObject())"); Excludes(doctorGroup, "Siemens.Openness.");
         var doctorSource = Read("src/Host/Pipeline/McpServer.Doctor.cs");
         Assert.Matches(@"\[MethodImpl\(MethodImplOptions\.NoInlining\)\]\s+private static \(bool Connected, string\? ProjectName\) ReadPortalState", doctorSource);
-        Contains(EngineSources.BlockAfter(doctorSource, "private static (bool Connected, string? ProjectName) ReadPortalState()"), "HostToolServices.Observe(\"session.GetState\", new JsonObject())");
+        Contains(AdapterSourceList.BlockAfter(doctorSource, "private static (bool Connected, string? ProjectName) ReadPortalState()"),
+            "HostToolServices.Observe(\"session.GetState\", new JsonObject())");
         Excludes(doctorSource, "EngineServices.", "Siemens.Portal");
         Assert.Matches(@"\[MethodImpl\(MethodImplOptions\.NoInlining\)\]\s+private static Task<bool> ReadOpennessGroup", doctorSource);
         Count(logic, "opennessOk = group();", 1);
@@ -199,12 +200,12 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void PromptContainersAreExplicitCompleteAndFatalOnLoadFailure()
     {
-        var program = Read("src/FoundationHost/EngineReleaseHost.cs");
+        var program = Read("src/FoundationHost/SharedReleaseHost.cs");
         var registration = Sources.TypeText("McpPromptRegistration");
-        var pipeline = Read("src/ToolPipeline/EngineHostPipeline.cs");
+        var pipeline = Read("src/ToolPipeline/ToolHostPipeline.cs");
         Excludes(Sources.AllText(), "WithPromptsFromAssembly(", "WithToolsFromAssembly failed:");
         // P8-stab-3: HTTP registers the same handlers by release key before any session catalog exists.
-        Count(program, "pipeline.RegisterHandlers(mcp);", 1); Count(program, "EngineHostPipeline.RegisterHandlers(mcp, options.ReleaseKey);", 1);
+        Count(program, "pipeline.RegisterHandlers(mcp);", 1); Count(program, "ToolHostPipeline.RegisterHandlers(mcp, options.ReleaseKey);", 1);
         Contains(pipeline, "McpPromptRegistration.Configure(builder,",
             "ToolUsageCatalog.ProfileEntries(releaseKey)", "ReleaseCatalogData.Releases.Keys");
         Contains(registration, "var available = roster.ToHashSet(StringComparer.Ordinal)",
@@ -244,11 +245,12 @@ public sealed class ReadOnlySourceContracts
         Excludes(adapter, "ResolvePlc(softwarePath, true)");
         foreach (var entry in new[] { "public OnlineStateResult GoOnline(string softwarePath, string? ipAddress, string? password, string? userName, string? userType, string rhTarget, string? pgPcInterface, bool trustDeviceCertificate",
             "public HmiMessage GoOffline(string softwarePath)", "public OnlineDownloadResult DownloadToPlc(OnlineRequest request)" })
-            Contains(EngineSources.BlockAfter(adapter, entry), "_session.ResolvePlc(softwarePath, false)");
-        var download = EngineSources.BlockAfter(adapter, "public OnlineDownloadResult DownloadToPlc(OnlineRequest request)");
+            Contains(AdapterSourceList.BlockAfter(adapter, entry), "_session.ResolvePlc(softwarePath, false)");
+        var download = AdapterSourceList.BlockAfter(adapter, "public OnlineDownloadResult DownloadToPlc(OnlineRequest request)");
         Contains(download, "RequireDownloadOffline(softwarePath, plcSoftware, rhTarget)", "rh.Configuration", "downloadProvider!.Download(downloadConfig, preDelegate, postDelegate, options)");
         Excludes(download, "GetMethods(", ".Invoke(downloadProvider");
-        Contains(EngineSources.BlockAfter(adapter, "public HmiMessage GoOffline(string softwarePath)"), "OnlineTransitionPolicy.GoOfflineOutcome(softwarePath, before, after)");
+        Contains(AdapterSourceList.BlockAfter(adapter, "public HmiMessage GoOffline(string softwarePath)"),
+            "OnlineTransitionPolicy.GoOfflineOutcome(softwarePath, before, after)");
         Excludes(adapter, "AttachOnlineLegitimationHandler(provider.Configuration, password, meta, true)", "AttachOnlineLegitimationHandler(providerConfiguration, password, meta, true)");
         Excludes(Read("src/Adapters/Native/Online/OnlineDataAdapter.cs"), "TlsSelectionToApply(true,");
     }
@@ -263,11 +265,12 @@ public sealed class ReadOnlySourceContracts
         // F5: the primary-project precheck runs before the native Open/Create.
         foreach (var entry in new[] { "public PlcMutationResult OpenProject(", "public PlcMutationResult CreateProject(" })
         {
-            var body = EngineSources.BlockAfter(engine, entry);
+            var body = AdapterSourceList.BlockAfter(engine, entry);
             Assert.True(body.IndexOf("RequireNoOpenProject(p, ", StringComparison.Ordinal) is >= 0 and var check
                 && check < body.IndexOf("if (!dryRun)", StringComparison.Ordinal), entry + " prechecks open projects before the native call");
         }
-        Contains(EngineSources.BlockAfter(guards, "private void RequireNoOpenProject(TiaPortal connection, string operation)"), "connection.Projects.Any()", "connection.LocalSessions.Any()");
+        Contains(AdapterSourceList.BlockAfter(guards, "private void RequireNoOpenProject(TiaPortal connection, string operation)"),
+            "connection.Projects.Any()", "connection.LocalSessions.Any()");
         // F2: credentials become a SecureString UmacDelegate (and the V17+ Authentication answer) for the one call; no plain-text echo.
         Contains(guards, "secret = EngineeringCredentialRules.ToSecureString(password!);", "credentials.SetPassword(secret);",
             "internal UmacDelegate? Delegate => secret == null ? null : new UmacDelegate(Fill);", "portal.Authentication += handler;",
@@ -278,16 +281,16 @@ public sealed class ReadOnlySourceContracts
         Excludes(guards + engine + lifecycle, "WriteLine(password", "umacPassword +", "+ umacPassword", "password +", "UmacPassword +");
         // F17: confirmations are refused by default, notifications logged, Disposed marks the session lost.
         Contains(guards, "connection.Confirmation += OnPortalConfirmation;");
-        var confirmation = EngineSources.BlockAfter(Read("src/Adapters/Native/Session/PortalDialogHandlers.cs"),
+        var confirmation = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Session/PortalDialogHandlers.cs"),
             "private void OnPortalConfirmation(object? sender, ConfirmationEventArgs e)");
         Contains(confirmation, "PortalDialogPolicy.RefusingChoice(offered)", "e.IsHandled = true;", "[\"answer\"] = refusal ?? \"unanswered\"");
         Excludes(confirmation, "ConfirmationResult.Yes", "ConfirmationResult.Ok", "ConfirmationResult.YesToAll");
-        Contains(EngineSources.BlockAfter(guards, "private void OnPortalDisposed(object? sender, EventArgs e)"), "portalLost = true;");
+        Contains(AdapterSourceList.BlockAfter(guards, "private void OnPortalDisposed(object? sender, EventArgs e)"), "portalLost = true;");
         Contains(engine, "RequirePortalAlive();", "ObservePortal(sessionContext.Portal!);");
         Contains(lifecycle, "ObservePortal(portal);", "workerStartedPortal = true;");
         // F18: one targeted lookup, never an enumeration of every process for attach.
         Contains(guards, "TiaPortal.GetProcess(processId, ProcessLookupTimeout)");
-        Excludes(EngineSources.BlockAfter(engine, "public PlcConnectionResult Attach(int processId)"), "GetProcesses()");
+        Excludes(AdapterSourceList.BlockAfter(engine, "public PlcConnectionResult Attach(int processId)"), "GetProcesses()");
         // F13: SaveAs is refused for a non-Project instead of reporting success.
         Contains(lifecycle, "var single = project as Project ?? throw new AdapterPreconditionException(");
         Excludes(lifecycle, "(project as Project)?.SaveAs(directory);");
@@ -326,13 +329,13 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void Attach_resolves_exactly_the_requested_process_id()
     {
-        var attach = EngineSources.BlockAfter(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
+        var attach = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Session/PlcFoundationEngine.cs"),
             "public PlcConnectionResult Attach(int processId)");
         int find = attach.IndexOf("var process = FindProcess(processId);", StringComparison.Ordinal);
         int native = attach.IndexOf("process.Attach()", StringComparison.Ordinal);
         Assert.True(find >= 0 && find < native, "Attach looks up the requested process id before the native attach");
         Excludes(attach, "GetProcesses(", "new TiaPortal(", "TiaPortal.GetProcess(");
-        var lookup = EngineSources.BlockAfter(Read("src/Adapters/Native/Session/PortalSessionGuards.cs"),
+        var lookup = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Session/PortalSessionGuards.cs"),
             "private static TiaPortalProcess FindProcess(int processId)");
         Contains(lookup, "process = TiaPortal.GetProcess(processId, ProcessLookupTimeout);",
             "return process ?? throw new AdapterPreconditionException(");
@@ -349,7 +352,7 @@ public sealed class ReadOnlySourceContracts
             "new Located(device, new[] { ungroupedName }, true)", "internal string[] GroupNames { get; }",
             "foreach (var device in Each(root, onError))", "Walk(root, groups, ungrouped).Select(located => located.Device)",
             "internal const string UngroupedSegment = \"$ungrouped\";", "root.Concat(ungroupedDevices)");
-        var resolver = EngineSources.BlockAfter(walk, "internal static Device? ResolveDevice(");
+        var resolver = AdapterSourceList.BlockAfter(walk, "internal static Device? ResolveDevice(");
         Contains(resolver, "var all = Walk(root, groups, ungrouped).ToArray();", "bool loose = Same(path[0], UngroupedSegment);",
             "if (loose) devices = path.Length == 2 ? ungrouped?.Devices : null;",
             "var group = groups?.FirstOrDefault(g => Same(g.Name, path[0]));",
@@ -366,13 +369,14 @@ public sealed class ReadOnlySourceContracts
             "ProjectDeviceWalk.FindItem(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, deviceItemPath)");
         Excludes(location, "EnumerateGroupDevices", "GetDeviceItemFromDevice");
         var devices = Read("src/Adapters/Native/Hardware/HardwareDevices.cs");
-        Contains(EngineSources.BlockAfter(devices, "public List<Device> HardwareReadDevicesRaw(string regexName = \"\")"), "EnumerateAllDevices()");
-        Contains(EngineSources.BlockAfter(devices, "private IEnumerable<SoftwareContainer> HardwareEnumerateSoftwareContainers()"), "EnumerateAllDevices()");
+        Contains(AdapterSourceList.BlockAfter(devices, "public List<Device> HardwareReadDevicesRaw(string regexName = \"\")"), "EnumerateAllDevices()");
+        Contains(AdapterSourceList.BlockAfter(devices, "private IEnumerable<SoftwareContainer> HardwareEnumerateSoftwareContainers()"),
+            "EnumerateAllDevices()");
         var network = Read("src/Adapters/Native/Hardware/HardwareNetworkLegacy.cs");
-        Contains(EngineSources.BlockAfter(network, "public Dictionary<string, object?> HardwareGetProjectTopology()"), "ProjectDeviceWalk.Walk(project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup)");
-        Contains(EngineSources.BlockAfter(network, "private List<string> HardwareBuildSubnetReadbackLines(string subnetName)"), "EnumerateAllDevices()");
+        Contains(AdapterSourceList.BlockAfter(network, "public Dictionary<string, object?> HardwareGetProjectTopology()"), "ProjectDeviceWalk.Walk(project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup)");
+        Contains(AdapterSourceList.BlockAfter(network, "private List<string> HardwareBuildSubnetReadbackLines(string subnetName)"), "EnumerateAllDevices()");
         Excludes(network, "foreach (var device in project.Devices)", "foreach (Device device in project!.Devices)", "Devices placed inside device groups are not enumerated here");
-        var exact = EngineSources.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs"), "internal HardwareObject ExactHardware(");
+        var exact = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Hardware/HardwareAddressingSteps.cs"), "internal HardwareObject ExactHardware(");
         Contains(exact, Uses + "ResolveDevice(",
             "project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath, legacyText: false)",
             "?? throw Native.Hardware." + Uses + "MissingDevice(",
@@ -380,7 +384,7 @@ public sealed class ReadOnlySourceContracts
         Contains(Read("src/Adapters/Native/Hardware/HardwareAml.cs"), "meta[\"deviceCountBefore\"] = EnumerateAllDevices().Count();");
         Contains(Read("src/Adapters/Native/Session/ProjectAutomationContext.cs"), Uses + "Walk(project!.Devices, project.DeviceGroups, project.UngroupedDevicesGroup)");
         var services = Read("src/Adapters/Native/Engineering/EngineeringServices.cs");
-        var exactInProject = EngineSources.BlockAfter(services, "private HardwareObject ExactHardwareInProject(");
+        var exactInProject = AdapterSourceList.BlockAfter(services, "private HardwareObject ExactHardwareInProject(");
         Contains(exactInProject, Uses + "ResolveDevice(",
             "project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, devicePath, legacyText: false)",
             "?? throw Native.Hardware." + Uses + "MissingDevice(",
@@ -392,7 +396,7 @@ public sealed class ReadOnlySourceContracts
     public void DocumentExchangeFindsPlcsInGroupedAndUngroupedDevices()
     {
         // The document export/import PLC discovery walked the root devices and user groups only.
-        var discovery = EngineSources.BlockAfter(Read("src/Adapters/Native/Plc/PlcB5DocumentExchange.cs"), "private List<PlcSoftware> AllDocumentPlcs()");
+        var discovery = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Plc/PlcB5DocumentExchange.cs"), "private List<PlcSoftware> AllDocumentPlcs()");
         Contains(discovery, "ProjectDeviceWalk.Walk(project.Devices, project.DeviceGroups, project.UngroupedDevicesGroup, _ => { })",
             "Collect(located.Device.DeviceItems)");
         Excludes(discovery, "WalkDevices(", "WalkGroups(", "foreach (var device in devices)");
@@ -402,7 +406,7 @@ public sealed class ReadOnlySourceContracts
     public void UnifiedHmiPlcFamilyFallbackFindsGroupedAndUngroupedDevices()
     {
         // P8-81e F8 removes guessed PLC-family/driver writes; exact partner resolution must still find every device location.
-        var connection = EngineSources.BlockAfter(Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs"),
+        var connection = AdapterSourceList.BlockAfter(Read("src/Adapters/Native/Hmi/UnifiedHmiAdapter.cs"),
             "public HmiDescribe EnsureUnifiedHmiConnection(string hmiSoftwarePath, string connectionName = \"HMI_Connection_1\", string plcName = \"PLC_1\")");
         Contains(connection, "_session.GetSoftwareContainer(plcName)?.Parent as DeviceItem", "HmiExchangePolicy.RequireConnection(connection, expectedPartner)");
         Excludes(connection, "TryInferPlcFamily", "_session.CurrentProject.Devices", "foreach (var device in");
@@ -412,7 +416,7 @@ public sealed class ReadOnlySourceContracts
         Contains(organisation,
             "public SoftwareContainer? GetSoftwareContainer(string path) => domains.HardwareNetwork.ResolveEngineeringSoftwareContainer != null",
             "? domains.HardwareNetwork.ResolveEngineeringSoftwareContainer(path) as SoftwareContainer : ReadContainer(path);");
-        var discovery = EngineSources.BlockAfter(organisation, "internal SoftwareContainer ReadContainer(string path)");
+        var discovery = AdapterSourceList.BlockAfter(organisation, "internal SoftwareContainer ReadContainer(string path)");
         Contains(discovery, "foreach (var device in project.Devices) Device(device, Array.Empty<string>(), \"devices\");",
             "foreach (var group in project.DeviceGroups) Group(group, Array.Empty<string>(), \"device-groups\", 0);",
             "foreach (var device in project.UngroupedDevicesGroup.Devices) Device(device, Array.Empty<string>(), \"ungrouped\");",
@@ -428,11 +432,11 @@ public sealed class ReadOnlySourceContracts
         // Decided 2026-10-19: UngroupedDevicesGroup devices under 'UngroupedDevices'; a root device or group owning that folder is
         // refused (PRECONDITION_FAILED); a native VCI refusal of an ungrouped device is a failure and is never walked past.
         var adapter = Read("src/Adapters/Native/Vci/VersionControlAdapter.cs");
-        var children = EngineSources.BlockAfter(adapter, "private static List<VcNode> TypedChildren(VcNode node)");
+        var children = AdapterSourceList.BlockAfter(adapter, "private static List<VcNode> TypedChildren(VcNode node)");
         Contains(children, "var ungrouped = PortVci.UngroupedDevicesGroup(proj);", "if (owner != null) throw VciWorkspaceLayout.UngroupedFolderTaken(owner);",
             "Label = node.Label + \"/\" + VciWorkspaceLayout.UngroupedFolder,", "Structural = true,", "case DeviceSystemGroup system:",
             "UngroupedDevice = node.Structural && o is Device,", "UngroupedRoot = node.UngroupedDevice ? node : node.UngroupedRoot,");
-        var connect = EngineSources.BlockAfter(adapter, "public VersionControlResult ConnectProjectToWorkspace(");
+        var connect = AdapterSourceList.BlockAfter(adapter, "public VersionControlResult ConnectProjectToWorkspace(");
         Contains(connect, "if (!node.Structural)", "lines.Add(VciWorkspaceLayout.NativeRefusal(node.Label, Flatten(ex.Message)));",
             "catch (Exception ex) when (!(ex is AdapterPreconditionException))", "lines.Add(VciWorkspaceLayout.NothingMappable(device.Label));");
         Contains(adapter, ": error is AdapterPreconditionException ? \"PRECONDITION_FAILED\"");
@@ -449,13 +453,14 @@ public sealed class ReadOnlySourceContracts
         Excludes(devices, "\"21.0.0.0\"", "\"V21.0.0.0\"", "\"Device_1\"", "\"Station_1\"", "\"6ES7516-3AN03-0AB0\"", "\"6AV2123-3GB32-0AW0\"",
             "versionVariants", "orderVariants", "TryFormatMlfbWithSpaces", "MakeEngineeringName", "HardwareSearchHardwareCatalog(preferredMlfb");
         Count(devices, "HardwarePrimitives.CreateWithItem(", 1);
-        var create = EngineSources.BlockAfter(devices, "private Device HardwareCreateExactDevice(string typeIdentifier, string deviceName, string parameter)");
+        var create = AdapterSourceList.BlockAfter(devices,
+            "private Device HardwareCreateExactDevice(string typeIdentifier, string deviceName, string parameter)");
         Contains(create, "DeviceCreationRules.RequireFreeName(ProjectDeviceWalk.OccupiedNames(", "DeviceCreationRules.SameInventory(before, after)",
             "throw DeviceCreationRules.TiaRefusal(typeIdentifier, deviceName, ShortExceptionMessage(error), HardwareCatalogCandidates(typeIdentifier), parameter, error);");
         foreach (var entry in new[] { "HardwareLegacyAddHardwareCatalogDeviceWithProbe(string keyword, string deviceName, string preferredText = \"\")",
             "HardwareLegacyAddGsdDeviceWithProbe(string keyword, string deviceName, string preferredDap = \"\")" })
         {
-            var probe = EngineSources.BlockAfter(devices, entry);
+            var probe = AdapterSourceList.BlockAfter(devices, entry);
             Contains(probe, "DeviceCreationRules.ExactCandidate(candidates.Select(c => c.TypeIdentifier), keyword,", "HardwareCreateExactDevice(exact, deviceName, \"keyword\")");
             Excludes(probe, "foreach (var candidate in candidates");
         }
@@ -469,7 +474,7 @@ public sealed class ReadOnlySourceContracts
             "DeviceCreationRules.SpecProblem(plcMlfb, plcVersion, \"plcMlfb\", \"plcVersion\")");
         Excludes(scaffold, "AddDeviceWithFallback(\"\", \"\", hmiName, hmiFamily)", "AddDeviceWithFallback(plcMlfb, \"\", plcName, plcFamily)");
         // Typed refusals from the worker stay typed preconditions for exactly the creation operations.
-        Contains(Read("src/FoundationHost/PortedToolContract.cs"), "catch (WorkerOperationException error) when (PortedToolContract.IsDeviceRefusal(operation, error))");
+        Contains(Read("src/FoundationHost/FamilyToolContract.cs"), "catch (WorkerOperationException error) when (FamilyToolContract.IsDeviceRefusal(operation, error))");
     }
 
     [Fact]

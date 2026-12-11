@@ -151,15 +151,15 @@
 
 | 关注点 | 主要位置 |
 |---|---|
-| 宿主入口、选项、传输 | `src/FoundationHost/Program.cs`、`HostOptions.cs`、`EngineReleaseHost.cs`（`SharedReleaseHost`） |
+| 宿主入口、选项、传输 | `src/FoundationHost/Program.cs`、`HostOptions.cs`、`SharedReleaseHost.cs` |
 | 会话对象、人与 AI 归属、会话视图 | `src/FoundationHost/HostSession.cs`、`SharedSessionState.cs`、`src/Core/Security/ActorScope.cs` |
-| 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`PortedToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Shared/SessionBehavior.cs` |
-| 桥接、批次、导出句柄 | `src/ToolPipeline/EngineHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`（`Engine` 前缀是历史名称） |
+| 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`FamilyToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Shared/SessionBehavior.cs` |
+| 桥接、批次、导出句柄 | `src/ToolPipeline/ToolHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs` |
 | Openness 通道 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
 | worker 客户端与 job object | `src/FoundationHost/WorkerClient.cs`、`WorkerJob.cs` |
 | worker 协议 | `src/WorkerChannel/` |
 | PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Logic/Siemens/PortalProcessLease.cs` |
-| 族与发布键注册表 | `src/Adapters.Contracts/Releases/PortedFamilies.cs` |
+| 族与发布键注册表 | `src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
 | Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
 | 版本目录与编译特性 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
@@ -808,7 +808,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 | 规则 | 位置 |
 |---|---|
 | MUST：一个进程只使用一个准确的 API 身份；解析器核对所选目录和程序集身份（包括 V21 拆分的程序集）。选择发布键不转换 XML、不升级项目，也不让该版不可用的工具变得可用 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaPublicApi.props` |
-| MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Adapters.Contracts/Releases/PortedFamilies.cs` |
+| MUST：注册、发现、用法、桥接和被动诊断共用逐工具、逐发布键的支持表；部分动作缺 API 的工具保留，并在原生调用前对该动作返回 `UNSUPPORTED_CAPABILITY`；已知但本版不可用的名称与完全未知的名称可区分 | `src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
 | MUST：编译期差异只用 `eng/msbuild/TiaFeatures.props` 的特性符号表达（如过程映像服务只在 V21），适配器按精确 PublicAPI 编译八次；运行期不靠工具名或相邻版本推断能力。`TiaFeatureProfile` 选择消费方：`Adapter` 启用 `PLC_*`，`Studio` 启用 `STUDIO_*` | `eng/msbuild/TiaFeatures.props` |
 | MUST：特性符号表的任何变化都要显式审查期望差异：`check-tia-features` 在 Release 配置下求值八版 `DefineConstants`，与提交的期望比较，不还原、不编译、不加载 Siemens API；捕获只写候选文件，从不自动更新期望 | `eng/scripts/checks/tia-feature-expectations.json` |
 | MUST：产品选件、许可证和对象级支持是独立于版本可用性的检查；被动的 `InitializeEnvironment` 与 `RunCapabilitySelfTest` 只检查配置、注册表形态和操作映射，不探测原生就绪，也不调用 worker；缓存的 `GetSessionState` 不能证明原生连接存活 | 宿主被动诊断 |

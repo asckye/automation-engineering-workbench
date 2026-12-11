@@ -9,8 +9,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
-using Server = TiaMcpServer.ModelContextProtocol.McpServer;
+using Pipeline = TiaMcp.FoundationHost.ToolHostPipeline;
+using Server = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class SharedWorkerRegressionTests
@@ -25,7 +25,7 @@ public sealed class SharedWorkerRegressionTests
         var services = FoundationHostPorts.CreateServices(fixture.Worker, release, () => new JsonObject { ["ready"] = true }, null);
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
-        var response = new TiaMcpServer.ModelContextProtocol.HostMetaTools().RunOnlineMonitoringSafetySelfTest();
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.HostMetaTools().RunOnlineMonitoringSafetySelfTest();
         Assert.Equal("pass", Assert.Single(response.Items!, item => item.Id == "safety.reflection-hard-deny-semantics").Status);
     }
 
@@ -37,7 +37,7 @@ public sealed class SharedWorkerRegressionTests
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         string directory = Path.Combine(fixture.Root, "acceptance");
-        var response = await new TiaMcpServer.ModelContextProtocol.HostMetaTools().GenerateAcceptanceReport(directory);
+        var response = await new TiaMcp.ToolPipeline.ModelContextProtocol.HostMetaTools().GenerateAcceptanceReport(directory);
         Assert.True(File.Exists(response.MarkdownPath));
         Assert.True(File.Exists(response.JsonPath));
         Assert.NotEmpty(File.ReadAllText(response.MarkdownPath));
@@ -61,7 +61,7 @@ public sealed class SharedWorkerRegressionTests
         using var context = pipeline.EnterSession();
         var observed = await services.Observe("assemblies", new(), CancellationToken.None);
         Assert.Equal(copied, (string?)Assert.Single(observed!.AsArray())!["location"]);
-        var response = new TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
         Assert.False(response.IsError == true, response.StructuredContent?.ToJsonString());
         Assert.DoesNotContain("v20OptionWrappersCompiled", response.StructuredContent!.ToJsonString(), StringComparison.Ordinal);
     }
@@ -201,13 +201,13 @@ public sealed class SharedWorkerRegressionTests
         using var pipeline = new Pipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         Assert.True(JsonNode.DeepEquals(Missing(), worker.Readiness(Missing)));
-        Assert.False(TiaMcpServer.Runtime.OpennessReadiness.Ready);
+        Assert.False(TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Ready);
         Assert.Null(worker.OperatorSnapshot()["pid"]);
         await worker.Observe("status", new(), CancellationToken.None);
         Assert.True((bool?)worker.SharedStatus?["readiness"]?["ready"]);
         Assert.True(JsonNode.DeepEquals(Missing(), worker.Readiness(Missing)));
-        Assert.False(TiaMcpServer.Runtime.OpennessReadiness.Ready);
-        Assert.Equal((string?)Missing()["cause"], TiaMcpServer.Runtime.OpennessReadiness.Cause);
+        Assert.False(TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Ready);
+        Assert.Equal((string?)Missing()["cause"], TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Cause);
     }
 
     [Theory, InlineData("20", "doctor"), InlineData("21", "doctor"),
@@ -233,14 +233,14 @@ public sealed class SharedWorkerRegressionTests
         }
         else if (diagnostic == "self-test")
         {
-            var result = await new TiaMcpServer.ModelContextProtocol.HostMetaTools().RunCapabilitySelfTest();
+            var result = await new TiaMcp.ToolPipeline.ModelContextProtocol.HostMetaTools().RunCapabilitySelfTest();
             var group = Assert.Single(result.Items!, item => item.Id == "openness.user-group");
             Assert.Equal("fail", group.Status);
             Assert.Equal("Current user is not in the Openness group, or membership could not be confirmed.", group.Detail);
         }
         else
         {
-            var result = new TiaMcpServer.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
+            var result = new TiaMcp.ToolPipeline.ModelContextProtocol.EngineeringDiagnosticsTools().GetOpennessCompatibilityV4();
             Assert.False(result.IsError == true, result.StructuredContent?.ToJsonString());
         }
         Assert.Null(worker.OperatorSnapshot()["pid"]);
@@ -315,7 +315,7 @@ public sealed class SharedWorkerRegressionTests
     {
         using var fixture = new Fixture(release);
         var worker = fixture.Worker;
-        var inner = PortedToolContract.Create(worker, release)
+        var inner = FamilyToolContract.Create(worker, release)
             .OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == "CompileDevice");
         var target = new FoundationV4Tool(inner, release,
             readinessForTest: () => new JsonObject { ["ready"] = true });
@@ -418,7 +418,7 @@ public sealed class SharedWorkerRegressionTests
         Assert.Equal(4, maximum);
         using var fixture = new Fixture(release);
         var worker = fixture.Worker;
-        var inner = PortedToolContract.Create(worker, release)
+        var inner = FamilyToolContract.Create(worker, release)
             .OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == "CompileDevice");
         var target = new FoundationV4Tool(inner, release,
             readinessForTest: () => new JsonObject { ["ready"] = true });

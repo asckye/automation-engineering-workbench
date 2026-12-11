@@ -8,6 +8,9 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -24,6 +27,10 @@ namespace TiaMcpServer.ModelContextProtocol
             if (!ToolTaxonomy.UsesOpennessLane(tool) && ToolTaxonomy.OperationOf(tool, null).Operation == "READ") flush = false;
         }
     }
+}
+
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
+{
     public static partial class McpServer
     {
         private static readonly AsyncLocal<RequestContext<CallToolRequestParams>?> ProgressRequest = new AsyncLocal<RequestContext<CallToolRequestParams>?>();
@@ -63,7 +70,7 @@ namespace TiaMcpServer.ModelContextProtocol
 #if !TIA_ENGINE_HOST
         static partial void ApprovalSessionKey(ref object? key)
         {
-            if (TiaMcpServer.Runtime.OpennessReadiness.Ready) key = ReadyApprovalSessionKey();
+            if (TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Ready) key = ReadyApprovalSessionKey();
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static object? ReadyApprovalSessionKey() => EngineServices.GetIfInitialized(typeof(Siemens.Portal));
@@ -129,7 +136,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
         internal static void ValidateRuntimeTool(string name, string? description, string? operation = null)
         {
-            if (!TiaMcpServer.Runtime.OpennessReadiness.Ready) return;
+            if (!TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Ready) return;
             ValidateReadyRuntimeTool(name, operation);
         }
 

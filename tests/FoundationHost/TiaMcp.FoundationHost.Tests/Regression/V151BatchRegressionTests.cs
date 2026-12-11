@@ -5,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Core.Protocol;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.FoundationHost.Tests;
 
@@ -150,18 +150,20 @@ public sealed class V151BatchRegressionTests
     {
         const string id = "95abad0a20a0438484eab77e6b2225bb";
         var rows = new List<string>();
-        Host.InvocationJournal.ConfigureOutput(rows.Add);
+        TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(rows.Add);
         try
         {
             string result = JsonSerializer.Serialize(new { schemaVersion = 4, ok = true, meta = new { requestId = id } });
-            using var parent = Host.InvocationJournal.Observe(id, forwarded ? "CallTool" : batch, "host", "15.1", batch == "ApplyToolBatch",
+            using var parent = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe(id, forwarded ? "CallTool" : batch, "host", "15.1",
+                batch == "ApplyToolBatch",
                 () => forwarded ? JsonSerializer.Serialize(new { name = batch, arguments = new { } }) : "{}");
-            using (var child = Host.InvocationJournal.Observe(id, "ListPlcTags", "host", "15.1", false, () => "{}")) child.Complete(() => result);
+            using (var child = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe(id, "ListPlcTags", "host", "15.1", false,
+                () => "{}")) child.Complete(() => result);
             parent.Complete(() => result);
             var finished = rows.Select(row => JsonNode.Parse(row)!).Where(row => (string?)row["phase"] == "RETURNED");
             Assert.Equal(batch, (string?)Assert.Single(finished, row => (string?)row["requestId"] == id)["tool"]);
         }
-        finally { Host.InvocationJournal.ConfigureOutput(null); }
+        finally { TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(null); }
         var missing = WorkbenchControlTool.Map(new WorkbenchControlResponse { Status = WorkbenchControlStatus.Refused,
             Refusal = new() { Code = WorkbenchControlError.TargetAmbiguous, Condition = "call-not-found", Target = "call" } },
             "15.1", "ShowWorkbenchCall", id, WorkbenchControlOperation.DisplayCall).StructuredContent!;

@@ -3,10 +3,10 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Siemens.Services;
+namespace TiaMcp.ToolPipeline.Siemens.Services;
 
 internal sealed class VersionControlPortService
 {
@@ -23,7 +23,7 @@ internal sealed class VersionControlPortService
 
     private T Invoke<T>(VersionControlRequest request)
     {
-        if (!PortedFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
+        if (!ReleaseToolFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
             throw new NotSupportedException("VersionControlInterface requires V16 or later.") { Data = { ["foundationKnownNoMutation"] = true } };
         if (string.IsNullOrEmpty(identity()))
             return JsonSerializer.Deserialize<T>(Unbound(request).ToJsonString())!;

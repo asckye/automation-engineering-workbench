@@ -7,7 +7,7 @@ using TiaMcp.WorkerChannel;
 using Xunit;
 using Client = WorkerBackendFixture;
 using Options = TiaMcp.FoundationHost.HostOptions;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using Journal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
 using Foundation = TiaMcp.FoundationHost;
 using Engine = TiaMcp.FoundationHost;
@@ -118,7 +118,7 @@ public sealed class WorkerRobustnessTests
         private readonly string? previousFacts = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES");
         private readonly string gate;
         private readonly Foundation.HostSession session;
-        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly McpServerTool engine;
         private readonly McpServerTool shared;
         internal readonly string SpillsDirectory = Path.Combine(AppContext.BaseDirectory, "worker-fixture-spills", Guid.NewGuid().ToString("N"));
@@ -156,7 +156,7 @@ public sealed class WorkerRobustnessTests
                     ReleaseKey = release, WorkerExe = exe, ApiDirectory = Path.GetDirectoryName(exe)!, BundleRoot = AppContext.BaseDirectory,
                 NativeEnabled = true, BundledWorker = false, WorkerTimeoutConfig = "{\"default\":" + budget + ",\"compile\":0.8,\"firstAttach\":1.2}" },
                     SpillsDirectory);
-            Engine.EngineHostConfiguration.ReleaseKey = release; Engine.EngineHostConfiguration.Worker = Worker;
+            Engine.HostConfiguration.ReleaseKey = release; Engine.HostConfiguration.Worker = Worker;
             var ports = Foundation.LegacyHostToolRegistry.Create(Worker, release, true, hostPorts: false);
             var catalog = new Engine.FoundationCatalog(release, ports);
             Host.ConfigureToolBridge(catalog, new Engine.WorkerToolInvoker(catalog, Worker, lifetime, ports), () => false, new HashSet<string>());

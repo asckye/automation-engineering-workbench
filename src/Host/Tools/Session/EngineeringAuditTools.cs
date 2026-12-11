@@ -8,9 +8,9 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 
-using TiaMcpServer.Siemens.Services;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class EngineeringAuditTools

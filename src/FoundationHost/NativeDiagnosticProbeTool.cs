@@ -1,4 +1,4 @@
-using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
+using DeclaredHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;
@@ -101,7 +101,7 @@ internal sealed class NativeDiagnosticProbeTool(IFoundationSessionWorker worker,
                 settings.TimeoutSeconds, id);
             pending.Deadline = DateTimeOffset.UtcNow.AddSeconds(pending.TimeoutSeconds);
             var wait = DeclaredHost.ApprovalWaitOverrideForTests;
-            approval = await TiaMcp.Shared.ApprovalStatusBoard.Wait(EngineHostConfiguration.CurrentOrNull == null ? worker
+            approval = await TiaMcp.Shared.ApprovalStatusBoard.Wait(HostConfiguration.CurrentOrNull == null ? worker
                 : DeclaredHost.CurrentApprovalSession(), pending,
                 () => wait == null ? TiaMcp.Shared.ApprovalClient.Wait(pending, settings, cancellationToken)
                     : wait(pending, settings, cancellationToken)).ConfigureAwait(false);

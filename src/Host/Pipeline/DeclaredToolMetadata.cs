@@ -13,7 +13,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class DeclaredToolMetadata
     {

@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,11 +12,10 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 using TiaMcp.Shared;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 
 
@@ -96,7 +94,7 @@ namespace TiaMcp.Shared
     }
 }
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed class OptionalEngineeringService
     {

@@ -5,9 +5,9 @@ using System.Reflection;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
-    internal static class PortedToolDeclarations
+    internal static class FamilyToolDeclarations
     {
         private static readonly IReadOnlyDictionary<string, Type[]> Types = new Dictionary<string, Type[]>(StringComparer.Ordinal) {
             ["F04"] = new[] { typeof(RuntimeTools), typeof(RuntimeChannelTools), typeof(PlcSimAdvancedTools), typeof(EcosystemTools) },
@@ -68,7 +68,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static IEnumerable<MethodInfo> Methods(string release, bool includeUnavailable = false)
         {
-            foreach (var family in PortedFamilies.All.Where(f => f.Available(release)))
+            foreach (var family in ReleaseToolFamilies.All.Where(f => f.Available(release)))
             {
                 if (!Types.TryGetValue(family.Name, out var types)) continue;
                 var methods = types.SelectMany(t => t.GetMethods())
@@ -79,11 +79,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 var expected = family.Tools;
                 if (names.Length != expected.Length || names.Distinct(StringComparer.Ordinal).Count() != names.Length
                     || names.Except(expected, StringComparer.Ordinal).Any())
-                    throw new InvalidOperationException("Ported declaration roster mismatch: " + family.Name);
+                    throw new InvalidOperationException("Family declaration roster mismatch: " + family.Name);
                 foreach (var method in methods)
                 {
                     string name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                    if (!PortedFamilies.Withdrawn(name) && (includeUnavailable || PortedFamilies.Available(release, name))) yield return method;
+                    if (!ReleaseToolFamilies.Withdrawn(name) && (includeUnavailable || ReleaseToolFamilies.Available(release, name))) yield return method;
                 }
             }
         }

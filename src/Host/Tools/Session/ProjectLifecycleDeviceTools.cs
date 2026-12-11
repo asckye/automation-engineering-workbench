@@ -10,8 +10,8 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Siemens.Services;
-namespace TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol;
 [McpServerToolType]
 internal sealed class ProjectLifecycleDeviceTools
 {

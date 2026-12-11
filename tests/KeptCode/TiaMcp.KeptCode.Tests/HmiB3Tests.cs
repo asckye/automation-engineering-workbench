@@ -7,8 +7,8 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.Engine.Tests;
 

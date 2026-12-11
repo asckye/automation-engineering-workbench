@@ -1,5 +1,5 @@
-using HostMcp = TiaMcpServer.ModelContextProtocol.McpServer;
-using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
+using HostMcp = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using UnifiedInputAdmission = TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -571,10 +571,10 @@ internal static class FoundationV4Result
         IReadOnlyDictionary<string, JsonElement>? args = null)
     {
         string? usageName = (string?)raw?["usage"]?["toolName"];
-        bool portedUsage = usageName != null && TiaMcp.Adapters.Contracts.PortedFamilies.Contains(usageName)
+        bool familyUsage = usageName != null && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(usageName)
             && TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table.TryGetValue(usageName, out var execution)
-            && (execution == "host" || execution == "foundation" || TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(usageName).Name is "F27" or "F28");
-        bool rawUsage = name == "GetToolUsage" && portedUsage;
+            && (execution == "host" || execution == "foundation" || TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(usageName).Name is "F27" or "F28");
+        bool rawUsage = name == "GetToolUsage" && familyUsage;
         var data = rawUsage ? raw!.DeepClone().AsObject() : Object(raw, preserveArguments: name == "GetToolUsage");
         // Collapse the legacy wrapper while retaining all domain and candidate evidence.
         if (data["data"] is JsonObject nested)

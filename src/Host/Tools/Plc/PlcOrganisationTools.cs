@@ -10,10 +10,10 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class PlcOrganisationTools

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -24,14 +24,14 @@ internal static class DeclaredToolCache
     // The metadata-only result of DeclaredToolMetadata.Create, as a private copy.
     internal static ToolDescriptor Describe(string name, MethodInfo method, string release)
     {
-        string ambient = EngineHostConfiguration.ReleaseKey;
+        string ambient = HostConfiguration.ReleaseKey;
         return Copy(Declarations.Get((name, method, release, ambient)));
     }
 
     // Every declared descriptor of the release catalog in declaration order, as private copies.
     internal static IReadOnlyList<ToolDescriptor> Catalog(string release)
     {
-        string ambient = EngineHostConfiguration.ReleaseKey;
+        string ambient = HostConfiguration.ReleaseKey;
         return Catalogs.Get((release, ambient)).Select(Copy).ToArray();
     }
 

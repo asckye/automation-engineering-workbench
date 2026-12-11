@@ -10,13 +10,14 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {
 #if TIA_ENGINE_HOST
-        private static BatchPlanStore BatchPlans => TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans;
+        private static BatchPlanStore BatchPlans => TiaMcp.FoundationHost.HostConfiguration.Current.BatchPlans;
 #else
         private static readonly BatchPlanStore BatchPlans = new BatchPlanStore();
 #endif

@@ -129,9 +129,9 @@ public sealed class ProjectLifecycleSources
     {
         string callbacks = File.ReadAllText(Path.Combine(Root, "src", "Adapters", "Session", "WorkerSessionCallbacks.cs"));
         Assert.Contains("_workerBinding = null;\n            if (sessionContext.Project == null) { _workerProject = null; return; }",
-            EngineSources.BlockAfter(callbacks.Replace("\r\n", "\n", StringComparison.Ordinal), "private void CaptureWorkerSessionBinding()"),
+            AdapterSourceList.BlockAfter(callbacks.Replace("\r\n", "\n", StringComparison.Ordinal), "private void CaptureWorkerSessionBinding()"),
             StringComparison.Ordinal);
-        string invalidate = Regex.Replace(EngineSources.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "public void InvalidateSharedSession()"),
+        string invalidate = Regex.Replace(AdapterSourceList.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "public void InvalidateSharedSession()"),
             @"\s+", " ");
         Assert.EndsWith("#if PROJECT_MULTIUSER sessionContext.SetLocalSession(null); #endif #if WORKER_SESSION_LIFECYCLE _workerProject = null;"
             + " #endif }", invalidate, StringComparison.Ordinal);
@@ -142,7 +142,7 @@ public sealed class ProjectLifecycleSources
     [Fact]
     public void Disconnect_passes_the_portal_ownership_flags_to_the_disconnect_state()
     {
-        string core = EngineSources.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
+        string core = AdapterSourceList.BlockAfter(Native("Session/PlcFoundationEngine.cs"), "private PlcDisconnectResult DisconnectCore(bool userRequested)");
         // ARCH-4D-5d: the flags and the portal are read through the session context (the 4A-1 forwarders ownsPortal and portal are
         // gone); the call is compared with its line breaks collapsed, and now pins its last argument too.
         Assert.Contains("bool started = sessionContext.OwnsPortal==true && workerStartedPortal && lifecycle.ProcessId.HasValue"

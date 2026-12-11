@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Metadata = TiaMcp.Logic.ModelContextProtocol.ToolMetadata;
 
 namespace TiaMcp.FoundationHost.Tests;

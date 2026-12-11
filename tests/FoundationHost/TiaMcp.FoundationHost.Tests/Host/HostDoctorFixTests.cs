@@ -78,7 +78,7 @@ public sealed class HostDoctorFixTests : IDisposable
             var options = new TiaMcp.FoundationHost.HostOptions { ReleaseKey = release, WorkerExe = "missing-worker",
                 ApiDirectory = api, BundleRoot = Root(), TiaPortalLocation = installation, NativeEnabled = false, BundledWorker = false };
             using var session = await TiaMcp.FoundationHost.SharedReleaseHost.CreateHostSession(options, false);
-            var report = TiaMcpServer.ModelContextProtocol.ClassicHmiTemporaryImportPreflightSuite
+            var report = TiaMcp.ToolPipeline.ModelContextProtocol.ClassicHmiTemporaryImportPreflightSuite
                 .Run(Root(), Path.Combine(scratch, "reports"));
             Assert.Equal(major, Engineering.TiaMajorVersion);
             Assert.Equal(api, (string?)report["environment"]?["publicApiPath"]);

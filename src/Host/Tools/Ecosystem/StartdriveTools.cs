@@ -6,9 +6,9 @@ using TiaMcp.Logic.V4.Domain;
 using ModelContextProtocol.Protocol;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.Siemens;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Typed Startdrive option package. Drive objects are addressed by devicePathJson + itemPathJson (the drive
     // unit / control unit device item hosting DriveObjectContainer) plus driveObjectNumber (official DriveObjectNumber) or

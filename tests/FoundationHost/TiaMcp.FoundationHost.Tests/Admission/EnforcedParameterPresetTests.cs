@@ -11,8 +11,8 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using Boundary = TiaMcp.FoundationHost.CanonicalParameterTool;
-using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Context = TiaMcp.FoundationHost.HostConfiguration;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class EnforcedParameterPresetTests
@@ -514,7 +514,7 @@ public sealed class EnforcedParameterPresetTests
     {
         using var fixture = new Fixture(release, Presets);
         using var session = fixture.Pipeline.EnterSession();
-        var usage = new TiaMcpServer.ModelContextProtocol.ToolUsageTools();
+        var usage = new TiaMcp.ToolPipeline.ModelContextProtocol.ToolUsageTools();
         var result = usage.GetToolUsage(toolName: "CompilePlcSoftware");
         Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
         var arguments = result.StructuredContent!["data"]!["example"]!["request"]!["params"]!["arguments"]!.AsObject();
@@ -551,7 +551,7 @@ public sealed class EnforcedParameterPresetTests
     {
         using var fixture = new Fixture("21", Presets);
         using var session = fixture.Pipeline.EnterSession();
-        var usage = new TiaMcpServer.ModelContextProtocol.ToolUsageTools();
+        var usage = new TiaMcp.ToolPipeline.ModelContextProtocol.ToolUsageTools();
         var result = usage.GetToolUsage(exampleId: "sequence/bulk-plc-objects", exampleKind: "sequence");
         Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
         var row = result.StructuredContent!["data"]!["examples"]!.AsArray().Single()!;
@@ -588,7 +588,7 @@ public sealed class EnforcedParameterPresetTests
         using var session = fixture.Pipeline.EnterSession();
         var descriptor = Context.Current.Catalog!.Find("CompilePlcSoftware")!;
         var capture = new Capture(descriptor.Name, descriptor.Tool.InputSchema);
-        var admission = new TiaMcpServer.ModelContextProtocol.InfrastructureInputTool(capture, descriptor);
+        var admission = new TiaMcp.ToolPipeline.ModelContextProtocol.InfrastructureInputTool(capture, descriptor);
         var request = Request(admission, new JsonObject { ["dryRun"] = true });
         var original = request.Params;
         var result = await Boundary.InvokeWithDefaults(admission, request, CancellationToken.None);
@@ -611,7 +611,7 @@ public sealed class EnforcedParameterPresetTests
         string previousProfile = Host.ResolvedProfile();
         try
         {
-            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("17", services, shared, Presets);
+            using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("17", services, shared, Presets);
             using var session = pipeline.EnterSession();
             var state = pipeline.AllTools.Single(tool => tool.ProtocolTool.Name == "GetSessionState");
             var live = await state.InvokeAsync(Request(state, new JsonObject()));
@@ -668,7 +668,7 @@ public sealed class EnforcedParameterPresetTests
         }
     }
 
-    private sealed class ProjectWorker : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class ProjectWorker : IFoundationWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal string? Project;
         internal readonly List<string> Dispatched = new();
@@ -680,7 +680,7 @@ public sealed class EnforcedParameterPresetTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lease());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No native worker dispatch expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
             => throw new InvalidOperationException("No native call expected.");
@@ -709,7 +709,7 @@ public sealed class EnforcedParameterPresetTests
         internal readonly ProjectWorker Worker = new();
         internal readonly string Project;
         internal readonly string WriteTool;
-        private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
+        private readonly TiaMcp.FoundationHost.ToolHostPipeline pipeline;
         private readonly IDisposable scope;
         private readonly string previousRelease = Context.ReleaseKey;
         private readonly string previousProfile = Host.ResolvedProfile();
@@ -753,7 +753,7 @@ public sealed class EnforcedParameterPresetTests
     private sealed class Fixture : IDisposable
     {
         internal readonly HardwareAddressingAdmissionTests.UnboundWorker Worker = new();
-        internal readonly TiaMcp.FoundationHost.EngineHostPipeline Pipeline;
+        internal readonly TiaMcp.FoundationHost.ToolHostPipeline Pipeline;
         internal readonly IReadOnlyList<McpServerTool> Shared;
         internal readonly Capture? Capture;
         private readonly string previousRelease = Context.ReleaseKey;

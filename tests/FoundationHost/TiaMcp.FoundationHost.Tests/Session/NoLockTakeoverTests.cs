@@ -381,7 +381,7 @@ public sealed class NoLockTakeoverTests
             Set("TIA_MCP_FIXTURE_SLOW_GATE", root);
             string image = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
             TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
-            // These fixture sessions invoke Foundation tools directly instead of entering EngineHostPipeline.
+            // These fixture sessions invoke Foundation tools directly instead of entering ToolHostPipeline.
             Holder = new(release, image, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = false, SpillsDirectoryForTest = root };
             Newcomer = new(release, image, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = false, SpillsDirectoryForTest = root };
             HolderSession = new(release, "fixture", operatorOwned, [], [], Holder.OperatorSnapshot, () => { },

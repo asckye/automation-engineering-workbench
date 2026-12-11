@@ -4,8 +4,8 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class ReadBatchAdmissionTests
 {

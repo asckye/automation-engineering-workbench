@@ -1,12 +1,12 @@
-using CredentialScope = TiaMcpServer.ModelContextProtocol.CredentialScope;
-using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
+using CredentialScope = TiaMcp.ToolPipeline.ModelContextProtocol.CredentialScope;
+using ResponseGuard = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseGuardTool;
 using DispatchJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
-using DeclaredHost = TiaMcpServer.ModelContextProtocol.McpServer;
-using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
-using DeclaredToolMetadata = TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata;
-using ProgressHeartbeat = TiaMcpServer.ModelContextProtocol.ProgressHeartbeat;
-using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
-using UnifiedInputAdmission = TiaMcpServer.Siemens.Services.UnifiedPortService;
+using DeclaredHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using InvocationHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using DeclaredToolMetadata = TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata;
+using ProgressHeartbeat = TiaMcp.ToolPipeline.ModelContextProtocol.ProgressHeartbeat;
+using VersionPolicyTool = TiaMcp.ToolPipeline.ModelContextProtocol.VersionPolicyTool;
+using UnifiedInputAdmission = TiaMcp.ToolPipeline.Siemens.Services.UnifiedPortService;
 using SchemaHintsLogic = TiaMcp.Logic.ModelContextProtocol.SchemaHintsLogic;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
@@ -67,7 +67,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         SchemaHintsLogic.DeclareArgumentEnums(source.Name, schema);
         TiaMcp.Core.Protocol.CredentialParameters.DescribeFields(source.Name, schema);
         PlcSoftwareUnitSchema.Apply(schema, source.Name, release);
-        if (inner is FoundationTool { Ported: true })
+        if (inner is FoundationTool { IsFamilyTool: true })
         {
             declaredPortInputAndPaging = ReleaseCatalogData.DeclaredPortInputAndPaging(release);
             DeclaredHost.AssertV4Tool(source.Name);
@@ -236,7 +236,7 @@ internal sealed class FoundationV4Tool : McpServerTool
         var body = result.StructuredContent ?? JsonNode.Parse((result.Content.FirstOrDefault() as TextContentBlock)?.Text ?? "null");
         if (TiaMcp.Logic.ModelContextProtocol.RecoveryHints.Attach(body, (name, key, operation) =>
         {
-            var target = name == tool.Name ? tool : EngineHostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Tool;
+            var target = name == tool.Name ? tool : HostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Tool;
             if (target == null || key != release) return null;
             var schema = RecoverySchema(name, target.InputSchema);
             var usage = TiaMcp.Logic.ToolUsageCatalog.Describe(name, key, "plc-foundation", target.Description ?? "", schema);
@@ -244,7 +244,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             if (!usage["operations"]!.AsArray().Any(row => (string?)row!["operation"] == operation)) return null;
             return TiaMcp.Logic.ToolUsageCatalog
                 .Describe(name, key, "plc-foundation", target.Description ?? "", schema, operation: operation)["example"] as JsonObject;
-        }, name => sharedSession ? EngineHostConfiguration.CurrentOrNull?.Catalog?.All.ContainsKey(name) == true
+        }, name => sharedSession ? HostConfiguration.CurrentOrNull?.Catalog?.All.ContainsKey(name) == true
             : TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, release),
             tool.Name == "CallTool" ? TiaMcp.Logic.ModelContextProtocol.RecoveryHints.ForwardedTool(arguments) : null))
             return new CallToolResult { IsError = result.IsError, StructuredContent = body,
@@ -299,7 +299,7 @@ internal sealed class FoundationV4Tool : McpServerTool
             bool pageAfterDecoration = guardResponse && result.StructuredContent?["meta"]?["stages"] != null;
             CallToolResult Guard(CallToolResult full) => DeclaredHost.ToolResult(ResponseGuard.Guard(full, tool.Name, args));
             if (guardResponse && !pageAfterDecoration) result = Guard(result);
-            if (inner is FoundationTool { Ported: true })
+            if (inner is FoundationTool { IsFamilyTool: true })
                 result = DeclaredHost.DiscloseTargets(result, tool.Name, JsonSerializer.SerializeToElement(args));
             result = FoundationV4Result.RestrictArguments(result, tool.InputSchema, JsonSerializer.SerializeToElement(args));
             if (inner is FoundationTool artifactProducer)
@@ -343,14 +343,14 @@ internal sealed class FoundationV4Tool : McpServerTool
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, admissionError));
             CallerInputFiles.RequireLocalInputs(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
             var capabilityInput = argumentsInput;
-            if (inner is FoundationTool { Ported: true } declared)
+            if (inner is FoundationTool { IsFamilyTool: true } declared)
             {
                 if (args.TryGetValue("expectedProject", out var project) && project.ValueKind == JsonValueKind.String
                     && HostBehavior.ExpectedProjectArgument(project.GetString()) is { } projectError)
                     return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, projectError, true));
                 capabilityInput = declared.CapabilityInput(argumentsInput);
                 if ((declaredPortInputAndPaging || tool.Name == "PlanHardwareNetworkConfiguration" || declared.HasDuplicateUnifiedInput(capabilityInput))
-                    && declared.ValidatePortedInput(capabilityInput) is { } declaredError)
+                    && declared.ValidateFamilyInput(capabilityInput) is { } declaredError)
                     return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, declaredError, true));
             }
             if (PresetProjectGuard.Check(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject(),
@@ -399,7 +399,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                 new PreconditionFailedDetails("human-only-native-cross-reference-setting", error.ParamName)))); }
             if (write && FoundationHostPorts.GenerationFence(tool.Name, JsonSerializer.Serialize(args)) is { } fenced)
                 return await Recorded(fenced);
-            if (inner is FoundationTool { Ported: true } ported && ported.RefusePortedCapability(args) is { } unavailable)
+            if (inner is FoundationTool { IsFamilyTool: true } familyTool && familyTool.RefuseFamilyCapability(args) is { } unavailable)
                 return await Recorded(unavailable);
             if (!internalPrecheck && DeclaredHost.OnlinePlanRefusal(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject()) is Error expired)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, expired, true));
@@ -487,7 +487,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                 // longer than the window expired the request before Workbench could show it.
                 pending.Deadline = DateTimeOffset.UtcNow.AddSeconds(pending.TimeoutSeconds);
                 // Standalone boundaries own their worker or implementation; observation must not require a separate shared-host scope.
-                object? approvalSession = !sharedSession && EngineHostConfiguration.CurrentOrNull == null
+                object? approvalSession = !sharedSession && HostConfiguration.CurrentOrNull == null
                     ? (inner as FoundationTool)?.ApprovalSessionKey ?? inner : DeclaredHost.CurrentApprovalSession();
                 var wait = approvalWait ?? DeclaredHost.ApprovalWaitOverrideForTests;
                 approval = await TiaMcp.Shared.ApprovalStatusBoard.Wait(approvalSession, pending,

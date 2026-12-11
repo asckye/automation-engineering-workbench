@@ -4,8 +4,8 @@ using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Xunit;
 
 public sealed class B6HostPortsTests
@@ -14,7 +14,7 @@ public sealed class B6HostPortsTests
     public void Workspace_preview_requires_an_existing_folder_and_bound_project_before_returning_a_plan()
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("16", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("16", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var tools = new Host.VersionControlTools(new Services.VersionControlPortService((_, _) => throw new Exception("Unexpected dispatch."), () => ""));
         string folder = Path.GetTempPath();
@@ -34,7 +34,7 @@ public sealed class B6HostPortsTests
     {
         const string project = "C:/Projects/original.ap21";
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var modes = new List<bool>();
         var tools = new Host.VersionControlTools(new Services.VersionControlPortService((operation, args) => {
@@ -103,7 +103,7 @@ public sealed class B6HostPortsTests
     public void Every_library_mutation_binds_its_native_preview_before_dispatch(string tool, string action)
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int previews = 0, executions = 0;
         var service = new Services.LibraryPortService((_, args) => {
@@ -215,7 +215,7 @@ public sealed class B6HostPortsTests
     }
     public static IEnumerable<object[]> RegistrationCases =>
         from release in Releases
-        from family in PortedFamilies.All.Where(f => f.Name is "F06" or "F23" or "F35")
+        from family in ReleaseToolFamilies.All.Where(f => f.Name is "F06" or "F23" or "F35")
         from tool in family.Tools
         select new object[] { release, tool };
 
@@ -228,7 +228,7 @@ public sealed class B6HostPortsTests
             "ManageProjectCompilationSettings" => "16",
             "ImportMasterCopyFromGlobalLibrary" => "19",
             _ => "14sp1" };
-        Assert.Equal(Array.IndexOf(Releases, release) >= Array.IndexOf(Releases, first), PortedFamilies.Available(release, tool));
+        Assert.Equal(Array.IndexOf(Releases, release) >= Array.IndexOf(Releases, first), ReleaseToolFamilies.Available(release, tool));
     }
 
     [Theory]
@@ -269,7 +269,7 @@ public sealed class B6HostPortsTests
     public void Sivarc_reflection_is_refused_before_identity_or_dispatch_on_affected_releases(string release, bool blocked)
     {
         using var worker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         using var scope = Host.HardwareContract.UseRelease(release);
         int calls = 0, identityReads = 0;

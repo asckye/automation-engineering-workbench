@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Services = TiaMcpServer.Siemens.Services;
-using Siemens = TiaMcpServer.Siemens;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
+using Siemens = TiaMcp.ToolPipeline.Siemens;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -51,7 +51,7 @@ public sealed class UnifiedPortAvailabilityTests
             new UnifiedRequest { Operation = "ManageUnifiedEngineeringObject", Category = category, Action = "create" }));
 
     public static IEnumerable<object[]> RegistrationCases =>
-        from family in PortedFamilies.All.Where(f => f.Name is "F27" or "F28")
+        from family in ReleaseToolFamilies.All.Where(f => f.Name is "F27" or "F28")
         from tool in family.Tools
         from release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
         select new object[] { release, tool };
@@ -59,10 +59,10 @@ public sealed class UnifiedPortAvailabilityTests
     [Theory, MemberData(nameof(RegistrationCases))]
     public void Every_release_has_an_explicit_per_tool_registration(string release, string tool)
     {
-        Assert.True(PortedFamilies.ToolReleases.ContainsKey(tool));
+        Assert.True(ReleaseToolFamilies.ToolReleases.ContainsKey(tool));
         bool expected = release is "20" or "21" || release == "19"
             && tool is not ("ExportUnifiedEngineeringList" or "ImportUnifiedEngineeringList" or "ManageUnifiedListEntries");
-        Assert.Equal(expected, PortedFamilies.Available(release, tool));
+        Assert.Equal(expected, ReleaseToolFamilies.Available(release, tool));
     }
 
     [Theory]
@@ -103,15 +103,15 @@ public sealed class UnifiedPortAvailabilityTests
             operation = name; arguments = args;
             return new JsonObject { ["Value"] = new JsonObject { ["Message"] = "released", ["Meta"] = new JsonObject { ["success"] = true, ["released"] = false } } };
         }, () => "fixture");
-        string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         try
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "19";
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "19";
             service.ReleaseUnifiedReadCursor("collection");
         }
         finally
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
         }
         Assert.Equal("hmi-unified-exchange.ReleaseUnifiedReadCursor", operation);
         Assert.Equal("collection", (string?)arguments!["cursor"]);

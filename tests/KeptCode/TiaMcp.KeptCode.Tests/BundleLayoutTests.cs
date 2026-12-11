@@ -4,7 +4,7 @@ using System.IO;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
-namespace TiaOpenness.Shared.Tests
+namespace TiaMcp.Core.Protocol.Tests
 {
     // Linked into both test projects; all selection inputs are explicit.
     public sealed class BundleLayoutTests : IDisposable

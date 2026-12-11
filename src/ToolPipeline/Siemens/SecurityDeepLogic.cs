@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     // Pure validation for the project-global security and UMC family -
     // syslog servers (Security.SyslogServerProvider / HW.Features.SysLogConfigurationManager), password policies

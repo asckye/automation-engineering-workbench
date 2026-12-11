@@ -107,14 +107,14 @@ internal static class SafetyShapeChecks
         bool optionalPorted = domain is "SafetyManagement" or "SafetyValidation";
         bool familyPorted = optionalPorted || domain is "EngineeringServices" or "CertificateManagement" or "SecurityDeep" or "ProjectSecurity";
         string serviceType = domain == "ProjectSecurity" ? "ProjectLifecyclePortService" : domain + (familyPorted && !optionalPorted ? "PortService" : "Service");
-        var familyService = server.GetType("TiaMcpServer.Siemens.Services." + serviceType, true)!;
-        var familyTools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain + "Tools", true)!;
+        var familyService = server.GetType("TiaMcp.ToolPipeline.Siemens.Services." + serviceType, true)!;
+        var familyTools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain + "Tools", true)!;
         foreach (var type in new[] { familyService, familyTools })
             check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 type.FullName + " is a non-disposable singleton class");
         foreach (var name in names)
         {
-            check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
+            check(server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                 domain + " tool needs no static CLI forwarder: " + name);
         }
     }

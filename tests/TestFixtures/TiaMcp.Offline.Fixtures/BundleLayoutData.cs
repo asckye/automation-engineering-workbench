@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-namespace TiaOpenness.Shared.Tests
+namespace TiaMcp.Core.Protocol.Tests
 {
     public sealed class BundleLayoutTests
     {

@@ -10,7 +10,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Core.Protocol.V4;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class GenerationTools
     {
@@ -219,7 +219,8 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 bool useFingerprints = present != null && item.Witness != null
                     ? item.Witness.Kind == "plc-object-fingerprints"
-                    : TiaMcp.Adapters.Contracts.PortedFamilies.ToolReleases["GetPlcObjectFingerprints"].Contains(McpServer.ReleaseKey, StringComparer.Ordinal);
+                    : TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ToolReleases["GetPlcObjectFingerprints"]
+                        .Contains(McpServer.ReleaseKey, StringComparer.Ordinal);
                 if (useFingerprints)
                 {
                     tool = "GetPlcObjectFingerprints"; witnessKind = "plc-object-fingerprints";

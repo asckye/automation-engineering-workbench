@@ -41,13 +41,13 @@ internal static class CfcShapeChecks
     {
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         var service = server.GetType("TiaMcp.Shared.CfcPortService", true)!;
-        var tools = server.GetType("TiaMcpServer.ModelContextProtocol.CfcTools", true)!;
+        var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.CfcTools", true)!;
         foreach (var type in new[] { service, tools })
             check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 type.FullName + " is a non-disposable singleton class");
         foreach (var name in new[] { "ExchangeCfcCharts", "ManageCfcChartProtection" })
         {
-            check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
+            check(server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                 "CFC tool needs no static CLI forwarder: " + name);
         }
     }

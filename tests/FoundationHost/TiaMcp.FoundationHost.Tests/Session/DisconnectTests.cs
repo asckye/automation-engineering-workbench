@@ -212,7 +212,7 @@ public sealed class FoundationRecoveryTests
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) {
             Bundled = false, SharedSession = true };
         var services = FoundationHostPorts.CreateServices(worker, release, () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var engineSession = pipeline.EnterSession();
         var tools = new[] { "ConnectPortal", "AttachOpenProject", "DisconnectPortal", "GetSessionState" }
             .Select(name => (ModelContextProtocol.Server.McpServerTool)new FoundationV4Tool(
@@ -370,7 +370,7 @@ public sealed class FoundationRecoveryTests
             using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) {
                 Bundled = false, SharedSession = true };
             var services = FoundationHostPorts.CreateServices(worker, release, () => new() { ["ready"] = true }, AppContext.BaseDirectory);
-            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+            using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
             using var engineSession = pipeline.EnterSession();
             await worker.Call("ReadState", new(), CancellationToken.None);
             int previousPid = (int)worker.OperatorSnapshot()["pid"]!;

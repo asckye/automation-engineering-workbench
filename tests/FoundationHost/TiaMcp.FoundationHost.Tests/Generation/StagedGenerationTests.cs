@@ -11,10 +11,10 @@ using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using Session = TiaMcpServer.ModelContextProtocol.GenerationExecutionSession;
-using Configuration = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
+using Session = TiaMcp.ToolPipeline.ModelContextProtocol.GenerationExecutionSession;
+using Configuration = TiaMcp.FoundationHost.HostConfiguration;
 using TiaMcp.Shared;
 
 public sealed class StagedGenerationTests
@@ -47,7 +47,7 @@ public sealed class StagedGenerationTests
     {
         using var fixture = new Fixture("20");
         fixture.Worker.Objects.Add(new PlcExternalSourceObject { Name = "Other", Path = "Other", Kind = "unknown" });
-        var refusal = Assert.Throws<TiaMcpServer.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
+        var refusal = Assert.Throws<TiaMcp.ToolPipeline.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
         var details = Assert.IsType<TiaMcp.Core.Protocol.V4.PreconditionFailedDetails>(refusal.Error.Details);
         Assert.Equal("/machine/target/project/softwarePath", details.Parameter);
         Assert.Contains("unrecognized inventory row", refusal.Message);
@@ -80,7 +80,7 @@ public sealed class StagedGenerationTests
         Assert.NotEmpty(plan["steps"]!.AsArray());
         Assert.Equal(0, fixture.Worker.Writes);
         fixture.Planner.Machine.Target.Project.ProjectIdentity = Path.Combine(fixture.Root, "Other.ap" + release);
-        var error = Assert.Throws<TiaMcpServer.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
+        var error = Assert.Throws<TiaMcp.ToolPipeline.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
         Assert.Contains("Bind the intended existing project", error.Message, StringComparison.Ordinal);
         Assert.Equal(0, fixture.Worker.Writes);
     }
@@ -93,7 +93,7 @@ public sealed class StagedGenerationTests
         fixture.Unbound = state.StartsWith("unbound", StringComparison.Ordinal);
         if (!fixture.Connected || state == "unbound-existing")
         {
-            var error = Assert.Throws<TiaMcpServer.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
+            var error = Assert.Throws<TiaMcp.ToolPipeline.ModelContextProtocol.GenerationCallRejectionException>(() => fixture.Plan());
             Assert.Contains(fixture.Connected ? "No project is open" : "No TIA Portal is connected", error.Message, StringComparison.Ordinal);
         }
         else
@@ -132,7 +132,7 @@ public sealed class StagedGenerationTests
         string id = (string)page["data"]!["export"]!["id"]!;
         var text = new System.Text.StringBuilder((string?)page["data"]!["text"]);
         var slice = page;
-        var exports = new TiaMcpServer.ModelContextProtocol.ExportTools();
+        var exports = new TiaMcp.ToolPipeline.ModelContextProtocol.ExportTools();
         while ((int?)slice["meta"]!["paging"]!["nextOffset"] is int offset)
         {
             Assert.Equal(text.Length, offset);
@@ -166,7 +166,7 @@ public sealed class StagedGenerationTests
         internal readonly Dictionary<string, JsonObject> Tags = new();
         internal readonly HashSet<string> Tables = new(), Groups = new();
         internal bool CompileFails, RecordRace, RecordIo;
-        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         private readonly string previousRelease = Configuration.ReleaseKey;
         private IDisposable? hostScope;
         private Catalog catalog = null!;
@@ -202,7 +202,7 @@ public sealed class StagedGenerationTests
         {
             hostScope?.Dispose();
             Configuration.ReleaseKey = Release;
-            hostScope = Configuration.Enter(new TiaMcp.FoundationHost.EngineSessionContext(Worker));
+            hostScope = Configuration.Enter(new TiaMcp.FoundationHost.HostSessionContext(Worker));
             if (plcPreset) Configuration.Current.Presets = new Dictionary<string, string> { ["softwarePath"] = "PLC1" };
             var tools = new[] { "ImportPlcExternalSource", "GenerateBlocksFromExternalSource", "DeletePlcExternalSource" }.Select(name =>
                 new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == name), Worker), Release,
@@ -378,10 +378,10 @@ public sealed class StagedGenerationTests
         {
             if (name is "CreateDevice" or "CreatePlcBlockGroup" or "MovePlcBlockToGroup")
             {
-                var owner = name == "CreateDevice" ? typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools)
-                    : typeof(TiaMcpServer.ModelContextProtocol.PlcOrganisationTools);
+                var owner = name == "CreateDevice" ? typeof(TiaMcp.ToolPipeline.ModelContextProtocol.HardwareDevicesTools)
+                    : typeof(TiaMcp.ToolPipeline.ModelContextProtocol.PlcOrganisationTools);
                 string member = name == "MovePlcBlockToGroup" ? "MoveBlockToGroupV4" : name + "V4";
-                TiaMcpServer.ModelContextProtocol.DeclaredToolMetadata.Create(name, owner.GetMethod(member)!,
+                TiaMcp.ToolPipeline.ModelContextProtocol.DeclaredToolMetadata.Create(name, owner.GetMethod(member)!,
                     _ => throw new InvalidOperationException("Metadata only."), out var current, Release);
                 return plcPreset ? TiaMcp.FoundationHost.CanonicalParameterTool.Describe(current!) : current;
             }
@@ -391,7 +391,7 @@ public sealed class StagedGenerationTests
             var schemas = BaselineSchemas(Path.Combine(path!.FullName, "manifest/contracts/v4/baseline", Release + ".json"));
             if (!schemas.TryGetValue(name, out var schema)) return null;
             var result =
-                new Descriptor(name, "", new Tool { Name = name, InputSchema = schema }, null, "", Array.Empty<TiaMcpServer.ModelContextProtocol
+                new Descriptor(name, "", new Tool { Name = name, InputSchema = schema }, null, "", Array.Empty<TiaMcp.ToolPipeline.ModelContextProtocol
                     .ToolParameterDescriptor>(), new(true, true), null, "foundation");
             return plcPreset ? TiaMcp.FoundationHost.CanonicalParameterTool.Describe(result) : result;
         }
@@ -413,7 +413,7 @@ public sealed class StagedGenerationTests
             }
         }
     }
-    private sealed class Catalog : TiaMcpServer.ModelContextProtocol.IToolCatalogView
+    private sealed class Catalog : TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView
     {
         private readonly Func<string, Descriptor?>? fallback;
         public IReadOnlyDictionary<string, Descriptor> All { get; }
@@ -427,7 +427,7 @@ public sealed class StagedGenerationTests
             All = tools.ToDictionary(t => t.ProtocolTool.Name, t => {
                 var descriptor = new Descriptor(t.ProtocolTool.Name, t.ProtocolTool.Description ?? "", t.ProtocolTool,
                     new("L1", "PLC", Fixture.PresetReadNames.Contains(t.ProtocolTool.Name) ? "READ" : "WRITE", false, true), "source fixture",
-                    Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(true, true), null, "foundation");
+                    Array.Empty<TiaMcp.ToolPipeline.ModelContextProtocol.ToolParameterDescriptor>(), new(true, true), null, "foundation");
                 if (t is TiaMcp.FoundationHost.CanonicalParameterTool canonical)
                 { descriptor.ImplementationSchema = canonical.ImplementationSchema; descriptor.ImplementationRequired = canonical.ImplementationRequired; }
                 return descriptor;
@@ -442,7 +442,7 @@ public sealed class StagedGenerationTests
             CancellationToken cancellationToken = default)
             => ValueTask.FromResult(read(JsonSerializer.SerializeToNode(request.Params!.Arguments)!.AsObject()));
     }
-    private sealed class Worker(Fixture fixture) : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class Worker(Fixture fixture) : IFoundationSessionWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal readonly Dictionary<string, string> Sources = new();
         internal readonly List<PlcExternalSourceObject> Objects = new();
@@ -465,7 +465,7 @@ public sealed class StagedGenerationTests
         public JsonObject Snapshot() => new() { ["readiness"] = new JsonObject { ["ready"] = true } };
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => Task.FromResult(Snapshot());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token) =>
             throw new NotSupportedException();
         public void Dispose() { }
         public Task<JsonNode?> Call(string operation, JsonObject args, CancellationToken token)
@@ -983,7 +983,7 @@ public sealed class StagedGenerationTests
             "{\"hmiScreenFolderPath\":\"Screens\",\"hmiTagTableFolderPath\":\"Tags\"}");
         var requests = new List<SeedHmiRequest>();
         string? stagedRoot = null;
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             Assert.Equal("plc-software.SeedReferenceHmi", operation);
             Assert.False((bool)arguments["dryRun"]!);
             Assert.True((bool)arguments["confirm"]!);

@@ -6,8 +6,8 @@ using TiaMcp.WorkerChannel;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 
@@ -278,8 +278,8 @@ public sealed class TraceTagCauseLiveChannelTests
         const string module = "runtime-channels.ExecutePlcSimAdvanced";
         var args = new JsonObject { ["request"] = new JsonObject { ["operation"] = operation, ["arguments"] = new JsonObject() } };
         using var worker = new TimedOutWorker();
-        var dispatch = new PortedToolContract.WorkerDispatch(worker, CancellationToken.None);
-        using var journal = Host.InvocationJournal.BeginNativeCallScope();
+        var dispatch = new FamilyToolContract.WorkerDispatch(worker, CancellationToken.None);
+        using var journal = TiaMcpServer.ModelContextProtocol.InvocationJournal.BeginNativeCallScope();
         Assert.Throws<TimeoutException>(() => dispatch.Call(module, args));
         Assert.Equal(write, journal.NativeCallIssued);
 

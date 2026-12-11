@@ -1,5 +1,5 @@
-using VersionPolicyTool = TiaMcpServer.ModelContextProtocol.VersionPolicyTool;
-using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
+using VersionPolicyTool = TiaMcp.ToolPipeline.ModelContextProtocol.VersionPolicyTool;
+using AuditCallTool = TiaMcp.ToolPipeline.ModelContextProtocol.AuditCallTool;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -7,9 +7,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -182,7 +182,7 @@ internal static class CompatibilityTools
                 ["description"] = PreviewParameterDescriptions[field]
             };
             tool = new Tool {
-                Name = source.Name, Description = source.Description + " Canonical targets: " + TiaMcp.Adapters.Contracts.PortedFamilies
+                Name = source.Name, Description = source.Description + " Canonical targets: " + TiaMcp.Adapters.Contracts.ReleaseToolFamilies
                     .CompatibilityTargets[source.Name]
                     + ". Ordinary root create/import/delete/generate/group actions forward to the canonical Foundation tools with their confirmation fields " +
                         "and result. Unit scopes and advanced generation options retain their distinct official API route. Tag creation with extra " +

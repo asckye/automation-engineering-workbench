@@ -8,7 +8,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.Siemens;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcpServer.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class HmiInspectionContract
     {

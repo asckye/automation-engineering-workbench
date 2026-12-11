@@ -17,9 +17,9 @@ namespace TiaMcp.Engine.Tests
         {
             Assert.Equal("", ToolVersionPolicy.ToolProblem(release, "Connect"));
             Assert.Equal("A registered tool name is required.", ToolVersionPolicy.ToolProblem(release, ""));
-            foreach (var family in PortedFamilies.All)
+            foreach (var family in ReleaseToolFamilies.All)
                 foreach (var tool in family.Tools)
-                    Assert.Equal(PortedFamilies.Available(release, tool), ToolVersionPolicy.ToolProblem(release, tool).Length == 0);
+                    Assert.Equal(ReleaseToolFamilies.Available(release, tool), ToolVersionPolicy.ToolProblem(release, tool).Length == 0);
             foreach (var tool in ToolVersionPolicy.V21Only)
                 Assert.Equal(release == "21" ? "" : tool.Key + " requires the V21 " + tool.Value + " API; unavailable on "
                     + TiaVersionCatalog.Get(release).DisplayName + ".", ToolVersionPolicy.ToolProblem(release, tool.Key));
@@ -34,7 +34,7 @@ namespace TiaMcp.Engine.Tests
                 string? Argument(string key) => key == "action" ? "futureAction" : key == "kind" ? "tagDefinition"
                     : key == "family" ? "telecontrolDataPoints" : null;
                 Assert.NotEmpty(ToolVersionPolicy.CallProblem(release, tool, Argument));
-                if (PortedFamilies.Available(release, tool))
+                if (ReleaseToolFamilies.Available(release, tool))
                     Assert.Contains("unknown action", ToolVersionPolicy.CallProblem(release, tool, Argument));
             }
             foreach (var tool in new[] { "ManageDriveHardwareModule", "ManagePlcProtection", "ManagePlcSafety", "ManagePlcDocuments" })
@@ -43,7 +43,7 @@ namespace TiaMcp.Engine.Tests
                     : tool == "ManagePlcSafety" ? "generateBaseId" : "createFromMasterCopy";
                 var problem = ToolVersionPolicy.CallProblem(release, tool, key => key == "action" ? action : null);
                 Assert.Equal(release == "21", problem.Length == 0);
-                if (PortedFamilies.Available(release, tool) && release != "21")
+                if (ReleaseToolFamilies.Available(release, tool) && release != "21")
                     Assert.Equal(tool + "." + action + " is unavailable on " + TiaVersionCatalog.Get(release).DisplayName + "; requires V21.", problem);
             }
         }
@@ -58,7 +58,7 @@ namespace TiaMcp.Engine.Tests
                 Assert.Equal(release == "21", ToolVersionPolicy.CallProblem(release, "ManageSivarcBlockDefinition",
                     key => key == "kind" ? kind : null).Length == 0);
             foreach (var option in LibraryDeepLogic.ImportOptions)
-                Assert.Equal(PortedFamilies.Available(release, "ImportLibraryTypeDocuments"),
+                Assert.Equal(ReleaseToolFamilies.Available(release, "ImportLibraryTypeDocuments"),
                     ToolVersionPolicy.CallProblem(release, "ImportLibraryTypeDocuments", key => key == "importOptions" ? option : null).Length == 0);
             Assert.NotEmpty(ToolVersionPolicy.CallProblem(release, "ImportLibraryTypeDocuments", key => key == "libraryName" ? "Global" : null));
             Assert.NotEmpty(ToolVersionPolicy.CallProblem(release, "ImportLibraryTypeDocuments", key => key == "importOptions" ? "futureOption" : null));

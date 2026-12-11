@@ -12,7 +12,7 @@ public sealed class OnlinePlanTagRulesTests
         using var worker = new WorkerClient(release, "missing", "missing", false) { Bundled = false };
         async Task<JsonNode> Plan(string name, JsonObject args)
         {
-            var inner = PortedToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
+            var inner = FamilyToolContract.Create(worker, release).OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
             return await ToolHintOnceTests.Invoke(new FoundationV4Tool(inner, release), args);
         }
         foreach (var tag in new[] { "MotorRun", "DB_HMI.Start", "\"DB_HMI\".Start", "\"DB_HMI\".\"StartDelay\"", "DB_HMI.UpdateRate" })

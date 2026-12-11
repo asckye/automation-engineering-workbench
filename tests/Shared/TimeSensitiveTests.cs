@@ -23,6 +23,7 @@ namespace TiaMcp.Engine.Tests.Shared
             ["FoundationRecoveryTests"] = "Worker answered-unknown detach and reattach within the scaled worker budgets.",
             ["EngineWorkerClientTests"] = "Worker startup, lease release and disposal with hang guards and trend measurements.",
             ["FoundationProcessLeaseTests"] = "Child readiness/exit hang guards and durable-request overhead measurement.",
+            ["LocalProcessInputTests"] = "Child process timeout of three seconds and process-tree stop within five more.",
             ["FoundationChecks"] = "Indivisible legacy producer includes bounded adapter evaluation and FIFO fixture startup.",
             ["PortedPortalAdmissionTests"] = "Queued worker lane acquisition protected by a hang guard.",
             ["ApprovalPrecheckTests"] = "Warm approval precheck latency samples.",
@@ -120,6 +121,10 @@ namespace TiaMcp.Engine.Tests.Shared
                 "FailedExplicitRestartRetainsGenerationHistoryAndNeverRestartsImplicitly",
                 "Session_end_and_host_stopping_release_without_explicit_disconnect",
                 "Disposal_defers_running_calls_and_preserves_answered_unknown_evidence"
+            },
+            ["LocalProcessInputTests"] = new[] {
+                "Child_that_exits_before_reading_reports_its_exit_code_and_stderr",
+                "Child_that_never_reads_times_out_and_its_process_tree_is_stopped"
             },
             ["FoundationProcessLeaseTests"] = new[] {
                 "Process_gone_is_refused_without_native_dispatch",
@@ -277,7 +282,13 @@ namespace TiaMcp.Engine.Tests.Shared
                 "New_mapped_block_without_extension_resolves_actual_unicode_filename",
                 "Whole_workspace_shows_new_files_alongside_tracked_changes",
                 "Staged_only_block_is_visible_before_the_first_commit",
-                "Relative_workspace_path_still_reads_the_real_repository"
+                "Relative_workspace_path_still_reads_the_real_repository",
+                "Repository_local_clean_filter_is_refused_before_status_runs_it",
+                "Repository_local_config_hook_is_refused_before_status_runs_it",
+                "Partial_clone_is_refused_before_a_missing_object_is_fetched",
+                "Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run",
+                "Submodule_filter_does_not_run_from_the_superproject",
+                "Unreadable_local_configuration_leaves_the_review_unavailable"
             },
             ["TiaOpenness.Core.Tests.CallJournalTests"] = new[] {
                 "Live_polling_and_disposal_follow_file_changes"

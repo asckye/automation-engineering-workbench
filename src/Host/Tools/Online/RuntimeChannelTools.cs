@@ -13,7 +13,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed partial class RuntimeChannelTools

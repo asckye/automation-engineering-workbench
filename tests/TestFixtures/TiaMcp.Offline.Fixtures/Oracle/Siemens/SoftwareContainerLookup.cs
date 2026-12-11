@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     // Traverses only the hardware/group tree. Never reads block groups or HMI contents.
     internal static class SoftwareContainerLookup

@@ -7,7 +7,7 @@ using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
 using PathBlock = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class MoveOutcomeTests
@@ -21,7 +21,7 @@ public sealed class MoveOutcomeTests
 
     private static JsonNode Move(JsonObject evidence)
     {
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) =>
             new JsonObject { ["MayHaveChanged"] = true, ["Failure"] = new JsonObject {
                 ["Code"] = "IOException", ["Message"] = "Target import failed.", ["Evidence"] = evidence } },
             () => true, () => "C:/fixture/Project.ap21");
@@ -50,7 +50,7 @@ public sealed class MoveOutcomeTests
             {
                 var state = new WorkerSessionOutcomeState();
                 var recovery = new WorkerSessionRecovery(state, () => false, () => { }, () => { }, () => { }, () => { });
-                var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, args) => {
+                var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, args) => {
                     var failure = Assert.ThrowsAny<Exception>(() => engine.ApplyMove("FC_A", "G/Sub", recoveryFile, hash));
                     var reply = new PlcSoftwareReply { Failure = new PlcSoftwareFailure { Code = "OpennessError", Message = failure.Message } };
                     var evidence = reply.Failure.Evidence;
@@ -126,7 +126,7 @@ public sealed class MoveOutcomeTests
             reply.OutcomeUnknown = reply.MayHaveChanged && !PlcMovePolicy.SettledByRestore(reply.Failure.Evidence);
             var state = new WorkerSessionOutcomeState();
             var recovery = new WorkerSessionRecovery(state, () => false, () => { }, () => { }, () => { }, () => { });
-            var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, args) => {
+            var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, args) => {
                 var request = new ChannelRequest(1, "adapter." + operation, args.ToJsonString(), (_, _) => { });
                 var response = recovery.Synchronize(request, recovery.Dispatch(request, _ => WorkerOperationResponse.Complete(reply, false, state)));
                 throw WorkerOperationException.FromChannelFailure(response.Failure!);

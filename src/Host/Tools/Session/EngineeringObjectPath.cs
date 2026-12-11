@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens;
+namespace TiaMcp.ToolPipeline.Siemens;
 
 internal static class EngineeringObjectPath
 {

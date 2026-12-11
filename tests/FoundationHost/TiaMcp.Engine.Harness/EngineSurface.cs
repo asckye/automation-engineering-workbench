@@ -17,7 +17,7 @@ internal sealed partial class EngineSurface
 
     internal static bool IsHostTool(Assembly engine, string name)
     {
-        var families = Program.FindReferencedType(engine, "TiaMcp.Adapters.Contracts.PortedFamilies");
+        var families = Program.FindReferencedType(engine, "TiaMcp.Adapters.Contracts.ReleaseToolFamilies");
         if (!(bool)families.GetMethod("Contains")!.Invoke(null, new object[] { name })!) return false;
         var execution = (System.Collections.IDictionary)Program.FindReferencedType(engine,
             "TiaMcp.Logic.ModelContextProtocol.ToolExecution").GetField("Table", All)!.GetValue(null)!;
@@ -26,7 +26,7 @@ internal sealed partial class EngineSurface
 
     internal static string[] PortedTools(Assembly engine, string release)
     {
-        var families = Program.FindReferencedType(engine, "TiaMcp.Adapters.Contracts.PortedFamilies");
+        var families = Program.FindReferencedType(engine, "TiaMcp.Adapters.Contracts.ReleaseToolFamilies");
         var available = families.GetMethod("Available", new[] { typeof(string), typeof(string) });
         return ((System.Collections.IEnumerable)families.GetField("All")!.GetValue(null)!).Cast<object>()
             .Where(f => (bool)f.GetType().GetMethod("Available")!.Invoke(f, new object[] { release })!)

@@ -1,7 +1,7 @@
 using ModelContextProtocol.Protocol;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class DeleteConfirmationTests
 {

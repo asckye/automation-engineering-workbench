@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace TiaMcp.BuildCommon;
 
 // Lexical, move-independent lookup; missing or ambiguous declarations fail closed.
-public sealed class EngineSources
+public sealed class AdapterSourceList
 {
     private sealed record Parsed(IReadOnlyList<Token> Tokens, IReadOnlyDictionary<int, int> Pairs, string Masked, Dictionary<int, int> Starts);
     private readonly string directory;
@@ -12,7 +12,7 @@ public sealed class EngineSources
     private readonly Dictionary<string, Parsed> parsed = [];
     public IReadOnlyDictionary<string, string> Sources => sources;
 
-    public EngineSources(string? root = null, string? nativeDirectory = null)
+    public AdapterSourceList(string? root = null, string? nativeDirectory = null)
     {
         root ??= Repository.FindRoot();
         directory = Path.Combine(root, "src", "ToolPipeline");

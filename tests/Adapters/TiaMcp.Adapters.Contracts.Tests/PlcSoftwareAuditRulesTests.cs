@@ -277,10 +277,10 @@ public sealed class PlcSoftwareAuditRulesTests
     {
         foreach (var tool in new[] { "BuildPlcFcBlock", "BuildPlcFbBlock", "BuildPlcLadFcBlock", "BuildPlcAliasAlarmLad" })
         {
-            Assert.False(PortedFamilies.Available("20", tool), tool);
-            Assert.True(PortedFamilies.Available("21", tool), tool);
+            Assert.False(ReleaseToolFamilies.Available("20", tool), tool);
+            Assert.True(ReleaseToolFamilies.Available("21", tool), tool);
         }
-        Assert.True(PortedFamilies.Available("20", "BuildFlgNetCall"));
+        Assert.True(ReleaseToolFamilies.Available("20", "BuildFlgNetCall"));
     }
 
     [Fact]

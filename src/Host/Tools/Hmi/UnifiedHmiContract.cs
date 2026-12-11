@@ -13,8 +13,9 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 using TiaMcp.Shared;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // P6-17 response mapping only. The existing services retain native calls and
     // their execution order; shared admission owns the typed wire contracts.

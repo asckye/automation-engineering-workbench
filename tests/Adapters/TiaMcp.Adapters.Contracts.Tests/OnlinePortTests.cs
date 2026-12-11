@@ -100,7 +100,7 @@ public sealed class OnlinePortTests
 
     [Theory, MemberData(nameof(RegistrationCases))]
     public void Registration_follows_the_release_API(string tool, string release, bool expected)
-        => Assert.Equal(expected, PortedFamilies.Available(release, tool));
+        => Assert.Equal(expected, ReleaseToolFamilies.Available(release, tool));
 
     [Theory]
     [InlineData("14sp1", "primary", true)]

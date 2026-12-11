@@ -10,8 +10,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed class ImportStagingHostLifetime : IDisposable
     {
@@ -41,7 +42,7 @@ namespace TiaMcpServer.ModelContextProtocol
 #if TIA_ENGINE_HOST
             // An in-process HTTP host may coexist with a stream session. The pipeline,
             // rather than the process-wide HTTP flag, owns that session's transport.
-            if (TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull is { HttpSessionId: null }) return null;
+            if (TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull is { HttpSessionId: null }) return null;
             // The SDK owns the HTTP session; the staging owner records that id as its MCP session id.
             string? mcpSessionId = request.Server.SessionId;
             if (mcpSessionId != null)

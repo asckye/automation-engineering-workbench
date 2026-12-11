@@ -71,23 +71,23 @@ namespace TiaMcp.Adapters.Contracts.Tests
             Assert.Contains("TIA Portal", error.Message);
             Assert.Contains("ManageUnifiedEngineeringObject", error.Message);
             Assert.DoesNotContain("create it with EnsureUnifiedHmiConnection", error.Message);
-            var response = new TiaMcpServer.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
+            var response = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
                 ["operationSuccess"] = false, ["mayHaveChanged"] = false, ["v4FailureCode"] = error.Code,
                 ["nativeMessage"] = error.Message } };
-            var body = TiaMcpServer.ModelContextProtocol.UnifiedHmiContract.Map("EnsureUnifiedHmiTag", response, true, true).StructuredContent!;
+            var body = TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiContract.Map("EnsureUnifiedHmiTag", response, true, true).StructuredContent!;
             Assert.Equal("NOT_FOUND", (string?)body["error"]?["code"]);
         }
 
         [Theory, InlineData(true, false), InlineData(false, true)]
         public void Applied_button_action_preserves_child_messages_and_mutation_evidence(bool ensureChanged, bool setChanged)
         {
-            var response = new TiaMcpServer.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
+            var response = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage { Meta = new JsonObject {
                 ["operationSuccess"] = true, ["mayHaveChanged"] = false,
                 ["ensureMeta"] = new JsonObject { ["operationSuccess"] = true, ["mayHaveChanged"] = ensureChanged },
                 ["setMeta"] = new JsonObject { ["operationSuccess"] = true, ["mayHaveChanged"] = setChanged },
                 ["ensureMessage"] = "Button event handler exists.", ["setMessage"] = "Script verified."
             } };
-            var body = TiaMcpServer.ModelContextProtocol.UnifiedHmiContract.Map("EnsureUnifiedHmiButtonAction", response, true, true).StructuredContent!;
+            var body = TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiContract.Map("EnsureUnifiedHmiButtonAction", response, true, true).StructuredContent!;
             var evidence = body["data"]!["evidence"]!;
             Assert.True((bool?)evidence["mayHaveChanged"]);
             Assert.Equal("Button event handler exists.", (string?)evidence["ensureMessage"]);
@@ -615,7 +615,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             UnifiedHmiInputValidation.PlcBinding("ExactPLC", "DifferentTag");
         }
 
-        private sealed class ProbeService(Action native) : TiaMcpServer.Siemens.Services.UnifiedHmiPortService(
+        private sealed class ProbeService(Action native) : TiaMcp.ToolPipeline.Siemens.Services.UnifiedHmiPortService(
             (_, _) => { native(); throw new InvalidOperationException("Must refuse before dispatch."); },
             () => { native(); return "project"; })
         {

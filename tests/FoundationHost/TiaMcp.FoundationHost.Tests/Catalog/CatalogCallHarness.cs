@@ -14,7 +14,7 @@ using TiaMcp.Logic.Testing;
 using TiaMcp.Versioning;
 using TiaMcp.Core.Protocol.Locations;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
 internal sealed class CatalogCallHarness : IDisposable
@@ -198,7 +198,7 @@ internal sealed class CatalogCallHarness : IDisposable
         {
             Directory.CreateDirectory(Path.Combine(root, "manifest"));
             File.WriteAllText(Path.Combine(root, "manifest", "package-manifest.json"), "{}");
-            Host.McpServer.HostBaseDirectory = Path.Combine(root, "runtime", TiaVersionCatalog.Get(Engine.EngineHostConfiguration.ReleaseKey).RuntimeDirectory);
+            Host.McpServer.HostBaseDirectory = Path.Combine(root, "runtime", TiaVersionCatalog.Get(Engine.HostConfiguration.ReleaseKey).RuntimeDirectory);
             AppDomain.CurrentDomain.SetData(selection, root);
             return await invoke();
         }
@@ -269,7 +269,7 @@ internal sealed class CatalogCallHarness : IDisposable
 
 internal sealed class NoFixtureReply(string operation) : Exception("No fixture reply for " + operation);
 
-internal sealed class RecordingWorker(string release, string project, Action<JsonNode?>? changeReply = null) : IFoundationSessionWorker, Engine.IEngineWorker,
+internal sealed class RecordingWorker(string release, string project, Action<JsonNode?>? changeReply = null) : IFoundationSessionWorker, Engine.IHostWorker,
     Host.IHostToolServices
 {
     internal sealed record Dispatch(string Operation, JsonObject Arguments, bool NativeWrite)
@@ -329,10 +329,10 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
         return Task.FromResult(Reply(operation, arguments, nativeWrite));
     }
 
-    public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+    public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
     {
         var result = Reply(name, arguments, !preview);
-        return Task.FromResult(new Engine.EngineReply(Host.McpServer.V4Result(name, result!.AsObject(), completed: true), false, Binding, null, null));
+        return Task.FromResult(new Engine.HostWorkerReply(Host.McpServer.V4Result(name, result!.AsObject(), completed: true), false, Binding, null, null));
     }
 
     private JsonNode? Reply(string operation, JsonObject arguments, bool nativeWrite)

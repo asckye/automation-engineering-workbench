@@ -3,12 +3,12 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using Xunit;
-using EngineeringServicesPortService = TiaMcpServer.Siemens.Services.EngineeringServicesPortService;
-using ProjectLifecyclePortService = TiaMcpServer.Siemens.Services.ProjectLifecyclePortService;
-using ProjectLifecycleProjectTools = TiaMcpServer.ModelContextProtocol.ProjectLifecycleProjectTools;
-using HardwareSecurityPortService = TiaMcpServer.Siemens.Services.HardwareSecurityPortService;
-using ResponseImportBatch = TiaMcpServer.ModelContextProtocol.ResponseImportBatch;
-using ResponseMessage = TiaMcpServer.ModelContextProtocol.ResponseMessage;
+using EngineeringServicesPortService = TiaMcp.ToolPipeline.Siemens.Services.EngineeringServicesPortService;
+using ProjectLifecyclePortService = TiaMcp.ToolPipeline.Siemens.Services.ProjectLifecyclePortService;
+using ProjectLifecycleProjectTools = TiaMcp.ToolPipeline.ModelContextProtocol.ProjectLifecycleProjectTools;
+using HardwareSecurityPortService = TiaMcp.ToolPipeline.Siemens.Services.HardwareSecurityPortService;
+using ResponseImportBatch = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseImportBatch;
+using ResponseMessage = TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage;
 
 namespace TiaMcp.FoundationHost.Tests;
 

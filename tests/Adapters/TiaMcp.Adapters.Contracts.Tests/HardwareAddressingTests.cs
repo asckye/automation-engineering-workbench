@@ -72,7 +72,7 @@ public sealed class HardwareAddressingTests
     [InlineData("21")]
     public void All_five_tools_are_explicitly_available(string release)
     {
-        foreach (var tool in PortedFamilies.ForTool("GetDeviceAddressing").Tools)
+        foreach (var tool in ReleaseToolFamilies.ForTool("GetDeviceAddressing").Tools)
             HardwareAddressingPolicy.RequireAvailable(release, tool);
         Assert.Equal(6, WorkerOperations.FamilyNames("F19").Length);
         Assert.True(WorkerOperations.IsReadOnly("hardware-addressing.ReadHardwareAddressing"));
@@ -83,7 +83,7 @@ public sealed class HardwareAddressingTests
     [Fact]
     public void Partial_actions_fail_closed_per_release()
     {
-        var family = new PortedFamilies.Family("test", "test", new[] { "20", "21" }, new[] { "Tool" },
+        var family = new ReleaseToolFamilies.Family("test", "test", new[] { "20", "21" }, new[] { "Tool" },
             new Dictionary<string, string[]> { ["read"] = new[] { "20", "21" }, ["write"] = new[] { "21" } });
         Assert.True(family.SupportsAction("20", "read"));
         Assert.False(family.SupportsAction("20", "write"));

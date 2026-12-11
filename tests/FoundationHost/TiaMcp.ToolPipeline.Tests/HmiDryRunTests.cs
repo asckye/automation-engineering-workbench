@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class HmiDryRunTests
 {
@@ -10,7 +10,7 @@ public sealed class HmiDryRunTests
     {
         int calls = 0;
         var service = new UnifiedHmiService((_, _) => { calls++; throw new InvalidOperationException("Native result unavailable."); }, () => "fixture");
-        var tools = new TiaMcpServer.ModelContextProtocol.UnifiedHmiTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiTools(service);
         var error = Assert.Throws<ModelContextProtocol.McpException>(() => tools.EnsureUnifiedHmiScreen("HMI", "Screen", dryRun: false));
         Assert.Equal(ModelContextProtocol.McpErrorCode.InternalError, error.ErrorCode);
         Assert.IsType<InvalidOperationException>(error.InnerException);
@@ -28,7 +28,7 @@ public sealed class HmiDryRunTests
         int calls = 0, identities = 0;
         var service = new UnifiedHmiService((_, _) => { calls++; throw new InvalidOperationException("Unexpected worker call."); },
             () => { identities++; return "fixture"; });
-        var tools = new TiaMcpServer.ModelContextProtocol.UnifiedHmiTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiTools(service);
         var error = Assert.Throws<ModelContextProtocol.McpException>(() => {
             switch (operation)
             {
@@ -62,17 +62,17 @@ public sealed class HmiDryRunTests
                 "hmiSoftwarePath" => (object)"HMI_RT_1", "screenName" => "/Overview", "tagTableName" => "/Table",
                 "plcName" => "ExactPLC", "plcTag" => "ExactSymbol", "designJson" => "{\"items\":[]}",
                 _ => p.HasDefaultValue ? p.DefaultValue : "ExactName" }).ToArray();
-            var preview = Assert.IsAssignableFrom<TiaMcpServer.ModelContextProtocol.ResponseMessage>(method.Invoke(service, arguments));
+            var preview = Assert.IsAssignableFrom<TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage>(method.Invoke(service, arguments));
             Assert.True((bool)preview.Meta!["dryRun"]!);
             Assert.False((bool)preview.Meta["mayHaveChanged"]!);
         }
-        var wrapper = new TiaMcpServer.ModelContextProtocol.UnifiedHmiTools(service);
+        var wrapper = new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiTools(service);
         var connectionPreview = wrapper.EnsureUnifiedHmiConnectionV4("HMI_RT_1", "Configured", "ExactPLC");
         var envelope = Assert.IsType<JsonObject>(connectionPreview.StructuredContent);
         Assert.True((bool)envelope["data"]!["evidence"]!["dryRun"]!);
         Assert.NotNull(envelope["data"]!["evidence"]!["plannedChanges"]);
         Assert.Equal("read-only", (string?)envelope["meta"]!["execution"]);
-        var tools = typeof(TiaMcpServer.ModelContextProtocol.UnifiedHmiTools).GetMethods().Where(m => m.Name.EndsWith("V4", StringComparison.Ordinal)
+        var tools = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedHmiTools).GetMethods().Where(m => m.Name.EndsWith("V4", StringComparison.Ordinal)
             && (m.Name.StartsWith("EnsureUnifiedHmi", StringComparison.Ordinal) || m.Name.StartsWith("ApplyUnifiedHmi", StringComparison.Ordinal) || m.Name.StartsWith("BindUnifiedHmi", StringComparison.Ordinal))).ToArray();
         Assert.Equal(13, tools.Length);
         foreach (var method in tools) Assert.Equal(true, method.GetParameters().Single(p => p.Name == "dryRun").DefaultValue);

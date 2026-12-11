@@ -10,7 +10,7 @@ internal static class SessionToolChecks
         const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
         foreach (var nameOfType in new[] { "ProjectLifecycleSessionTools", "ProjectLifecycleProjectTools" })
         {
-            var portedType = server.GetType("TiaMcpServer.ModelContextProtocol." + nameOfType, true)!;
+            var portedType = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + nameOfType, true)!;
             var methods = portedType.GetMethods(all).Where(method => method.GetCustomAttribute<McpServerToolAttribute>() != null);
             foreach (var method in methods)
             {

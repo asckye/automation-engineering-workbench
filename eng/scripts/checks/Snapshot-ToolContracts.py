@@ -12,7 +12,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
-from ported_families import RELEASES
+from release_tool_families import RELEASES
 import re
 import shutil
 import subprocess
@@ -858,8 +858,8 @@ def current_parameters(root):
             if supports_inner_only == 'false':
                 declared.pop('innerOnly', None)
             params[('plc-foundation', name)] = declared
-    import ported_families
-    for family in ported_families.families(root).values():
+    import release_tool_families
+    for family in release_tool_families.families(root).values():
         for name in family['tools']:
             if family['prefix'] in ('plc-documents', 'foundation') and ('plc-foundation', name) in params:
                 # Existing Foundation candidates/builders keep their Foundation declarations.
@@ -878,7 +878,7 @@ def current_parameters(root):
 def foundation_registered_names(root, parameters=None, releases=RELEASES):
     parameters = parameters if parameters is not None else current_parameters(root)
     names = {name for (profile, name) in parameters if profile == 'plc-foundation'}
-    import ported_families
+    import release_tool_families
     names.difference_update(FOUNDATION_UNAVAILABLE_BELOW_20)
     for path in (root / 'src/FoundationHost').glob('*.cs'):
         text = path.read_text(encoding='utf-8-sig')
@@ -886,7 +886,7 @@ def foundation_registered_names(root, parameters=None, releases=RELEASES):
             r'new\s+(?:Offline\w+Tool|PassiveDiagnosticTool|GenerationTool)\("([^"\n]+)"', text))
         # Host tools declared by a static Definition (XREF AnalyzePlcCrossReferences).
         names.update(re.findall(r'Definition\s+Definition\s*=\s*new\("([^"\n]+)"', text))
-    families = ported_families.families(root).values()
+    families = release_tool_families.families(root).values()
     enabled = {name for family in families for name in family['tools']
                if set(releases) & set(family.get('tool_releases', {}).get(name, family['releases']))}
     for family in families:
@@ -917,9 +917,9 @@ def self_test(args):
     import copy
     from unittest.mock import patch
     root = ROOT
-    import ported_families
-    availability = (root / 'src/Adapters.Contracts/Releases/PortedFamilies.cs').read_text(encoding='utf-8-sig')
-    parsed = ported_families.parse(availability)
+    import release_tool_families
+    availability = (root / 'src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs').read_text(encoding='utf-8-sig')
+    parsed = release_tool_families.parse(availability)
     assert parsed['F20']['tool_releases']['ListCommunicationConnections'] == ['21']
     snapshots = load_snapshots(root / 'manifest/contracts/v4/baseline')
     snapshot = snapshots['21']
@@ -1042,7 +1042,7 @@ def self_test(args):
             availability.replace('["ListCommunicationConnections"] = ReleaseRange.Since("21")', '["ListCommunicationConnections"] = new[] { "21", "21" }'),
             availability.replace('["ListCommunicationConnections"] = ReleaseRange.Since("21")', '["ListCommunicationConnections"] = new[] { "22" }'),
             availability.replace('ReleaseRange.Since("21")', 'ReleaseRange.Since("22")')):
-        try: ported_families.parse(invalid)
+        try: release_tool_families.parse(invalid)
         except AssertionError: count += 1
         else: raise AssertionError('Unreviewed per-tool release override accepted')
     # The shared usage bootstrap must keep all pages and reject invalid sessions.

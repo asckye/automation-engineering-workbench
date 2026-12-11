@@ -2,10 +2,10 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Siemens.Services;
+namespace TiaMcp.ToolPipeline.Siemens.Services;
 
 internal sealed class TeamcenterPortService
 {
@@ -16,7 +16,7 @@ internal sealed class TeamcenterPortService
     { this.call = call; this.identity = identity; }
     private ResponseMessage Invoke(TeamcenterRequest request)
     {
-        if (!PortedFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
+        if (!ReleaseToolFamilies.Available(HardwareContract.ReleaseKey, request.Operation))
             throw new NotSupportedException("TeamcenterGateway requires V18 or later.") { Data = { ["foundationKnownNoMutation"] = true } };
         var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
         if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = identity(); }

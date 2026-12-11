@@ -4,8 +4,8 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Typed Safety Validation Assistant option package (V21 only; every tool answers NotSupportedOnVersion on
     // V20). Activation tests live under "Cross-device functions > Safety Activation Tests" and may be organised in user groups, which

@@ -74,9 +74,9 @@ public sealed class PlcB5PortTests
     {
         foreach (var (family, expected) in new[] { ("F10", documents), ("F14", alarms), ("F15", opcUa) })
         {
-            var tools = PortedFamilies.All.Single(f => f.Name == family).Tools;
-            Assert.Equal(expected, tools.Count(t => PortedFamilies.Available(release, t)));
-            Assert.All(tools, t => Assert.True(PortedFamilies.ToolReleases.ContainsKey(t)));
+            var tools = ReleaseToolFamilies.All.Single(f => f.Name == family).Tools;
+            Assert.Equal(expected, tools.Count(t => ReleaseToolFamilies.Available(release, t)));
+            Assert.All(tools, t => Assert.True(ReleaseToolFamilies.ToolReleases.ContainsKey(t)));
         }
     }
     [Theory]
@@ -85,9 +85,9 @@ public sealed class PlcB5PortTests
     [InlineData("21", true)]
     public void AlarmXlsxExportsStartAtV17(string release, bool available)
     {
-        Assert.Equal(available, PortedFamilies.Available(release, "ExportAlarmTextLists"));
-        Assert.Equal(available, PortedFamilies.Available(release, "ExportAlarmInstanceTexts"));
-        Assert.True(PortedFamilies.Available(release, "ImportPlcAlarmInstanceTexts"));
+        Assert.Equal(available, ReleaseToolFamilies.Available(release, "ExportAlarmTextLists"));
+        Assert.Equal(available, ReleaseToolFamilies.Available(release, "ExportAlarmInstanceTexts"));
+        Assert.True(ReleaseToolFamilies.Available(release, "ImportPlcAlarmInstanceTexts"));
     }
     [Theory]
     [InlineData("16", "ExchangePlcAlarmTextLists", "export", "", "", "", true)]

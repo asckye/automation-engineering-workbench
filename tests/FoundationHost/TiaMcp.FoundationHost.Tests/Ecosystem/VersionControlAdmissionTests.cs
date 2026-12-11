@@ -8,10 +8,11 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using Microsoft.Extensions.DependencyInjection;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Xunit;
 
+[Collection(GitProcessEnvironmentCollection.Name)]
 public sealed class VersionControlAdmissionTests
 {
     [Theory]
@@ -410,7 +411,7 @@ public sealed class VersionControlAdmissionTests
         internal readonly string Root = Path.Combine(TiaMcp.Core.Protocol.Locations.DataLocations.Current.OutputRoot,
             "sec1-fixtures", Guid.NewGuid().ToString("N"));
         private readonly IReadOnlyList<McpServerTool> tools;
-        private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
+        private readonly TiaMcp.FoundationHost.ToolHostPipeline pipeline;
         private readonly string previousRelease;
         private readonly string? previousProfile;
         internal FileToolFixture(string release, bool previewExport = false,
@@ -418,18 +419,18 @@ public sealed class VersionControlAdmissionTests
                 Task<TiaMcp.Shared.ApprovalOutcome>>? approvalWait = null, IFoundationWorker? worker = null,
             Func<Host.IToolCatalogView, Host.IToolCatalogView>? catalogForTest = null, McpServerTool? replacementTool = null)
         {
-            previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+            previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
             previousProfile = catalogForTest == null ? null : Host.McpServer.ResolvedProfile();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-            using var registration = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-                new TiaMcp.FoundationHost.EngineSessionContext(Worker));
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
+            using var registration = TiaMcp.FoundationHost.HostConfiguration.Enter(
+                new TiaMcp.FoundationHost.HostSessionContext(Worker));
             Directory.CreateDirectory(Root);
             IFoundationWorker target = worker ?? (previewExport ? new ExportPreviewWorker() : Worker);
             var registry = LegacyHostToolRegistry.Create(target, release, false, hostPorts: false).ToList();
             if (approvalWait != null)
             {
                 foreach (var raw in FoundationTools.Create(target, release).Concat(OfflineXmlTools.Create())
-                    .Concat(PortedToolContract.Create(target, release)))
+                    .Concat(FamilyToolContract.Create(target, release)))
                 {
                     int index = registry.FindIndex(tool => tool.ProtocolTool.Name == raw.ProtocolTool.Name);
                     if (index >= 0) registry[index] = new FoundationV4Tool(raw, release, approvalWait: approvalWait);
@@ -437,7 +438,7 @@ public sealed class VersionControlAdmissionTests
             }
             if (replacementTool != null)
                 registry[registry.FindIndex(tool => tool.ProtocolTool.Name == replacementTool.ProtocolTool.Name)] = replacementTool;
-            var engineWorker = target as TiaMcp.FoundationHost.IEngineWorker ?? Worker;
+            var engineWorker = target as TiaMcp.FoundationHost.IHostWorker ?? Worker;
             pipeline = catalogForTest == null ? new(release, engineWorker, registry)
                 : new("", Path.Combine(Root, "worker.exe"), release, engineWorker, "full", registry, null, catalogForTest);
             tools = catalogForTest == null ? pipeline.AllTools : pipeline.Tools.ToArray();
@@ -449,7 +450,7 @@ public sealed class VersionControlAdmissionTests
         public void Dispose()
         {
             pipeline.Dispose(); Worker.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
             if (previousProfile != null) Host.McpServer.SetProfileOverride(previousProfile);
             foreach (string path in Directory.EnumerateFiles(Root, "*", SearchOption.AllDirectories))
                 File.SetAttributes(path, FileAttributes.Normal);

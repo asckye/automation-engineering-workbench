@@ -4,7 +4,7 @@ using System.Security.Authentication;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class RuntimeChannelDiagnosticsTests
@@ -31,11 +31,11 @@ public sealed class RuntimeChannelDiagnosticsTests
     [Theory, MemberData(nameof(ReadFailures))]
     public void Runtime_read_failure_carries_the_redacted_native_line(string release, string tool, bool topLevel)
     {
-        string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+        string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
         try
         {
-            using var call = Host.InvocationJournal.Observe("runtime-diagnostic", tool, "host", release, false,
+            using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("runtime-diagnostic", tool, "host", release, false,
                 () => JsonSerializer.Serialize(new { password = "fixture-secret" }));
             const string reason = "Read refused fixture-secret at C:\\private\\project.ap21; password=credential-echo\n   at Private.Stack.Frame()";
             var data = new JsonObject {
@@ -60,7 +60,7 @@ public sealed class RuntimeChannelDiagnosticsTests
             foreach (string secret in new[] { "fixture-secret", "credential-echo", "private", "project.ap21", "Private.Stack" })
                 Assert.DoesNotContain(secret, wire);
         }
-        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous; }
+        finally { TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     {
         const string token = "preview-1012";
         var structuredValue = new JsonObject { ["message"] = "100", ["error"] = "10" };
-        using var call = Host.InvocationJournal.Observe("runtime-values", "WritePlcWebVars", "host", "21", false,
+        using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("runtime-values", "WritePlcWebVars", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "10", previewToken = token, writes = new[] { new { name = "MotorKey", value = "12" } } }));
         var report = new Host.ResponseJsonReport { Ok = true, Message = "Preview using 10", Data = new JsonObject {
             ["items"] = new JsonArray(new JsonObject { ["name"] = "MotorKey", ["before"] = "100", ["requested"] = "12" },
@@ -98,7 +98,7 @@ public sealed class RuntimeChannelDiagnosticsTests
     {
         var value = new JsonObject { ["message"] = "100", ["error"] = "10" };
         await using var fixture = new LoopbackWebApi { ReadValue = value };
-        using var call = Host.InvocationJournal.Observe("runtime-read", "GetPlcWebVars", "host", "21", false,
+        using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("runtime-read", "GetPlcWebVars", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "10" }));
         var tools = new Host.RuntimeChannelTools();
         var read = await Task.Run(() => tools.ReadPlcWebVarsV4(fixture.Host, "fixture", "10", new[] { "MotorKey" }, true));
@@ -240,8 +240,8 @@ public sealed class RuntimeChannelDiagnosticsTests
 
     private sealed class ReleaseScope : IDisposable
     {
-        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        internal ReleaseScope(string release) => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-        public void Dispose() => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
+        private readonly string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        internal ReleaseScope(string release) => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
+        public void Dispose() => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
     }
 }

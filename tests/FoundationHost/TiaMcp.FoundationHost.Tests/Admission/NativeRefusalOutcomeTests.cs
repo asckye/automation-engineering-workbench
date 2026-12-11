@@ -2,8 +2,8 @@ extern alias adaptertests;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Inputs;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Native = adaptertests::TiaMcp.Adapters.Contracts.Tests.NativeRefusalProbeTests;
 using Motion = adaptertests::TiaMcp.Adapters.Contracts.Tests.MotionConnectionRefusalTests;
 using Xunit;
@@ -76,8 +76,8 @@ public sealed class NativeRefusalOutcomeTests
     public void SetAttribute_preview_dispatches_a_read_only_worker_request()
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(worker));
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(worker));
         int requests = 0;
         var service = new Services.ReflectionPortService((_, arguments) => {
             requests++;

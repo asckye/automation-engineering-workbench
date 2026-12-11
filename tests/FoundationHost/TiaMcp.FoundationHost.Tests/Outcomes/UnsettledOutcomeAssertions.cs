@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 
 internal static class UnsettledOutcomeAssertions
 {
@@ -18,8 +18,8 @@ internal static class UnsettledOutcomeAssertions
     internal static void Result(string tool, CallToolResult result, bool mutation, bool expectedUnsettled,
         Action<bool, string> check, string message)
     {
-        using var session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-            new TiaMcp.FoundationHost.EngineSessionContext(new SharedPipelineTests.Worker()));
+        using var session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+            new TiaMcp.FoundationHost.HostSessionContext(new SharedPipelineTests.Worker()));
         using var scope = new SharedPipelineTests.Scope();
         Host.ObserveSessionOutcome(tool, result, mutation, "{\"dryRun\":false}");
         var calls = scope.Worker.Unsettled.Snapshot();

@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,6 +14,8 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -106,7 +107,7 @@ namespace TiaMcp.Engine.Tests
                     ["status"] = "not-found-not-deleted", ["attempted"] = false, ["executed"] = false, ["deleted"] = false, ["targetIdentity"] = "" });
                 if (!dryRun && scenario == "unknown") { InvocationJournal.NativeCallStarted(); throw new IOException("Fixture native interruption."); }
                 var software = new object(); var cpu = new object();
-                var selected = TiaMcpServer.Siemens.SoftwareContainerLookup.FindPlc(new[] { cpu }, _ => Array.Empty<object>(), _ => "CPU",
+                var selected = TiaMcp.ToolPipeline.Siemens.SoftwareContainerLookup.FindPlc(new[] { cpu }, _ => Array.Empty<object>(), _ => "CPU",
                     _ => software, _ => "PLC_1", _ => false, plc, _ => { });
                 if (!ReferenceEquals(selected, software)) throw new AdapterPreconditionException("Fixture PLC missing.", "plc");
                 return McpServer.V4Result("CreatePlcTag", new JsonObject { ["executed"] = !dryRun }, completed: !dryRun);

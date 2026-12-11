@@ -14,9 +14,9 @@ using Xunit;
 using AdapterHmiObject = TiaMcp.Adapters.Native.Hmi.HmiObject;
 using AdapterRequestValues = TiaMcp.Adapters.Native.Hmi.UnifiedRequestValues;
 using AdapterMultilingualText = TiaMcp.Adapters.Native.Hmi.UnifiedMultilingualText;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.Engine.Tests
 {

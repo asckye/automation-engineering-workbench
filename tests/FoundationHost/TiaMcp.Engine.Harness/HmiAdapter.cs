@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Engine.Tests
 {
     internal static class HmiScreenTraversal
     {

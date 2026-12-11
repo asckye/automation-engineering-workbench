@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {
@@ -23,7 +23,7 @@ namespace TiaMcpServer.ModelContextProtocol
             var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             var status = TiaMcp.Shared.ApprovalStatusBoard.Snapshot(CurrentApprovalStatusSession());
 #if TIA_ENGINE_HOST
-            var available = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Catalog?.All.Keys
+            var available = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Catalog?.All.Keys
                 ?? TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey).Select(entry => (string)entry!["currentName"]!);
 #else
             var available = CatalogView.All.Keys;

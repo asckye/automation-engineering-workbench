@@ -13,7 +13,7 @@ using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal interface IHardwareAddressingService
     {

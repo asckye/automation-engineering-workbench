@@ -4,9 +4,9 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Tests;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace TiaMcp.EngineHost.Tests;
 
@@ -61,9 +61,9 @@ public sealed class ScaffoldReleaseCompositionTests
     [Theory, MemberData(nameof(Releases))]
     public void Unsupported_plan_steps_are_reported_in_dry_run_and_refused_before_connect(string release)
     {
-        string previousRelease = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
-        using var session = EngineHostConfiguration.Enter(new EngineSessionContext(new AdmissionWorker()) {
+        string previousRelease = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
+        using var session = HostConfiguration.Enter(new HostSessionContext(new AdmissionWorker()) {
             Catalog = new FoundationCatalog(release, Array.Empty<McpServerTool>())
         });
         try
@@ -99,7 +99,7 @@ public sealed class ScaffoldReleaseCompositionTests
             Assert.Empty(fake.Calls);
             Assert.Empty(fake.Primitives);
         }
-        finally { EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { HostConfiguration.ReleaseKey = previousRelease; }
     }
 
     [Theory, InlineData("20", "{"), InlineData("21", "{"),
@@ -107,9 +107,9 @@ public sealed class ScaffoldReleaseCompositionTests
         InlineData("21", "{\"projectName\":\"P\",\"projectName\":\"Q\"}")]
     public void Malformed_specs_keep_the_existing_session_error_envelope(string release, string spec)
     {
-        string previousRelease = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
-        using var session = EngineHostConfiguration.Enter(new EngineSessionContext(new AdmissionWorker()) {
+        string previousRelease = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
+        using var session = HostConfiguration.Enter(new HostSessionContext(new AdmissionWorker()) {
             Catalog = new FoundationCatalog(release, Array.Empty<McpServerTool>())
         });
         try
@@ -125,14 +125,14 @@ public sealed class ScaffoldReleaseCompositionTests
             Assert.Empty(fake.Calls);
             Assert.Empty(fake.Primitives);
         }
-        finally { EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { HostConfiguration.ReleaseKey = previousRelease; }
     }
 
     [Theory, InlineData("[]"), InlineData("42"), InlineData("\"text\""), InlineData("null"), InlineData("{"),
         InlineData("{\"projectName\":\"P\",\"projectName\":\"Q\"}")]
     public void Malformed_spec_identifies_the_argument_before_any_worker_call(string spec)
     {
-        using var session = EngineHostConfiguration.Enter(new EngineSessionContext(new AdmissionWorker()) {
+        using var session = HostConfiguration.Enter(new HostSessionContext(new AdmissionWorker()) {
             Catalog = new FoundationCatalog("17", Array.Empty<McpServerTool>())
         });
         var fake = new ScaffoldWorkerFake("17");
@@ -158,7 +158,7 @@ public sealed class ScaffoldReleaseCompositionTests
             () => fake.ProjectFile.Length > 0, () => fake.ProjectFile, fake.Release));
     }
 
-    private sealed class AdmissionWorker : IEngineWorker
+    private sealed class AdmissionWorker : IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding => null;
@@ -167,7 +167,7 @@ public sealed class ScaffoldReleaseCompositionTests
         public Task<JsonObject> Status(CancellationToken token) => throw new InvalidOperationException("Unexpected worker observation.");
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("Unexpected worker restart.");
         public Task<IDisposable> Acquire(CancellationToken token) => throw new InvalidOperationException("Unexpected worker acquisition.");
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("Unexpected worker dispatch.");
         public void Dispose() { }
     }

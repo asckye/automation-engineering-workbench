@@ -5,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Engine.Tests.Shared;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class NativeRefusalEnvelopeTests
 {
@@ -52,7 +52,7 @@ public sealed class NativeRefusalEnvelopeTests
             Assert.Equal("plc-software.ExecutePlcOrganisation", operation);
             return channel.Accept(operation, input, wire);
         });
-        var raw = PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
+        var raw = FamilyToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
         var entry = new FoundationV4Tool(raw, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();
@@ -174,7 +174,7 @@ public sealed class NativeRefusalEnvelopeTests
             calls++;
             return channel.Accept(operation, input, wire);
         });
-        var raw = PortedToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
+        var raw = FamilyToolContract.Create(worker, release).Single(t => t.ProtocolTool.Name == tool);
         var entry = new FoundationV4Tool(raw, release, () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release, worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();

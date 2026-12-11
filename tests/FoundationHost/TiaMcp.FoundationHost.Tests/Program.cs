@@ -32,8 +32,8 @@ internal static class Program
             var clock = new FixtureSessionClock();
             options.SessionClock = clock;
             string? overrides = Environment.GetEnvironmentVariable("TIA_MCP_WORKER_TIMEOUTS");
-            var production = new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.EngineTimeoutSeconds, options.WorkerTimeoutConfig, overrides).Budgets;
-            var scaled = scaledJson == null ? null : new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.EngineTimeoutSeconds, scaledJson, overrides).Budgets;
+            var production = new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.WorkerTimeoutSeconds, options.WorkerTimeoutConfig, overrides).Budgets;
+            var scaled = scaledJson == null ? null : new TiaMcp.WorkerChannel.WorkerTimeoutPolicy(options.WorkerTimeoutSeconds, scaledJson, overrides).Budgets;
             // Console.In's synchronized reader can block even in ReadLineAsync. Keep its lifetime wait off the pool used by Kestrel.
             var input = new Thread(() =>
             {
@@ -73,6 +73,7 @@ internal static class Program
         }
         if (args.FirstOrDefault() == "--bridge-pool-probe") return SharedWorkerRegressionTests.RunBridgePoolProbeAsync(args[1]).GetAwaiter().GetResult();
         if (args.FirstOrDefault() == "--process-lease-fixture") return FoundationProcessLeaseTests.RunFixture(args);
+        if (args.FirstOrDefault() == "--local-process-fixture") return LocalProcessInputTests.RunFixture(args);
         if (args.Contains("--native-session")) return EngineSessionFixture.Run(args);
         Console.Error
             .WriteLine("Use dotnet run --project eng/release -- test-suites -Suite foundation or -Suite foundation-api, or dotnet test on this " +

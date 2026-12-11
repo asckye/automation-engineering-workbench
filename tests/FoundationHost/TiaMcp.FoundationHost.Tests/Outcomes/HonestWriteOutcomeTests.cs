@@ -5,12 +5,12 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Reflection;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Foundation = TiaMcp.FoundationHost;
 
 public sealed class HonestWriteOutcomeTests
@@ -115,10 +115,10 @@ public sealed class HonestWriteOutcomeTests
         const string name = "ListUnifiedEngineeringObjects";
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var scope = new HardwareAddressingAdmissionTests.SessionFixture(worker, "20");
-        var tool = PortedToolContract.Create(worker, "20").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
+        var tool = FamilyToolContract.Create(worker, "20").OfType<FoundationTool>().Single(t => t.ProtocolTool.Name == name);
         var args = new Dictionary<string, JsonElement> {
             ["softwarePath"] = JsonSerializer.SerializeToElement("HMI"), ["category"] = JsonSerializer.SerializeToElement("graphicLists") };
-        var result = Body(tool.RefusePortedCapability(args)!);
+        var result = Body(tool.RefuseFamilyCapability(args)!);
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)result["error"]?["code"]);
         Assert.Contains("HmiGraphicLists", (string?)result["error"]?["message"]);
         Assert.Contains("V21", (string?)result["error"]?["message"]);
@@ -861,7 +861,7 @@ public sealed class HonestWriteOutcomeTests
     {
         using var release = Host.HardwareContract.UseRelease("21");
 
-        var service = new TiaMcpServer.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService((operation, arguments) => {
             var json = JsonNode.Parse(WorkerJson.Serialize(new PlcSoftwareReply {
                 Failure = new PlcSoftwareFailure { Code = nameof(AdapterPreconditionException), Message = "TIA Portal did not grant exclusive access." },
                 MayHaveChanged = false, OutcomeUnknown = false }));

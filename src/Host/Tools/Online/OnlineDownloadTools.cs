@@ -1,5 +1,4 @@
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
@@ -18,8 +17,10 @@ using System;
 using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class OnlineDownloadTools
@@ -614,7 +615,7 @@ namespace TiaMcpServer.ModelContextProtocol
     }
 }
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     // The DownloadPlc opt-ins: each prompt that widens a download, and a password over a connection that is not TLS-secured,
     // is answered only when the request names it.

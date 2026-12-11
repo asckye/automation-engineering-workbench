@@ -15,6 +15,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 [assembly: InternalsVisibleTo("TiaMcp.FoundationHost")]
 [assembly: InternalsVisibleTo("TiaMcp.ToolPipeline.Tests")]
@@ -23,9 +24,9 @@ using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost
 {
-    public sealed record EngineReply(CallToolResult Result, bool NativeCallIssued, JsonNode? Binding, JsonNode? Session, string? NativeFault);
+    public sealed record HostWorkerReply(CallToolResult Result, bool NativeCallIssued, JsonNode? Binding, JsonNode? Session, string? NativeFault);
 
-    public interface IEngineWorker : IDisposable
+    public interface IHostWorker : IDisposable
     {
         public bool Faulted { get; }
         public UnsettledCalls Unsettled => UnsettledCalls.For(this);
@@ -40,33 +41,33 @@ namespace TiaMcp.FoundationHost
         public Task<JsonObject> StartForStatus(CancellationToken token) => Status(token);
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token);
         public Task<IDisposable> Acquire(CancellationToken token);
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token);
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token);
         // In-process workers receive the request at Invoke. A transport observes its own send boundary.
-        public Task<EngineReply> DispatchWrite(string id, string name, JsonObject arguments, Action sending, CancellationToken token)
+        public Task<HostWorkerReply> DispatchWrite(string id, string name, JsonObject arguments, Action sending, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             sending();
             return Invoke(id, name, arguments, false, token);
         }
     }
-    public interface IEngineWorkerProgress
+    public interface IHostWorkerProgress
     {
         public IDisposable UseProgress(Action<string>? report);
     }
-    internal static class EngineHostConfiguration
+    internal static class HostConfiguration
     {
         internal static string ReleaseKey = "21";
-        private static readonly AsyncLocal<EngineSessionContext?> Session = new();
-        internal static readonly AsyncLocal<EngineSessionContext?> OperatorSession = new();
-        internal static EngineSessionContext Current => Session.Value is { Ended: false } context ? context
+        private static readonly AsyncLocal<HostSessionContext?> Session = new();
+        internal static readonly AsyncLocal<HostSessionContext?> OperatorSession = new();
+        internal static HostSessionContext Current => Session.Value is { Ended: false } context ? context
             : throw new InvalidOperationException("The MCP engine session is unavailable; initialize a new session.");
-        internal static EngineSessionContext? CurrentOrNull => Session.Value is { Ended: false } context ? context : null;
+        internal static HostSessionContext? CurrentOrNull => Session.Value is { Ended: false } context ? context : null;
         // Journal lines written outside an engine session (a worker disconnect after the session ended) carry no binding.
         internal static JsonObject? SessionBinding => CurrentOrNull?.Worker.Binding as JsonObject;
-        internal static IEngineWorker Worker { get => Current.Worker; set => Session.Value = new EngineSessionContext(value); }
+        internal static IHostWorker Worker { get => Current.Worker; set => Session.Value = new HostSessionContext(value); }
         internal static Func<TiaMcp.Logic.ModelContextProtocol.ImportStagingSession> StagingOwner {
             get => Current.StagingOwner!; set => Current.StagingOwner = value; }
-        internal static IDisposable Enter(EngineSessionContext context)
+        internal static IDisposable Enter(HostSessionContext context)
         {
             var previous = Session.Value;
             Session.Value = context;
@@ -75,10 +76,10 @@ namespace TiaMcp.FoundationHost
         private sealed class SessionScope(Action restore) : IDisposable { public void Dispose() => restore(); }
     }
 
-    internal sealed class EngineSessionContext(IEngineWorker worker)
+    internal sealed class HostSessionContext(IHostWorker worker)
     {
         internal IReadOnlyDictionary<string, string> Presets = ParameterPresets.Empty;
-        internal IEngineWorker Worker { get; } = worker;
+        internal IHostWorker Worker { get; } = worker;
         internal string WorkerBaseDirectory = AppContext.BaseDirectory;
         internal Func<TiaMcp.Logic.ModelContextProtocol.ImportStagingSession>? StagingOwner;
         internal IToolCatalogView? Catalog;
@@ -117,10 +118,10 @@ namespace TiaMcp.FoundationHost
         internal volatile bool Ended;
     }
 
-    public sealed class EngineHostPipeline : IDisposable
+    public sealed class ToolHostPipeline : IDisposable
     {
         private readonly ImportStagingHostLifetime stagingLifetime = new();
-        private readonly EngineSessionContext context;
+        private readonly HostSessionContext context;
         public string Instructions { get; }
         public JsonArray BehaviorCapabilities { get; }
         public IList<McpServerTool> Tools { get; }
@@ -144,21 +145,21 @@ namespace TiaMcp.FoundationHost
             }
         }
 
-        public EngineHostPipeline(string path, string workerPath, string releaseKey, IEngineWorker worker, string profile,
+        public ToolHostPipeline(string path, string workerPath, string releaseKey, IHostWorker worker, string profile,
             IReadOnlyList<McpServerTool>? sharedTools = null, ISet<string>? sharedEssentials = null,
             IReadOnlyDictionary<string, string>? presets = null)
             : this(path, workerPath, releaseKey, worker, profile, sharedTools, sharedEssentials, null, presets) { }
 
         // Only in-process tests supply a transform of the host-built catalog.
-        internal EngineHostPipeline(string path, string workerPath, string releaseKey, IEngineWorker worker, string profile,
+        internal ToolHostPipeline(string path, string workerPath, string releaseKey, IHostWorker worker, string profile,
             IReadOnlyList<McpServerTool>? sharedTools, ISet<string>? sharedEssentials,
             Func<IToolCatalogView, IToolCatalogView>? catalogForTest, IReadOnlyDictionary<string, string>? presets = null)
         {
-            EngineHostConfiguration.ReleaseKey = releaseKey;
-            context = new EngineSessionContext(worker) { WorkerBaseDirectory = Path.GetDirectoryName(Path.GetFullPath(workerPath))!,
+            HostConfiguration.ReleaseKey = releaseKey;
+            context = new HostSessionContext(worker) { WorkerBaseDirectory = Path.GetDirectoryName(Path.GetFullPath(workerPath))!,
                 Presets = presets ?? ParameterPresets.Empty };
             using var session = EnterSession();
-            EngineHostConfiguration.StagingOwner = () => stagingLifetime.Session;
+            HostConfiguration.StagingOwner = () => stagingLifetime.Session;
             var catalog = new FoundationCatalog(releaseKey, sharedTools ?? Array.Empty<McpServerTool>(), sharedEssentials);
             IToolCatalogView published = catalog;
             if (catalogForTest != null) published = catalogForTest(published);
@@ -167,7 +168,7 @@ namespace TiaMcp.FoundationHost
             McpServer.SetProfileOverride(profile);
             McpServer.ConfigureToolBridge(published, new WorkerToolInvoker(published, worker, stagingLifetime, sharedTools), McpServer.IsLiteProfile,
                 new HashSet<string>(published.Lite.Select(t => t.Name), StringComparer.Ordinal));
-            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.SessionBinding;
+            InvocationJournal.BindingSnapshot = () => HostConfiguration.SessionBinding;
             var selected = McpServer.IsLiteProfile() ? published.Lite : published.All.Values.ToArray();
             foreach (var descriptor in published.All.Values.Where(t => t.Execution == "foundation"))
                 if (sharedTools == null || sharedTools.Count(t => t.ProtocolTool.Name == descriptor.Name) != 1)
@@ -180,11 +181,11 @@ namespace TiaMcp.FoundationHost
                 .Select(t => (McpServerTool)new SessionTool(this, t)).ToArray();
         }
 
-        internal EngineHostPipeline(string releaseKey, IEngineWorker worker, IReadOnlyList<McpServerTool> sharedTools,
+        internal ToolHostPipeline(string releaseKey, IHostWorker worker, IReadOnlyList<McpServerTool> sharedTools,
             IReadOnlyDictionary<string, string>? presets = null)
         {
-            EngineHostConfiguration.ReleaseKey = releaseKey;
-            context = new EngineSessionContext(worker) { Presets = presets ?? ParameterPresets.Empty };
+            HostConfiguration.ReleaseKey = releaseKey;
+            context = new HostSessionContext(worker) { Presets = presets ?? ParameterPresets.Empty };
             using var session = EnterSession();
             context.StagingOwner = () => stagingLifetime.Session;
             var catalog = new FoundationCatalog(releaseKey, sharedTools);
@@ -192,7 +193,7 @@ namespace TiaMcp.FoundationHost
             BehaviorCapabilities = catalog.BehaviorCapabilities;
             McpServer.ConfigureToolBridge(catalog, new WorkerToolInvoker(catalog, worker, stagingLifetime, sharedTools),
                 () => false, new HashSet<string>(catalog.Lite.Select(t => t.Name), StringComparer.Ordinal));
-            InvocationJournal.BindingSnapshot = () => EngineHostConfiguration.SessionBinding;
+            InvocationJournal.BindingSnapshot = () => HostConfiguration.SessionBinding;
             // Sparse in-process fixtures can inspect native contracts without implementations.
             // The public runtime constructor above still requires complete Foundation coverage.
             Tools = catalog.All.Values.SelectMany(t => t.Execution == "foundation" && sharedTools.Any(s => s.ProtocolTool.Name == t.Name)
@@ -205,21 +206,21 @@ namespace TiaMcp.FoundationHost
         internal IDisposable EnterSession()
         {
             if (context.Ended) throw new InvalidOperationException("The MCP engine session has ended; initialize a new session.");
-            return EngineHostConfiguration.Enter(context);
+            return HostConfiguration.Enter(context);
         }
 
         internal IDisposable EnterOperatorSession()
         {
             var session = EnterSession();
-            var previous = EngineHostConfiguration.OperatorSession.Value;
-            EngineHostConfiguration.OperatorSession.Value = context;
+            var previous = HostConfiguration.OperatorSession.Value;
+            HostConfiguration.OperatorSession.Value = context;
             return new OperatorScope(session, ImportStagingTools.UseOwnedSession(context.StagingOwner!()), previous);
         }
-        private sealed class OperatorScope(IDisposable session, IDisposable staging, EngineSessionContext? previous) : IDisposable
+        private sealed class OperatorScope(IDisposable session, IDisposable staging, HostSessionContext? previous) : IDisposable
         {
             public void Dispose()
             {
-                staging.Dispose(); EngineHostConfiguration.OperatorSession.Value = previous; session.Dispose();
+                staging.Dispose(); HostConfiguration.OperatorSession.Value = previous; session.Dispose();
             }
         }
         private async Task<(JsonObject? Instances, JsonObject Network)?> DownloadEvidence(
@@ -237,7 +238,7 @@ namespace TiaMcp.FoundationHost
             // Admission reports the credential error below. A rejected download must not probe the simulator first.
             if (HostBehavior.CredentialArgumentRefusal(name, JsonSerializer.SerializeToElement(args)) != null) return null;
             var online = new TiaMcp.Adapters.Contracts.OnlineRequest { Operation = name, TargetIpAddress = target };
-            if (TiaMcp.Adapters.Contracts.OnlineCapabilities.Unsupported(EngineHostConfiguration.ReleaseKey, online) != null) return null;
+            if (TiaMcp.Adapters.Contracts.OnlineCapabilities.Unsupported(HostConfiguration.ReleaseKey, online) != null) return null;
             TiaMcp.Adapters.Contracts.OnlineTargetList? targets;
             try { targets = TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.Load(TiaMcp.Core.Protocol.Settings.OnlineTargetSettings.SettingsPath); }
             catch (Exception) /* swallow(env-probe): normal admission below produces the typed invalid-list refusal before any worker call. */ { return null; }
@@ -248,7 +249,7 @@ namespace TiaMcp.FoundationHost
             return (instances, TiaMcp.Logic.Siemens.DownloadTargetPolicy.NetworkSnapshot(target));
         }
 
-        private sealed class OperatorSessionTool(EngineHostPipeline owner, McpServerTool inner) : McpServerTool
+        private sealed class OperatorSessionTool(ToolHostPipeline owner, McpServerTool inner) : McpServerTool
         {
             public override Tool ProtocolTool => inner.ProtocolTool;
             public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken =
@@ -266,7 +267,7 @@ namespace TiaMcp.FoundationHost
             context.Exports.Dispose();
             context.Exports = new SessionExports();
         }
-        private sealed class SessionTool(EngineHostPipeline owner, McpServerTool inner) : McpServerTool
+        private sealed class SessionTool(ToolHostPipeline owner, McpServerTool inner) : McpServerTool
         {
             internal McpServerTool Inner => inner;
             public override Tool ProtocolTool => inner.ProtocolTool;
@@ -274,7 +275,7 @@ namespace TiaMcp.FoundationHost
                     default)
             {
                 if (owner.context.HttpSessionId != null && request.Server.SessionId != owner.context.HttpSessionId
-                    && !ReferenceEquals(EngineHostConfiguration.OperatorSession.Value, owner.context))
+                    && !ReferenceEquals(HostConfiguration.OperatorSession.Value, owner.context))
                     throw new InvalidOperationException("The tool belongs to a different MCP engine session.");
                 using var session = owner.EnterSession();
                 var evidence = await owner.DownloadEvidence(request, cancellationToken).ConfigureAwait(false);
@@ -304,7 +305,7 @@ namespace TiaMcp.FoundationHost
         }
 
         public void RegisterHandlers(IMcpServerBuilder builder)
-            => RegisterHandlers(builder, EngineHostConfiguration.ReleaseKey);
+            => RegisterHandlers(builder, HostConfiguration.ReleaseKey);
 
         internal static void RegisterHandlers(IMcpServerBuilder builder, string releaseKey)
         {
@@ -326,12 +327,12 @@ namespace TiaMcp.FoundationHost
     }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {
-        internal static string ReleaseKey => TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        internal static TiaMcp.FoundationHost.IEngineWorker Worker => TiaMcp.FoundationHost.EngineHostConfiguration.Worker;
+        internal static string ReleaseKey => TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        internal static TiaMcp.FoundationHost.IHostWorker Worker => TiaMcp.FoundationHost.HostConfiguration.Worker;
         internal static CancellationToken WorkerDispatchCancellation => McpDispatchCancellation.Value;
         internal static IMcpServer? CurrentCallServer => ProgressRequest.Value?.Server;
         internal static Action<string>? WorkerProgressRelay()
@@ -373,7 +374,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             Worker.Unsettled.Record(requestId, tool, digest, DateTimeOffset.UtcNow);
         }
-        internal static TiaMcp.Logic.ModelContextProtocol.ImportStagingSession SharedStagingOwner => TiaMcp.FoundationHost.EngineHostConfiguration
+        internal static TiaMcp.Logic.ModelContextProtocol.ImportStagingSession SharedStagingOwner => TiaMcp.FoundationHost.HostConfiguration
             .StagingOwner();
         static partial void RecordBridgeEvent(string id, string name, string phase);
         static partial void RecordCallRejection(string name, TiaMcp.Logic.V4.Inputs.ToolArguments arguments, CallToolResult result);
@@ -390,8 +391,8 @@ namespace TiaMcpServer.ModelContextProtocol
             => ValidateRuntimeToolAsync(name, description, operation).GetAwaiter().GetResult();
         internal static async Task ValidateRuntimeToolAsync(string name, string? description, string? operation = null)
         {
-            if (ToolTaxonomy.UsesOpennessLane(name) && !(TiaMcp.Adapters.Contracts.PortedFamilies.Contains(name)
-                && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(name).Name == "F04"))
+            if (ToolTaxonomy.UsesOpennessLane(name) && !(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(name)
+                && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(name).Name == "F04"))
                 _ = await Worker.Status(WorkerDispatchCancellation).ConfigureAwait(false);
         }
         static partial void ReadSessionState(ref bool? connected, ref string? project)

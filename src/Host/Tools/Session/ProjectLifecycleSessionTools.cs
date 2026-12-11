@@ -11,9 +11,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
-namespace TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol;
 [McpServerToolType]
 internal sealed class ProjectLifecycleSessionTools
 {

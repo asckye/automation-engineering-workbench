@@ -7,7 +7,7 @@ using Engine = TiaMcp.FoundationHost;
 // The fixture uses the production PLC client and supervisor services. The adapter
 // operation used by session fixtures is private to the synthetic worker executable.
 internal sealed class WorkerBackendFixture : Foundation.IFoundationSessionWorker, Foundation.IFoundationWorkerResult,
-    Engine.IEngineWorker
+    Engine.IHostWorker
 {
     private readonly Foundation.WorkerClient plc;
     private readonly Foundation.FoundationHostPorts.Services services;
@@ -15,7 +15,7 @@ internal sealed class WorkerBackendFixture : Foundation.IFoundationSessionWorker
     internal WorkerBackendFixture(Foundation.HostOptions options, string? spills = null)
     {
         plc = new Foundation.WorkerClient(options.ReleaseKey, options.WorkerExe,
-            options.ApiDirectory, options.NativeEnabled, options.EngineTimeoutSeconds, options.WorkerTimeoutConfig)
+            options.ApiDirectory, options.NativeEnabled, options.WorkerTimeoutSeconds, options.WorkerTimeoutConfig)
             { Bundled = options.BundledWorker, SharedSession = true, SpillsDirectoryForTest = spills };
         faultFixture = Path.GetFileName(options.WorkerExe) == "TiaMcp.PlcWorker.FaultFixture.exe";
         services = Foundation.FoundationHostPorts.CreateServices(Inner, options.ReleaseKey,
@@ -64,7 +64,7 @@ internal sealed class WorkerBackendFixture : Foundation.IFoundationSessionWorker
     // Production budgets until disposed; see ProductionWorkerBudgets.
     internal IDisposable ProductionBudgets() => new ProductionWorkerBudgets(Client);
     public Task<IDisposable> Acquire(CancellationToken token) => services.Acquire(token);
-    public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+    public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
         => services.Invoke(id, name, args, preview, token);
     public CallToolResult ParkResult(CallToolResult result, string name) => ((Foundation.IFoundationWorkerResult)Inner).ParkResult(result, name);
     public void Dispose() => Inner.Dispose();

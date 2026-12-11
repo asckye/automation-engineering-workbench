@@ -4,11 +4,11 @@ using ModelContextProtocol.Protocol;
 using System.Linq;
 using System.Collections.Generic;
 using System;
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class GlobalScriptEditTools

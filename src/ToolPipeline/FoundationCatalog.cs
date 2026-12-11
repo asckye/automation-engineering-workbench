@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -23,11 +23,11 @@ internal sealed class FoundationCatalog : IToolCatalogView
         var roster = ReleaseCatalogData.Rosters[release];
         essentials ??= new HashSet<string>(roster.LiteNames, StringComparer.Ordinal);
         Instructions = data.Instructions;
-        BehaviorCapabilities = TiaMcp.Logic.V4.BehaviorCapabilities.Table(typeof(EngineHostPipeline).Assembly, release);
+        BehaviorCapabilities = TiaMcp.Logic.V4.BehaviorCapabilities.Table(typeof(ToolHostPipeline).Assembly, release);
         // Private copies of the process-level declarations: the code below rewrites descriptor descriptions in place.
         var declared = DeclaredToolCache.Catalog(release).ToDictionary(descriptor => descriptor.Name, StringComparer.Ordinal);
-        All = declared.Where(pair => !data.RetainUnavailable || !TiaMcp.Adapters.Contracts.PortedFamilies.Contains(pair.Key)
-                || TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, pair.Key))
+        All = declared.Where(pair => !data.RetainUnavailable || !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(pair.Key)
+                || TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, pair.Key))
             .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         IncludingUnavailable = declared;
         Lite = Array.Empty<ToolDescriptor>();
@@ -35,7 +35,7 @@ internal sealed class FoundationCatalog : IToolCatalogView
         var all = merged.All.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         // Host-executed declarations own their presentation; the shared implementation supplies invocation only.
         foreach (var pair in declared
-                .Where(pair => pair.Value.Execution == "host" && TiaMcp.Adapters.Contracts.PortedFamilies.IsMigratedDeclaration(pair.Key) && all
+                .Where(pair => pair.Value.Execution == "host" && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.IsMigratedDeclaration(pair.Key) && all
                     .ContainsKey(pair.Key)))
             all[pair.Key] = pair.Value;
         var order = roster.PreferredOrder.Concat(shared.Select(tool => tool.ProtocolTool.Name)).Concat(all.Keys)

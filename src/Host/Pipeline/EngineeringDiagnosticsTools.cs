@@ -11,9 +11,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using TiaMcp.Logic.Siemens;
+using TiaMcpServer.ModelContextProtocol;
 
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class EngineeringDiagnosticsTools
@@ -74,7 +75,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     ["success"] = true, ["engineMajor"] = release.MajorVersion,
                     ["installedPatch"] = null, ["assemblies"] = assemblies,
-                    ["nativeCrossReferencesEnabled"] = PortedFamilies.Available(release.Key, "GetPlcCrossReferences"),
+                    ["nativeCrossReferencesEnabled"] = ReleaseToolFamilies.Available(release.Key, "GetPlcCrossReferences"),
                     ["reflectionCrossReferencesAllowed"] = false,
                     ["faceplateTypeInternalAuthoring"] =
                         OpennessApi.UnifiedHmi.Includes(release.Key)

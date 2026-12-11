@@ -13,11 +13,11 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace PlcExchangeTests
 {
@@ -25,7 +25,7 @@ namespace PlcExchangeTests
     {
         private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
         private static readonly Assembly Engine = typeof(McpServer).Assembly;
-        private static Type ToolType(string name) => Engine.GetType("TiaMcpServer.ModelContextProtocol." + name, true)!;
+        private static Type ToolType(string name) => Engine.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + name, true)!;
 #if TIA_PLC_EXCHANGE_TESTS
         public HmiExchangeContractsTests() => PlcExchangeTarget.ConfigureHost();
 #endif
@@ -80,7 +80,7 @@ namespace PlcExchangeTests
             var reference = Engine.GetReferencedAssemblies().Single(a => a.Name!.StartsWith("TiaMcp.Adapter.", StringComparison.Ordinal));
             var adapter = Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(Engine.Location)!, reference.Name + ".dll"));
             var decoder = adapter.GetType("TiaMcp.Adapters.Native.Hmi.UnifiedRequestValues", true)!.GetField("Decoder", All)!;
-            var decode = Engine.GetType("TiaMcpServer.Siemens.Services.UnifiedInputCodec", true)!.GetMethod("Decode", All)!;
+            var decode = Engine.GetType("TiaMcp.ToolPipeline.Siemens.Services.UnifiedInputCodec", true)!.GetMethod("Decode", All)!;
             Func<string, object> read = text => { using var document = JsonDocument.Parse(text); return decode.Invoke(null, new object[] { document.RootElement })!; };
             var input = Expression.Parameter(typeof(string));
             decoder.SetValue(null, Expression.Lambda(decoder.FieldType,

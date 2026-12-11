@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
 using Xunit;
 using TiaMcp.Shared;
@@ -18,7 +18,7 @@ public sealed class PortedCallRouteTests
     {
         using var worker = new Worker();
         var registry = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false).ToDictionary(t => t.ProtocolTool.Name);
-        var ports = PortedToolContract.Create(worker, release).Where(t => PortedFamilies.Available(release, t.ProtocolTool.Name));
+        var ports = FamilyToolContract.Create(worker, release).Where(t => ReleaseToolFamilies.Available(release, t.ProtocolTool.Name));
         int checkedPorts = 0;
         foreach (var port in ports)
         {
@@ -56,7 +56,7 @@ public sealed class PortedCallRouteTests
         using var worker = new Worker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var tools = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         var bridge = pipeline.AllTools.Single(t => t.ProtocolTool.Name == "CallTool");
         var server = DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>();
         async Task<JsonNode> Call(string name, object arguments)
@@ -146,7 +146,7 @@ public sealed class PortedCallRouteTests
         using var worker = new Worker();
         using var contextWorker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var tools = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new Engine.EngineHostPipeline(release, contextWorker, tools);
+        using var pipeline = new Engine.ToolHostPipeline(release, contextWorker, tools);
         var server = DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>();
         const string target = "ListPlcSimAdvancedInstances";
         async Task<JsonNode> Read(bool bridge, object arguments)

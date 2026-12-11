@@ -276,8 +276,8 @@ internal static class RealMachineStatusGenerator
             lines.Add($"| {tool} | {type} | {string.Join(" | ", values)} | {(results.Count == 0 ? "·" : Worst(results).Symbol)} |");
             if (results.Count == registered.Length && results.All(r => r.Status == "refused-as-designed" && r.Code == "UNSUPPORTED_CAPABILITY"))
             {
-                var available = PortedFamilies.Contains(tool)
-                    ? string.Join(", ", registered.Where(k => PortedFamilies.Available(k, tool)).Select(Label)) : "No ported family";
+                var available = ReleaseToolFamilies.Contains(tool)
+                    ? string.Join(", ", registered.Where(k => ReleaseToolFamilies.Available(k, tool)).Select(Label)) : "No ported family";
                 refused.Add($"| {tool} | {string.Join(", ", registered.Select(Label))} | {(available.Length == 0 ? "None" : available)} |");
             }
         }

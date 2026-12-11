@@ -4,7 +4,7 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters;
 using TiaMcp.Engine.Tests.Shared;
-using ProtocolHost = TiaMcpServer.ModelContextProtocol;
+using ProtocolHost = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
@@ -14,7 +14,7 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Shared;
 
 public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output)
@@ -157,14 +157,14 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         }
         else
         {
-            using var scope = TiaMcpServer.ModelContextProtocol.HardwareContract.UseRelease("21");
-            var service = new TiaMcpServer.Siemens.Services.UnifiedUiModelService((_, _) =>
+            using var scope = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease("21");
+            var service = new TiaMcp.ToolPipeline.Siemens.Services.UnifiedUiModelService((_, _) =>
             {
                 Assert.Equal("read", action);
                 return new JsonObject { ["Value"] = new JsonObject { ["Meta"] = new JsonObject {
                     ["action"] = action, ["operationSuccess"] = true, ["entriesSupported"] = false, ["mayHaveChanged"] = false } } };
             }, () => "C:/Fixture.ap21");
-            var tool = new TiaMcpServer.ModelContextProtocol.UnifiedUiModelTools(service);
+            var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.UnifiedUiModelTools(service);
             body = tool.ManageUnifiedListEntriesV4("HMI", "textLists", "Messages", action, dryRun: false).StructuredContent!.AsObject();
             var stages = WriteStages.For(name, body);
             if (action == "read")
@@ -296,7 +296,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         Assert.Equal(new[] { write, readback, compile, save, download, behavior }, Keys.Select(k => (string?)stages[k]));
     }
 
-    private sealed class Worker(string release) : IFoundationSessionWorker, Engine.IEngineWorker
+    private sealed class Worker(string release) : IFoundationSessionWorker, Engine.IHostWorker
     {
         internal string Project => "C:/fixture.ap" + release;
         internal Func<string, JsonObject, JsonNode?>? Reply;
@@ -317,7 +317,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
         public JsonObject Snapshot() => new() { ["readiness"] = new JsonObject { ["ready"] = true } };
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException();
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
             => throw new InvalidOperationException("Unexpected engine dispatch: " + name);
         public Task<JsonObject?> ReadSimulatorInstances(CancellationToken token)
             => Task.FromResult<JsonObject?>(DownloadSafetyPolicyTests.RunningInstance("192.0.2.10"));
@@ -1062,7 +1062,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
     public void Unknown_repair_with_only_an_unsettled_record_reports_no_completed_stage()
     {
         using var worker = new Worker("21");
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker));
         const string id = "repair-summary";
         worker.Unsettled.Record(id, "RepairAndReimportPlcBlock", null, DateTimeOffset.UtcNow);
         var result = Host.GetCallResult(id);
@@ -1119,7 +1119,7 @@ public sealed class WriteStagesTests(Xunit.Abstractions.ITestOutputHelper output
     public async Task Stages_survive_approval_decoration_and_GetCallResult(string release)
     {
         using var worker = new Worker(release);
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker));
         string? granted = null;
         var tool = Tool(release, "ImportPlcBlock", worker, true, (card, _, _) => {
             granted = card.RequestId;

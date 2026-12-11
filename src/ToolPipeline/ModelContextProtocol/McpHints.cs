@@ -5,7 +5,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Recovery guidance follows typed failures; native prose never selects an action.
     public static class McpHints

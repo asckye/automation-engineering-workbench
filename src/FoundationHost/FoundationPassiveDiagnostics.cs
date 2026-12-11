@@ -195,36 +195,36 @@ internal static class FoundationPassiveDiagnostics
         if (tools.Count > MaxTools) throw new InvalidOperationException();
         if (offset < 0 || offset > tools.Count || limit < 1 || limit > RosterPageLimit) throw new ArgumentOutOfRangeException();
         sourceOperations ??= WorkerOperations.Names.Concat(new[] { "plc-analysis.ExportBlockDocument", WorkerOperations.BlockPage })
-            .Concat(TiaMcp.Adapters.Contracts.PortedFamilies.All.SelectMany(
+            .Concat(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.All.SelectMany(
             family => WorkerOperations.FamilyNames(family.Name).Select(operation => family.OperationPrefix + "." + operation)))
             .ToHashSet(StringComparer.Ordinal);
-        var families = PortedToolContract.Families(releaseKey).ToArray();
+        var families = FamilyToolContract.Families(releaseKey).ToArray();
         var names = tools.Select(t => t.ProtocolTool.Name).ToArray();
         if (names.Any(name => name.Length > 128)) throw new InvalidOperationException();
         bool unique = names.Distinct(StringComparer.Ordinal).Count() == names.Length;
         bool schemas = tools.All(t => ObjectSchema(t.ProtocolTool.InputSchema));
         bool mappings = FoundationTools.Definitions.Where(d => FoundationTools.Available(d, releaseKey))
             .All(d => names.Contains(d.Name, StringComparer.Ordinal) && (d.ResponseMember == "ImportStaging" || sourceOperations.Contains(d.Operation)))
-            && families.SelectMany(family => family.Tools.Where(name => TiaMcp.Adapters.Contracts.PortedFamilies.Available(releaseKey, name)))
+            && families.SelectMany(family => family.Tools.Where(name => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(releaseKey, name)))
                 .All(name => names.Contains(name, StringComparer.Ordinal)
-                    && PortedToolContract.WiredOperations(name, releaseKey).All(sourceOperations.Contains));
+                    && FamilyToolContract.WiredOperations(name, releaseKey).All(sourceOperations.Contains));
         var roster = new JsonArray();
         int rosterCharacters = 2;
         foreach (var tool in tools.OrderBy(t => t.ProtocolTool.Name, StringComparer.Ordinal).Skip(offset).Take(limit))
         {
             var name = tool.ProtocolTool.Name;
             var definition = FoundationTools.Definitions.SingleOrDefault(d => d.Name == name);
-            bool ported = TiaMcp.Adapters.Contracts.PortedFamilies.IsMigratedDeclaration(name)
-                && !TiaMcp.Adapters.Contracts.PortedFamilies.UsesFoundationCandidate(name);
-            var operations = ported ? PortedToolContract.WiredOperations(name, releaseKey) : null;
-            bool engineWorker = !ported && definition == null && EngineHostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Execution == "worker";
+            bool familyTool = TiaMcp.Adapters.Contracts.ReleaseToolFamilies.IsMigratedDeclaration(name)
+                && !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.UsesFoundationCandidate(name);
+            var operations = familyTool ? FamilyToolContract.WiredOperations(name, releaseKey) : null;
+            bool engineWorker = !familyTool && definition == null && HostConfiguration.CurrentOrNull?.Catalog?.Find(name)?.Execution == "worker";
             var row = new JsonObject {
-                ["name"] = name, ["execution"] = ported && operations!.Length != 0 || definition != null && definition.ResponseMember != "ImportStaging"
-                    || engineWorker ? "worker-protocol" : "host-only", ["wiredOperation"] = ported ? operations!.FirstOrDefault() : definition?
+                ["name"] = name, ["execution"] = familyTool && operations!.Length != 0 || definition != null && definition.ResponseMember != "ImportStaging"
+                    || engineWorker ? "worker-protocol" : "host-only", ["wiredOperation"] = familyTool ? operations!.FirstOrDefault() : definition?
                     .ResponseMember == "ImportStaging" ? null : definition?.Operation ?? (engineWorker ? "engine.invoke" : null),
                     ["objectSchemaContractValid"] = ObjectSchema(tool.ProtocolTool.InputSchema)
             };
-            if (ported) row["wiredOperations"] = new JsonArray(operations!.Select(operation => (JsonNode)JsonValue.Create(operation)!).ToArray());
+            if (familyTool) row["wiredOperations"] = new JsonArray(operations!.Select(operation => (JsonNode)JsonValue.Create(operation)!).ToArray());
             int rowCharacters = row.ToJsonString().Length + 1;
             if (roster.Count != 0 && rosterCharacters + rowCharacters > RosterPageCharacters) break;
             roster.Add(row);
@@ -281,11 +281,11 @@ internal static class LegacyHostToolRegistry
         IReadOnlyDictionary<string, string>? presets = null)
     {
         TiaVersionCatalog.Get(releaseKey);
-        var tools = FoundationTools.Create(worker, releaseKey).Concat(PortedToolContract.Create(worker, releaseKey)).Concat(OfflineXmlTools.Create())
+        var tools = FoundationTools.Create(worker, releaseKey).Concat(FamilyToolContract.Create(worker, releaseKey)).Concat(OfflineXmlTools.Create())
             .Concat(OfflineCompositionTools.Create()).Concat(OfflineBlockCompositionTools.Create()).Concat(OfflineSymbolManifestTools.Create())
             .Concat(OfflineLadderTools.Create()).ToList();
-        tools.RemoveAll(t => TiaMcp.Adapters.Contracts.PortedFamilies.Contains(t.ProtocolTool.Name)
-            && !TiaMcp.Adapters.Contracts.PortedFamilies.Available(releaseKey, t.ProtocolTool.Name));
+        tools.RemoveAll(t => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(t.ProtocolTool.Name)
+            && !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(releaseKey, t.ProtocolTool.Name));
         tools.Add(PlcCrossReferenceAnalysis.Create(worker, releaseKey));
         tools.Add(PlcIoListAnalysis.Create(worker, releaseKey));
         tools.Add(new ImportOrderTool());

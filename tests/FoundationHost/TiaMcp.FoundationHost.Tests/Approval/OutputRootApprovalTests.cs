@@ -8,9 +8,10 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
+[Collection(GitProcessEnvironmentCollection.Name)]
 public sealed class OutputRootApprovalTests
 {
     public static IEnumerable<object[]> WhitespaceTargets()
@@ -794,7 +795,7 @@ public sealed class OutputRootApprovalTests
         }
     }
 
-    private sealed class PreviewWorker(string release = "19") : IFoundationWorker, TiaMcp.FoundationHost.IEngineWorker
+    private sealed class PreviewWorker(string release = "19") : IFoundationWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal int Previews, Writes;
         internal string ProjectFile => "C:/Fixture.ap" + release;
@@ -809,7 +810,7 @@ public sealed class OutputRootApprovalTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No engine write expected.");
         public Task<JsonNode?> Call(string operation, JsonObject arguments, CancellationToken token)
         {

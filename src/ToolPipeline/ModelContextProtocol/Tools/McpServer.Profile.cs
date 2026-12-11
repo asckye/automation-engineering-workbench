@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Tool roster size. DEFAULT = lite: ~48 essentials instead of ~200, so a small /
     // non-expert model is not drowned in choices, hosts with a tool cap (Copilot 128,

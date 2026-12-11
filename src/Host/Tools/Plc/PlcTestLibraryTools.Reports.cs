@@ -15,7 +15,7 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Shared;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed partial class PlcTestLibraryTools
     {
@@ -42,7 +42,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (exportDirectory.Length == 0)
                 {
 #if TIA_ENGINE_HOST
-                    exportDirectory = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true) ?? "";
+                    exportDirectory = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true) ?? "";
 #endif
                 }
                 if (!Path.IsPathFullyQualified(exportDirectory) || exportDirectory != exportDirectory.Trim())

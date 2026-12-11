@@ -187,25 +187,26 @@ internal static class HardwareNetworkShapeChecks
         CheckDomain(server, check, "HardwareServices", new[] { "ReadCommunicationConnections", "ManageCommunicationConnection",
             "ManageWatchForceTableWebAccess", "ExchangeSystemDiagnosticsSettings", "ReadHardwareFeatures", "ManageDeviceServiceObjects",
             "ManagePlcProtection", "CompileDevice", "GetPutGetAccess", "SetPutGetAccess", "ManageHardwareUtilities" });
-        HardwareContractsTests.CheckPortedHardwareRetirement(server, check);
+        HardwareContractsTests.CheckFamilyHardwareRetirement(server, check);
         CheckDomain(server, check, "Devices", new[] { "DumpDeviceAttributes" });
     }
 
     private static void CheckDomain(Assembly server, Action<bool,string> check, string domain, string[] names)
     {
         var originalService = server
-            .GetType("TiaMcpServer.Siemens.Services."
+            .GetType("TiaMcp.ToolPipeline.Siemens.Services."
                 + (domain == "HardwareNetwork" ? "DeviceUserPortService" : domain == "HardwareServices" ? "HardwareSecurityPortService"
                     : "HardwareDevicesService"),
                 true)!;
         foreach (var name in names)
         {
-            var type = name == "CompileDevice" ? server.GetType("TiaMcpServer.Siemens.Services.PlcOrganisationPortService", true)!
-                : domain == "HardwareNetwork" && name != "ManageDeviceUsers" ? server.GetType("TiaMcpServer.Siemens.Services.HardwareNetworkPortService", true)!
+            var type = name == "CompileDevice" ? server.GetType("TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService", true)!
+                : domain == "HardwareNetwork" && name != "ManageDeviceUsers" ?
+                    server.GetType("TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService", true)!
                 : domain == "HardwareServices" && new[] {
                     "ReadCommunicationConnections", "ManageCommunicationConnection", "ExchangeSystemDiagnosticsSettings", "ReadHardwareFeatures",
                         "ManageDeviceServiceObjects", "ManageHardwareUtilities"
-                }.Contains(name) ? server.GetType("TiaMcpServer.Siemens.Services.HardwareServicesPortService", true)!
+                }.Contains(name) ? server.GetType("TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService", true)!
                 : originalService;
             check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                 type.FullName + " is a non-disposable singleton class");

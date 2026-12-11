@@ -5,6 +5,7 @@ using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class PipelineTests
 {
@@ -29,7 +30,7 @@ public sealed partial class PipelineTests
         using (McpServer.BeginReadOnlyApprovalPreview())
             preview = await McpServer.CallToolAsync("GetPlcBlockFingerprints", new ToolArguments(args));
         Assert.True((bool?)preview.StructuredContent?["ok"], preview.StructuredContent?.ToJsonString());
-        string token = EngineHostConfiguration.Current.BatchPlans.Add(new BatchPlanStore.Plan {
+        string token = HostConfiguration.Current.BatchPlans.Add(new BatchPlanStore.Plan {
             Project = "Fixture", State = BatchPlanStore.BindingState(binding), Operations = new JsonArray(new JsonObject {
                 ["name"] = "GetPlcBlockFingerprints", ["arguments"] = JsonSerializer.SerializeToNode(args) }),
             Previews = new JsonArray(preview.StructuredContent!.DeepClone()) }, DateTime.UtcNow);
@@ -51,7 +52,7 @@ public sealed partial class PipelineTests
     {
         // This fixture uses the shared CreatePlcTypeGroup input on every release.
         using var fixture = new Fixture(all: true);
-        EngineHostConfiguration.ReleaseKey = release;
+        HostConfiguration.ReleaseKey = release;
         using var parent = InvocationJournal.UseCorrelation("batch-parent");
         fixture.Worker.NativeFailure = true;
         fixture.Worker.Native = true;
@@ -67,7 +68,7 @@ public sealed partial class PipelineTests
             preview = await McpServer.CallToolAsync("CreatePlcTypeGroup", new ToolArguments(arguments));
         Assert.True((bool?)preview.StructuredContent?["ok"], preview.StructuredContent?.ToJsonString());
         var operation = new JsonObject { ["name"] = "CreatePlcTypeGroup", ["arguments"] = JsonSerializer.SerializeToNode(arguments) };
-        string token = EngineHostConfiguration.Current.BatchPlans.Add(new BatchPlanStore.Plan {
+        string token = HostConfiguration.Current.BatchPlans.Add(new BatchPlanStore.Plan {
             Project = "Fixture", State = BatchPlanStore.BindingState(binding),
             Operations = new JsonArray(operation.DeepClone(), operation.DeepClone()),
             Previews = new JsonArray(preview.StructuredContent!.DeepClone(), preview.StructuredContent.DeepClone()) }, DateTime.UtcNow);

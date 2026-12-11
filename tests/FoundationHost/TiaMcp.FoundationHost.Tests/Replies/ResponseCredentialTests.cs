@@ -3,7 +3,7 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Logic.V4;
 using Xunit;
-using Contracts = TiaMcpServer.ModelContextProtocol;
+using Contracts = TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost.Tests;
 

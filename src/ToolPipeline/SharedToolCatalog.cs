@@ -4,8 +4,8 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost
 {
@@ -39,20 +39,21 @@ namespace TiaMcp.FoundationHost
             {
                 var tool = implementation.ProtocolTool;
                 if (SharedToolPolicy.Removed.Contains(tool.Name)) continue;
-                if (TiaMcp.Adapters.Contracts.PortedFamilies.IsMigratedDeclaration(tool.Name)
-                    && !TiaMcp.Adapters.Contracts.PortedFamilies.UsesFoundationCandidate(tool.Name)
-                    && !TiaMcp.Adapters.Contracts.PortedFamilies.CompatibilityTargets.ContainsKey(tool.Name) && all.TryGetValue(tool.Name, out var declared))
+                if (TiaMcp.Adapters.Contracts.ReleaseToolFamilies.IsMigratedDeclaration(tool.Name)
+                    && !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.UsesFoundationCandidate(tool.Name)
+                    && !TiaMcp.Adapters.Contracts.ReleaseToolFamilies.CompatibilityTargets.ContainsKey(tool.Name)
+                        && all.TryGetValue(tool.Name, out var declared))
                 {
-                    var ported = new ToolDescriptor(declared.Name, declared.RawDescription, tool, declared.Classification,
+                    var familyDescriptor = new ToolDescriptor(declared.Name, declared.RawDescription, tool, declared.Classification,
                         declared.Signature, declared.Parameters, declared.DryRun, declared.CandidateFamily,
 
                         declared.Execution == "host" ? "host" : "foundation");
-                    if (implementation is CanonicalParameterTool portedParameters)
+                    if (implementation is CanonicalParameterTool familyParameters)
                     {
-                        ported.ImplementationRequired = portedParameters.ImplementationRequired;
-                        ported.ImplementationSchema = portedParameters.ImplementationSchema;
+                        familyDescriptor.ImplementationRequired = familyParameters.ImplementationRequired;
+                        familyDescriptor.ImplementationSchema = familyParameters.ImplementationSchema;
                     }
-                    all[tool.Name] = ported; unavailable[tool.Name] = ported;
+                    all[tool.Name] = familyDescriptor; unavailable[tool.Name] = familyDescriptor;
                     continue;
                 }
                 var required = tool.InputSchema.TryGetProperty("required", out var requiredSchema)

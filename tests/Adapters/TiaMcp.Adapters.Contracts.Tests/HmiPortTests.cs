@@ -7,7 +7,7 @@ public sealed class HmiPortTests
 {
     public static IEnumerable<object[]> ReleasesAndTools =>
         from release in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
-        from family in PortedFamilies.All.Where(f => f.Name is "F24" or "F25")
+        from family in ReleaseToolFamilies.All.Where(f => f.Name is "F24" or "F25")
         from tool in family.Tools
         select new object[] { release, tool, family.Name };
 
@@ -15,8 +15,8 @@ public sealed class HmiPortTests
     public void Registration_and_screen_item_refusal_follow_the_official_release(string release, string tool, string family)
     {
         bool expected = tool != "DescribeHmiScreenItem" || release is "19" or "20" or "21";
-        Assert.Equal(expected, PortedFamilies.Available(release, tool));
-        Assert.Equal(family, PortedFamilies.ForTool(tool).Name);
+        Assert.Equal(expected, ReleaseToolFamilies.Available(release, tool));
+        Assert.Equal(family, ReleaseToolFamilies.ForTool(tool).Name);
         bool missingScreenItems = tool == "DescribeHmiScreenItem" && release is not ("19" or "20" or "21");
         Assert.Equal(missingScreenItems, HmiCapabilities.Unsupported(release, tool) != null);
     }

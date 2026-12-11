@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,11 +10,13 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     internal sealed partial class Portal
     {
@@ -25,7 +26,7 @@ namespace TiaMcpServer.Siemens
     }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer { }
     internal sealed class SessionTools
@@ -67,7 +68,7 @@ namespace TiaMcp.Engine.Tests
             var catalog = new ToolCatalog(new[] { typeof(McpServer), typeof(ToolUsageTools), typeof(BatchProbes), typeof(ToolBridgeProbes), typeof(DcbVersionProbe) });
             McpServer.ConfigureToolBridge(catalog, () => true, new HashSet<string> { "CallTool" });
             EngineServices.SetServiceProvider(new ServiceCollection().AddEngine(false, catalog)
-                .AddSingleton<TiaMcpServer.Siemens.Portal>().AddSingleton<SessionTools>().BuildServiceProvider());
+                .AddSingleton<TiaMcp.ToolPipeline.Siemens.Portal>().AddSingleton<SessionTools>().BuildServiceProvider());
         }
         public void Dispose() => ToolBridgeFixture.Configure();
         [Fact]

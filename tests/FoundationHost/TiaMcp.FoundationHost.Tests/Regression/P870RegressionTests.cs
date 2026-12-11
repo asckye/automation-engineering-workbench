@@ -7,8 +7,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost.Tests;
@@ -36,7 +36,7 @@ public sealed class P870RegressionTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
         var roster = LegacyHostToolRegistry.Create(worker, release, false);
-        if (PortedFamilies.Contains(name) && !PortedFamilies.Available(release, name))
+        if (ReleaseToolFamilies.Contains(name) && !ReleaseToolFamilies.Available(release, name))
         {
             Assert.DoesNotContain(roster, tool => tool.ProtocolTool.Name == name);
             Assert.Equal(0, worker.Calls);
@@ -63,7 +63,7 @@ public sealed class P870RegressionTests
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
         var roster = LegacyHostToolRegistry.Create(worker, release, false);
-        if (!PortedFamilies.Available(release, "BuildPlcTagTable"))
+        if (!ReleaseToolFamilies.Available(release, "BuildPlcTagTable"))
         {
             Assert.DoesNotContain(roster, tool => tool.ProtocolTool.Name == "BuildPlcTagTable");
             Assert.Equal(0, worker.Calls);
@@ -114,17 +114,17 @@ public sealed class P870RegressionTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         // The 20/21 version policy reads the process-wide engine release; earlier tests in the same shard may leave another one.
-        string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         string[] names;
         try
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             names = LegacyHostToolRegistry.Create(worker, release, false).Select(tool => tool.ProtocolTool.Name).ToArray();
         }
-        finally { TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease; }
         foreach (var name in new[] { "GetOpcUaAccessControl", "ManageOpcUaAccessControl" })
         {
-            Assert.Equal(available, PortedFamilies.Available(release, name));
+            Assert.Equal(available, ReleaseToolFamilies.Available(release, name));
             Assert.Equal(available, names.Contains(name));
         }
         Assert.Equal(0, worker.Calls);
@@ -166,7 +166,7 @@ public sealed class P870RegressionTests
             var calls = new List<string>();
             var service = new Services.DocumentsService((operation, arguments) =>
             {
-                Assert.Equal(PortedFamilies.ForTool(name).OperationPrefix + ".ExecutePlcB5", operation);
+                Assert.Equal(ReleaseToolFamilies.ForTool(name).OperationPrefix + ".ExecutePlcB5", operation);
                 var request = arguments["request"]!;
                 calls.Add((string)request["Operation"]! + ":" + (string?)request["Action"]);
                 return new JsonObject { ["Value"] = true, ["Count"] = 1, ["Blocks"] = new JsonArray(new JsonObject { ["Name"] = "Block" }),

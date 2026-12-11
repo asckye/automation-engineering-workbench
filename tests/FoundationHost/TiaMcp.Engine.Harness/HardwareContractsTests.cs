@@ -26,9 +26,9 @@ internal static class HardwareContractsTests
             "GetDevicePlugLocations",
             "PlugDeviceItem", "ExportDeviceAml", "ImportDeviceAml", "BuildDeviceAmlDocument", "ManageHardwareObject" }) names[name] = name;
         var group = new[] { "ProjectLifecycleDeviceTools", "HardwareDevicesTools", "HardwareAmlTools", "HardwareManagementTools", "ModulesTools" }
-            .Select(n => server.GetType("TiaMcpServer.ModelContextProtocol." + n, true)!)
+            .Select(n => server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + n, true)!)
             .SelectMany(t => t.GetMethods(All)).Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray();
-        CheckPortedHardwareRetirement(server, check);
+        CheckFamilyHardwareRetirement(server, check);
         foreach (var pair in names)
         {
             check(group.Count(m => m.GetCustomAttribute<McpServerToolAttribute>()!.Name == pair.Value) == 1,
@@ -37,8 +37,8 @@ internal static class HardwareContractsTests
                 "P6-12 removes the alias: " + pair.Key);
         }
         JsonObject Body(object result) => ((CallToolResult)result).StructuredContent!.AsObject();
-        var mapper = server.GetType("TiaMcpServer.ModelContextProtocol.HardwareContract", true)!.GetMethod("Map", All)!;
-        var responseType = server.GetType("TiaMcpServer.ModelContextProtocol.ResponseMessage", true)!;
+        var mapper = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract", true)!.GetMethod("Map", All)!;
+        var responseType = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage", true)!;
         JsonObject Map(string name, string meta, bool write = false, bool current = false)
             =>
                 Body(mapper
@@ -63,9 +63,9 @@ internal static class HardwareContractsTests
                 "P6-12 AML build remains an unverified import candidate");
     }
 
-    internal static void CheckPortedHardwareRetirement(Assembly engine, Action<bool, string> check)
+    internal static void CheckFamilyHardwareRetirement(Assembly engine, Action<bool, string> check)
     {
-        var families = typeof(TiaMcp.Adapters.Contracts.PortedFamilies);
+        var families = typeof(TiaMcp.Adapters.Contracts.ReleaseToolFamilies);
         var family = families.GetMethod("ForTool")!.Invoke(null, new object[] { "GetDeviceAddressing" })!;
         var tools = (string[])family.GetType().GetProperty("Tools")!.GetValue(family)!;
         check(tools.Length == 5, "G4 F19 has five shared declarations");
@@ -75,7 +75,7 @@ internal static class HardwareContractsTests
         check(all.Length == 46 && all.Distinct().Count() == 46, "G4 B2 and F19 retain all 46 shared declarations including unavailable APIs");
         foreach (var name in new[] {
                 "HardwareAmlService", "HardwareManagementService", "HardwareDevicesService", "HardwareNetworkPortService", "HardwareServicesPortService" })
-            check(!engine.GetType("TiaMcpServer.Siemens.Services." + name, true)!.GetFields(All)
-                    .Any(f => f.FieldType.FullName == "TiaMcpServer.Siemens.IEngineeringSession"), "G4 managed port has no native session: " + name);
+            check(!engine.GetType("TiaMcp.ToolPipeline.Siemens.Services." + name, true)!.GetFields(All)
+                    .Any(f => f.FieldType.FullName == "TiaMcp.ToolPipeline.Siemens.IEngineeringSession"), "G4 managed port has no native session: " + name);
     }
 }

@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
 using Xunit;
-using Examples = TiaMcpServer.ModelContextProtocol.ToolExamples;
+using Examples = TiaMcp.ToolPipeline.ModelContextProtocol.ToolExamples;
 using TiaMcp.Logic;
 using TiaMcp.Logic.ModelContextProtocol;
 

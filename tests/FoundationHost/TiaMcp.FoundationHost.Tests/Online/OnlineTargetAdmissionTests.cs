@@ -7,7 +7,7 @@ using System.Diagnostics;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.Shared;
 
 public sealed class OnlineTargetAdmissionTests
@@ -22,7 +22,7 @@ public sealed class OnlineTargetAdmissionTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
         var worker = fixture.Worker;
-        var tool = PortedToolContract.Create(worker, release).OfType<FoundationTool>()
+        var tool = FamilyToolContract.Create(worker, release).OfType<FoundationTool>()
             .Single(tool => tool.ProtocolTool.Name == operation);
         Assert.Contains(tool.ProtocolTool.InputSchema.GetProperty("required").EnumerateArray(), item => item.GetString() == Parameter(operation));
         var request = new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, VersionControlAdmissionTests.ServerProxy>());

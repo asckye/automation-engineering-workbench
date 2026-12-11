@@ -6,11 +6,11 @@ using ModelContextProtocol.Protocol;
 using System.Linq;
 using System.Collections.Generic;
 using System;
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Only this inspection/reflection group uses this response adapter. Input
     // admission belongs to the shared catalog; native work stays in the services.

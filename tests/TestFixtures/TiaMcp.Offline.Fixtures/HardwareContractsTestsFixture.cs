@@ -1,4 +1,3 @@
-using TiaMcpServer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,11 +10,11 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public class NetworkAttribute { }
     public class ResponseNetworkInfo : ResponseMessage
@@ -34,7 +33,7 @@ namespace TiaMcpServer.ModelContextProtocol
     }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public class Attribute
     {
@@ -168,7 +167,7 @@ namespace TiaMcpServer.ModelContextProtocol
 }
 
 // Application service doubles only: invalid inputs must never cross this boundary.
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed class DeviceUserPortService
     {

@@ -12,7 +12,7 @@ internal static class PresetProjectGuard
 {
     internal static Error? Check(string tool, JsonObject arguments, string? boundProject = null, bool requireBound = false)
     {
-        var context = EngineHostConfiguration.CurrentOrNull;
+        var context = HostConfiguration.CurrentOrNull;
         if (context == null || !context.Presets.TryGetValue("expectedProjectFile", out var preset)) return null;
         boundProject ??= (string?)context.Worker.Binding?["identity"]?["projectPath"]
             ?? (string?)context.Worker.Binding?["projectPath"];
@@ -54,13 +54,13 @@ internal static class PresetProjectGuard
                     ?? (arguments["spec"] is JsonValue value && value.TryGetValue<string>(out var json) ? JsonNode.Parse(json) as JsonObject : null); }
                 catch (System.Text.Json.JsonException) { /* swallow(parse-fallback): an invalid spec cannot establish the preset target. */ return Refuse(); }
                 if (spec == null) return Refuse();
-                try { target = GenerationProjectPath.CreationFile(EngineHostConfiguration.ReleaseKey,
+                try { target = GenerationProjectPath.CreationFile(HostConfiguration.ReleaseKey,
                     spec["directoryPath"] == null ? TiaMcp.Core.Protocol.Locations.DataLocations.Current.SystemTempDirectory
                         : StringValue(spec["directoryPath"]), StringValue(spec["projectName"])); }
                 catch (ArgumentException) { /* swallow(parse-fallback): an invalid creation path cannot match the preset. */ return Refuse(); }
                 break;
             case "CreateProject":
-                try { target = GenerationProjectPath.CreationFile(EngineHostConfiguration.ReleaseKey, Text("directoryPath"), Text("projectName")); }
+                try { target = GenerationProjectPath.CreationFile(HostConfiguration.ReleaseKey, Text("directoryPath"), Text("projectName")); }
                 catch (ArgumentException) { /* swallow(parse-fallback): an invalid creation path cannot match the preset. */ return Refuse(); }
                 break;
         }

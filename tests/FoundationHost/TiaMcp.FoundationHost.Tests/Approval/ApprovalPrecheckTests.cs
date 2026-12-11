@@ -225,7 +225,7 @@ public sealed class ApprovalPrecheckTests
             (pending, _, _) => { entered.SetResult(pending); return decision.Task; });
         var args = Arguments("CreatePlcTag");
         args["dryRun"] = false; args["confirm"] = true; args["expectedProjectFile"] = "C:/Test.ap19";
-        Assert.Null(TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull);
+        Assert.Null(TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull);
         var call = tool.InvokeAsync(Request("CreatePlcTag", args)).AsTask();
         var pending = await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
         try
@@ -250,7 +250,7 @@ public sealed class ApprovalPrecheckTests
             (pending, _, _) => { waits++; return Task.FromResult(new ApprovalOutcome(pending, true, null)); }, sharedSession: true);
         var args = Arguments("CreatePlcTag");
         args["dryRun"] = false; args["confirm"] = true; args["expectedProjectFile"] = "C:/Test.ap19";
-        Assert.Null(TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull);
+        Assert.Null(TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull);
         var result = await tool.InvokeAsync(Request("CreatePlcTag", args));
         Assert.Equal("INVALID_ARGUMENT", (string?)result.StructuredContent?["error"]?["code"]);
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);

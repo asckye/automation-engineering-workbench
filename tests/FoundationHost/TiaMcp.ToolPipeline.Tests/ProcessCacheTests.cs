@@ -7,9 +7,9 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 // ARCH-5C: release-derived descriptors, compiled schemas and ledger lookups are built once per process and shared read-only.
 // Sessions keep their own state; every consumer that rewrites a descriptor receives a private copy.
@@ -95,12 +95,12 @@ public sealed class ProcessCacheTests
     [Theory, MemberData(nameof(Releases))]
     public void Cached_declarations_equal_a_fresh_build_and_are_private_copies(string release)
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
         try
         {
             var methods = ReleaseCatalogData.Releases[release].Declarations(release)
-                .Concat(PortedToolDeclarations.Methods(release)).Distinct().ToArray();
+                .Concat(FamilyToolDeclarations.Methods(release)).Distinct().ToArray();
             var catalog = DeclaredToolCache.Catalog(release);
             Assert.Equal(ReleaseCatalogData.Releases[release].Declarations(release).Select(ReleaseCatalogData.Name), catalog.Select(d => d.Name));
             int compared = 0;
@@ -123,14 +123,14 @@ public sealed class ProcessCacheTests
                     Serialize(descriptor));
             Assert.True(compared > 50, release + ": too few declarations compared: " + compared);
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]
     public void Rewriting_a_received_declaration_leaves_later_readers_unchanged()
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = "21";
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = "21";
         try
         {
             var method = ReleaseCatalogData.Releases["21"].Declarations("21").First();
@@ -146,14 +146,14 @@ public sealed class ProcessCacheTests
             catalog[0].Tool.Description = "rewritten";
             Assert.NotEqual("rewritten", DeclaredToolCache.Catalog("21")[0].Tool.Description);
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     [Theory, MemberData(nameof(Releases))]
     public void Two_catalogs_serve_identical_tools_without_sharing_descriptors(string release)
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = release;
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = release;
         try
         {
             using var worker = new MetadataWorker();
@@ -166,7 +166,7 @@ public sealed class ProcessCacheTests
                 Assert.NotSame(descriptor.Tool, second.IncludingUnavailable[name].Tool);
             }
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public sealed class ProcessCacheTests
     public void Behavior_tables_are_private_copies_of_one_release_table(string release)
     {
         var first = BehaviorCapabilities.Table(typeof(ProcessCacheTests).Assembly, release);
-        var second = BehaviorCapabilities.Table(typeof(EngineHostPipeline).Assembly, release);
+        var second = BehaviorCapabilities.Table(typeof(ToolHostPipeline).Assembly, release);
         Assert.NotSame(first, second);
         Assert.True(JsonNode.DeepEquals(first, second));
         string expected = second.ToJsonString();
@@ -203,7 +203,7 @@ public sealed class ProcessCacheTests
             Assert.Equal(state, (string?)row["state"]);
             foreach (string entry in row["entries"]!.AsArray().GetValues<string>())
                 Assert.Equal(BehaviorCapabilities.EntryPolicy(typeof(ProcessCacheTests).Assembly, release, entry, BehaviorPolicy.NotApplicable),
-                    BehaviorCapabilities.EntryPolicy(typeof(EngineHostPipeline).Assembly, release, entry, BehaviorPolicy.NotApplicable));
+                    BehaviorCapabilities.EntryPolicy(typeof(ToolHostPipeline).Assembly, release, entry, BehaviorPolicy.NotApplicable));
         }
         Assert.Equal(BehaviorPolicy.NotApplicable,
             BehaviorCapabilities.EntryPolicy(typeof(ProcessCacheTests).Assembly, release, "NoSuchToolEntry", BehaviorPolicy.NotApplicable));
@@ -212,8 +212,8 @@ public sealed class ProcessCacheTests
     [Fact]
     public void A_failed_catalog_build_is_not_kept()
     {
-        string previous = EngineHostConfiguration.ReleaseKey;
-        EngineHostConfiguration.ReleaseKey = "21";
+        string previous = HostConfiguration.ReleaseKey;
+        HostConfiguration.ReleaseKey = "21";
         try
         {
             // An unknown release fails inside the cached build; each read rebuilds and fails the same way.
@@ -221,7 +221,7 @@ public sealed class ProcessCacheTests
             Assert.Throws<KeyNotFoundException>(() => DeclaredToolCache.Catalog("99"));
             Assert.NotEmpty(DeclaredToolCache.Catalog("21"));
         }
-        finally { EngineHostConfiguration.ReleaseKey = previous; }
+        finally { HostConfiguration.ReleaseKey = previous; }
     }
 
     [Fact]

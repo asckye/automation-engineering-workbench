@@ -9,11 +9,11 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using static TiaMcpServer.ModelContextProtocol.McpServer;
+using static TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     [McpServerToolType]
     internal sealed class PlcDocumentationTools

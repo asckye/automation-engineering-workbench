@@ -16848,6 +16848,1030 @@
           "identifier": "TiaOpenness.Gui.Tests.WorkbenchMcpPrefillTests/Client_switch_requires_preview_and_never_writes_configuration_on_selection( ):cdddb70aef9d9d6fc4558421354136a8be10015eb991bdf01142e245fa72fdba:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6B-1b",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6B (6B-1b), applied under the standing approval of 2026-12-03: src/Host and src/ToolPipeline move from TiaMcpServer.* to TiaMcp.ToolPipeline.*, tests follow. 33 assertion-removed findings are the same assertions with type full names rewritten old -> new or rewrapped; 11 baseline-grown findings are analyzer fingerprints rewritten by check-analyzer-warnings -Remap (191 entries before and after, -Check 0 issues); 1 test-removed finding is the keep-list contract renamed from Only_the_kept_types_and_the_pending_homes_declare_a_historical_namespace to Only_the_kept_types_declare_a_historical_namespace, which drops the pending-homes exemption and so pins the final state (tightening). No minimum lowered. Goldens and generated files byte-unchanged; IL and woven call sites equal on all eight releases. Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:16ca7aa5d11c9c5681d27b01912d77b25bd1c1d2f9369015e45e65a1c081f6b4:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:21a1ff33abbe3789f0983a21dccd0a1b586fc2f6d7dd2a5460b30cd18670442f:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2633dd096472bdfc5e9e65d79a903fad3b9ac27fc83e8b7759b0562883728dd1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:2b9dcf606c7d0031fecbd35f4a6fbde1cefcf36c159d55d8c5ef50f297beaba4:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:3b13eabfcc9ead46bda69acbf8b575808504a993469b9e27685e12d5aba5d42f:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:3fee43cba080b7969f0fc7178187e28f16412817a5b92497037bcb5ec4fa8be7:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:92ef2bec50fcdebaf414b3765434921f71120181b567929cff3bd03e8a716e47:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:a59ef1e37780c5d78b5de08ce7aae11fceabfccb147a1d5e6a30da4d96e2ea82:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:cdf1c02ad5746242e53a169d468a9554396812bd12e332e7f21b4d16bb36e5ea:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:d7f7356996dbf72749850f77f64b9711a9df1f35a05a04e05ea4f97f452b6726:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:f8950acbac9795ebe5ec1914e4a337cbd11491c425235f852ee6fcadeebfcf8e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/CfcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "CfcShapeChecks/RunHost( Assembly server , Action < bool , string > check ):b7621e94e656782c91ac533569be1037dae48451ad27896afeb1089221b3d033:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/RunHost( Assembly server , Action < bool , string > check , string release ):d971f2140c72104aab3dc90f519a3e84d7d3e2602e55882fb002ea1da3bbe734:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/DomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "DomainShapeChecks/RunHost( Assembly server , Action < bool , string > check , string release ):e8c7b2c6eff4875040ea524e294daa3ed5a0c97d92ff94ec832b28d24b0db19d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/CheckPortedHardwareRetirement( Assembly engine , Action < bool , string > check ):a11036bf370084f640607e63c907370e6edab4e923da929dd3fe729ab029267a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/MotionProDiagClassicHmiShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "MotionProDiagClassicHmiShapeChecks/RunHost( Assembly server , Action < bool , string > check ):e4d0792dd1d4fd6fc8a1fc1d247f863d5d1637dcea7edace60643ec2eae3c78e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SafetyShapeChecks/CheckDomain( Assembly server , Action < bool , string > check , string domain , string [  ] names ):bfa8db7708e3044b4f2f9a19716dfb27157653f30d9f251629f634be77fd78e8:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedPortalAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PortedPortalAdmissionTests/Dispatched_unknown_write_latches_and_undispatched_refusal_does_not( bool refusal ):f13fecfdcdaf5dc8dfab0b6a6c8bb99610b0553d8b1096074d8de6f616e5ae9b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalOperationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalOperationTests/Required_credential_validators_identify_the_unresolved_preview_field( string name , string action , string field ):40aeee56691a76b798c59dd6cafa9c96aac9d66444b7c4d41c771adb409354aa:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalOperationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalOperationTests/Required_credential_validators_identify_the_unresolved_preview_field( string name , string action , string field ):e1c41d0d4c2dfcbdfd482e5a8349542db6053bcc15ce1dc5c98957986f1f895e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/StagedGenerationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "StagedGenerationTests/Existing_project_identity_matches_with_forward_slashes_and_case( string release ):76b05498cc8db1b4d5490d852d5ceb3c7d9b403b5b98a3f31b358f01bf652932:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/StagedGenerationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "StagedGenerationTests/Planning_uses_the_real_connection_and_project_state( string release , string state ):76b05498cc8db1b4d5490d852d5ceb3c7d9b403b5b98a3f31b358f01bf652932:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/StagedGenerationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "StagedGenerationTests/Unrecognized_software_inventory_names_the_machine_target_before_writes( ):76b05498cc8db1b4d5490d852d5ceb3c7d9b403b5b98a3f31b358f01bf652932:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Malformed_branch_JSON_uses_the_branch_grammar_in_its_refusal_example( ):2baaead7bc9cab29d9099e49ddc084e960af61826d77388a6371925d97a35ad6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Refusal_examples_use_Unified_roots_and_keep_optional_domains_separate( ):8c0ab1841be61b303852b69384539a4ce84296a67a93fa9722183350d64d2d42:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Refusal_examples_use_Unified_roots_and_keep_optional_domains_separate( ):e4914f0ec746d80480119d90cb508b925195cff9eea80e7853383fed1769b032:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/PreviewToolCallTruthTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.PreviewToolCallTruthTests/Syslog_validation_uses_public_property_names( ):aacc5765e99cd03d488be75e3fe3e99121223691f2a6f83da470aad8bb0837f0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/PreviewToolCallTruthTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.PreviewToolCallTruthTests/Umc_consistency_requires_server_scope_and_the_v18_api( ):1d5ddacac108c17a142933dae3496419abf25128fe1a5c7b9fdc2f5dc0b646e6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Outcomes/WritePreviewCoverageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WritePreviewCoverageTests/Clearing_parked_responses_only_deletes_the_calling_sessions_handles( string release ):2d20368c41153144dfe48ed4092361f8d1bc3a4dd129149743906b15a8fbba08:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Plc/Round2BlockPageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "Round2BlockPageTests/Decoder_refusal_without_an_error_keeps_the_original_payload( ):d312622b142adfd3caf4d3ca3282514b1b5850c4ced5fcce32b06d5ce1abb135:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/ExtensionFamilyReplyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ExtensionFamilyReplyTests/Graphic_selection_page_appears_once( string release ):9213a00b78a9d44fd45df8bd5b3c377085a4caa01aae325f09fffdc1f23b2112:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/SharedHostSessionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SharedHostSessionTests/Plc_shared_unknown_locks_the_pipeline_until_an_explicit_restart( string release ):4cb79ba1916b0c0b999e259ff82997cd727112adf2743814ae7eacfe5a305ade:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/SharedWorkerRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SharedWorkerRegressionTests/A_ready_worker_does_not_override_a_missing_installation( string release ):adfee9e3618a86c69814f259b844c7c9b3d74022ea0e2e204557914001752559:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/SharedWorkerRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SharedWorkerRegressionTests/A_ready_worker_does_not_override_a_missing_installation( string release ):adfee9e3618a86c69814f259b844c7c9b3d74022ea0e2e204557914001752559:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/SharedWorkerRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SharedWorkerRegressionTests/A_ready_worker_does_not_override_a_missing_installation( string release ):bec47e7a1f73803f4811ba127dc6d9b3385e04e582e4da63c37b37075bc93b37:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/HmiDryRunTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HmiDryRunTests/Legacy_services_preview_by_default_without_dispatch_or_identity_reads( ):9b768bbab2724831087f98219fdb98f07396ac2a35e6504df9169024c03fd328:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/EcosystemTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.EcosystemRepositoryRootTests/Guidance_uses_the_chosen_root_without_requiring_the_python_bridge( string anchor ):4ab0d34a45bde69c4138c24d8efe89d8dcd5444d4ce7cd4f0c9a0a2d928690ff:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/MigrationResultTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.MigrationResultTests/Security_device_path_messages_use_the_declared_name( ):fffd42e32d7eb0f8b70c0f1b453ed4d5511ccd00d33bb25bd1a80b14fcadccdb:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/PlcTagEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcTagEditingTests/Run( Action < bool , string > check ):bdce7e1b01f3d5cb4e67f3fda7f3005a81c2d979941ea094e775425bc310991d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):5bd67e500f4afd3e50d104ecfa03ce3c00303a8bce256a057844b322ba313dd8:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):7b7d0f794a8932637226414389b1b7d594b0e471324b8cdf56acb49d3e4167b2:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):c41c2b268c77c1342c6579ea48f659182d8646b2a8eb2fa9ac3611f4389430c9:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):f1280d8785407b88f38c59369e888fcbc998577fe523f4269b4cf1ee9979b2c6:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):fa331da133389bbf8b680731994a14e47ede68bf0ee68b6d58ab9d75fadecb59:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/HistoricalNamespaceSources.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.HistoricalNamespaceSources/Only_the_kept_types_and_the_pending_homes_declare_a_historical_namespace( ):c6ef9574e54b306061d76fe2a948bfa949c4049db3bf3e274f4e32abea8097c6"
+        }
+      ]
+    },
+    {
+      "task": "ARCH-6B-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "维护者 2026-12-05 批准全新架构蓝图重构 (ADR 0056) and plan row ARCH-6B (6B-2), applied under the standing approval of 2026-12-03: the historical Engine/Ported host types are renamed (EngineHostPipeline->ToolHostPipeline, EngineHostConfiguration->HostConfiguration, EngineSessionContext->HostSessionContext, IEngineWorker->IHostWorker, EngineReply->HostWorkerReply, PortedFamilies->ReleaseToolFamilies, PortedToolContract->FamilyToolContract, PortedServices->FamilyServices, PortedToolDeclarations->FamilyToolDeclarations, EngineSources->AdapterSourceList) with related non-wire members and their files. 156 assertion-removed findings are the same assertions with the type, member or path names rewritten old -> new (each verified verbatim in the head file by independent review); 1 test-removed finding is EngineSourcesTests.OverloadsOwnerAndToolAttribute renamed to AdapterSourceListTests.OverloadsOwnerAndToolAttribute with an identical body. source-contracts minimum raised 313 -> 341 (new Engine/Ported keep-list contract and tokenizer tests). No minimum lowered. Goldens, contracts and generated files byte-unchanged; IL equal after the name map except a benign FoundationTool static-initializer reorder; woven call sites equal on all eight releases with two mapped BundleLayout caller renames. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DeviceCreationRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.DeviceCreationRulesTests/Gsd_device_creation_is_registered_only_where_a_catalog_type_identifier_exists( string release , bool available ):bf0ba766109aaa2af098d083505a4df8ca6fd3bbad1204aafdf712b17bd771f5:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/DeviceCreationRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.DeviceCreationRulesTests/Gsd_device_creation_is_registered_only_where_a_catalog_type_identifier_exists( string release , bool available ):f49e1f5bcc70acc7a4c6ebf9e12fceeaebce70c3edd7c4bd0cb630d9b372a19d:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Classic_only_releases_do_not_register_screen_item_description( string release ):2eddf19b96d845f2d552cc50c54e2e48e0fbc23a0a81189a5dc8b7d7ff0d4ecf:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Classic_only_releases_do_not_register_screen_item_description( string release ):5339c1eb8333cbd9c7b64eedf6471193d49c88d05f45281a4d2fb3ae5e1486bb:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Classic_only_releases_do_not_register_screen_item_description( string release ):56a072177dc3f44abf24376cdd6597c400e60f8bb86a1179fa434a41bc306352:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Unified_releases_register_screen_item_description_and_project_graphics( string release ):5339c1eb8333cbd9c7b64eedf6471193d49c88d05f45281a4d2fb3ae5e1486bb:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Unified_releases_register_screen_item_description_and_project_graphics( string release ):56a072177dc3f44abf24376cdd6597c400e60f8bb86a1179fa434a41bc306352:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/Unified_releases_register_screen_item_description_and_project_graphics( string release ):67b34dff00916f429397d97606b94315d83059a2819cb40562a29794a05dfa43:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/V21_header_builders_are_withheld_from_V20( string tool ):91ef2ea78264e2f2467c9c22a0a89fada5714bfa06ee449ca7badc5f6546d5b0:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiAuditRegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiAuditRegressionTests/V21_header_builders_are_withheld_from_V20( string tool ):ba07fca3f058ac6f8219a1f5b0a04d2722632d70e8256df0a503e80e785ebe19:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiPortTests/Registration_and_screen_item_refusal_follow_the_official_release( string release , string tool , string family ):bbe429fc9b8a89deaa51723d52c5d2a3e735921d40518cc8dd872517f8197211:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/HmiPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.HmiPortTests/Registration_and_screen_item_refusal_follow_the_official_release( string release , string tool , string family ):ff4ccbe21d2d4c38255743d81bd7a81d5b65cb31080596396be6af84a9c4f009:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OfficialApiAuditTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OfficialApiAuditTests/Dcb_import_is_admitted_on_every_documented_release( string release ):0219133de7a0933d671895f37efec86a9fe75d8e0c9614fb9615b4c7a31ab3d5:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OnlinePortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OnlinePortTests/Registration_follows_the_release_API( string tool , string release , bool expected ):ff4ccbe21d2d4c38255743d81bd7a81d5b65cb31080596396be6af84a9c4f009:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OptionalEngineeringPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OptionalEngineeringPortTests/Catalog_follows_each_tools_official_entry_api( string release , string tool , bool available ):705484c7e404872ed90a12ae3a517fc40c6fe3bbce172bb8480399be4043f7c4:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OptionalEngineeringPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OptionalEngineeringPortTests/Catalog_follows_each_tools_official_entry_api( string release , string tool , bool available ):b2d6de4d8882657e63e4db3d7c20cb6cb1f9f49d14c732bd1ed6ab99d0a5a73f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/OptionalProductTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.OptionalProductTests/Cfc_crash_policy_refuses_every_unsafe_action_on_every_enabled_release( int major ):9d2344e57f5d598acacb26a432df3945afd0f8dfc898f677aa3917e0e2509803:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/AlarmXlsxExportsStartAtV17( string release , bool available ):b8d0ca92db84f3c7bea30bf4d20849b958c6fb4220b8415bd6fe17652f04fd02:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/AlarmXlsxExportsStartAtV17( string release , bool available ):ce476bfe3a14c8909f1764b745773d7e8080631062ec8c6e6272ba3360fa466a:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/AlarmXlsxExportsStartAtV17( string release , bool available ):ed7021588fcf35af78552677fbda01e24af61c1d1a124e3dfe4464ecbcf55ca1:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/EveryToolHasAnExplicitRegistrationDecision( string release , int documents , int alarms , int opcUa ):26574a861e72d921f24eacebdf1bc3f68182f171e82863b8f0d9dd62ad709c76:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/EveryToolHasAnExplicitRegistrationDecision( string release , int documents , int alarms , int opcUa ):c8fea695bda626d1f04a5e1b364089a513844c933bd7212774e1c6b8dd9fbd7c:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcB5PortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcB5PortTests/EveryToolHasAnExplicitRegistrationDecision( string release , int documents , int alarms , int opcUa ):dbe6b6b03bf2f5d8386ec9afb89a5727ed06269428c91e8964cf63fd9a4cbf8b:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcIntegrityPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcIntegrityPortTests/RegistrationRequiresAUsableApi( string release , int count ):698ff207ae2a5a17575bca540ec762da8518549cc5226590621b10e56e739fb8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcIntegrityPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcIntegrityPortTests/RegistrationRequiresAUsableApi( string release , int count ):95a8403e5342134eca5d7cc040222e3be9b5dcc03d848d98fd9ddafa9afec0e5:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcSoftwareAuditRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcSoftwareAuditRulesTests/V20_withdraws_the_four_v21_whole_block_composers( ):471d8c721d27c2a428f02ba5bd8a0a012dd1d144f7e36cf39861aaa82cf22919:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcSoftwareAuditRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcSoftwareAuditRulesTests/V20_withdraws_the_four_v21_whole_block_composers( ):6b61d347139aea7ef3c7f73c229ba78a0b4f53417bff4d2e8c1507ed63d4ac32:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcSoftwareAuditRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcSoftwareAuditRulesTests/V20_withdraws_the_four_v21_whole_block_composers( ):a0eb20f868829321f4da0b29d2dcb616e59fb3c75194f4e8721db1da01342bb8:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcWatchTechnologyPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcWatchTechnologyPortTests/RegistrationRequiresAtLeastOneUsableAction( string release , int watch , int technology ):2eb3f6f63cca1c496cacda37aa3567753d3ac989a4c9b228dccf8cc44657eed1:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcWatchTechnologyPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcWatchTechnologyPortTests/RegistrationRequiresAtLeastOneUsableAction( string release , int watch , int technology ):6df999fe36f2e4805456a4d87e9d49bab2fc69f0e57a15d1fbfdb894dfd80900:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcWatchTechnologyPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcWatchTechnologyPortTests/RegistrationRequiresAtLeastOneUsableAction( string release , int watch , int technology ):95a8403e5342134eca5d7cc040222e3be9b5dcc03d848d98fd9ddafa9afec0e5:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcWatchTechnologyPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.PlcWatchTechnologyPortTests/RegistrationRequiresAtLeastOneUsableAction( string release , int watch , int technology ):af87002c21b936247977b88a90e658d20ac3f0a2bfd431929af666888852dee3:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ProjectLifecyclePortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectLifecyclePortTests/RegistrationMatchesProjectAndMultiuserApiAvailability( string release , string tool , bool available ):b2d6de4d8882657e63e4db3d7c20cb6cb1f9f49d14c732bd1ed6ab99d0a5a73f:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/ScaffoldReleaseAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.ScaffoldReleaseAdmissionTests/Registration_and_primitive_admission_follow_the_official_API_matrix( string release , string kind ):1e0d15072619d8f143e256ac31defb240308cb21af4ac5c92ee69e0c9fdede65:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/SecurityPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SecurityPortTests/ExactReleaseRosterRetainsOnlySupportedTools( string release , string tool , bool expected ):ff4ccbe21d2d4c38255743d81bd7a81d5b65cb31080596396be6af84a9c4f009:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Project_graphics_keep_globalization_available_before_the_graphics_provider( string release ):237c120d1f6cce7befbda67fa6f79b99c81fde315d2f25f9fcaed7eadf8b0635:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Project_graphics_keep_globalization_available_before_the_graphics_provider( string release ):412cf51b9de6bd7d1b969aa0c420d4501f7823cb5bc76a6066ac39650216638a:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Project_graphics_keep_globalization_available_before_the_graphics_provider( string release ):5339c1eb8333cbd9c7b64eedf6471193d49c88d05f45281a4d2fb3ae5e1486bb:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Project_graphics_keep_globalization_available_before_the_graphics_provider( string release ):caf41c395d5b6d95f63aed35451980b40ad15807a70131465d005b875f5b8a1c:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Registration_matches_the_available_api( string release , string tool ):64e16c0aa456253ff72d6595472443a7b0ff0de365a7759188bd27ae87969dcd:1"
+        },
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/VersionControlPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Adapters.Contracts.Tests.VersionControlPortTests/Registration_matches_the_available_api( string release , string tool ):ff803c845f1148dcdf3f2b40269c03c07f2690f152374a0c1084e2f126b446cd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/CheckPortedHardwareRetirement( Assembly engine , Action < bool , string > check ):70a4423d1c1bf7dfe74ec5e401072fa24376f3f0711e19865aedee9cabbd84e5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/CheckPortedHardwareRetirement( Assembly engine , Action < bool , string > check ):b7f789e6954f89e399c1a61e8408a1d4bdd850bb15fe204982d98631471a4ff6:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/HardwareContractsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareContractsTests/CheckPortedHardwareRetirement( Assembly engine , Action < bool , string > check ):e40e10550876f7c2ef71879a8a5e1888ac26426d1c3f0184eaaf8f2629472222:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/RunHost( Assembly server , Action < bool , string > check , bool v20 ):0566e8f8cc55f3c7c8ea847fc0264ca071e83aff5aa61855c3d98c1443ce1f93:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.Engine.Harness/SivarcShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcShapeChecks/RunHost( Assembly server , Action < bool , string > check , bool v20 ):2b16d47e4116a938e24f59b3bd5733b34e0624ed3fdbb940f8edcb4bba6f993e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedPortalAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PortedPortalAdmissionTests/Missing_portal_never_turns_an_unstarted_port_into_an_unknown_write( string release , string name , bool combined ):8bc84d98b0c3c55804c8e55a0db55c57cb66e246f7af7f74a061e6841704da45:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedTargetFactoryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.PortedTargetFactoryTests/Foundation_serves_the_four_document_tools_without_a_ported_factory( string release ):06c171424cc11d90ff5c3e907d42d7e1eefd9f6d6271ee20a6493b8d939dbe05:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedTargetFactoryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.PortedTargetFactoryTests/Foundation_serves_the_four_document_tools_without_a_ported_factory( string release ):09348b3629b4339328c832f8c2a55ae0e08f3343ef628906c5a2200e87ec0b76:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Admission/PortedTargetFactoryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.PortedTargetFactoryTests/Unknown_declaring_type_is_named_in_the_factory_error( ):380b617a5da9b39e5944c87a26f62ebc404bde35f538072374cf688cdc9aa7d5:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalPrecheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalPrecheckTests/Shared_approval_still_requires_a_live_host_scope( ):b445e9212fbc95eee9417fa29b3b9d7e85161456e08497187179aa7c833ed3d1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Approval/ApprovalPrecheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalPrecheckTests/Standalone_approval_recording_uses_the_explicit_worker_without_a_shared_host_scope( ):b445e9212fbc95eee9417fa29b3b9d7e85161456e08497187179aa7c833ed3d1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/CompatibilityToolsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "CompatibilityToolsTests/Compatibility_dispatches_once_and_returns_the_exact_canonical_result( string name , string json ):cb5f58afb51846003998e78cca9c4a66c09ef4142144eadab8854c6604bfb490:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/CompatibilityToolsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "CompatibilityToolsTests/Registry_contracts_use_the_requested_release_when_the_host_default_differs( string release ):d11c84c1a4c0080facce0f72ebc859ca1a2655044698b06f30e59d3ffe39a1d4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Catalog/CompatibilityToolsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "CompatibilityToolsTests/Registry_contracts_use_the_requested_release_when_the_host_default_differs( string release ):d11c84c1a4c0080facce0f72ebc859ca1a2655044698b06f30e59d3ffe39a1d4:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/PlcTestRunTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcTestRunTests/Batch_runner_is_a_host_tool_on_every_release( string release ):b028dc7e9696f7b5a82781b709a84b4cd9c97d36fcefe0d7cb9c5ca1440a1a79:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Ecosystem/SivarcGuardTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SivarcGuardTests/Served_definition_examples_use_root_code_blocks( string release ):5e66ca13e516cb3657fec21a0088fbcfa922aae893cf467891fecc045059a663:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Generation/ConvertEngineeringTableToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ConvertEngineeringTableToolTests/Registered_file_tool_previews_then_writes_exact_target_and_refuses_overwrite( string release ):3741a8571c3669c504a612d42bdb2ad6485dc8f8855199c6e8b14667a5d49f01:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hardware/HardwareFamilyAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareFamilyAdmissionTests/Device_creation_refusals_stay_typed_preconditions( string operation , bool typed ):316a858fb4afc7d11b878ef910c2ae95418b6ffd99b0841ea5f65f446b8d31a4:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hardware/HardwareFamilyAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareFamilyAdmissionTests/Device_creation_refusals_stay_typed_preconditions( string operation , bool typed ):4e9cc33477838dec39727cc7238bc3f65321b18f2f2290e50dd7e8eb0259360e:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hardware/HardwareFamilyAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareFamilyAdmissionTests/Device_creation_refusals_stay_typed_preconditions( string operation , bool typed ):6d9d3050439c9044052723c26ddc751351d071c3492574b8a597ad16f9894874:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/HmiTagPathContractTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HmiTagPathContractTests.PreviewWorker/Call( string operation , JsonObject arguments , CancellationToken token ):3805e545fce95b128db15b271ddd613735c4f33b32043149d29ef3f05a83cd62:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/HmiTagPathContractTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HmiTagPathContractTests.RegistryFixture/ForRelease( string release ):2d0d1c7ff1805716b3fbc336d3978743310653516d6db560d2a064c9b93af1ea:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests.DecodedCatalogueReader/Call( string operation , JsonObject arguments , CancellationToken token ):ced2bca64ed3030e26ca1ea064cf560977a98c3d2551b149e0e9422d36d3c3da:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Generic_writes_refuse_the_whole_runtime_settings_subtree_before_dispatch( string release ):ab15cc37bb76eae15688b14650f707fbd04c12ca7d55fcf24b2b668b41186029:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Optional_root_addresses_keep_their_array_type_during_capability_admission( string release , string name ):f5bcdf5473cdd2db3da98c7472d84fd8edf182d6971ec9a8139c3f150b30e94c:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/Script_create_is_not_registered_before_V19( string release ):4babbf27b5a21dfd85ceff5328f175eb49cf9ba04ea689ed809c3f12e1b86cfb:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAdmissionTests/V21_admits_nested_runtime_fields( string field ):f7220a14c0d767a0d617f9d1159fa68fa0b4e3c904d4b7016ece982eabbca83d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAvailabilityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAvailabilityTests/Every_release_has_an_explicit_per_tool_registration( string release , string tool ):2eb3f6f63cca1c496cacda37aa3567753d3ac989a4c9b228dccf8cc44657eed1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Hmi/UnifiedPortAvailabilityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "UnifiedPortAvailabilityTests/Every_release_has_an_explicit_per_tool_registration( string release , string tool ):ff4ccbe21d2d4c38255743d81bd7a81d5b65cb31080596396be6af84a9c4f009:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Host/PassiveHostDiagnosticsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PassiveHostDiagnosticsTests/Run( IMcpServer server , Action < bool , string > check ):abce45b6ebe90343528b43f7b3c21d0cfc76a9281193693078611caae85d9454:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B1HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B1HostPortsTests/HostOwnsAdmissionAndRefusesUnknownArguments( string name ):ff125588cc7d7fc3ce324660e7a55180be1d480959088bb1887b9c8a5124155f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B3HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B3HostPortsTests/Every_declaration_is_available_without_native_host_dependencies( string release ):b4eb0409d01f0711d64a8300a92e41432b2eb8236df8d0f2f54b686fbea127fc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B3HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B3HostPortsTests/Passive_diagnostics_preserve_the_existing_modern_projection_without_hiding_catalog_tools( string release ):49f86f0f97bf41e72cbe6626f80a0eda025a0893e04de7259cbfa1ffa4f90d28:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B3HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B3HostPortsTests/Passive_diagnostics_preserve_the_existing_modern_projection_without_hiding_catalog_tools( string release ):4e56f999b09291df4a6943f53331ea053341ac3dc40ef199a92738a1d42621ed:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B3HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B3HostPortsTests/Whole_tool_availability_matches_the_implemented_API_routes( string release ):07bb73d0aa22ad18937293191924893f54f2c5aa4d0f67d8ce36aa91e536465b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B3HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B3HostPortsTests/Whole_tool_availability_matches_the_implemented_API_routes( string release ):505ec96748eb81c0bcf2593ba0bc1bcd6c934a2d0f21bb2e11d9e12083cc988d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/HostPorts/B6HostPortsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "B6HostPortsTests/Registration_requires_an_implemented_release_API( string release , string tool ):101e649d89eaadeec89e9ca3ca9f8b3f391557d2c823b4110c3e6c66541be211:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Plc/Round2BlockPageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "Round2BlockPageTests/Generation_fixture_restores_the_host_context_before_paging_and_decoder_tests( ):269e3f6996e98d912863cfd11067e1e68bd8c4897c8f90c9d1c17a2ad1365874:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Plc/Round2BlockPageTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "Round2BlockPageTests/Generation_fixture_restores_the_host_context_before_paging_and_decoder_tests( ):73ecb5430be88cb3b758575047fec600965152c977a6ed00b900b21f0709be7f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/P870RegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.P870RegressionTests/Access_control_registration_follows_the_available_API( string release , bool available ):f8cd8a8f964d1d84d2b8963a1fbe07d8195e71c1881a34c408de109148282976:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/P870RegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.P870RegressionTests/Host_document_entry_points_reach_fake_worker( string release , string name ):9ebe1aeeabf4277c87febefb9c522ed1c01678fe6622a5dc8c0e20e648d0a0e0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/P8RecheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "P8RecheckTests/Foundation_pairs_and_V21_builders_follow_the_exact_release( string release ):40977ad2c6a97e0a24c2c27959e2aa381918040780977a332cb60ab9eb1df697:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/P8RecheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "P8RecheckTests/Foundation_pairs_and_V21_builders_follow_the_exact_release( string release ):984bb1364b17dda7a98ff2adbe16a0e753ddc0d4e7cb70961dca4483936489bd:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Regression/P8RecheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "P8RecheckTests/Reviewed_pairs_match_the_shared_registry( string release , string name , bool available ):f8cd8a8f964d1d84d2b8963a1fbe07d8195e71c1881a34c408de109148282976:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Replies/V4ProtocolRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "V4ProtocolRulesTests/Listed_test_suite_exchange_is_destructive_on_every_release( string release ):9dc688b1d612a902027792210589b327f315cbb967bb1db2caa821bc906eaabc:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/NoLockTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.NoLockTests/RemainsSettled( string release , string name , CallToolResult result , bool write ):22c3a6a6b9de29e9918a7fdc1ac3c7ddd74088c704eedac28273a39767e55884:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Session/ProjectLifecycleAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProjectLifecycleAdmissionTests/Registered_lifecycle_tools_are_not_refused_by_the_security_capability_gate( string release ):65faba96fd0d58b0659fc7a3c3702a5077adb3e27cead7f693e5017b6e9a2272:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Transport/OperatorSessionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "OperatorSessionTestsPlc/Engine_operator_view_does_not_forge_or_accept_another_ai_session_id( ):95e12ce286fa8b11fc7ca688e68a6bc7342d21581865f52618de2ce41302b607:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/A_release_dispatches_every_non_family_row_and_only_its_available_families( string release ):1c28114d3bf3b8ff6c01e197fe28a9afe16a553163b84ae3ab8d819dbf625d30:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/A_release_dispatches_every_non_family_row_and_only_its_available_families( string release ):c7bc62356262b4af6ebd0ca285ceb9d6a5087d043ced197e199fcbf52e472588:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Every_pinned_family_is_a_ported_family( ):721fff8ab047f107057d417994faa718a891032cec5316e586f0f8cded691be0:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Every_pinned_family_is_a_ported_family( ):d34c099e62528da9272099860aff9fa6097f040c98866d1e181528a62d729899:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Worker/WorkerFacadeTableTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Rows_outside_root_and_families_are_the_pinned_direct_operations( ):35bffa96370956d55a60f9679386f9bee85adcc8c8cd0487b4db0f1dee6b2e2f:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/HostDomainShapeChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "HostDomainShapeChecks/Rows( string mode , string release , string [  ] arguments , int ? exactCount ):099bff3bb9cd2c169716bda3dfbd1e875faa0f365209d640e9eec7e976c439a1:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/JournalBindingSessionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "JournalBindingSessionTests/Journal_line_outside_an_engine_session_records_no_binding_and_writes_no_failure( ):b75bfefc6e219f3e8d39758b34c32da3186168c25ea3212240fba7f090378f9a:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/ResponseLimitRetainsNativeUnknownEvidence( ):673991edcdbc82fbe4ca938622885b317fb761bf18be86c19353e6b0898f174b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/ResponseLimitRetainsNativeUnknownEvidence( ):aa1b1139c4955307d1c774f07742f044b25047636598b8a45e2ff98f2153be3b:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/ResponseLimitRetainsNativeUnknownEvidence( ):aa1b1139c4955307d1c774f07742f044b25047636598b8a45e2ff98f2153be3b:2"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/ResponseLimitRetainsNativeUnknownEvidence( ):efe33f6bac287c47f8e6519a0e738938e4ea1b196456e3a472a1e7e23d709b56:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/Unknown_write_is_unsettled_and_the_next_call_runs( bool native , bool recorded ):085b81a4fa787c09070fc7901136ca01a98cce2d57207b2ce89674791f5f225d:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/Withdrawn_chart_protection_cannot_reenter_the_catalog_from_a_shared_implementation( string release ):1d20d3569a8b626a32277d1a3c78aff77cc3854a9986f90a328313ff08b9bed7:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/PipelineTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PipelineTests/Withdrawn_chart_protection_cannot_reenter_the_catalog_from_a_shared_implementation( string release ):32b2afc7dd0aee7a1432f24955f405765c13270581ef94e00ab188f67f6233e9:1"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/ProcessCacheTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ProcessCacheTests/Behavior_tables_are_private_copies_of_one_release_table( string release ):99e2ac2e13afa959e99668a1a3176a9dd587d9e8884a21fa49b802b3093e2684:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/EngineBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.EngineBundleLayoutTests/Development_routing_keeps_the_formal_configuration( string configuration , string bin , string release ):16bb3e506d079938b5678210552341fc183a59b09a1cf1e3ff69f793c96601fc:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/EngineBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.EngineBundleLayoutTests/Development_routing_keeps_the_formal_configuration( string configuration , string bin , string release ):94ea1deee388120ba7d698d26501f41bb9b01a17ead27f1617ced31bf015534c:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/EngineBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.EngineBundleLayoutTests/Development_routing_keeps_the_formal_configuration( string configuration , string bin , string release ):c3edb14643b989114f31afc31f09c39d9ae4e32bcc9e237ed6874b59c1620fa0:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/EngineBundleLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.EngineBundleLayoutTests/Development_routing_keeps_the_formal_configuration( string configuration , string bin , string release ):f93890a0f7bb8ce8fa773c71f8ec7ca71b6a5cc5fa56c4d8ce610a91ba920145:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/NativeCrossReferenceDefaultsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.NativeCrossReferenceDefaultsTests/Inconsistent_blocks_and_reflection_are_still_refused( ):8db4e21c758b16a8af9921b884670e05b1621bbc0ba2a4c02e38853ac3fc3d10:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/NativeCrossReferenceDefaultsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.NativeCrossReferenceDefaultsTests/Inconsistent_blocks_and_reflection_are_still_refused( ):a1e9c1389d064bf14f8a53ee6bd70bc2a3fff3e68287145d52cb5b93706f9d7d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/NativeCrossReferenceDefaultsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.NativeCrossReferenceDefaultsTests/Native_queries_are_allowed_by_default_where_the_release_has_the_API( string release ):4448e363ba5f5c42b11c8ca966df579a241432e866f1d5f5417facfd876b0332:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):175def05ffb050a379e276826b720a34d0988ba362c8db98f07caaf355691f1d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):40fbbde1affa5ec94e6349c326c9b57369ea2bbe2bd653b6e261222a9c755596:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):4e607b06a63281465384092d0ffcb2606c97f37915e347db462d33a89fed63e2:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):50ff991bc4738f6affcc8d0eafb96f2888b0053f5ce2980b5c102e33e3a4cb3c:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):665564dc34611290eb1e5357165cf173c05ee57d629cabf528a005fef0c9d765:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaVersionCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.TiaVersionCatalogTests/Run( Action < bool , string > check ):dac8f76b852dc901a1308b22bcb02ff43e747c2d9c2fd6b234616b257b6d2ae8:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ToolVersionAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ToolVersionAdmissionTests/Admission_follows_the_roster_on_every_release( string release ):f076f357e98e6f9dc51e3e36a568c50d05dd3be147f65fe9e806a74197b3fb28:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ToolVersionAdmissionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ToolVersionAdmissionTests/Scoped_selectors_and_library_options_retain_validation( string release ):d2ffb39a8cff678d9bc22f5c6dbb0661d24e5e27b842d48931f0d8546d17d4ed:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/UnifiedHmiPortTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.UnifiedHmiPortTests/Release_registration_matches_the_Unified_API( string release , int count ):698ff207ae2a5a17575bca540ec762da8518549cc5226590621b10e56e739fb8:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/V4DomainBoundaryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.V4DomainBoundaryTests/Registered_old_release_domain_validation_uses_supplied_availability( string family , string release , string tool ):6c8ac1eea3947c68045ab13b4cf8e0ccfd1fc1c28460bed4bcf2e7332b4d3461:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ApprovalStatusCatalogTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ApprovalStatusCatalogTests/Approval_status_generates_no_argument_offline_examples_on_every_release( ):6d210f3bdb218b154d7b100d5241b4cc0044d5510b1c4c8a61aa0ecb5b7c6d0f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Explicitly_withheld_chart_protection_keeps_the_sibling_chart_tool_on_its_supported_releases( ):3017318becaec468412e2321ea41e1b3a757342b94d69eee4a13d6d6a3c0c955:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Explicitly_withheld_chart_protection_keeps_the_sibling_chart_tool_on_its_supported_releases( ):ecedb90feab16bd3cb5e410ad10fb0fa14009972efa13e0481e67a638e448d35:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/FoundationCandidateReaderFailsClosed( string mutation ):3c0ca4a702acf5b52d87a422a2a2bd0dc85e61ae016df50b7f5281ae14e1d25c:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/FoundationCandidateReaderFailsClosed( string mutation ):f23d11643d1609b5484fa93f3856ff45e8f5193932c35a9accb952a6bc0a82b1:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Immutable_foundation_candidates_keep_exact_source_validation( ):48c21c56c61ba7c669352ac2afaf05c86e646f3fe2d9b746ea0560fdecac7c42:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Immutable_foundation_candidates_keep_exact_source_validation( ):c951f0b5725085e268f565029f9a031e52b0fbb537b8e492654f23196762ae72:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Immutable_foundation_candidates_keep_exact_source_validation( ):deaccd6822703a47dd3cacf6ee5cbbe206503105157575749980224398d71ef8:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/Immutable_foundation_candidates_keep_exact_source_validation( ):f8a63ee0cd84d50858d57204403f623b4eb711dd0c68f1ef88c434b21d677523:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/MigrationUnavailableReasonComesFromReviewedFamilyData( string owner , bool valid ):67bf88c899bd7a5e4314e310b313c24ee66c0d3848034aec8a3b4643688fe928:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/MigrationUnavailableReasonComesFromReviewedFamilyData( string owner , bool valid ):8fb6153fdb5fcf4a76ca83b10e75a10219c580aaaed822b9f82046d2ab793cd9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/MigrationUnavailableReasonComesFromReviewedFamilyData( string owner , bool valid ):a4f47a05c11cd98111bdd495d85f868ae470c7835e5b694ba97f382d3db73d7a:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/MigrationUnavailableReasonComesFromReviewedFamilyData( string owner , bool valid ):d434000e4e193a101663b2cd9f86a3ce7dbc8d20482d7d6c03576a4bdda7fdd8:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedDocumentCandidatesRetainModernFoundationProfiles( ):d3e010a03329880b7706d3dcdbc71698bd15e0a719446ba3cc53f60e1ede8be4:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):2dd1676f4a2493f2cba40e48c85151fb724236568cb0e9d85cdcd9ee8439d675:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):40a3c5e308ca152f9683db9ec2883d3bf365cf6cf0e37dd2ac89c3d0c10a3932:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):4743417890fff486d3b78da128ea238410cca37dfbee263f6e0c6f745c1b9726:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):4b7dc64f21f854cbd948ff021a3b1172c9d84f4b1287d8bfbec63db04e244d94:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):4e6126b4791d126cc2bd112d3a964d2db58742208a0d543a9b22eb7f81e0c892:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):6f6e2957d7bedcabf50054497d3df057ef9e2672d70adff4dfe21e6cbbe64bd1:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesPreserveActionSwitchesAndToolReleaseDecisions( string kind ):8224f5f9786188088e02b10a393822261b1dca3f3cc0658fee0157ad0d84bcfc:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesRejectInvalidReleaseRanges( string expression ):37b7fa482e0f981264855f0cb644192939b2a826b27781af67f6961b18c7afcc:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/GeneratorTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.GeneratorTests/PortedFamiliesRejectInvalidReleaseRanges( string expression ):74580106c7e3d6e9c1468cc60b6d93a04111d5d1d8678862a6d733faefa1177e:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/TransportInputsSelectTheRealStdioFramingJob( string path ):293484b20dea00b0f0cc20c1dc26f52740b772bab87627cb53129102d2c9577b:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/TidyToolTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.TidyToolTests/ExcludedFilesStayUntouched( string path ):46f986fe0519e028f00c9f0ef9e2c7725c50255e14852f309076c095b0ebefbf:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Optional_product_core_and_branches_are_not_inlined( ):16c8ebe37a48b7621acb45b61079e2a87770cf81194810416bc0c8b762b85df9:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Optional_product_core_and_branches_are_not_inlined( ):b1cd45de5c3b039e1ef0acf0ee58468346a75150d307d57284af45552944b59c:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Session_reset_observers_forget_the_engineering_transaction_and_the_teamcenter_adapter( ):0acf33fe67de18fa2ae348e9a715a8fa41948967856aeff74e4e11fe09af7a30:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Session_reset_observers_forget_the_engineering_transaction_and_the_teamcenter_adapter( ):4adf9e96760b0cad7b5e4ecd0c6de7c879e2e547946d4e2325772103bccb07b9:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Session_reset_observers_forget_the_engineering_transaction_and_the_teamcenter_adapter( ):6eaf4f7d27b740c928019b4f84b835f1d40bbc12f35e5dadbf49de692f591a44:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Teamcenter_facade_keeps_the_admission_wrapper_non_inlined_core_and_reset( ):459aa32c64c4296a3a44d3996f9367d5778588777056cba0f3cf4404a29eb5bd:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineDomainSplitSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineDomainSplitSources/Teamcenter_facade_keeps_the_admission_wrapper_non_inlined_core_and_reset( ):664828924f0a400303567e5155d435ca45ac10923ea7f88d399eddbd4f98d9c8:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/EngineSourcesTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.EngineSourcesTests/OverloadsOwnerAndToolAttribute( ):5a321158603f7d0c51c824dc3b705c25d7706b2ee862487acfd8a5298dd0e121"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/PlcSoftwareAuditWiring.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.PlcSoftwareAuditWiring/Compatibility_names_share_the_foundation_bridge_approval_boundary( ):1345c476558b2b6890f54268bc5eb6771db2a06ae98c149f2f2296c262e944c1:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/ProjectLifecycleSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.ProjectLifecycleSources/Worker_project_handle_is_cleared_with_the_binding( ):2cfa9ca00c0f5794f3a0afe5147a24cbfc1bb4290bbbaeccc404f24a54d1139c:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/ReadOnlySourceContracts.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.ReadOnlySourceContracts/NetworkLeaseAcquisitionIsInsideTheFailureBoundaryForAllThreeTools( ):a60a55da060ed8566b3d05b353bd139efdfdab938819dbbd951c4d0eb311402c:1"
+        }
+      ]
     }
   ]
 }

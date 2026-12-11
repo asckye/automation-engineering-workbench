@@ -1,7 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using System;
 
-namespace TiaMcpServer
+namespace TiaMcp.ToolPipeline
 {
     internal static class EngineServices
     {

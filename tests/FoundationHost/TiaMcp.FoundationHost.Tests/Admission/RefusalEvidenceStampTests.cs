@@ -6,8 +6,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.FoundationHost.Tests;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class RefusalEvidenceStampTests
 {

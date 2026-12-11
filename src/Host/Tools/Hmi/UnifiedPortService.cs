@@ -6,10 +6,11 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal class UnifiedPortService
     {
@@ -90,8 +91,8 @@ namespace TiaMcpServer.Siemens.Services
                         catch (ArgumentException error)
                         { return new Error(error.Message,
                             new InvalidArgumentDetails(field, Array.Empty<string>(), expected: "exact name or absolute HMI path")); }
-            if (TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool)
-                && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool).Tools.Contains(tool)
+            if (TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(tool)
+                && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(tool).Tools.Contains(tool)
                 && TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(tool)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true)
                 foreach (var field in new[] { "screenPath", "groupPath", "plantPath", "typePath", "folderPath" })
                     if (args.TryGetProperty(field, out var path) && path.ValueKind == JsonValueKind.String && path.GetString()!.Length != 0)
@@ -107,8 +108,8 @@ namespace TiaMcpServer.Siemens.Services
                 {
                     ValidateAddress(
                         input.ValueKind == JsonValueKind.String ? input.GetString()! : input.GetRawText(), field == "branch",
-                        TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool)
-                            && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool).Name is "F29" or "F31");
+                        TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(tool)
+                            && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(tool).Name is "F29" or "F31");
                 }
                 catch (ArgumentException error)
                 { return new Error(error.Message, new InvalidArgumentDetails(field, Array.Empty<string>(), expected: "array of property steps")); }
@@ -189,7 +190,7 @@ namespace TiaMcpServer.Siemens.Services
         {
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = dryRun };
             if (!dryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = _identity(); }
-            var family = PortedFamilies.ForTool(request.Operation);
+            var family = ReleaseToolFamilies.ForTool(request.Operation);
             var operation = family.OperationPrefix + ".ExecuteUnified";
             if (request.Operation == "ReleaseUnifiedReadCursor")
             {

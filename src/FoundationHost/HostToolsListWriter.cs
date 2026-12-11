@@ -7,10 +7,10 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -23,13 +23,13 @@ internal static class HostToolsListWriter
         WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
     };
 
-    internal static void Write(HostOptions options, EngineHostPipeline pipeline)
+    internal static void Write(HostOptions options, ToolHostPipeline pipeline)
     {
         var catalog = McpServer.CatalogView;
         string release = options.ReleaseKey;
         var supplementary = catalog.IncludingUnavailable.Values.Where(tool => !catalog.All.ContainsKey(tool.Name)
-            && PortedFamilies.Contains(tool.Name)
-            && ReleaseCatalogData.Releases[release].ManifestSupplementaryReleases.Any(key => PortedFamilies.Available(key, tool.Name))).ToArray();
+            && ReleaseToolFamilies.Contains(tool.Name)
+            && ReleaseCatalogData.Releases[release].ManifestSupplementaryReleases.Any(key => ReleaseToolFamilies.Available(key, tool.Name))).ToArray();
         var entries = pipeline.Tools.Select(tool => tool.ProtocolTool).Concat(supplementary.Select(tool => tool.Tool)).ToArray();
         var profiles = ToolUsageCatalog.ProfileEntries(release).ToDictionary(row => (string)row!["currentName"]!, StringComparer.Ordinal);
         var exampleReleases = entries.ToDictionary(tool => tool.Name, _ => release, StringComparer.Ordinal);
@@ -40,7 +40,7 @@ internal static class HostToolsListWriter
                 profiles[name] = row;
                 exampleReleases[name] = key;
             }
-        var methods = typeof(EngineHostPipeline).Assembly.GetTypes().SelectMany(type => type.GetMethods())
+        var methods = typeof(ToolHostPipeline).Assembly.GetTypes().SelectMany(type => type.GetMethods())
             .Where(method => method.GetCustomAttribute<McpServerToolAttribute>() != null)
             .ToDictionary(ReleaseCatalogData.Name, StringComparer.Ordinal);
         var names = entries.Select(tool => tool.Name).ToArray();

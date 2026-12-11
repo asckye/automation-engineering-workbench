@@ -24,8 +24,10 @@ internal static class CheckLoosening
         System.Text.RegularExpressions.Regex.Replace(source, @"(?m)^[ \t]*#(?:if|elif|else|endif|define|undef)\b[^\r\n]*",
             match => new string(' ', match.Length))).GetRoot();
 
-    internal static List<ReviewFinding> Scan(IEnumerable<CheckChange> changes, Func<string, bool>? testSource = null)
+    internal static List<ReviewFinding> Scan(IEnumerable<CheckChange> changes, Func<string, bool>? testSource = null,
+        RenameMap? renames = null)
     {
+        renames ??= RenameMap.Empty;
         var findings = new List<ReviewFinding>();
         testSource ??= path => path.StartsWith("tests/", StringComparison.Ordinal) &&
             Path.GetExtension(path) is ".cs" or ".py" || CheckScript(path) &&
@@ -40,9 +42,9 @@ internal static class CheckLoosening
                 (Path.GetExtension(change.Path) != Path.GetExtension(change.OldPath) || !testSource(change.Path))
             ? new CheckChange(change.OldPath, change.OldPath, change.Before, null) : change).ToArray();
         var sourceRows = rows.Where(change => change.Path.EndsWith(".cs", StringComparison.Ordinal)).ToArray();
-        CSharp(sourceRows, findings);
-        TopLevel(sourceRows, findings);
-        TheoryData(sourceRows, findings);
+        CSharp(sourceRows, findings, renames);
+        TopLevel(sourceRows, findings, renames);
+        TheoryData(sourceRows, findings, renames);
         PythonCheckChanges.Scan(rows.Where(change => change.Path.EndsWith(".py", StringComparison.Ordinal)), findings);
         foreach (var change in rows)
         {
@@ -185,7 +187,7 @@ internal static class CheckLoosening
         return Number(first, out _) || StricterCondition(Tokens(first), Tokens(newCall.ArgumentList.Arguments[0].Expression), name == "False");
     }
 
-    private static void TheoryData(CheckChange[] changes, List<ReviewFinding> findings)
+    private static void TheoryData(CheckChange[] changes, List<ReviewFinding> findings, RenameMap renames)
     {
         var trees = changes.SelectMany(change => new[]
         {
@@ -245,13 +247,15 @@ internal static class CheckLoosening
             int occurrence = occurrences.GetValueOrDefault(key) + 1;
             occurrences[key] = occurrence;
             if (after.GetValueOrDefault(text) > 0) { after[text]--; continue; }
+            string renamed = renames.Tokens(row);
+            if (renamed != text && after.GetValueOrDefault(renamed) > 0) { after[renamed]--; continue; }
             findings.Add(new(tree.Change.OldPath, "assertion-removed", "data-row:" + Hash(text) + ":" + occurrence,
                 "Test data row removed: " + SingleLine(row), row.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
         }
     }
 
     private sealed record Method(CheckChange Change, MethodDeclarationSyntax Syntax, bool Disabled);
-    private static void CSharp(CheckChange[] changes, List<ReviewFinding> findings)
+    private static void CSharp(CheckChange[] changes, List<ReviewFinding> findings, RenameMap renames)
     {
         Method[] Read(bool before) => changes.SelectMany(change =>
         {
@@ -265,9 +269,12 @@ internal static class CheckLoosening
         pairs.MatchBy(candidate => (Member(candidate.Syntax), IsTest(candidate.Syntax)));
         pairs.MatchBy(candidate => Tokens(candidate.Syntax));
         pairs.MatchBy(candidate => (MemberName(candidate.Syntax), IsTest(candidate.Syntax)), unique: true);
-        string Body(MethodDeclarationSyntax method) => Tokens(method.ParameterList) + ":" +
-            (method.Body != null ? Tokens(method.Body) : method.ExpressionBody != null ? Tokens(method.ExpressionBody) : "");
-        pairs.MatchBy(candidate => Body(candidate.Syntax), include: candidate => IsTest(candidate.Syntax));
+        string Body(MethodDeclarationSyntax method, Func<SyntaxNode, string> tokens) => tokens(method.ParameterList) + ":" +
+            (method.Body != null ? tokens(method.Body) : method.ExpressionBody != null ? tokens(method.ExpressionBody) : "");
+        pairs.MatchBy(candidate => Body(candidate.Syntax, Tokens), include: candidate => IsTest(candidate.Syntax));
+        if (!renames.IsEmpty)
+            pairs.MatchBy(candidate => Body(candidate.Syntax, renames.Tokens), candidate => Body(candidate.Syntax, Tokens),
+                include: candidate => IsTest(candidate.Syntax));
         MatchEditedRenames(pairs);
         var previousMembers = before.GroupBy(candidate => Member(candidate.Syntax))
             .ToDictionary(group => group.Key, group => group.ToArray());
@@ -297,7 +304,7 @@ internal static class CheckLoosening
                         "Test is inside #if false", replacement.Syntax.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
             }
             CompareAssertions(previous.Change.OldPath, Member(method), Assertions(method, ConsoleAssertions(previous.Change.OldPath)),
-                replacement == null ? [] : Assertions(replacement.Syntax, ConsoleAssertions(replacement.Change.Path)), findings);
+                replacement == null ? [] : Assertions(replacement.Syntax, ConsoleAssertions(replacement.Change.Path)), findings, renames);
         }
         foreach (var added in pairs.RemainingAfter.Where(candidate => IsTest(candidate.Syntax)))
         {
@@ -362,7 +369,7 @@ internal static class CheckLoosening
     }
 
     private static void CompareAssertions(string path, string member, IEnumerable<SyntaxNode> before,
-        IEnumerable<SyntaxNode> after, List<ReviewFinding> findings)
+        IEnumerable<SyntaxNode> after, List<ReviewFinding> findings, RenameMap renames)
     {
         var available = after.ToList();
         var occurrences = new Dictionary<string, int>();
@@ -373,6 +380,8 @@ internal static class CheckLoosening
             occurrences[text] = occurrence;
             int match = available.FindIndex(candidate => Tokens(candidate) == text);
             if (match < 0) match = available.FindIndex(candidate => Stronger(assertion, candidate));
+            if (match < 0 && renames.Tokens(assertion) is { } renamed && renamed != text)
+                match = available.FindIndex(candidate => Tokens(candidate) == renamed);
             if (match >= 0) { available.RemoveAt(match); continue; }
             string display = assertion is AttributeSyntax ? "[" + SingleLine(assertion) + "]" : text;
             findings.Add(new(path, "assertion-removed", member + ":" + Hash(text) + ":" + occurrence,
@@ -380,13 +389,13 @@ internal static class CheckLoosening
         }
     }
 
-    private static void TopLevel(CheckChange[] changes, List<ReviewFinding> findings)
+    private static void TopLevel(CheckChange[] changes, List<ReviewFinding> findings, RenameMap renames)
     {
         foreach (var change in changes.Where(change => change.Before != null && change.After != null))
         {
             IEnumerable<SyntaxNode> Read(string source) => ((CompilationUnitSyntax)Parse(source)).Members
                 .OfType<GlobalStatementSyntax>().SelectMany(statement => Assertions(statement, ConsoleAssertions(change.Path)));
-            CompareAssertions(change.OldPath, "<top-level>", Read(change.Before!), Read(change.After!), findings);
+            CompareAssertions(change.OldPath, "<top-level>", Read(change.Before!), Read(change.After!), findings, renames);
         }
     }
 
@@ -404,23 +413,55 @@ internal static class CheckLoosening
                 current.Syntax.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
     }
 
+    internal sealed record RenameMatch(string Task, int Matched, ApprovalRename[] Renames);
+
+    // Scans with every verified rename applied and counts, per task, how many findings its renames matched.
+    internal static List<ReviewFinding> Evaluate(IReadOnlyList<CheckChange> changes, Func<string, bool> testSource,
+        CheckChangeRename[] renames, out RenameMatch[] matches)
+    {
+        var findings = Scan(changes, testSource, CheckRenames.Map(renames));
+        matches = [];
+        if (renames.Length == 0) return findings;
+        var plain = Scan(changes, testSource).Select(Key).ToHashSet();
+        var tasks = renames.GroupBy(row => (row.Task, row.MaintainerDate, row.Reason)).ToArray();
+        matches = tasks.Select(group =>
+        {
+            var remaining = (tasks.Length == 1 ? findings : Scan(changes, testSource, CheckRenames.Map(group))).Select(Key).ToHashSet();
+            return new RenameMatch(group.Key.Task, plain.Count(key => !remaining.Contains(key)),
+                group.Select(row => new ApprovalRename(row.From, row.To)).ToArray());
+        }).ToArray();
+        foreach (var match in matches)
+            Console.WriteLine($"{match.Task}: {match.Matched} findings matched by rename " +
+                $"({string.Join(", ", match.Renames.Select(row => row.From + " -> " + row.To))})");
+        return findings;
+        static (string, string, string) Key(ReviewFinding row) => (row.Path, row.Kind, row.Identifier);
+    }
+
     internal static int Run(string root, Options options)
     {
         string basis = options.Get("Base") ?? throw new ReleaseException("check-loosening requires -Base <ref>", 64);
-        if (options.Has("RecordApprovals") && string.IsNullOrWhiteSpace(options.Get("Reason")))
+        bool record = options.Has("RecordApprovals");
+        if (record && string.IsNullOrWhiteSpace(options.Get("Reason")))
             throw new ReleaseException("-RecordApprovals requires -Reason naming the task spec or maintainer decision", 64);
-        var changes = ReviewChangeSet.Read(root, basis, options.Get("Git", "git"));
-        var findings = Scan(changes, ReviewTestSources.Create(root));
+        if (!record && options.Has("Renames")) throw new ReleaseException("-Renames requires -RecordApprovals", 64);
+        string git = options.Get("Git", "git");
+        Func<string[], CommandResult> run = args => ReviewChangeSet.Git(git, args, root);
+        var changes = ReviewChangeSet.Read(root, basis, git);
+        var audit = CheckChangeApprovals.Audit(root, basis, changes, run);
+        string task = options.Get("Task") ?? "", reason = options.Get("Reason") ?? "";
+        string date = options.Get("MaintainerDate", DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+        var requested = (audit.Renames ?? []).Concat(record && options.Get("Renames") is { } list
+            ? CheckRenames.Read(list).Select(rename => new CheckChangeRename(task, date, reason, rename.From, rename.To)) : []);
+        var renames = CheckRenames.Verify(requested, ReviewChangeSet.Basis(root, basis, git), run, Console.Error);
+        var findings = Evaluate(changes, ReviewTestSources.Create(root), renames, out var matches);
         var regenerated = changes.SelectMany(change => new[] { change.OldPath, change.Path })
             .Where(ReviewChangeSet.Regenerated).Distinct().Order(StringComparer.Ordinal).ToArray();
         foreach (string path in regenerated) Console.WriteLine(path + ": regenerated: review the diff");
-        var audit = CheckChangeApprovals.Audit(root, basis, changes, args => ReviewChangeSet.Git(options.Get("Git", "git"), args, root));
-        if (options.Has("RecordApprovals"))
+        if (record)
         {
-            CheckChangeApprovals
-                .Record(root, options.Get("Task") ?? "", options
-                    .Get("MaintainerDate", DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)),
-                options.Get("Reason")!, findings, options.Get("ApprovalOutput"), audit.Unauthorized);
+            CheckChangeApprovals.Record(root, task, date, reason, findings, options.Get("ApprovalOutput"), audit.Unauthorized,
+                renames.Where(row => (row.Task, row.MaintainerDate, row.Reason) == (task, date, reason))
+                    .Select(row => new ApprovalRename(row.From, row.To)), audit.UnauthorizedRenames);
             Console.WriteLine("Approval draft recorded; review and commit separately with subject starting 'Record maintainer approval'.");
             return 0;
         }
@@ -429,7 +470,7 @@ internal static class CheckLoosening
         if (options.Get("Output") is { } output)
             File
                 .WriteAllText(output, System.Text.Json.JsonSerializer
-                    .Serialize(new { basis, findings, unapproved, addedApprovals = audit.Added,
+                    .Serialize(new { basis, findings, unapproved, renameMatches = matches, addedApprovals = audit.Added,
                         unauthorizedApprovals = audit.Unauthorized, approvalViolations = audit.Violations,
                         regeneratedFiles = regenerated.Select(path => new { path, message = "regenerated: review the diff" }) },
                         CheckChangeApprovals.Json)

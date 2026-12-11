@@ -8,8 +8,9 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcpServer.ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Session implementations remain available to CLI/Studio. Only registered
     // entries use this boundary; readiness and diagnostic evidence stay in data.
@@ -224,7 +225,7 @@ namespace TiaMcpServer.ModelContextProtocol
             if (data == null) child["data"] = data = new JsonObject();
             data["transactionRolledBack"] = true;
             data["summary"] = message;
-            var worker = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Worker;
+            var worker = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Worker;
             if (worker != null && meta["requestId"] is JsonValue id && id.TryGetValue<string>(out var requestId)
                 && worker.Unsettled.SettleByReadBack(requestId, "not-applied") is { } settlement)
                 worker.LateResults.ObserveSettlement(settlement);

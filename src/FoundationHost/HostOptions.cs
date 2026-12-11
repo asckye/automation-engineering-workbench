@@ -35,7 +35,7 @@ internal sealed class HostOptions
     public string Transport { get; init; } = "stdio";
     public string HttpPrefix { get; init; } = "http://127.0.0.1:8735/";
     public string[] HttpAllowedOrigins { get; init; } = [];
-    public int EngineTimeoutSeconds { get; init; } = 120;
+    public int WorkerTimeoutSeconds { get; init; } = 120;
     public string? WorkerTimeoutConfig { get; init; }
     public bool WithUi { get; init; }
     public string? TiaPortalLocation { get; init; }
@@ -95,10 +95,10 @@ internal sealed class HostOptions
         {
             var packaged = File.ReadAllText(marker).Trim();
             if (release.Length == 0) release = packaged;
-            else TiaVersionCatalog.RequireMatchingEngine(release, packaged);
+            else TiaVersionCatalog.RequireMatchingRelease(release, packaged);
         }
         if (options.ContainsKey("--release-key") && options.ContainsKey("--tia-major-version"))
-            TiaVersionCatalog.RequireMatchingEngine(release, Value("--tia-major-version"));
+            TiaVersionCatalog.RequireMatchingRelease(release, Value("--tia-major-version"));
         var version = TiaVersionCatalog.RequireRunnable(release);
         var presets = new Dictionary<string, string>(StringComparer.Ordinal);
         if (options.TryGetValue("--preset-project-file", out var project))
@@ -178,7 +178,7 @@ internal sealed class HostOptions
             Presets = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(presets),
             OperatorOwner = operatorOwner,
             HostCommand = options.ContainsKey("--host-command") ? Value("--host-command") : null,
-            EngineTimeoutSeconds = timeout, WithUi = flags.Contains("--with-ui"),
+            WorkerTimeoutSeconds = timeout, WithUi = flags.Contains("--with-ui"),
             WorkerTimeoutConfig = options.ContainsKey("--worker-timeout-config") ? File.ReadAllText(Path.GetFullPath(Value("--worker-timeout-config"))) : null,
             TiaPortalLocation = options.ContainsKey("--tia-portal-location") ? Value("--tia-portal-location") : null, Profile = profile,
             // The same bundled worker path for all eight releases (runtime/vK/worker), as for V14 SP1-V19 before.

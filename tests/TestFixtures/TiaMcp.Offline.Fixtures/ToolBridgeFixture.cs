@@ -1,4 +1,3 @@
-using TiaMcpServer;
 // Response boundary stand-ins. The catalog and bridge use the real MCP SDK attributes.
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;
@@ -11,12 +10,14 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.ToolPipeline.Siemens
 {
     // Registration-only session boundary; no Siemens SDK types enter the offline suite.
     internal partial interface IEngineeringSession { }
@@ -30,7 +31,7 @@ namespace TiaMcpServer.Siemens
     }
 }
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
 
     public class ResponseMessage { public string? Message { get; set; } public JsonObject? Meta { get; set; } }
@@ -92,8 +93,8 @@ namespace TiaMcp.Engine.Tests
 
 
 
-                .AddSingleton<TiaMcpServer.Siemens.Services.DeviceUserPortService>()
-                .AddSingleton<TiaMcpServer.Siemens.Services.HardwareSecurityPortService>()
+                .AddSingleton<TiaMcp.ToolPipeline.Siemens.Services.DeviceUserPortService>()
+                .AddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareSecurityPortService>()
                 .AddEngine(includeSession: false, Catalog).BuildServiceProvider());
         }
     }

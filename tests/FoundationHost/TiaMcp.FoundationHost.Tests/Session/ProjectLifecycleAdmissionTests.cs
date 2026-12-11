@@ -2,7 +2,7 @@ using System.Text.Json;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class ProjectLifecycleAdmissionTests
@@ -20,14 +20,14 @@ public sealed class ProjectLifecycleAdmissionTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>("{\"action\":\"read\"}")!;
-        var declarations = Host.PortedToolDeclarations.Methods(release);
+        var declarations = Host.FamilyToolDeclarations.Methods(release);
         foreach (var method in declarations)
         {
             var name = method.GetCustomAttributes(typeof(McpServerToolAttribute), false)
                 .Cast<McpServerToolAttribute>().Single().Name!;
-            if (PortedFamilies.ForTool(name).Name != "F05") continue;
+            if (ReleaseToolFamilies.ForTool(name).Name != "F05") continue;
             var tool = new FoundationTool(worker, release, method, name);
-            Assert.Null(tool.RefusePortedCapability(arguments));
+            Assert.Null(tool.RefuseFamilyCapability(arguments));
         }
         Assert.Equal(0, worker.Calls);
     }

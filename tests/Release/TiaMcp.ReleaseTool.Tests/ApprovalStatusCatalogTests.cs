@@ -13,7 +13,7 @@ public sealed class ApprovalStatusCatalogTests
         string root = Repository.FindRoot();
         var data = new CatalogData(root);
         Assert.Equal("READ", data.HostOnly["GetApprovalStatus"]);
-        var family = TiaMcp.Adapters.Contracts.PortedFamilies.ForTool("GetApprovalStatus");
+        var family = TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool("GetApprovalStatus");
         Assert.Equal("F01", family.Name);
         Assert.Equal("host-meta", family.OperationPrefix);
         Assert.Equal("host", TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table["GetApprovalStatus"]);
@@ -22,7 +22,7 @@ public sealed class ApprovalStatusCatalogTests
             .Single(element => (string?)element.Attribute("name") == "Catalog").Element("value")!.Value)!;
         foreach (string release in CatalogJson.Keys)
         {
-            Assert.True(TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, "GetApprovalStatus"));
+            Assert.True(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, "GetApprovalStatus"));
             var row = Assert.Single(runtime["releases"]![release]!.AsArray(), value => (string?)value!["currentName"] == "GetApprovalStatus")!;
             Assert.Empty(row["arguments"]!.AsObject());
             Assert.Contains(row["profiles"]!.AsArray(), profile => (string?)profile == "lite");

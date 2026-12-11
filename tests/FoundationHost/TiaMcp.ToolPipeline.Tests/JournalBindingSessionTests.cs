@@ -22,9 +22,9 @@ public sealed class JournalBindingSessionTests
         try
         {
             using (var worker = new BoundWorker())
-            using (new EngineHostPipeline("21", worker, Array.Empty<McpServerTool>())) { }
+            using (new ToolHostPipeline("21", worker, Array.Empty<McpServerTool>())) { }
             Assert.NotNull(InvocationJournal.BindingSnapshot);
-            Assert.Null(EngineHostConfiguration.CurrentOrNull);
+            Assert.Null(HostConfiguration.CurrentOrNull);
             InvocationJournal.ConfigureOutput(rows.Add);
             Console.SetError(errors);
             InvocationJournal.WriteRow("outside-session", "worker:Disconnect", "RETURNED");
@@ -40,7 +40,7 @@ public sealed class JournalBindingSessionTests
         Assert.Null(row["binding"]);
     }
 
-    private sealed class BoundWorker : IEngineWorker
+    private sealed class BoundWorker : IHostWorker
     {
         public bool Faulted => false;
         public object SessionKey { get; } = new();
@@ -49,7 +49,7 @@ public sealed class JournalBindingSessionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("No restart expected.");
         public Task<IDisposable> Acquire(CancellationToken token) => throw new InvalidOperationException("No lease expected.");
-        public Task<EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
             => throw new InvalidOperationException("No dispatch expected: " + name);
         public void Dispose() { }
     }

@@ -1614,7 +1614,7 @@
         "T:Siemens.Engineering.HW.HardwareCatalog.HardwareCatalog"
       ],
       "sourceFiles": [
-        "src/Adapters.Contracts/Releases/PortedFamilies.cs",
+        "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
         "src/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
         "src/Adapters/Native/Hardware/HardwareDevices.cs",
         "src/Adapters/Native/Hardware/PlcHardwareCatalogPolicy.cs"
@@ -1822,7 +1822,7 @@
         "T:Siemens.Engineering.HW.Features.NetworkInterface"
       ],
       "sourceFiles": [
-        "src/Adapters.Contracts/Releases/PortedFamilies.cs",
+        "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
         "src/Adapters.Contracts/Hardware/HardwareCapabilities.cs",
         "src/Adapters/Native/Hardware/HardwareNetwork.cs",
         "src/Adapters/Native/Hardware/HardwareNetworkLegacy.cs"

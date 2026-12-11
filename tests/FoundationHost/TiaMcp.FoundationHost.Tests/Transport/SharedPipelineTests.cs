@@ -9,9 +9,9 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
-using View = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using Descriptor = TiaMcp.ToolPipeline.ModelContextProtocol.ToolDescriptor;
+using View = TiaMcp.ToolPipeline.ModelContextProtocol.IToolCatalogView;
 using TiaMcp.Shared;
 
 public sealed class SharedPipelineTests
@@ -30,10 +30,10 @@ public sealed class SharedPipelineTests
                 OutputSchema = FoundationV4Result.Schema };
             All = new Dictionary<string, Descriptor> { [tool.Name] = new(tool.Name, tool.Description, tool,
                 new("L1", "Hardware", "WRITE", false, true), name + "()",
-                Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "worker") };
+                Array.Empty<TiaMcp.ToolPipeline.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "worker") };
         }
     }
-    internal sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IEngineWorker
+    internal sealed class Worker : IFoundationSessionWorker, TiaMcp.FoundationHost.IHostWorker
     {
         internal bool EngineUnknown, FoundationUnknown;
         internal Func<Exception>? EngineFailure;
@@ -64,25 +64,25 @@ public sealed class SharedPipelineTests
             return Task.FromResult<JsonNode?>(operation == "ReadState" ? new JsonObject { ["ReleaseKey"] = "21", ["IsAttached"] = true }
                 : new JsonObject { ["Executed"] = (bool?)arguments["dryRun"] != true, ["ProjectFile"] = "C:/fixture.ap21" });
         }
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview, CancellationToken token)
         {
             EngineCalls++; EngineId = id;
             if (EngineFailure != null) throw EngineFailure();
             var result = EngineUnknown ? Host.V4Result(name, new JsonObject { ["nativeOutcomeUnknown"] = true },
                 new Error("fixture interruption", new OutcomeUnknownDetails("engine", new Dictionary<string, JsonElement>())), Outcome.Unknown, Execution.Unknown, Completeness.Unknown)
                 : Host.V4Result(name, Binding!.AsObject());
-            return Task.FromResult(new TiaMcp.FoundationHost.EngineReply(result, true, Binding, null, null));
+            return Task.FromResult(new TiaMcp.FoundationHost.HostWorkerReply(result, true, Binding, null, null));
         }
         public void Dispose() { }
     }
     internal sealed class Scope : IDisposable
     {
         internal readonly Worker Worker = new();
-        private readonly TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
+        private readonly TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime lifetime = new();
         internal Scope()
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = "21";
-            TiaMcp.FoundationHost.EngineHostConfiguration.Worker = Worker;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
+            TiaMcp.FoundationHost.HostConfiguration.Worker = Worker;
             var catalog = new Catalog();
             Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime), () => false, new HashSet<string>());
         }
@@ -92,7 +92,7 @@ public sealed class SharedPipelineTests
             var catalog = new Catalog();
             ((Dictionary<string, Descriptor>)catalog.All)[tool.ProtocolTool.Name] = new(tool.ProtocolTool.Name,
                 tool.ProtocolTool.Description!, tool.ProtocolTool, new("L1", "PLC", "WRITE", false, true), "shared fixture",
-                Array.Empty<TiaMcpServer.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "foundation");
+                Array.Empty<TiaMcp.ToolPipeline.ModelContextProtocol.ToolParameterDescriptor>(), new(false, false), null, "foundation");
             Host.ConfigureToolBridge(catalog, new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, Worker, lifetime, new[] { tool }), () => false, new HashSet<string>());
         }
         internal static RequestContext<CallToolRequestParams> Request(string name, JsonObject arguments) => new(DispatchProxy.Create<IMcpServer, ApprovalPrecheckTests.ServerProxy>())
@@ -109,7 +109,7 @@ public sealed class SharedPipelineTests
     {
         const string name = "BuildAndImportPlcArtifact";
         using var scope = new Scope();
-        using var lifetime = new TiaMcpServer.ModelContextProtocol.ImportStagingHostLifetime();
+        using var lifetime = new TiaMcp.ToolPipeline.ModelContextProtocol.ImportStagingHostLifetime();
         var catalog = new Catalog(name);
         using var noRoute = new FakeWorker();
         var services = FoundationHostPorts.CreateServices(failure == "no-route" ? noRoute : scope.Worker, "21", scope.Worker.Snapshot, null);

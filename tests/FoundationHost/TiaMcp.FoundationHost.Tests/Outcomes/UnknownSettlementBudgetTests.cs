@@ -30,7 +30,7 @@ public sealed class UnknownSettlementBudgetTests
                 return new JsonObject { ["ready"] = true };
             });
         var services = Foundation.FoundationHostPorts.CreateServices(scope.Worker, release, () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new EngineHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new EngineHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         var result = await tool.InvokeAsync(Request("CreatePlcTagTable", new() { ["plc"] = "PLC_1", ["group"] = "", ["name"] = "SettledTable",
             ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = scope.Project }));
@@ -49,7 +49,7 @@ public sealed class UnknownSettlementBudgetTests
             with { Operation = "FixtureAnsweredUnknown" };
         var tool = new Foundation.FoundationV4Tool(new Foundation.FoundationTool(definition, scope.Worker), release, () => new(false, 1));
         var services = Foundation.FoundationHostPorts.CreateServices(scope.Worker, release, () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new EngineHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new EngineHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         using var session = new Foundation.HostSession(release, "fixture", true, new[] { tool }, new[] { tool }, services.OperatorSnapshot,
             () => { }, lateResults: scope.Worker.LateResults, unsettled: scope.Worker.Unsettled);
@@ -80,7 +80,7 @@ public sealed class UnknownSettlementBudgetTests
             with { Operation = "FixtureAnsweredUnknown" };
         var tool = new Foundation.FoundationV4Tool(new Foundation.FoundationTool(definition, scope.Worker), release, () => new(false, 1));
         var services = Foundation.FoundationHostPorts.CreateServices(scope.Worker, release, () => new JsonObject { ["ready"] = true }, null);
-        using var pipeline = new EngineHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        using var pipeline = new EngineHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         using var context = pipeline.EnterSession();
         using var session = new Foundation.HostSession(release, "fixture", true, new[] { tool }, new[] { tool }, services.OperatorSnapshot,
             () => { }, lateResults: scope.Worker.LateResults, unsettled: scope.Worker.Unsettled);

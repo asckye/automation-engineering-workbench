@@ -1,9 +1,9 @@
 using System.Reflection;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcp.ToolPipeline.Siemens.Services;
 
 namespace PlcExchangeTests;
 

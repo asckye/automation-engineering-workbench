@@ -8,12 +8,12 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
 using ModelContextProtocol.Protocol;
-using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using TiaMcp.Logic.Siemens;
-namespace TiaMcpServer.ModelContextProtocol
+using TiaMcp.ToolPipeline.Siemens;
+using TiaMcp.ToolPipeline.Siemens.Services;
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // The option-package boundary preserves the services' execution and observation evidence.
     // Shared typed admission owns wire shapes; these checks retain action-specific native limits.

@@ -5,12 +5,12 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.OnlineChannels.Runtime;
-namespace TiaMcpServer.Siemens.Services
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed partial class PlcOrganisationPortService
     {

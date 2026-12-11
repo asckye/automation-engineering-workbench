@@ -343,10 +343,10 @@ public sealed class HmiAuditRegressionTests
     [InlineData("18")]
     public void Classic_only_releases_do_not_register_screen_item_description(string release)
     {
-        Assert.False(PortedFamilies.Available(release, "DescribeHmiScreenItem"));
+        Assert.False(ReleaseToolFamilies.Available(release, "DescribeHmiScreenItem"));
         Assert.NotNull(HmiCapabilities.Unsupported(release, "DescribeHmiScreenItem"));
-        Assert.True(PortedFamilies.Available(release, "ManageClassicHmiGraphic"));
-        Assert.True(PortedFamilies.Available(release, "GetClassicHmiGlobalization"));
+        Assert.True(ReleaseToolFamilies.Available(release, "ManageClassicHmiGraphic"));
+        Assert.True(ReleaseToolFamilies.Available(release, "GetClassicHmiGlobalization"));
     }
 
     [Theory]
@@ -355,10 +355,10 @@ public sealed class HmiAuditRegressionTests
     [InlineData("21")]
     public void Unified_releases_register_screen_item_description_and_project_graphics(string release)
     {
-        Assert.True(PortedFamilies.Available(release, "DescribeHmiScreenItem"));
+        Assert.True(ReleaseToolFamilies.Available(release, "DescribeHmiScreenItem"));
         Assert.Null(HmiCapabilities.Unsupported(release, "DescribeHmiScreenItem"));
-        Assert.True(PortedFamilies.Available(release, "ManageClassicHmiGraphic"));
-        Assert.True(PortedFamilies.Available(release, "GetClassicHmiGlobalization"));
+        Assert.True(ReleaseToolFamilies.Available(release, "ManageClassicHmiGraphic"));
+        Assert.True(ReleaseToolFamilies.Available(release, "GetClassicHmiGlobalization"));
     }
 
     [Theory]
@@ -366,8 +366,8 @@ public sealed class HmiAuditRegressionTests
     [InlineData("BuildClassicHmiMinimalPackage")]
     public void V21_header_builders_are_withheld_from_V20(string tool)
     {
-        Assert.False(PortedFamilies.Available("20", tool));
-        Assert.True(PortedFamilies.Available("21", tool));
+        Assert.False(ReleaseToolFamilies.Available("20", tool));
+        Assert.True(ReleaseToolFamilies.Available("21", tool));
     }
 
     public class Named { public string Name { get; set; } = ""; public object? Parent { get; set; } }

@@ -5,7 +5,7 @@ using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.OnlineChannels.Runtime;
 using TiaMcp.Shared;
 
@@ -95,7 +95,7 @@ public sealed class RuntimeOnlineTargetAdmissionTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
         var arguments = Arguments(tool, scenario == "hostname" ? "plc.example" : "10.1.2.3", false);
-        if (!PortedFamilies.Available(release, tool))
+        if (!ReleaseToolFamilies.Available(release, tool))
         {
             var error = Host.McpServer.ToolInvoker.Bind(tool, new ToolArguments(JsonSerializer.SerializeToElement(arguments)), out var unavailable);
             Assert.IsType<UnsupportedCapabilityDetails>(error!.Details);
@@ -133,7 +133,7 @@ public sealed class RuntimeOnlineTargetAdmissionTests
         var input = new ToolArguments(JsonSerializer.SerializeToElement(Arguments(tool,
             scenario == "hostname-without-list" ? "plc.example" : "192.168.1.10", true)));
         var error = Host.McpServer.ToolInvoker.Bind(tool, input, out var call);
-        if (PortedFamilies.Available(release, tool))
+        if (ReleaseToolFamilies.Available(release, tool))
         { Assert.Null(error); Assert.NotNull(call); }
         else
         { Assert.IsType<UnsupportedCapabilityDetails>(error!.Details); Assert.Null(call); }

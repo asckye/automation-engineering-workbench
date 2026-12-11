@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
@@ -176,20 +176,20 @@ public sealed class EditorTargetTests
     private sealed class Fixture : IDisposable
     {
         private readonly HardwareAddressingAdmissionTests.UnboundWorker contextWorker = new();
-        private readonly TiaMcp.FoundationHost.EngineHostPipeline pipeline;
-        private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly TiaMcp.FoundationHost.ToolHostPipeline pipeline;
+        private readonly string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         private readonly Func<PendingApproval, ApprovalSettings, CancellationToken, Task<ApprovalOutcome>>? previous;
         private readonly IReadOnlyList<global::ModelContextProtocol.Server.McpServerTool> tools;
         internal readonly Worker Worker = new();
         internal int Approvals;
         internal Fixture(string release)
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             previous = Host.McpServer.ApprovalWaitOverrideForTests;
             Host.McpServer.ApprovalWaitOverrideForTests = (pending, _, _) =>
             { Approvals++; return Task.FromResult(new ApprovalOutcome(pending, false, "denied")); };
             var shared = LegacyHostToolRegistry.Create(Worker, release, false, hostPorts: false);
-            pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, contextWorker, shared);
+            pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, contextWorker, shared);
             tools = pipeline.Tools.ToArray();
         }
         internal Task<JsonNode> Call(string tool, JsonObject args)
@@ -197,7 +197,7 @@ public sealed class EditorTargetTests
         public void Dispose()
         {
             Host.McpServer.ApprovalWaitOverrideForTests = previous; pipeline.Dispose(); contextWorker.Dispose(); Worker.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
         }
     }
 

@@ -42,7 +42,7 @@ public sealed class SecurityPortTests
 
     [Theory, MemberData(nameof(Availability))]
     public void ExactReleaseRosterRetainsOnlySupportedTools(string release, string tool, bool expected)
-        => Assert.Equal(expected, PortedFamilies.Available(release, tool));
+        => Assert.Equal(expected, ReleaseToolFamilies.Available(release, tool));
 
     [Theory]
     [InlineData("16", "ManageDeviceUsers", "read", "simpleWebserver", true)]

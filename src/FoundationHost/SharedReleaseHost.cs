@@ -9,7 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.FoundationHost;
 
@@ -38,7 +38,7 @@ internal static class SharedReleaseHost
         {
             // HTTP discovery metadata is release data; only an initialized MCP session needs a tool catalog and worker client.
             // Constructing and discarding a probe here put cold schema generation ahead of Kestrel on every launch.
-            EngineHostConfiguration.ReleaseKey = options.ReleaseKey;
+            HostConfiguration.ReleaseKey = options.ReleaseKey;
             await RunHttp(options, logger, catalogForTest, stoppingToken, toolsForTest);
             return 0;
         }
@@ -112,7 +112,7 @@ internal static class SharedReleaseHost
     }
 
     internal static WorkerClient CreateWorker(HostOptions options) =>
-        new WorkerClient(options.ReleaseKey, options.WorkerExe, options.ApiDirectory, options.NativeEnabled, options.EngineTimeoutSeconds, options
+        new WorkerClient(options.ReleaseKey, options.WorkerExe, options.ApiDirectory, options.NativeEnabled, options.WorkerTimeoutSeconds, options
             .WorkerTimeoutConfig)
         { Bundled = options.BundledWorker, WithUi = options.WithUi, TiaPortalLocation = options.TiaPortalLocation,
             PresetProjectFile = options.Presets.GetValueOrDefault("expectedProjectFile"),
@@ -122,7 +122,7 @@ internal static class SharedReleaseHost
             IReadOnlyList<McpServerTool>, IReadOnlyList<McpServerTool>>? toolsForTest = null)
     {
         options.ConfigureEngineeringResolver();
-        EngineHostConfiguration.ReleaseKey = options.ReleaseKey;
+        HostConfiguration.ReleaseKey = options.ReleaseKey;
         WorkerClient worker = CreateWorker(options);
         LocalStabilityTelemetry.StartupStage("session.worker.created");
         try
@@ -142,7 +142,7 @@ internal static class SharedReleaseHost
             if (toolsForTest != null) shared = toolsForTest(worker, shared);
             var services = FoundationHostPorts.CreateServices(worker, options.ReleaseKey, readiness, options.ApiDirectory);
             LocalStabilityTelemetry.StartupStage("session.services.created");
-            var pipeline = new EngineHostPipeline("", options.WorkerExe, options.ReleaseKey, services,
+            var pipeline = new ToolHostPipeline("", options.WorkerExe, options.ReleaseKey, services,
                 options.Profile, shared, null, catalogForTest, options.Presets);
             LocalStabilityTelemetry.StartupStage("session.pipeline.created");
             services.Roster = () => roster!;
@@ -181,12 +181,12 @@ internal static class SharedReleaseHost
         catch { session.Dispose(); throw; }
     }
 
-    private sealed class Session(WorkerClient worker, FoundationHostPorts.Services services, EngineHostPipeline pipeline) : IDisposable
+    private sealed class Session(WorkerClient worker, FoundationHostPorts.Services services, ToolHostPipeline pipeline) : IDisposable
     {
         private int disposed;
         internal WorkerClient Worker => worker;
         internal FoundationHostPorts.Services Services => services;
-        internal EngineHostPipeline Pipeline => pipeline;
+        internal ToolHostPipeline Pipeline => pipeline;
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
@@ -239,7 +239,7 @@ internal static class SharedReleaseHost
                 await server.RunAsync(token);
             };
         });
-        EngineHostPipeline.RegisterHandlers(mcp, options.ReleaseKey);
+        ToolHostPipeline.RegisterHandlers(mcp, options.ReleaseKey);
         var app = builder.Build();
         LocalStabilityTelemetry.StartupStage("http.app.built");
         var boundary = new HttpRequestBoundary(options);

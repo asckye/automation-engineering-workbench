@@ -6,11 +6,12 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcp.Core.Protocol.V4;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Adapters.Contracts.Siemens;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens.Services
+namespace TiaMcp.ToolPipeline.Siemens.Services
 {
     internal sealed partial class PlcOrganisationPortService
     {
@@ -62,7 +63,7 @@ namespace TiaMcpServer.Siemens.Services
             var arguments = new JsonObject { ["request"] = JsonSerializer.SerializeToNode(request), ["dryRun"] = request.DryRun };
             if (!request.DryRun) { arguments["confirm"] = true; arguments["expectedProjectFile"] = expectedProjectFile ?? projectIdentity(); }
             beforeDispatch?.Invoke();
-            var reply = call(PortedFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcOrganisation", arguments) as JsonObject
+            var reply = call(ReleaseToolFamilies.ForTool(request.Operation).OperationPrefix + ".ExecutePlcOrganisation", arguments) as JsonObject
                 ?? throw new InvalidOperationException("Missing PLC organisation worker reply.");
             if (reply["Failure"] is JsonObject failure)
             {

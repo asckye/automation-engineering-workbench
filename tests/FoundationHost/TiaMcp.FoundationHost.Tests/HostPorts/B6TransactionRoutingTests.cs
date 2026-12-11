@@ -6,9 +6,9 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
-using Services = TiaMcpServer.Siemens.Services;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 using Xunit;
 
 public sealed class B6TransactionRoutingTests
@@ -29,26 +29,26 @@ public sealed class B6TransactionRoutingTests
     [Fact]
     public async Task Ported_PLC_hardware_and_engine_Unified_children_reuse_the_transaction_worker_lane()
     {
-        string previousRelease = Engine.EngineHostConfiguration.ReleaseKey;
+        string previousRelease = Engine.HostConfiguration.ReleaseKey;
         try
         {
-            Engine.EngineHostConfiguration.ReleaseKey = "21";
+            Engine.HostConfiguration.ReleaseKey = "21";
             using var worker = new Worker();
             using var lifetime = new Host.ImportStagingHostLifetime();
             var catalog = new Catalog();
             // This test isolates routing inside an admitted transaction; approval and portal
             // admission are exercised separately by PortedPortalAdmissionTests.
-            var tools = Host.PortedToolDeclarations.Methods("21")
+            var tools = Host.FamilyToolDeclarations.Methods("21")
                 .Where(m => new[] { "CreatePlcTypeGroup", "ManageDeviceUserGroup" }.Contains(m.GetCustomAttribute<McpServerToolAttribute>()!.Name))
                 .Select(m => new FoundationV4Tool(new FoundationTool(worker, "21", m, m.GetCustomAttribute<McpServerToolAttribute>()!.Name!), "21",
                     () => new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1))).ToArray();
             var invoker = new Engine.WorkerToolInvoker(catalog, worker, lifetime, tools);
-            using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = catalog, Invoker = invoker });
+            using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = catalog, Invoker = invoker });
             using var release = Host.HardwareContract.UseRelease("21");
             using var progress = Host.McpServer.UseProgressRequest(new RequestContext<CallToolRequestParams>(DispatchProxy.Create<IMcpServer, ServerProxy>()) {
                 Params = new() { Name = "RunToolTransaction", Arguments = new Dictionary<string, JsonElement>() } }, CancellationToken.None);
-            using var lane = await TiaMcpServer.Dispatch.ToolDispatchLanes.Acquire("RunToolTransaction", CancellationToken.None);
-            TiaMcpServer.Dispatch.ToolDispatchLanes.Activate(lane);
+            using var lane = await TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Acquire("RunToolTransaction", CancellationToken.None);
+            TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.Activate(lane);
             var service = new Services
                 .EngineeringServicesPortService((op, args) => worker.Call(op, args, CancellationToken.None).GetAwaiter().GetResult(), () => "fixture.ap21");
             var calls = new[] {
@@ -69,7 +69,7 @@ public sealed class B6TransactionRoutingTests
             Assert.Equal(new[] { "foundation", "foundation", "worker" }, calls.Select(c => catalog.All[c.Item1].Execution));
             Assert.True(worker.DisposedTransaction);
         }
-        finally { Engine.EngineHostConfiguration.ReleaseKey = previousRelease; }
+        finally { Engine.HostConfiguration.ReleaseKey = previousRelease; }
     }
 
     [Fact]
@@ -100,8 +100,8 @@ public sealed class B6TransactionRoutingTests
     public void Uncertain_child_settles_only_after_confirmed_uncommitted_rollback(string mode)
     {
         using var owner = new Worker();
-        Engine.IEngineWorker worker = owner;
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker));
+        Engine.IHostWorker worker = owner;
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker));
         const string name = "ManagePlcUserGroup";
         string requestId = Guid.NewGuid().ToString("N");
         var child = Host.SessionToolContract.Map(name, new Host.ResponseMessage {
@@ -166,7 +166,7 @@ public sealed class B6TransactionRoutingTests
         internal Catalog()
         {
             var all = new Dictionary<string, Host.ToolDescriptor>();
-            foreach (var method in Host.PortedToolDeclarations.Methods("21"))
+            foreach (var method in Host.FamilyToolDeclarations.Methods("21"))
             {
                 var name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
                 Host.DeclaredToolMetadata.Create(name, method, _ => throw new InvalidOperationException(), out var d);
@@ -184,9 +184,9 @@ public sealed class B6TransactionRoutingTests
     private sealed class UnifiedFixture
     {
         [McpServerTool(Name = "ManageUnifiedHmiGroup"), Description("[L2][HMI-Unified][WRITE] Fixture worker declaration.")]
-        public void Edit(string softwarePath, bool dryRun = true) => throw new InvalidOperationException("Engine dispatch must use IEngineWorker.");
+        public void Edit(string softwarePath, bool dryRun = true) => throw new InvalidOperationException("Engine dispatch must use IHostWorker.");
     }
-    private sealed class Worker : IFoundationWorker, Engine.IEngineWorker
+    private sealed class Worker : IFoundationWorker, Engine.IHostWorker
     {
         internal int Acquires; internal bool Active, Requested, DisposedTransaction;
         internal List<string> Children = new(); internal List<string> Operations = new();
@@ -214,7 +214,7 @@ public sealed class B6TransactionRoutingTests
             return Task.FromResult<JsonNode?>(operation.EndsWith("ExecutePlcOrganisation") && (string?)args["request"]?["Operation"] != "ManagePlcUserGroup"
                 ? new JsonObject { ["Data"] = meta.DeepClone() } : step);
         }
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
         {
             Assert.True(Active); Assert.False(preview); Assert.False((bool)args["dryRun"]!);
             Children.Add(name);
@@ -222,10 +222,10 @@ public sealed class B6TransactionRoutingTests
                 .Map(name, new Host.ResponseMessage {
                     Message = "Fixture edit", Meta = new JsonObject { ["success"] = true, ["operationSuccess"] = true, ["mayHaveChanged"] = true } }, true,
                     false);
-            return Task.FromResult(new Engine.EngineReply(result, true, Binding, null, null));
+            return Task.FromResult(new Engine.HostWorkerReply(result, true, Binding, null, null));
         }
         public void Dispose() { }
-        private sealed class Lane(Worker owner) : IDisposable, TiaMcpServer.Dispatch.ToolDispatchLanes.IWorkerLane
+        private sealed class Lane(Worker owner) : IDisposable, TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes.IWorkerLane
         {
             public void Activate() => owner.Active = true;
             public void Dispose() => owner.Active = false;

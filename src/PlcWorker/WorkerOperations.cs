@@ -14,8 +14,8 @@ namespace TiaMcp.PlcWorker
             IsIndependentRuntime(name) && IsSimulatorRead(arguments?["request"] as JsonObject);
         internal static bool IsReadOnly(string name, JsonObject? arguments) =>
             IsSimulatorRead(name, arguments) || IsReadOnly(name);
-        internal static string[] FamilyTools(TiaMcp.Adapters.Contracts.PortedFamilies.Family family)
-            => TiaMcp.Adapters.Contracts.PortedFamilies.WorkerTools(family);
+        internal static string[] FamilyTools(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Family family)
+            => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.WorkerTools(family);
         // One row binds operation names under one wire prefix ("" for the root) to one compiled facade type. Several rows may share a
         // prefix or a family; FamilyNames(family) is the concatenation of that family's rows in table order. Type names are strings
         // because the host links this file without the worker or adapter assemblies.
@@ -118,7 +118,7 @@ namespace TiaMcp.PlcWorker
         };
         // The rows a release dispatches: every non-family row, and the rows of the ported families available in that release.
         internal static IEnumerable<WorkerFacade> FacadesFor(string release) => Facades.Where(row =>
-            TiaMcp.Adapters.Contracts.PortedFamilies.All.FirstOrDefault(family => family.Name == row.Family) is not { } family
+            TiaMcp.Adapters.Contracts.ReleaseToolFamilies.All.FirstOrDefault(family => family.Name == row.Family) is not { } family
             || family.Available(release));
         internal static string[] FamilyNames(string family) => Facades.Where(row => row.Family == family).SelectMany(row => row.Names).ToArray();
         // The compiled facade type that serves one operation name under one prefix.
@@ -131,7 +131,7 @@ namespace TiaMcp.PlcWorker
         };
         internal static bool IsFamilyOperation(string name)
         {
-            foreach (var family in TiaMcp.Adapters.Contracts.PortedFamilies.All)
+            foreach (var family in TiaMcp.Adapters.Contracts.ReleaseToolFamilies.All)
                 foreach (var operation in FamilyNames(family.Name))
                     if (name == family.OperationPrefix + "." + operation) return true;
             return false;

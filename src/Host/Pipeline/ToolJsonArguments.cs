@@ -2,7 +2,7 @@ using System;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal static class ToolJsonArguments
     {

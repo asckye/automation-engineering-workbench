@@ -193,8 +193,8 @@ internal sealed partial class FoundationTool : McpServerTool
     private readonly TiaMcp.Logic.ModelContextProtocol.ImportStagingStore? stagingForTest;
     private readonly Tool tool;
     internal bool IsNative => definition.ResponseMember is not ("PlcRender" or "ImportStaging");
-    internal bool RequiresProjectSession => IsNative && !(TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool.Name)
-        && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool.Name).Name == "F04");
+    internal bool RequiresProjectSession => IsNative && !(TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Contains(tool.Name)
+        && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(tool.Name).Name == "F04");
     internal bool RequiresTia => RequiresProjectSession && definition.ResponseMember != "RuntimeQuery"
         && !TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(tool.Name);
     internal bool UsesProductionWorker => worker is IFoundationSessionWorker { Bundled: true };
@@ -206,8 +206,8 @@ internal sealed partial class FoundationTool : McpServerTool
     {
         using var lane = await AcquireLane(token);
         ActivateLane(lane);
-        if (worker is WorkerClient client && RequiresTia && (Ported
-            ? PortedToolContract.WiredOperations(tool.Name, portedRelease!).Any(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal)
+        if (worker is WorkerClient client && RequiresTia && (IsFamilyTool
+            ? FamilyToolContract.WiredOperations(tool.Name, familyRelease!).Any(TiaMcp.PlcWorker.WorkerOperations.RequiresPortal)
             : TiaMcp.PlcWorker.WorkerOperations.RequiresPortal(definition.Operation)))
             await client.RecoverLostWorker(true, token);
         return ApprovalIdentity;
@@ -268,12 +268,12 @@ internal sealed partial class FoundationTool : McpServerTool
         }
     }
     public override ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request,CancellationToken cancellationToken=default)
-        => portedMethod != null ? InvokePortedAsync(request, null, cancellationToken) : InvokeCoreAsync(request, cancellationToken);
+        => familyMethod != null ? InvokeFamilyAsync(request, null, cancellationToken) : InvokeCoreAsync(request, cancellationToken);
     internal ValueTask<CallToolResult> InvokeV4Async(RequestContext<CallToolRequestParams> request, string release, string id,
         CancellationToken cancellationToken) => InvokeV4Async(request, release, id, null, cancellationToken);
     internal ValueTask<CallToolResult> InvokeV4Async(RequestContext<CallToolRequestParams> request, string release, string id,
         JsonElement? original, CancellationToken cancellationToken)
-        => portedMethod != null ? InvokePortedAsync(request, original, cancellationToken) : InvokeCoreAsync(request, cancellationToken, release, id);
+        => familyMethod != null ? InvokeFamilyAsync(request, original, cancellationToken) : InvokeCoreAsync(request, cancellationToken, release, id);
     internal UnsettledCalls Unsettled => worker is IFoundationSessionWorker session ? session.Unsettled : UnsettledCalls.For(worker);
     internal LateCalls LateResults => worker is IFoundationSessionWorker session ? session.LateResults : LateCalls.For(worker);
     internal JsonObject? Running => LateResults.Running ?? (worker as IFoundationSessionWorker)?.Running;
@@ -289,7 +289,7 @@ internal sealed partial class FoundationTool : McpServerTool
         return settlement == null ? body : UnknownSettlement.Decorate(body, settlement);
     }
     internal void ValidateApplyArguments(IReadOnlyDictionary<string, JsonElement> arguments)
-    { if (portedMethod == null) ReadArguments(arguments, new JsonObject()); }
+    { if (familyMethod == null) ReadArguments(arguments, new JsonObject()); }
     private void ReadArguments(IReadOnlyDictionary<string, JsonElement>? arguments, JsonObject values)
     {
         if(arguments != null) foreach(var pair in arguments!)

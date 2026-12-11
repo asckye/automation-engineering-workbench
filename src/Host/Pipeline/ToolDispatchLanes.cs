@@ -2,10 +2,10 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer.Dispatch
+namespace TiaMcp.ToolPipeline.Dispatch
 {
     internal static class ToolDispatchLanes
     {
@@ -28,8 +28,8 @@ namespace TiaMcpServer.Dispatch
             var execution = McpServer.CatalogView.Find(name, true)?.Execution;
             // Ported Foundation tools share the same worker and native journal lane.
             bool workerTool = execution == "worker" || execution == "foundation"
-                && TiaMcp.Adapters.Contracts.PortedFamilies.IsMigratedDeclaration(name)
-                && (ToolTaxonomy.MayCallOpenness(name) || TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(name).Name == "F04");
+                && TiaMcp.Adapters.Contracts.ReleaseToolFamilies.IsMigratedDeclaration(name)
+                && (ToolTaxonomy.MayCallOpenness(name) || TiaMcp.Adapters.Contracts.ReleaseToolFamilies.ForTool(name).Name == "F04");
             var gate = workerTool && ToolTaxonomy.UsesOpennessLane(name) ? Sessions.GetValue(session, _ => new SemaphoreSlim(1, 1)) : Local;
 #else
             var gate = ToolTaxonomy.UsesOpennessLane(name) ? Sessions.GetValue(session, _ => new SemaphoreSlim(1, 1)) : Local;

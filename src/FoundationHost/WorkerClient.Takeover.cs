@@ -1,4 +1,4 @@
-using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
+using InvocationHost = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
 using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;

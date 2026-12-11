@@ -11,7 +11,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     internal sealed class OpenPipeReport : ResponseJsonReport
     {

@@ -4,11 +4,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 public sealed partial class PipelineTests
 {
@@ -45,7 +45,7 @@ public sealed partial class PipelineTests
     public async Task WorkerLaneSerializesCallsAndCancelsQueuedRequests()
     {
         using var fixture = new Fixture();
-        var lanes = typeof(McpServer).Assembly.GetType("TiaMcpServer.Dispatch.ToolDispatchLanes", true)!;
+        var lanes = typeof(McpServer).Assembly.GetType("TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes", true)!;
         var acquire = lanes.GetMethod("AcquireForSession", BindingFlags.Static | BindingFlags.NonPublic)!;
         Task<IDisposable?> Acquire(CancellationToken token = default) => (Task<IDisposable?>)acquire.Invoke(null,
             new object[] { "GetSessionState", fixture.Worker.SessionKey, token })!;
@@ -64,7 +64,7 @@ public sealed partial class PipelineTests
     public async Task IndependentSessionsDoNotShareWorkerLane()
     {
         using var first = new Fixture();
-        var lanes = typeof(McpServer).Assembly.GetType("TiaMcpServer.Dispatch.ToolDispatchLanes", true)!;
+        var lanes = typeof(McpServer).Assembly.GetType("TiaMcp.ToolPipeline.Dispatch.ToolDispatchLanes", true)!;
         var acquire = lanes.GetMethod("AcquireForSession", BindingFlags.Static | BindingFlags.NonPublic)!;
         using var held = await (Task<IDisposable?>)acquire.Invoke(null, new object[] { "GetSessionState", first.Worker.SessionKey, CancellationToken.None })!;
         using var second = new Fixture();

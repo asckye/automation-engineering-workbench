@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests;
 
@@ -30,7 +30,7 @@ public sealed class MigrationResultTests
     [Fact]
     public void Security_device_path_messages_use_the_declared_name()
     {
-        var error = Assert.Throws<ArgumentException>(() => TiaMcpServer.Siemens.ProjectSecurityLogic.ValidateDevicePath("{}"));
+        var error = Assert.Throws<ArgumentException>(() => TiaMcp.ToolPipeline.Siemens.ProjectSecurityLogic.ValidateDevicePath("{}"));
         Assert.Contains("devicePath", error.Message);
         Assert.DoesNotContain("devicePathJson", error.Message);
     }

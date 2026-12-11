@@ -6,7 +6,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class NativeFailureDiagnosticsTests
@@ -271,7 +271,7 @@ public sealed class NativeFailureDiagnosticsTests
     {
         using var fixture = new Fixture("21");
         const string reason = "The collection path stopped at 'ScriptModules' (missing). Inspect its public properties with DescribeObject.";
-        var service = new TiaMcpServer.Siemens.Services.ReflectionPortService((_, _) => new JsonObject {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.ReflectionPortService((_, _) => new JsonObject {
             ["Failure"] = new JsonObject { ["Code"] = "InvalidParams", ["Message"] = reason,
                 ["Evidence"] = new JsonObject { ["parameter"] = "collectionProperty" } }
         }, () => "C:/Fixture.ap21");
@@ -338,10 +338,10 @@ public sealed class NativeFailureDiagnosticsTests
         .SelectMany(row => new[] { new object[] { row[0], false }, new object[] { row[0], true } });
 
     public static IEnumerable<object[]> DeviceUserReleases() => Releases()
-        .Where(row => TiaMcp.Adapters.Contracts.PortedFamilies.Available((string)row[0], "ManageDeviceUsers"));
+        .Where(row => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available((string)row[0], "ManageDeviceUsers"));
 
     public static IEnumerable<object[]> PasswordPolicyReleases() => Releases()
-        .Where(row => TiaMcp.Adapters.Contracts.PortedFamilies.Available((string)row[0], "ManagePasswordPolicy"));
+        .Where(row => TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available((string)row[0], "ManagePasswordPolicy"));
 
     [Theory, MemberData(nameof(Releases))]
     public async Task Wrapped_ported_refusal_after_an_earlier_mutation_suppresses_worker_diagnostics(string release)
@@ -589,9 +589,9 @@ public sealed class NativeFailureDiagnosticsTests
     [Fact]
     public void Native_diagnostic_uses_only_current_string_credentials()
     {
-        using var outer = Host.InvocationJournal.Observe("outer", "fixture", "host", "21", false,
+        using var outer = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("outer", "fixture", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "old-secret" }));
-        using (Host.InvocationJournal.Observe("child", "fixture", "host", "21", false,
+        using (TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("child", "fixture", "host", "21", false,
             () => JsonSerializer.Serialize(new {
                 password = "echoed-secret", properties = new { PasswordValidity = 9, PasswordEnabled = true, PasswordLetter = "x", PasswordEmpty = "" } })))
         {
@@ -620,7 +620,7 @@ public sealed class NativeFailureDiagnosticsTests
     [Fact]
     public void Multiline_credentials_are_masked_before_the_first_line_is_selected()
     {
-        using var call = Host.InvocationJournal.Observe("multiline", "fixture", "host", "21", false,
+        using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("multiline", "fixture", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "fixture-prefix\nfixture-suffix" }));
         var details = new NativeOperationFailedDetails(null, "Refused fixture-prefix\nfixture-suffix.\n   at stack",
             new Dictionary<string, JsonElement>());
@@ -631,7 +631,7 @@ public sealed class NativeFailureDiagnosticsTests
     public void A_short_password_cannot_change_the_journal_correlation_key()
     {
         const string id = "stable-ab-correlation";
-        using var call = Host.InvocationJournal.Observe(id, "fixture", "host", "21", false,
+        using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe(id, "fixture", "host", "21", false,
             () => JsonSerializer.Serialize(new { password = "ab" }));
         var body = FoundationV4Result.Failure("21", "GetDeviceAddressing", id, true, false, null,
             new WorkerOperationException("Refused ab.", -32603, "read-failed")).StructuredContent!;
@@ -655,7 +655,7 @@ public sealed class NativeFailureDiagnosticsTests
         using var fixture = new Fixture("21");
         var cause = new IOException("Wrapped native reason.");
         var body = Host.SessionToolContract.Run("GetDeviceAddressing", false, true,
-            () => { Host.InvocationJournal.NativeCallStarted(); throw new TargetInvocationException(cause); }).StructuredContent!;
+            () => { TiaMcpServer.ModelContextProtocol.InvocationJournal.NativeCallStarted(); throw new TargetInvocationException(cause); }).StructuredContent!;
         Assert.Equal("IOException", (string?)body["error"]?["innererror"]?["exceptionType"]);
         Assert.Equal(cause.HResult, (int?)body["error"]?["innererror"]?["hResult"]);
         Assert.Equal("Wrapped native reason.", (string?)body["error"]?["details"]?["nativeMessage"]);
@@ -675,7 +675,8 @@ public sealed class NativeFailureDiagnosticsTests
     [Fact]
     public void Legacy_non_json_journal_arguments_preserve_the_invocation_scope()
     {
-        using var call = Host.InvocationJournal.Observe("legacy-journal", "fixture", "host", "21", false, () => "legacy argument text");
+        using var call = TiaMcpServer.ModelContextProtocol.InvocationJournal.Observe("legacy-journal", "fixture", "host", "21", false,
+            () => "legacy argument text");
         var body = FoundationV4Result.Failure("21", "GetDeviceAddressing", "legacy-journal", true, false, null,
             new WorkerOperationException("Native read failed.", -32603, "read-failed")).StructuredContent!;
         Assert.Equal("legacy-journal", (string?)body["error"]?["innererror"]?["diagnosticId"]);
@@ -738,23 +739,23 @@ public sealed class NativeFailureDiagnosticsTests
         private readonly HardwareAddressingAdmissionTests.UnboundWorker contextWorker = new();
         private readonly Host.ImportStagingHostLifetime lifetime = new();
         private readonly IDisposable session;
-        private readonly string previousRelease = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
+        private readonly string previousRelease = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
         internal string Log { get; }
         internal Fixture(string release, bool wrapped = true)
         {
             Environment.SetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY", root);
             Directory.CreateDirectory(root);
             Log = Path.Combine(root, "calls-fixture.jsonl");
-            Host.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"),
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"),
                 () => TiaMcpServer.ModelContextProtocol.InvocationJournal.CurrentCallId
                     ?? TiaMcpServer.ModelContextProtocol.InvocationJournal.CorrelationId);
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(line => File.AppendAllText(Log, line + "\n"));
             previousApproval = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             new TiaMcp.Core.Protocol.Settings.ApprovalSettings(false, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
             var catalog = new Catalog(release);
-            session = TiaMcp.FoundationHost.EngineHostConfiguration.Enter(
-                new TiaMcp.FoundationHost.EngineSessionContext(contextWorker) {
+            session = TiaMcp.FoundationHost.HostConfiguration.Enter(
+                new TiaMcp.FoundationHost.HostSessionContext(contextWorker) {
                     Catalog = catalog, Invoker = new TiaMcp.FoundationHost.WorkerToolInvoker(catalog, contextWorker, lifetime) });
             var tools = new List<McpServerTool>();
             foreach (var entry in new[] {
@@ -767,7 +768,7 @@ public sealed class NativeFailureDiagnosticsTests
                 (Owner: typeof(Host.SecurityDeepTools), Method: "ManagePasswordPolicy", Name: "ManagePasswordPolicy"),
                 (Owner: typeof(Host.ProjectLifecycleProjectTools), Method: "BuildProjectScaffoldV4", Name: "BuildProjectScaffold") })
             {
-                if (!TiaMcp.Adapters.Contracts.PortedFamilies.Available(release, entry.Name)) continue;
+                if (!TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, entry.Name)) continue;
                 var inner = new FoundationTool(Worker, release, entry.Owner.GetMethod(entry.Method)!, entry.Name);
                 var target = new FoundationV4Tool(inner, release);
                 tools.Add(wrapped ? new UsageHintTool(target) : target);
@@ -783,18 +784,18 @@ public sealed class NativeFailureDiagnosticsTests
                 Params = new() { Name = name, Arguments = args.Deserialize<Dictionary<string, JsonElement>>() } });
         internal void PauseJournalCapture()
         {
-            Host.InvocationJournal.ConfigureOutput(_ => { });
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(_ => { });
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(_ => { });
         }
         public void Dispose()
         {
-            Host.InvocationJournal.ConfigureOutput(null);
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(null);
             TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(null);
             Environment.SetEnvironmentVariable("TIA_MCP_DIAGNOSTICS_DIRECTORY", previousDiagnostics);
             previousApproval.Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             session.Dispose();
             lifetime.Dispose();
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previousRelease;
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previousRelease;
             contextWorker.Dispose();
             Worker.Dispose();
             Directory.Delete(root, true);
@@ -811,7 +812,7 @@ public sealed class NativeFailureDiagnosticsTests
         internal Catalog(string release)
         {
             var descriptors = new Dictionary<string, Host.ToolDescriptor>();
-            foreach (var method in Host.PortedToolDeclarations.Methods(release)
+            foreach (var method in Host.FamilyToolDeclarations.Methods(release)
                 .Concat(typeof(Host.EngineeringDiagnosticsTools).GetMethods().Where(m => m.Name == "GetNativeInvocationLogV4")))
             {
                 string name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;

@@ -4,10 +4,10 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.Shared.Runtime;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcpServer
+namespace TiaMcp.ToolPipeline
 {
     internal static class EngineRegistration
     {
@@ -26,22 +26,27 @@ namespace TiaMcpServer
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
             services.TryAddSingleton<ImportStagingHostLifetime>();
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareServicesPortService>(_ => new TiaMcpServer.Siemens.Services.HardwareServicesPortService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService>(
+                _ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareManagementService>(_ => new TiaMcpServer.Siemens.Services.HardwareManagementService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareManagementService>(
+                _ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareManagementService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareModulesService>(_ => new TiaMcpServer.Siemens.Services.HardwareModulesService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareModulesService>(
+                _ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareModulesService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareDevicesService>(_ => new TiaMcpServer.Siemens.Services.HardwareDevicesService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareDevicesService>(
+                _ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareDevicesService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareNetworkPortService>(_ => new TiaMcpServer.Siemens.Services.HardwareNetworkPortService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService>(
+                _ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
-            services.TryAddSingleton<TiaMcpServer.Siemens.Services.HardwareAmlService>(_ => new TiaMcpServer.Siemens.Services.HardwareAmlService(
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Services.HardwareAmlService>(_ => new TiaMcp.ToolPipeline.Siemens.Services.HardwareAmlService(
                 (operation, arguments) => HardwareAddressWorkerBridge.Call(operation, arguments),
                 () => HardwareAddressWorkerBridge.HasProject(), () => HardwareAddressWorkerBridge.ProjectIdentity()));
             if (includeSession && OpennessReadiness.Ready)
@@ -57,7 +62,7 @@ namespace TiaMcpServer
                 // the session field, so create the target with its default null field without asking the
                 // runtime to resolve that constructor signature. Readiness refuses all other session calls.
                 if (!OpennessReadiness.Ready
-                    && string.Equals(type.FullName, "TiaMcpServer.ModelContextProtocol.SessionTools", StringComparison.Ordinal))
+                    && string.Equals(type.FullName, "TiaMcp.ToolPipeline.ModelContextProtocol.SessionTools", StringComparison.Ordinal))
                 {
                     if (typeof(IDisposable).IsAssignableFrom(type) || typeof(IAsyncDisposable).IsAssignableFrom(type))
                         throw new InvalidOperationException("MCP singleton tool type must not be disposable: " + type.FullName);
@@ -76,16 +81,17 @@ namespace TiaMcpServer
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void RegisterPortalServices(IServiceCollection services)
         {
-            services.TryAddSingleton<TiaMcpServer.Siemens.Portal>();
-            services.TryAddSingleton<TiaMcpServer.Siemens.IEngineeringSession>(provider =>
-                provider.GetRequiredService<TiaMcpServer.Siemens.Portal>());
-            services.TryAddSingleton<TiaMcpServer.Siemens.IHmiToolSession>(provider =>
-                provider.GetRequiredService<TiaMcpServer.Siemens.Portal>());
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.Portal>();
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.IEngineeringSession>(provider =>
+                provider.GetRequiredService<TiaMcp.ToolPipeline.Siemens.Portal>());
+            services.TryAddSingleton<TiaMcp.ToolPipeline.Siemens.IHmiToolSession>(provider =>
+                provider.GetRequiredService<TiaMcp.ToolPipeline.Siemens.Portal>());
             var assembly = typeof(Siemens.Portal).Assembly;
             var types = ToolCatalog.UsesRegistrationMetadata
-                ? ToolCatalog.ServiceTypeNames.Select(name => assembly.GetType(name.Contains(".") ? name : "TiaMcpServer.Siemens.Services." + name, throwOnError: true)!)
+                ? ToolCatalog.ServiceTypeNames.Select(name => assembly.GetType(name.Contains(".") ? name :
+                    "TiaMcp.ToolPipeline.Siemens.Services." + name, throwOnError: true)!)
                 : ToolCatalog.LoadableTypes(assembly, "EngineRegistration").Where(type => type.IsClass && !type.IsAbstract
-                    && type.Namespace == "TiaMcpServer.Siemens.Services" && type.Name.EndsWith("Service", StringComparison.Ordinal));
+                    && type.Namespace == "TiaMcp.ToolPipeline.Siemens.Services" && type.Name.EndsWith("Service", StringComparison.Ordinal));
             foreach (var type in types)
             {
                 Register(services, type, "Engine singleton service must not be disposable: ");

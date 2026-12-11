@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Doctor: one-call environment diagnosis for non-experts / fresh machines.
     // Ported from the pre-split repo where it shipped alongside the lite profile;

@@ -5,8 +5,8 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Organisation = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Organisation = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
 using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -199,7 +199,7 @@ public sealed class DirectoryImportRegressionTests
         }
     }
 
-    internal sealed class Worker(Func<string, JsonObject, JsonNode?> handle) : IFoundationWorker, Engine.IEngineWorker
+    internal sealed class Worker(Func<string, JsonObject, JsonNode?> handle) : IFoundationWorker, Engine.IHostWorker
     {
         internal const string Project = "C:/Fixture/Project.ap15_1";
         public bool Faulted => false;
@@ -209,7 +209,7 @@ public sealed class DirectoryImportRegressionTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new InvalidOperationException("Unexpected restart.");
         public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
-        public Task<Engine.EngineReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
+        public Task<Engine.HostWorkerReply> Invoke(string id, string name, JsonObject args, bool preview, CancellationToken token)
             => throw new InvalidOperationException("Unexpected engine dispatch.");
         private sealed class Lane : IDisposable { public void Dispose() { } }
         public Task<JsonNode?> Call(string operation, JsonObject input, CancellationToken token)
@@ -240,7 +240,7 @@ public sealed class DirectoryImportRegressionTests
                     exceptionType = "PlcSoftwareException", batchStopped = true } } } }
             } });
         });
-        var raw = PortedToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
+        var raw = FamilyToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
         var entry = new FoundationV4Tool(raw, "15.1", () => new ApprovalSettings(false, 5));
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1", worker: worker, replacementTool: entry);
         using var session = fixture.EnterSession();
@@ -273,7 +273,7 @@ public sealed class DirectoryImportRegressionTests
                 dryRun = true, action = "setAccessLevel", cpu = "MCP_RC_PLC", operationSuccess = true, mayHaveChanged = false,
                 before = new { accessLevel = "FullAccess" }, plan = "set PlcAccessLevelProvider.PlcProtectionAccessLevel = ReadAccess." } });
         });
-        var raw = PortedToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
+        var raw = FamilyToolContract.Create(worker, "15.1").Single(t => t.ProtocolTool.Name == tool);
         int approvals = 0;
         var gated = new FoundationV4Tool(raw, "15.1", () => new ApprovalSettings(true, 5), (pending, settings, _) => {
             Assert.True(settings.Enabled);

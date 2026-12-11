@@ -9,8 +9,8 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
-using Host = TiaMcpServer.ModelContextProtocol.McpServer;
-using Context = TiaMcp.FoundationHost.EngineHostConfiguration;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;
+using Context = TiaMcp.FoundationHost.HostConfiguration;
 
 public sealed class CanonicalParameterRound2Tests
 {
@@ -23,7 +23,7 @@ public sealed class CanonicalParameterRound2Tests
         using var fixture = new Fixture(release);
         foreach (string profile in new[] { "full", "lite" })
         {
-            using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("", Path.Combine(fixture.Root, "worker.exe"),
+            using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("", Path.Combine(fixture.Root, "worker.exe"),
                 release, fixture.Worker, profile, fixture.Shared);
             Assert.NotEmpty(pipeline.Tools);
             foreach (var tool in pipeline.Tools)
@@ -178,7 +178,7 @@ public sealed class CanonicalParameterRound2Tests
         internal readonly string Root = Path.Combine(Path.GetTempPath(), "des4-r2-" + Guid.NewGuid().ToString("N"));
         internal readonly HardwareAddressingAdmissionTests.UnboundWorker Worker = new();
         internal readonly IReadOnlyList<McpServerTool> Shared;
-        internal readonly TiaMcp.FoundationHost.EngineHostPipeline Pipeline;
+        internal readonly TiaMcp.FoundationHost.ToolHostPipeline Pipeline;
         private readonly string release = Context.ReleaseKey;
         private readonly string profile = Host.ResolvedProfile();
         internal Fixture(string key)

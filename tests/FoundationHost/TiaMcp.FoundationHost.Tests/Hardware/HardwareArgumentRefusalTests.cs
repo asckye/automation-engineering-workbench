@@ -7,9 +7,9 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using NativeEngine = adaptertests::TiaMcp.Adapters.PlcFoundationEngine;
-using HardwareTools = TiaMcpServer.ModelContextProtocol.HardwareNetworkTools;
-using HardwareService = TiaMcpServer.Siemens.Services.HardwareNetworkPortService;
-using HardwareContract = TiaMcpServer.ModelContextProtocol.HardwareContract;
+using HardwareTools = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareNetworkTools;
+using HardwareService = TiaMcp.ToolPipeline.Siemens.Services.HardwareNetworkPortService;
+using HardwareContract = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract;
 
 namespace TiaMcp.FoundationHost.Tests.Operator;
 
@@ -18,7 +18,7 @@ public sealed class HardwareArgumentRefusalTests
     [Fact]
     public void Io_address_description_identifies_both_execution_inputs()
     {
-        var method = typeof(TiaMcpServer.ModelContextProtocol.AddressesTools).GetMethod("SetDeviceItemIoAddressV4")!;
+        var method = typeof(TiaMcp.ToolPipeline.ModelContextProtocol.AddressesTools).GetMethod("SetDeviceItemIoAddressV4")!;
         var description = method.GetCustomAttribute<System.ComponentModel.DescriptionAttribute>()!.Description;
         Assert.Contains("expectedPlanHash", description);
         Assert.Contains("expectedProjectFile", description);
@@ -33,14 +33,14 @@ public sealed class HardwareArgumentRefusalTests
     {
         using var worker = new BoundWorker();
         using var selected = HardwareContract.UseRelease("21");
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         var engine = NativeFixture("21");
         string file = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N") + (action == "exportOpcUa" ? ".xml" : ".psc"));
         var native = engine.HardwareDevice.HardwareManageHardwareUtilities(action, devicePathJson: new[] { "PLC" },
             itemPathJson: action == "exportOpcUa" ? Array.Empty<string>() : new[] { "CPU" }, filePath: file, dryRun: dryRun);
-        var result = TiaMcpServer.ModelContextProtocol.HardwareToolContract.MapResult("ManageHardwareUtilities",
-            new TiaMcpServer.ModelContextProtocol.ResponseMessage {
+        var result = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareToolContract.MapResult("ManageHardwareUtilities",
+            new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage {
                 Message = native.Message, Meta = JsonSerializer.SerializeToNode(native.Meta)!.AsObject()
             }, readOnly: dryRun, current: true).StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
@@ -148,13 +148,13 @@ public sealed class HardwareArgumentRefusalTests
         Assert.DoesNotContain("PathJson", refusal.Message, StringComparison.Ordinal);
 
         using var worker = new BoundWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.HardwareServicesPortService((_, _) => JsonSerializer.SerializeToNode(new {
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.HardwareServicesPortService((_, _) => JsonSerializer.SerializeToNode(new {
             Message = "ManageCommunicationConnection failed", Meta = new { operationSuccess = false, mayHaveChanged = false,
                 status = "InvalidParams", parameter = refusal.ParamName, nativeMessage = refusal.Message }
         }), () => true, () => "fixture");
-        var tools = new TiaMcpServer.ModelContextProtocol.HardwareServicesPortTools(service);
+        var tools = new TiaMcp.ToolPipeline.ModelContextProtocol.HardwareServicesPortTools(service);
         Refusal(tools.ManageCommunicationConnection(new[] { "PLC" }, Array.Empty<string>(), "create", "S7Connection")
             .StructuredContent!, declaredName, "2 nodes");
     }
@@ -165,7 +165,7 @@ public sealed class HardwareArgumentRefusalTests
         var engine = NativeFixture(release);
         using var worker = new BoundWorker();
         using var selected = HardwareContract.UseRelease(release);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, Array.Empty<McpServerTool>());
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
         int calls = 0;
         var tool = new HardwareTools(new HardwareService((operation, _) => {
@@ -185,8 +185,8 @@ public sealed class HardwareArgumentRefusalTests
         Assert.Equal("subnetType", refused.Meta["parameter"]);
         Assert.Equal(0, engine.HardwareEditAccessCalls);
         var nativeMessage = Assert.IsType<string>(refused.Meta["nativeMessage"]);
-        var body = TiaMcpServer.ModelContextProtocol.HardwareToolContract.MapResult("EnsureSubnet",
-            new TiaMcpServer.ModelContextProtocol.ResponseMessage {
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareToolContract.MapResult("EnsureSubnet",
+            new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage {
                 Message = refused.Message, Meta = JsonSerializer.SerializeToNode(refused.Meta)!.AsObject()
             }, readOnly: false, current: true).StructuredContent!;
         Refusal(body, "subnetType", "PROFINET");
@@ -227,7 +227,7 @@ public sealed class HardwareArgumentRefusalTests
         Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
     }
 
-    private sealed class BoundWorker : TiaMcp.FoundationHost.IEngineWorker
+    private sealed class BoundWorker : TiaMcp.FoundationHost.IHostWorker
     {
         public bool Faulted => false;
         public JsonNode? Binding { get; } = new JsonObject { ["identity"] = new JsonObject {
@@ -237,7 +237,7 @@ public sealed class HardwareArgumentRefusalTests
         public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
         public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => throw new NotSupportedException();
         public Task<IDisposable> Acquire(CancellationToken token) => throw new NotSupportedException();
-        public Task<TiaMcp.FoundationHost.EngineReply> Invoke(string id, string name, JsonObject arguments, bool preview,
+        public Task<TiaMcp.FoundationHost.HostWorkerReply> Invoke(string id, string name, JsonObject arguments, bool preview,
             CancellationToken token) => throw new NotSupportedException();
         public void Dispose() { }
     }

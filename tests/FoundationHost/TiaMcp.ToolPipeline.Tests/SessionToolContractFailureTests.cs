@@ -1,6 +1,7 @@
 using ModelContextProtocol;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.ToolPipeline.ModelContextProtocol;
 
 namespace TiaMcp.EngineHost.Tests;
 

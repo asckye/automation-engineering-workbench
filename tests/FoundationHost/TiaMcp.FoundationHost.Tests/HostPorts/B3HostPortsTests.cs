@@ -5,8 +5,8 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Service = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Service = TiaMcp.ToolPipeline.Siemens.Services.PlcOrganisationPortService;
 using Xunit;
 
 public sealed class B3HostPortsTests
@@ -35,7 +35,7 @@ public sealed class B3HostPortsTests
     {
         using var host = new TiaMcp.FoundationHost.Tests.PreviewHostFixture("17");
         using var session = host.Pipeline.EnterSession();
-        var service = new TiaMcpServer.Siemens.Services.PlcB5PortService(
+        var service = new TiaMcp.ToolPipeline.Siemens.Services.PlcB5PortService(
             (_, _) => throw new InvalidOperationException("Unexpected dispatch"), () => "fixture.ap17");
         var result = new Host.PlcProDiagTools(service).ManagePlcSupervision("PLC", action).StructuredContent!;
         Assert.Equal("INVALID_ARGUMENT", (string?)result["error"]?["code"]);
@@ -54,7 +54,7 @@ public sealed class B3HostPortsTests
         ["CreateGsdDevice"] = 18
     };
 
-    // Frozen authored roster: changes to PortedFamilies must not move both sides of the assertion.
+    // Frozen authored roster: changes to ReleaseToolFamilies must not move both sides of the assertion.
     private static readonly IReadOnlyDictionary<int, string> PortedRoster = new Dictionary<int, string> {
         [14] = """
             AnalyzeGlobalLibraryPackage AnalyzeHmiTemplateReference AnalyzePlcReferences AnalyzePlcSclSource ApplyToolBatch
@@ -204,10 +204,10 @@ public sealed class B3HostPortsTests
     {
         int version = release == "14sp1" ? 14 : release == "15.1" ? 15 : int.Parse(release);
         foreach (var pair in FirstRelease)
-            Assert.Equal(version >= pair.Value, PortedFamilies.Available(release, pair.Key));
+            Assert.Equal(version >= pair.Value, ReleaseToolFamilies.Available(release, pair.Key));
         foreach (string name in new[] { "ManageDeviceUserGroup", "PlugDeviceItem", "ManageIoSystem", "SetDeviceItemChannel",
             "ManageHardwareUtilities", "ManagePlcUserGroup", "ManagePlcExternalSources", "BuildAndImportPlcArtifact", "CompileHmiDiagnostics" })
-            Assert.True(PortedFamilies.Available(release, name));
+            Assert.True(ReleaseToolFamilies.Available(release, name));
     }
 
     [Theory]
@@ -289,7 +289,7 @@ public sealed class B3HostPortsTests
         using var worker = new FakeWorker();
         var registry = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
         using var engineWorker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, engineWorker, registry);
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(
             TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "content", "reference", "tool-examples", "calls.json")))!;
@@ -315,7 +315,7 @@ public sealed class B3HostPortsTests
         IReadOnlyList<McpServerTool>? published = null;
         var registry = LegacyHostToolRegistry.Create(worker, release, false, usageRoster: () => published!, hostPorts: false);
         using var engineWorker = new WritePreviewCoverageTests.PlanWorker();
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, engineWorker, registry);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, engineWorker, registry);
         published = pipeline.AllTools;
         using var session = pipeline.EnterSession();
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(
@@ -369,10 +369,10 @@ public sealed class B3HostPortsTests
     [Theory, MemberData(nameof(Releases))]
     public void Every_declaration_is_available_without_native_host_dependencies(string release)
     {
-        var families = PortedFamilies.All.Where(f => f.Name is "F08" or "F09" or "F11" or "F17").ToArray();
+        var families = ReleaseToolFamilies.All.Where(f => f.Name is "F08" or "F09" or "F11" or "F17").ToArray();
         Assert.Equal(26, families.Sum(f => f.Tools.Length));
         foreach (var family in families) foreach (var tool in family.Tools)
-            Assert.Equal(PlcSoftwareCapabilities.Unsupported(release, tool, family: "udt") == null, PortedFamilies.Available(release, tool));
+            Assert.Equal(PlcSoftwareCapabilities.Unsupported(release, tool, family: "udt") == null, ReleaseToolFamilies.Available(release, tool));
         Assert.DoesNotContain(typeof(Service).Assembly.GetReferencedAssemblies(), a => a.Name!.StartsWith("Siemens."));
     }
 
@@ -409,9 +409,9 @@ public sealed class B3HostPortsTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var registry = LegacyHostToolRegistry.Create(worker, release, false);
-        var moved = PortedFamilies.All.Where(family => family.Name is "F08" or "F09" or "F11" or "F17")
+        var moved = ReleaseToolFamilies.All.Where(family => family.Name is "F08" or "F09" or "F11" or "F17")
             .SelectMany(family => family.Tools).ToArray();
-        Assert.All(moved, name => Assert.Equal(PortedFamilies.Available(release, name), registry.Any(tool => tool.ProtocolTool.Name == name)));
+        Assert.All(moved, name => Assert.Equal(ReleaseToolFamilies.Available(release, name), registry.Any(tool => tool.ProtocolTool.Name == name)));
         var legacyRegistry = registry.Where(tool => !moved.Contains(tool.ProtocolTool.Name)).ToArray();
         var actual = FoundationPassiveDiagnostics.Inspect(release, false, registry);
         JsonObject Projection(JsonObject report)

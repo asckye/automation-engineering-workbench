@@ -6,7 +6,7 @@ using TiaMcp.Logic.V4.Domain;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcp.Shared;
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     // Typed TIA Portal Test Suite option package (Project.GetService<TestSuiteService>; available from V17 with member-specific release bounds).
     // category styleGuide (rule sets) / application (test cases, kind testSet = ApplicationTestSet) / system (system test cases).

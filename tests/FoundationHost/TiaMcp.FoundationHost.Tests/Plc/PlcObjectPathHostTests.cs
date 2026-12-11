@@ -6,8 +6,8 @@ using TiaMcp.FoundationHost;
 using Xunit;
 using PathEngine = plcpathfixture::TiaMcp.Adapters.PlcFoundationEngine;
 using Engine = TiaMcp.FoundationHost;
-using Host = TiaMcpServer.ModelContextProtocol;
-using Services = TiaMcpServer.Siemens.Services;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
+using Services = TiaMcp.ToolPipeline.Siemens.Services;
 
 public sealed class PlcObjectPathHostTests
 {
@@ -53,7 +53,7 @@ public sealed class PlcObjectPathHostTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog(release, LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = catalog });
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease(release);
         var engine = new PathEngine(release);
         var service = CreateService(engine, release);
@@ -68,7 +68,7 @@ public sealed class PlcObjectPathHostTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var catalog = new Engine.FoundationCatalog(release, LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false));
-        using var context = Engine.EngineHostConfiguration.Enter(new Engine.EngineSessionContext(worker) { Catalog = catalog });
+        using var context = Engine.HostConfiguration.Enter(new Engine.HostSessionContext(worker) { Catalog = catalog });
         using var selected = Host.HardwareContract.UseRelease(release);
         var engine = new PathEngine(release);
         var group = new plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlockUserGroup { Name = "G", Parent = engine.Plc.BlockGroup };

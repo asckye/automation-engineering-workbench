@@ -6,7 +6,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using TiaMcp.Logic.V4.Inputs;
-using Host = TiaMcpServer.ModelContextProtocol;
+using Host = TiaMcp.ToolPipeline.ModelContextProtocol;
 using Xunit;
 
 public sealed class VmDefectRegressionTests
@@ -129,7 +129,7 @@ public sealed class VmDefectRegressionTests
         var reply = new PlcSoftwareReply { Found = true, Created = new[] { "MCP_TEST_Grp", "Sub" },
             Data = new() { ["groupPath"] = "MCP_TEST_Grp/Sub" } };
         var json = JsonNode.Parse(WorkerJson.Serialize(reply));
-        var operation = PortedFamilies.ForTool(tool).OperationPrefix + ".ExecutePlcOrganisation";
+        var operation = ReleaseToolFamilies.ForTool(tool).OperationPrefix + ".ExecutePlcOrganisation";
         HardwareFamilyWire.Validate(operation, json);
 
         WorkerProtocol.ValidateExchangeResult(operation, new JsonObject(), json);

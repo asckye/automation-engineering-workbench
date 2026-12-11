@@ -24,7 +24,7 @@ internal static class UnifiedNativeFixture
         {
             var requests = adapter.GetType("TiaMcp.Adapters.Native.Hmi.UnifiedRequestValues", true)!;
             var decoder = requests.GetField("Decoder", All)!;
-            var decode = server.GetType("TiaMcpServer.Siemens.Services.UnifiedInputCodec", true)!.GetMethod("Decode", All)!;
+            var decode = server.GetType("TiaMcp.ToolPipeline.Siemens.Services.UnifiedInputCodec", true)!.GetMethod("Decode", All)!;
             Func<string, object> read = text => { using var document = JsonDocument.Parse(text); return decode.Invoke(null, new object[] { document.RootElement })!; };
             var input = Expression.Parameter(typeof(string));
             decoder.SetValue(null, Expression.Lambda(decoder.FieldType,

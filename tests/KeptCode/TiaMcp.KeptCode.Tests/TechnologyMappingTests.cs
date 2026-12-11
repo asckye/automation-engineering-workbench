@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using MotionLogic = TiaMcpServer.Siemens.MotionProDiagClassicHmiLogic;
+using MotionLogic = TiaMcp.ToolPipeline.Siemens.MotionProDiagClassicHmiLogic;
 
 namespace TiaMcp.Engine.Tests
 {

@@ -86,9 +86,9 @@ internal static class AdapterIntegrationChecks
             RuntimeHelpers.RunClassConstructor(journal.TypeHandle);
             Thread.Sleep(1100);
             var diagnostics = adapter.GetType("TiaMcpServer.ModelContextProtocol.NativeCallDiagnostics", true)!;
-            var wrapper = engine.GetType("TiaMcpServer.ModelContextProtocol.SerializedCallTool", true)!;
+            var wrapper = engine.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.SerializedCallTool", true)!;
             var tool = (McpServerTool)Activator.CreateInstance(wrapper, All, null, new object[] { new JournalTool(diagnostics,
-                engine.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!) }, null)!;
+                engine.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!) }, null)!;
             for (int i = 0; i < 2; i++) tool.InvokeAsync(null!, CancellationToken.None).AsTask().GetAwaiter().GetResult();
             var files = Directory.GetFiles(scratch, "calls-*.jsonl");
             check(files.Length == 1, "Engine tool and adapter native span share exactly one journal file");

@@ -69,13 +69,13 @@ internal static class DomainShapeChecks
             "EnvironmentDoctor stays in TiaMcp.ToolPipeline");
         foreach (var domain in new[] { (Name: "PlcCausalTrace", Count: 2), (Name: "PlcSimAdvanced", Count: 5) })
         {
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Name + "Tools", true)!;
             check(tools.IsSealed && !typeof(IDisposable).IsAssignableFrom(tools), domain.Name + " tools are sealed and non-disposable");
             var methods = tools.GetMethods(all).Where(method => method.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray();
             check(methods.Length == domain.Count, domain.Name + " runtime tool count");
             foreach (var method in methods)
             {
-                check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(method.Name, all) == null,
+                check(server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetMethod(method.Name, all) == null,
                     method.Name + " has no CLI caller or static forwarder");
             }
             if (domain.Name == "PlcCausalTrace")
@@ -95,10 +95,10 @@ internal static class DomainShapeChecks
             var serviceName = domain.Name switch {
                 "TestSuite" => "TiaMcp.Shared.TestSuitePortService",
                 "V20Options" => "TiaMcp.Shared.OptionalProductsPortService",
-                _ => "TiaMcpServer.Siemens.Services." + domain.Name
+                _ => "TiaMcp.ToolPipeline.Siemens.Services." + domain.Name
                     + (domain.Name is "Library" or "VersionControl" or "Teamcenter" ? "PortService" : "Service") };
             var service = server.GetType(serviceName, true)!;
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Name + "Tools", true)!;
             foreach (var type in new[] { service, tools })
                 check(type.IsSealed && !type.GetInterfaces().Any(item => item.Name == "IDisposable" || item.Name == "IAsyncDisposable"),
                     type.FullName + " is sealed and non-disposable");
@@ -111,8 +111,8 @@ internal static class DomainShapeChecks
             foreach (var tool in methods)
             {
                 var name = tool.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                var facade = server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!;
-                if (optionalPort && !(bool)Program.FindReferencedType(server, "TiaMcp.Adapters.Contracts.PortedFamilies")
+                var facade = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!;
+                if (optionalPort && !(bool)Program.FindReferencedType(server, "TiaMcp.Adapters.Contracts.ReleaseToolFamilies")
                     .GetMethod("Available")!.Invoke(null, new object[] { release, name })!)
                 {
                     var withheldMethod = service.GetMethod(name, all)!;
@@ -128,7 +128,7 @@ internal static class DomainShapeChecks
                 if (domain.Name == "Library" && new[] { "AnalyzeGlobalLibraryPackage", "PlanGlobalLibraryTemplateReuse",
                     "AnalyzeHmiTemplateReference", "AnalyzeUnifiedHmiTemplateLayout" }.Contains(name))
                 {
-                    check(server.GetType("TiaMcpServer.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
+                    check(server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol.McpServer", true)!.GetMethod(name, all) == null,
                         name + " needs no static CLI forwarder");
                     continue;
                 }
@@ -183,7 +183,7 @@ internal static class DomainShapeChecks
         }
         foreach (var family in new[] { (Name: "EngineeringServices", Count: 10), (Name: "Reflection", Count: 7) })
         {
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + family.Name + "Tools", true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + family.Name + "Tools", true)!;
             var declarations = tools.GetMethods(all).Where(m => m.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray();
             check(declarations.Length == family.Count, family.Name + " ported declaration count");
             foreach (var tool in declarations)
@@ -196,8 +196,8 @@ internal static class DomainShapeChecks
         }
         foreach (var domain in new[] { (Name: "HmiExchange", Count: 13), (Name: "HmiDescribe", Count: 6), (Name: "HmiTagDeletion", Count: 1) })
         {
-            var service = server.GetType("TiaMcpServer.Siemens.Services." + domain.Name + (domain.Name == "Library" ? "PortService" : "Service"), true)!;
-            var tools = server.GetType("TiaMcpServer.ModelContextProtocol." + domain.Name + "Tools", true)!;
+            var service = server.GetType("TiaMcp.ToolPipeline.Siemens.Services." + domain.Name + (domain.Name == "Library" ? "PortService" : "Service"), true)!;
+            var tools = server.GetType("TiaMcp.ToolPipeline.ModelContextProtocol." + domain.Name + "Tools", true)!;
             var methods = tools.GetMethods(all).Where(method => method.GetCustomAttribute<McpServerToolAttribute>() != null).ToArray();
             check(methods.Length == domain.Count, domain.Name + " tool count");
             if (domain.Name == "HmiExchange")

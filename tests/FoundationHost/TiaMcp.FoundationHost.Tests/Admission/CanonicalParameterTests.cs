@@ -216,9 +216,9 @@ public sealed class CanonicalParameterTests
         using var selected = new ReleaseScope(release);
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, shared);
         using var session = pipeline.EnterSession();
-        var context = TiaMcp.FoundationHost.EngineHostConfiguration.Current;
+        var context = TiaMcp.FoundationHost.HostConfiguration.Current;
         var args = new ToolArguments(JsonSerializer.SerializeToElement(new { exportFile = "C:/Exports/content.txt", exportId = "fixture" }));
         Assert.Null(context.Invoker!.Bind("SaveExportContent", args, out var call));
         Assert.NotNull(call);
@@ -234,9 +234,9 @@ public sealed class CanonicalParameterTests
         using var selected = new ReleaseScope("21");
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         var shared = LegacyHostToolRegistry.Create(worker, "21", false, hostPorts: false);
-        using var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline("21", worker, shared);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, shared);
         using var session = pipeline.EnterSession();
-        var context = TiaMcp.FoundationHost.EngineHostConfiguration.Current;
+        var context = TiaMcp.FoundationHost.HostConfiguration.Current;
         context.ExportDirectory = Path.Combine(Path.GetTempPath(), "des4-approval-" + Guid.NewGuid().ToString("N"));
         var input = new ToolArguments(JsonSerializer.SerializeToElement(new { exportId = "fixture" }));
         var effective = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults("SaveExportContent", input);
@@ -268,17 +268,17 @@ public sealed class CanonicalParameterTests
 
     private sealed class ReleaseScope : IDisposable
     {
-        private readonly string previous = TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey;
-        private readonly string profile = TiaMcpServer.ModelContextProtocol.McpServer.ResolvedProfile();
+        private readonly string previous = TiaMcp.FoundationHost.HostConfiguration.ReleaseKey;
+        private readonly string profile = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ResolvedProfile();
         internal ReleaseScope(string release)
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = release;
-            TiaMcpServer.ModelContextProtocol.McpServer.SetProfileOverride("full");
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = release;
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SetProfileOverride("full");
         }
         public void Dispose()
         {
-            TiaMcp.FoundationHost.EngineHostConfiguration.ReleaseKey = previous;
-            TiaMcpServer.ModelContextProtocol.McpServer.SetProfileOverride(profile);
+            TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = previous;
+            TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.SetProfileOverride(profile);
         }
     }
 

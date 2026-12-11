@@ -92,7 +92,7 @@ public sealed class NoLockTests
     private static async Task<IDisposable> ReadUnknown(IFoundationWorker worker, string release, string id)
     {
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = true }, null);
-        var pipeline = new TiaMcp.FoundationHost.EngineHostPipeline(release, services, Array.Empty<McpServerTool>());
+        var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, services, Array.Empty<McpServerTool>());
         var lookup = pipeline.AllTools.Single(tool => tool.ProtocolTool.Name == "GetCallResult");
         var result = Body(await lookup.InvokeAsync(Request("GetCallResult", new() { ["requestId"] = id })));
         Assert.Equal("unknown", (string?)result["meta"]?["outcome"]);
@@ -176,9 +176,9 @@ public sealed class NoLockTests
         Assert.True(UnsettledCalls.IsReviewedApply(arguments));
         var result = FoundationV4Result.Failure("21", "SaveProject", "invalid-dry-run", true, true, null,
             new WorkerOperationException("Synthetic write outcome unknown.", -32603, "unknown"));
-        TiaMcpServer.ModelContextProtocol.McpServer.ObserveSessionOutcome("SaveProject", result, true, arguments.ToJsonString());
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ObserveSessionOutcome("SaveProject", result, true, arguments.ToJsonString());
         Assert.Equal("invalid-dry-run", Assert.Single(scope.Worker.Unsettled.Snapshot()).RequestId);
-        var next = TiaMcpServer.ModelContextProtocol.McpServer.CallTool(SessionFixtureTool.Name,
+        var next = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool(SessionFixtureTool.Name,
             new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(new JsonObject())));
         Assert.True((bool?)next.StructuredContent?["ok"]);
         Assert.Equal(1, scope.Worker.EngineCalls);
@@ -193,12 +193,12 @@ public sealed class NoLockTests
         var result = FoundationV4Result.Failure("21", "SaveExportContent", "unprepared-unknown", true, true, null,
             new WorkerOperationException("Synthetic unknown write.", -32603, "unknown"));
         var arguments = new JsonObject { ["outputPath"] = outputPath, ["content"] = "payload", ["dryRun"] = false };
-        TiaMcpServer.ModelContextProtocol.McpServer.ObserveSessionOutcome(
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ObserveSessionOutcome(
             "SaveExportContent", result, true, arguments.ToJsonString());
         var call = Assert.Single(scope.Worker.Unsettled.Snapshot());
         Assert.Equal("unprepared-unknown", call.RequestId);
         Assert.Equal(hasDigest, call.Digest != null);
-        var read = TiaMcpServer.ModelContextProtocol.McpServer.GetCallResult(call.RequestId);
+        var read = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.GetCallResult(call.RequestId);
         Assert.Equal("unknown", (string?)read.StructuredContent?["meta"]?["outcome"]);
         Assert.Single(scope.Worker.Unsettled.Snapshot());
     }
@@ -209,18 +209,18 @@ public sealed class NoLockTests
         using var scope = new SharedPipelineTests.Scope();
         scope.Worker.FoundationUnknown = true;
         scope.RegisterShared(scope.Foundation("ExportPlcBlocks"));
-        using var request = TiaMcpServer.ModelContextProtocol.McpServer.UseProgressRequest(Request("CallTool", new()), CancellationToken.None);
+        using var request = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.UseProgressRequest(Request("CallTool", new()), CancellationToken.None);
         var arguments = new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "", ["exportPath"] = Path.GetTempPath(),
             ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = "C:/fixture.ap21", ["expectedInventoryHash"] = new string('a', 64) };
-        var unknown = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ExportPlcBlocks",
+        var unknown = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ExportPlcBlocks",
             new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(arguments)));
         Assert.Equal("unknown", (string?)unknown.StructuredContent?["meta"]?["outcome"]);
         Assert.Single(scope.Worker.Unsettled.Snapshot());
-        var replay = TiaMcpServer.ModelContextProtocol.McpServer.CallTool("ExportPlcBlocks",
+        var replay = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool("ExportPlcBlocks",
             new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(arguments)));
         Assert.Equal("same-call-unsettled", (string?)replay.StructuredContent?["error"]?["details"]?["condition"]);
         Assert.Equal(1, scope.Worker.FoundationCalls);
-        var next = TiaMcpServer.ModelContextProtocol.McpServer.CallTool(SessionFixtureTool.Name,
+        var next = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.CallTool(SessionFixtureTool.Name,
             new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(new JsonObject())));
         Assert.True((bool?)next.StructuredContent?["ok"]);
         Assert.Equal(1, scope.Worker.EngineCalls);
@@ -312,10 +312,10 @@ public sealed class NoLockTests
         using var worker = new Worker(release);
         worker.Unsettled.ProjectChanged(worker.Project);
         worker.Unsettled.Record("prior-write", "CreatePlcTag", "digest", DateTimeOffset.UtcNow);
-        var inner = PortedToolContract.Create(worker, release).OfType<FoundationTool>()
+        var inner = FamilyToolContract.Create(worker, release).OfType<FoundationTool>()
             .SingleOrDefault(tool => tool.ProtocolTool.Name == "SaveProjectCopy")
             ?? new FoundationTool(worker, release,
-                typeof(TiaMcpServer.ModelContextProtocol.ProjectLifecycleProjectTools).GetMethod("SaveProjectCopyV4")!, "SaveProjectCopy");
+                typeof(TiaMcp.ToolPipeline.ModelContextProtocol.ProjectLifecycleProjectTools).GetMethod("SaveProjectCopyV4")!, "SaveProjectCopy");
         var copy = new FoundationV4Tool(inner, release, () => new(false, 1));
         var result = Body(await copy.InvokeAsync(Request("SaveProjectCopy", new() { ["newProjectPath"] = "C:/copy" })));
         bool supported = release != "14sp1";
@@ -348,9 +348,9 @@ public sealed class NoLockTests
     {
         using var fixture = new PreviewHostFixture(release);
         using var session = fixture.Pipeline.EnterSession();
-        var worker = TiaMcpServer.ModelContextProtocol.McpServer.Worker;
+        var worker = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.Worker;
         var result = FoundationV4Result.Failure(release, "CompilePlcSoftware", "preview", true, true, null);
-        TiaMcpServer.ModelContextProtocol.McpServer.ObserveSessionOutcome("CompilePlcSoftware", result, true, "{}");
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ObserveSessionOutcome("CompilePlcSoftware", result, true, "{}");
         Assert.Equal("unknown", (string?)result.StructuredContent?["meta"]?["outcome"]);
         Assert.Empty(worker.Unsettled.Snapshot());
     }
@@ -360,9 +360,9 @@ public sealed class NoLockTests
     {
         using var fixture = new PreviewHostFixture(release);
         using var session = fixture.Pipeline.EnterSession();
-        var store = TiaMcpServer.ModelContextProtocol.McpServer.Worker.Unsettled;
+        var store = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.Worker.Unsettled;
         store.Record("prior-write", "CreatePlcTag", "digest", DateTimeOffset.UtcNow);
-        var result = Body(TiaMcpServer.ModelContextProtocol.McpServer.PreviewToolCall("SaveProjectCopy",
+        var result = Body(TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.PreviewToolCall("SaveProjectCopy",
             new TiaMcp.Logic.V4.Inputs.ToolArguments(JsonSerializer.SerializeToElement(new { newProjectPath = "C:/Projects/Copy" }))));
         Assert.True((bool?)result["ok"]);
         var warning = Assert.Single(result["meta"]!["warnings"]!.AsArray(), item => (string?)item?["code"] == "UNSETTLED_CALLS")!;
@@ -385,8 +385,8 @@ public sealed class NoLockTests
     {
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
-        TiaMcpServer.ModelContextProtocol.McpServer.ObserveSessionOutcome(name, result, write, "{\"dryRun\":false}");
-        Assert.Empty(((TiaMcp.FoundationHost.IEngineWorker)worker).Unsettled.Snapshot());
+        TiaMcp.ToolPipeline.ModelContextProtocol.McpServer.ObserveSessionOutcome(name, result, write, "{\"dryRun\":false}");
+        Assert.Empty(((TiaMcp.FoundationHost.IHostWorker)worker).Unsettled.Snapshot());
     }
 
     [Theory, MemberData(nameof(Releases))]
@@ -461,7 +461,7 @@ public sealed class NoLockTests
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
         TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
-        // This fixture invokes Foundation tools directly, outside a shared EngineHostPipeline session.
+        // This fixture invokes Foundation tools directly, outside a shared ToolHostPipeline session.
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false, SharedSession = false };
         await worker.Call("Attach", new() { ["processId"] = Environment.ProcessId }, CancellationToken.None);
         var definition = FoundationTools.Definitions.Single(item => item.Name == "SaveProject");

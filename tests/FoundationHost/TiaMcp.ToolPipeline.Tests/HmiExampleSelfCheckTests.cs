@@ -96,7 +96,8 @@ public sealed class HmiExampleSelfCheckTests
                             continue;
                         }
                         using var parsed = JsonDocument.Parse(value.ToJsonString());
-                        EngineeringInputValidation.Path(value.ToJsonString(), EngineeringInputValidation.Value(TiaMcpServer.Siemens.Services.UnifiedInputCodec.Decode(parsed.RootElement)));
+                        EngineeringInputValidation.Path(value.ToJsonString(),
+                            EngineeringInputValidation.Value(TiaMcp.ToolPipeline.Siemens.Services.UnifiedInputCodec.Decode(parsed.RootElement)));
                         if (value is JsonArray steps && steps.Any(s => (string?)s?["property"] == "ScreenFolder")) throw new ArgumentException("Unified has no ScreenFolder.");
                     }
                     if (field is "screenPath" or "tagTablePath" or "groupPath" or "plantPath" or "typePath" or "folderPath" && value is JsonValue path && path.TryGetValue<string>(out var text) && text.Length != 0)
