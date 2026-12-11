@@ -34,48 +34,82 @@ namespace TiaMcp.Shared
             using (var process = new Process { StartInfo = start })
             {
                 if (!ChildProcessInput.Start(process)) throw new InvalidOperationException("Process did not start.");
-                var stdoutTask = Drain(process.StandardOutput, stdout, maxOutputCharacters);
-                var stderrTask = Drain(process.StandardError, stderr, maxOutputCharacters);
-                // stdin is written beside the exit wait, so the timeout counts from process start and a child that
-                // never reads cannot block the caller; one that exits early reports its own exit code and stderr.
-                var stdinTask = Task.Run(() => WriteInput(process, input));
-                bool finished = await Task.Run(() => process.WaitForExit(timeoutSeconds * 1000)).ConfigureAwait(false);
-                if (!finished)
+                using (var abandon = new CancellationTokenSource())
                 {
-                    // The command owns this process tree; preserve the MCP runner's timeout cleanup. A child that exited by
-                    // itself never reaches this branch, so descendants it left running are not stopped.
+                    var stdoutTask = Drain(process.StandardOutput, stdout, maxOutputCharacters, abandon.Token);
+                    var stderrTask = Drain(process.StandardError, stderr, maxOutputCharacters, abandon.Token);
+                    // stdin is written beside the exit wait, so the timeout counts from process start and a child that
+                    // never reads cannot block the caller; one that exits early reports its own exit code and stderr.
+                    var stdinTask = Task.Run(() => WriteInput(process, input));
+                    bool finished = await Task.Run(() => process.WaitForExit(timeoutSeconds * 1000)).ConfigureAwait(false);
+                    if (!finished)
+                    {
+                        // The command owns this process tree; preserve the MCP runner's timeout cleanup. A child that exited by
+                        // itself never reaches this branch, so descendants it left running are not stopped.
+                        try
+                        {
 #if NETFRAMEWORK
-                    using (var killer = Process.Start(new ProcessStartInfo(
-                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"),
-                        "/PID " + process.Id + " /T /F")
-                        { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
-                        if (killer != null) await Task.Run(() => killer.WaitForExit(5000)).ConfigureAwait(false);
-                    if (!process.HasExited) process.Kill();
+                            using (var killer = Process.Start(new ProcessStartInfo(
+                                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "taskkill.exe"),
+                                "/PID " + process.Id + " /T /F")
+                                { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
+                                if (killer != null) await Task.Run(() => killer.WaitForExit(5000)).ConfigureAwait(false);
+                            if (!process.HasExited) process.Kill();
 #else
-                    try { process.Kill(entireProcessTree: true); }
-                    catch (InvalidOperationException) /* swallow(teardown): the child exited between the wait and the kill */ { }
+                            process.Kill(entireProcessTree: true);
 #endif
-                }
-                process.WaitForExit();
-                // A descendant that inherited stdout or stderr keeps the pipes open after the child is gone. Past a short grace
-                // the reads are abandoned and the output counts as incomplete, so callers that need all of it fail closed.
-                var drained = Task.WhenAll(stdoutTask, stderrTask, stdinTask);
-                if (await Task.WhenAny(drained, Task.Delay(DrainGraceMilliseconds)).ConfigureAwait(false) != drained)
-                {
-                    Abandon(stdoutTask); Abandon(stderrTask); Abandon(stdinTask);
+                        }
+                        catch (Exception error) when (error is InvalidOperationException or AggregateException
+                            or System.ComponentModel.Win32Exception)
+                        { /* swallow(teardown): the bounded exit wait below decides; a child that survives is reported as timed out */ }
+                    }
+                    bool exited = await Task.Run(() => process.WaitForExit(ExitGraceMilliseconds)).ConfigureAwait(false);
+                    // A descendant that inherited stdout or stderr keeps the pipes open after the child is gone. Past a short
+                    // grace the reads are cancelled and the output counts as incomplete, so callers that need all of it fail closed.
+                    var drained = Task.WhenAll(stdoutTask, stderrTask, stdinTask);
+                    Observe(drained);
+                    if (exited && await Task.WhenAny(drained, Task.Delay(DrainGraceMilliseconds)).ConfigureAwait(false) == drained)
+                    {
+                        bool[] truncated = await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
+                        return new LocalProcessResult(process.ExitCode, !finished, Snapshot(stdout), Snapshot(stderr), truncated.Any(t => t));
+                    }
+                    Observe(stdoutTask); Observe(stderrTask); Observe(stdinTask);
                     bool outputComplete = stdoutTask.Status == TaskStatus.RanToCompletion && !stdoutTask.Result
                         && stderrTask.Status == TaskStatus.RanToCompletion && !stderrTask.Result;
-                    return new LocalProcessResult(process.ExitCode, !finished, Snapshot(stdout), Snapshot(stderr), !outputComplete);
+                    var result = new LocalProcessResult(exited ? process.ExitCode : -1, !finished || !exited, Snapshot(stdout),
+                        Snapshot(stderr), !outputComplete);
+                    abandon.Cancel();
+#if !NETFRAMEWORK
+                    // The pipes are synchronous handles, so a pending read blocks a thread that the token does not reach;
+                    // cancelling the handle's I/O ends it.
+                    if (OperatingSystem.IsWindows())
+                        foreach (var reader in new[] { process.StandardOutput, process.StandardError })
+                            if (reader.BaseStream is FileStream pipe) CancelIoEx(pipe.SafeFileHandle, IntPtr.Zero);
+#endif
+                    // Once the cancelled reads have ended, closing the read ends lets nothing hold a thread for the descendant.
+                    var reads = Task.WhenAll(stdoutTask, stderrTask);
+                    if (await Task.WhenAny(reads, Task.Delay(CancelGraceMilliseconds)).ConfigureAwait(false) == reads)
+                    {
+                        process.StandardOutput.Dispose();
+                        process.StandardError.Dispose();
+                    }
+                    return result;
                 }
-                bool[] truncated = await Task.WhenAll(stdoutTask, stderrTask).ConfigureAwait(false);
-                return new LocalProcessResult(process.ExitCode, !finished, Snapshot(stdout), Snapshot(stderr), truncated.Any(t => t));
             }
         }
 
         private const int DrainGraceMilliseconds = 5000;
+        private const int ExitGraceMilliseconds = 5000;
+        private const int CancelGraceMilliseconds = 1000;
 
-        // An abandoned read or write ends when the last holder of the pipe exits; a fault it ends with is observed and dropped.
-        private static void Abandon(Task task)
+#if !NETFRAMEWORK
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        [System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
+        private static extern bool CancelIoEx(System.Runtime.InteropServices.SafeHandle file, IntPtr overlapped);
+#endif
+
+        // A read or write that is given up on may still end with a fault later; observe and drop it.
+        private static void Observe(Task task)
             => task.ContinueWith(t => _ = t.Exception, CancellationToken.None,
                 TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
@@ -103,14 +137,20 @@ namespace TiaMcp.Shared
             catch (IOException) /* swallow(teardown): a broken pipe means the child stopped reading; its exit code and stderr say why */ { }
         }
 
-        private static async Task<bool> Drain(StreamReader reader, StringBuilder result, int limit)
+        // A cancelled read ends with OperationCanceledException; Run has then already reported the output as incomplete.
+        private static async Task<bool> Drain(StreamReader reader, StringBuilder result, int limit, CancellationToken abandon)
         {
             var buffer = new char[8192];
             int read;
             bool truncated = false;
+#if NETFRAMEWORK
+            // Framework pipe reads take no token; a read given up on ends when the last holder of the pipe exits.
             while ((read = await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+#else
+            while ((read = await reader.ReadAsync(buffer.AsMemory(), abandon).ConfigureAwait(false)) > 0)
+#endif
             {
-                // Locked: an abandoned drain may still append while Run takes its snapshot.
+                // Locked: a drain that was given up on may still append while Run takes its snapshot.
                 lock (result)
                 {
                     int take = Math.Min(read, limit - result.Length);

@@ -76,6 +76,38 @@ public sealed class LocalProcessInputTests
         }
     }
 
+    // After the call returns, nothing of the runner may still read the pipes the grandchild holds: a read left running would
+    // pin a thread per call. The grandchild writes 1 MiB once told to; a read end still open and read takes it all
+    // ("read"), a closed one fails the write at once ("closed"). Neither outcome depends on timing.
+    [Fact]
+    public async Task Repeated_calls_leave_no_read_running_on_pipes_a_grandchild_still_holds()
+    {
+        var outcomes = new List<string>();
+        for (int call = 0; call < 3; call++)
+        {
+            string directory = TempDirectory();
+            try
+            {
+                var result = await TiaMcp.Shared.LocalProcess.Run(Fixture, new[] { "--local-process-fixture", "spawn", directory, "write" },
+                    directory, null, 30);
+                Assert.True(result.ExitCode == 0, FixtureExit.Describe(result.ExitCode, result.Stderr));
+                Assert.True(result.OutputTruncated);
+                File.WriteAllText(Path.Combine(directory, "go"), "");
+                string outcome = Path.Combine(directory, "outcome");
+                var deadline = Stopwatch.StartNew();
+                while (!File.Exists(outcome) && deadline.Elapsed < TimeSpan.FromSeconds(30)) await Task.Delay(100);
+                Assert.True(File.Exists(outcome), "The grandchild's write neither finished nor failed: a read end is open but unread.");
+                outcomes.Add(File.ReadAllText(outcome));
+            }
+            finally
+            {
+                StopLeftovers(directory);
+                Directory.Delete(directory, true);
+            }
+        }
+        Assert.Equal(new[] { "closed", "closed", "closed" }, outcomes);
+    }
+
     internal static int RunFixture(string[] args)
     {
         if (args[1] == "exit")
@@ -85,11 +117,38 @@ public sealed class LocalProcessInputTests
         }
         if (args[1] == "spawn")
         {
-            // The grandchild inherits this process's stdout and stderr pipes and sleeps; the child exits at once.
+            // The grandchild inherits this process's stdout and stderr pipes and sleeps (or writes when told to); the child
+            // exits at once.
             var start = new ProcessStartInfo(Fixture) { UseShellExecute = false, CreateNoWindow = true };
-            start.ArgumentList.Add("--local-process-fixture"); start.ArgumentList.Add("sleep");
+            start.ArgumentList.Add("--local-process-fixture");
+            if (args.Length > 3 && args[3] == "write")
+            {
+                // Inherited handles keep their value, so the grandchild can write to this process's stdout pipe directly.
+                start.ArgumentList.Add("write-when-told"); start.ArgumentList.Add(args[2]);
+                start.ArgumentList.Add(GetStdHandle(-11).ToInt64().ToString());
+            }
+            else start.ArgumentList.Add("sleep");
             using var grandchild = Process.Start(start)!;
             File.WriteAllText(Path.Combine(args[2], "grandchild.pid"), grandchild.Id.ToString());
+            return 0;
+        }
+        if (args[1] == "write-when-told")
+        {
+            var deadline = Stopwatch.StartNew();
+            while (!File.Exists(Path.Combine(args[2], "go")) && deadline.Elapsed < TimeSpan.FromSeconds(60)) Thread.Sleep(50);
+            // The raw handle: Console streams drop broken-pipe errors.
+            string outcome;
+            try
+            {
+                var handle = new Microsoft.Win32.SafeHandles.SafeFileHandle(new IntPtr(long.Parse(args[3])), false);
+                using var output = new FileStream(handle, FileAccess.Write, 1);
+                output.Write(new byte[1024 * 1024]);
+                output.Flush();
+                outcome = "read";
+            }
+            catch (IOException) { outcome = "closed"; }
+            File.WriteAllText(Path.Combine(args[2], "outcome"), outcome);
+            Thread.Sleep(TimeSpan.FromSeconds(60));
             return 0;
         }
         if (args[1] == "hold")
@@ -107,7 +166,10 @@ public sealed class LocalProcessInputTests
         return 0;
     }
 
-    private static string Fixture => Path.ChangeExtension(typeof(LocalProcessInputTests).Assembly.Location, ".exe");
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern IntPtr GetStdHandle(int handle);
+
+    private static string Fixture =>Path.ChangeExtension(typeof(LocalProcessInputTests).Assembly.Location, ".exe");
 
     private static string TempDirectory()
     {
