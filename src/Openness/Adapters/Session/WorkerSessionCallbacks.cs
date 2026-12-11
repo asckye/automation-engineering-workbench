@@ -68,7 +68,14 @@ namespace TiaMcp.Adapters
                 () => VerifyWorkerBinding("Write"), () => domains.EngineeringServices.HasEngineeringTransaction,
                 () => sessionContext.Portal!.ExclusiveAccess(ExclusiveAccessText()));
             domains.HardwareDevice.SharedFamilyMutationIdentity = expected =>
+            {
                 MutationIdentityPolicy.RequireSameProject(expected, ReadState().ProjectFile);
+                // ISSUE-29: one Path read before the write, as AdapterRoot.RequireProjectIdentity does, so a project closed in the
+                // TIA UI is refused as project-closed before the operation starts instead of failing inside it.
+                if (sessionContext.ProjectClosed) throw ProjectClosedState.Refusal();
+                var current = sessionContext.Project;
+                if (current != null) ProjectClosedState.ReadProjectFile(() => current.Path.FullName, sessionContext.ObserveProjectPathFailure);
+            };
             SharedHardwareCandidateIdentity = path =>
             {
                 VerifyWorkerBinding("device-creation-candidate");

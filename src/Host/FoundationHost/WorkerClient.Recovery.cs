@@ -213,20 +213,27 @@ internal sealed partial class WorkerClient
         {
             await channel!.CallAsync("adapter.ReleaseClosedProject", "{}", BindingChange.Advance, false, timeouts.For("status"),
                 CancellationToken.None);
-            string stateWire = await channel.CallAsync("adapter.ReadState", "{}", BindingChange.None, true, timeouts.For("status"),
-                CancellationToken.None);
-            var state = JsonNode.Parse(stateWire)!.AsObject();
+        }
+        catch (Exception error)
+        {
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project",
+                "THREW", error.GetType().Name);
+            return;
+        }
+        // The binding is released: a refresh that cannot complete drops the host's view as after a MayAdvance reply.
+        void Invalidate()
+        {
             lock (stateSync)
             {
-                attachedProcessId = (int?)state["ProcessId"];
                 ClearHostBinding();
-                UpdateApprovalIdentity(state);
-                CacheRuntimeState(state);
-                hostProcessStartUtc = !Faulted && attachedProcessId.HasValue ? ProcessStartUtc(attachedProcessId.Value) : null;
-                observedBindingPid = attachedProcessId is int pid && (hostProcessStartUtc != null || !ReadPortalProcess(pid).Gone) ? pid : null;
-                Unsettled.BindProcess(attachedProcessId, hostProcessStartUtc);
+                attachedProcessId = null;
                 rebindTarget = null;
+                approvalIdentity = new JsonObject();
             }
+        }
+        try
+        {
+            if (!await FoundationWorkerRequest.RefreshAfterReply(RefreshReleasedBinding, Invalidate)) return;
             if (SharedSession)
             {
                 string statusWire = await channel.CallAsync("adapter.HostObserve", "{\"operation\":\"status\",\"arguments\":{}}",
@@ -234,11 +241,29 @@ internal sealed partial class WorkerClient
                 CacheSharedStatus(JsonNode.Parse(statusWire)!.AsObject());
             }
         }
-        catch (Exception error) when (error is ChannelFailureException or IOException or TimeoutException or System.Text.Json.JsonException
-            or InvalidOperationException or OperationCanceledException)
+        catch (Exception error)
         {
-            TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project",
+            Invalidate();
+            TiaMcpServer.ModelContextProtocol.InvocationJournal.Write(FoundationWorkerRequest.CorrelationId, "worker:release-closed-project status",
                 "THREW", error.GetType().Name);
+        }
+    }
+
+    private async Task RefreshReleasedBinding()
+    {
+        string stateWire = await channel!.CallAsync("adapter.ReadState", "{}", BindingChange.None, true, timeouts.For("status"),
+            CancellationToken.None);
+        var state = JsonNode.Parse(stateWire)!.AsObject();
+        lock (stateSync)
+        {
+            attachedProcessId = (int?)state["ProcessId"];
+            ClearHostBinding();
+            UpdateApprovalIdentity(state);
+            CacheRuntimeState(state);
+            hostProcessStartUtc = !Faulted && attachedProcessId.HasValue ? ProcessStartUtc(attachedProcessId.Value) : null;
+            observedBindingPid = attachedProcessId is int pid && (hostProcessStartUtc != null || !ReadPortalProcess(pid).Gone) ? pid : null;
+            Unsettled.BindProcess(attachedProcessId, hostProcessStartUtc);
+            rebindTarget = null;
         }
     }
 }

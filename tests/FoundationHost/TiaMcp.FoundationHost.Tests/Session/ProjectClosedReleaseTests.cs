@@ -12,7 +12,7 @@ namespace TiaMcp.FoundationHost.Tests;
 public sealed class ProjectClosedReleaseTests
 {
     private const string ClosedMessage =
-        "The bound project was closed in TIA Portal. The binding was released; call AttachOpenProject (or OpenProject) to continue.";
+        "The bound project was closed in TIA Portal. Bind or open a project again (AttachOpenProject or OpenProject) to continue.";
 
     public static IEnumerable<object[]> ReleasesAndSessions()
     {
@@ -64,11 +64,33 @@ public sealed class ProjectClosedReleaseTests
     }
 
     [Theory, MemberData(nameof(ReleasesAndSessions))]
+    public async Task A_refused_release_keeps_the_original_refusal_and_the_next_call_releases(string release, bool shared)
+    {
+        using var worker = await Bound(release, shared);
+        long epoch = Epoch(worker);
+        await worker.Call("FixtureCloseProjectInTia", new() { ["refuseRelease"] = true }, CancellationToken.None);
+        var error = await Assert.ThrowsAsync<WorkerOperationException>(() => worker.Call("ReadBlocks", new(), CancellationToken.None));
+        Assert.Equal("rejected-before-operation", error.Outcome);
+        Assert.Equal("project-closed", error.Condition);
+        Assert.Equal(ClosedMessage, error.Message);
+        Assert.False(worker.Faulted);
+        Assert.Equal(epoch, Epoch(worker));
+        Assert.NotNull(worker.OperatorSnapshot()["binding"]?["projectFile"]);
+        // The worker still refuses project calls; the next refusal releases the binding.
+        var again = await Assert.ThrowsAsync<WorkerOperationException>(() => worker.Call("ReadBlocks", new(), CancellationToken.None));
+        Assert.Equal("project-closed", again.Condition);
+        Assert.Equal(epoch + 1, Epoch(worker));
+        Assert.Equal("2", (await worker.Call("FixtureReleaseCount", new(), CancellationToken.None))?.ToJsonString());
+        Assert.Null(worker.OperatorSnapshot()["binding"]?["projectFile"]);
+    }
+
+    [Theory, MemberData(nameof(ReleasesAndSessions))]
     public async Task A_write_interrupted_by_the_close_stays_unknown_and_releases_nothing(string release, bool shared)
     {
         using var worker = await Bound(release, shared);
         long epoch = Epoch(worker);
-        await worker.Call("FixtureCloseProjectInTia", new(), CancellationToken.None);
+        string releaseLog = Path.Combine(Path.GetTempPath(), "issue29-release-" + Guid.NewGuid().ToString("N") + ".log");
+        await worker.Call("FixtureCloseProjectInTia", new() { ["releaseLog"] = releaseLog }, CancellationToken.None);
         var error = await Assert.ThrowsAsync<WorkerOperationException>(() =>
             worker.Call("FixtureClosedDuringWrite", new() { ["dryRun"] = false }, CancellationToken.None));
         Assert.Equal("unknown", error.Outcome);
@@ -76,6 +98,8 @@ public sealed class ProjectClosedReleaseTests
         Assert.StartsWith("The bound project was closed in TIA Portal during this write", error.Message);
         Assert.Equal(epoch, Epoch(worker));
         Assert.NotNull(worker.OperatorSnapshot()["binding"]?["projectFile"]);
+        // No ReleaseClosedProject request reached the worker (FixtureReleaseCount == 0).
+        Assert.False(File.Exists(releaseLog));
     }
 
     private static long Epoch(WorkerClient worker) => (long)worker.OperatorSnapshot()["binding"]!["bindingEpoch"]!;

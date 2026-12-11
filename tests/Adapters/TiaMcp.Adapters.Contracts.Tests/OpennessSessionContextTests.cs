@@ -560,6 +560,31 @@ public sealed class OpennessSessionContextTests
         Assert.Equal(bound.ProjectFile, engine.ReadState().ProjectFile);
     }
 
+    [Fact]
+    public void A_hardware_family_write_on_a_closed_project_is_refused_at_its_identity_gate()
+    {
+        var engine = new AdapterRoot("21");
+        engine.ConfigureFixture();
+        Configure(engine);
+        engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
+        var primary = engine.NewProject("Line1");
+        engine.Connection.Projects.Add(primary);
+        engine.BindProject("Line1", primary.Path.FullName);
+        string file = engine.ReadState().ProjectFile!;
+        int reads = primary.PathReads;
+        engine.HardwareDevice.SharedFamilyMutationIdentity!(file);
+        Assert.Equal(reads + 1, primary.PathReads);
+        primary.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
+        var refusal = Assert.Throws<AdapterPreconditionException>(() => engine.HardwareDevice.SharedFamilyMutationIdentity!(file));
+        Assert.Equal("project-closed", refusal.Condition);
+        Assert.Equal(reads + 2, primary.PathReads);
+        Assert.True(engine.SessionContextForTest.ProjectClosed);
+        // Later family writes are refused without another native read.
+        Assert.Equal("project-closed", Assert.Throws<AdapterPreconditionException>(() =>
+            engine.HardwareDevice.SharedFamilyMutationIdentity!(file)).Condition);
+        Assert.Equal(reads + 2, primary.PathReads);
+    }
+
     private static void Configure(AdapterRoot engine)
         => engine.ConfigureWorkerFamilyCallbacks(text => "preflight:" + text, path => System.Text.Json.JsonSerializer.Deserialize<string[]>(path)!);
 }

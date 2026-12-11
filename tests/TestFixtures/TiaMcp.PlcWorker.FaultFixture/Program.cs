@@ -35,8 +35,9 @@ internal static class Program
             System.Diagnostics.Process.GetCurrentProcess().Id, options.Nonce);
         bool bound = false, projectClosed = false, ownsPortal = false;
         // ISSUE-29: the user closed the bound project in the TIA UI; the worker keeps the binding until ReleaseClosedProject.
-        bool closedInTia = false;
+        bool closedInTia = false, refuseNextRelease = false;
         int releases = 0;
+        string? releaseLog = null;
         bool failNextStatus = false;
         int successfulStatusReadsBeforeFailure = 0;
         int attachedPid = 123;
@@ -90,12 +91,25 @@ internal static class Program
             if (request.Method == "adapter.ReadPortalProcessProjects")
                 return ChannelResponse.Success(JsonSerializer.Serialize(new TiaMcp.Adapters.PlcProcessQuery { ReleaseKey = options.ReleaseKey }));
             if (request.Method == "adapter.FixtureWriteCount") return ChannelResponse.Success(writes.ToString());
-            if (request.Method == "adapter.FixtureCloseProjectInTia") { closedInTia = true; return ChannelResponse.Success("{}"); }
+            if (request.Method == "adapter.FixtureCloseProjectInTia")
+            {
+                // Optional per-test file that records every release request, so a test can prove none was sent.
+                closedInTia = true; releaseLog = (string?)JsonNode.Parse(request.ArgumentsJson)?["releaseLog"];
+                refuseNextRelease = (bool?)JsonNode.Parse(request.ArgumentsJson)?["refuseRelease"] == true;
+                return ChannelResponse.Success("{}");
+            }
             if (request.Method == "adapter.FixtureReleaseCount") return ChannelResponse.Success(releases.ToString());
             if (request.Method == "adapter.ReleaseClosedProject")
             {
                 // As AdapterRoot.ReleaseClosedProject: refused unless the close was observed; otherwise unbinds (one epoch advance).
                 releases++;
+                if (releaseLog != null) File.AppendAllText(releaseLog, "release" + Environment.NewLine);
+                if (refuseNextRelease)
+                {
+                    refuseNextRelease = false;
+                    return ChannelResponse.Error(new ChannelFailureException("Synthetic refused release.", -32603, ChannelOutcome.RejectedBeforeNative,
+                        "{\"exceptionType\":\"AdapterPreconditionException\",\"isArgument\":false}"));
+                }
                 if (!closedInTia) return ProjectClosedFailure(new AdapterPreconditionException(
                     "The bound project was not observed closed; the binding was kept.", "session", false), false);
                 closedInTia = false; projectClosed = true; savedAs = null; epoch++;

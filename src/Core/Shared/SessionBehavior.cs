@@ -7,7 +7,7 @@ namespace TiaMcp.Shared
         // call and refuses with this condition; the host then releases the binding.
         internal const string ProjectClosedCondition = "project-closed";
         internal const string ProjectClosed =
-            "The bound project was closed in TIA Portal. The binding was released; call AttachOpenProject (or OpenProject) to continue.";
+            "The bound project was closed in TIA Portal. Bind or open a project again (AttachOpenProject or OpenProject) to continue.";
         internal const string ProjectClosedDuringWrite = "The bound project was closed in TIA Portal during this write; whether TIA kept any part "
             + "of it is unknown. Reopen the project and inspect the target.";
         // The process lease refusals are authored admission text: the host passes them through to the caller.

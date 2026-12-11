@@ -219,7 +219,9 @@ namespace TiaMcp.PlcWorker
                 // channel); the host releases it with ReleaseClosedProject. A read or a call that made no native write is refused; a
                 // write that was running stays unknown.
                 bool closedDuringWrite = false;
-                if (cause is not WorkerPrimitiveFailureException && engine.ObserveProjectClosed(cause))
+                // A process loss keeps its own path to the recovery observer.
+                if (cause is not WorkerPrimitiveFailureException && TiaMcp.Shared.ProcessLossPolicy.Reason(cause) == null
+                    && engine.ObserveProjectClosed(cause))
                 {
                     if (!enteredOperation || readOnly)
                     {
