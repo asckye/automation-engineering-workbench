@@ -581,7 +581,7 @@ def compare_migration(args):
     """Phase-6 group proof: only the task's group may change; every other record stays byte-identical."""
     import xml.etree.ElementTree as ET
     import phase6_groups
-    resource = Path(__file__).resolve().parents[3] / 'src/Logic/ModelContextProtocol/ToolProfiles.resx'
+    resource = Path(__file__).resolve().parents[3] / 'src/Core/Logic/ModelContextProtocol/ToolProfiles.resx'
     runtime = json.loads(ET.parse(resource).find(".//data[@name='Catalog']/value").text)
     baseline, current = load_snapshots(args.baseline), load_snapshots(args.current)
     failures = 0
@@ -730,7 +730,7 @@ def unique_names(names, label):
 
 def catalog_rosters(root):
     import xml.etree.ElementTree as ET
-    resource = root / 'src/Logic/ModelContextProtocol/ToolProfiles.resx'
+    resource = root / 'src/Core/Logic/ModelContextProtocol/ToolProfiles.resx'
     catalog = json.loads(ET.parse(resource).find(".//data[@name='Catalog']/value").text)['releases']
     rosters = {}
     for release in RELEASES:
@@ -750,7 +750,7 @@ def verified_contracts(directory, root, parameters=None):
     snapshots = load_snapshots(directory)
     rosters = catalog_rosters(root)
     import xml.etree.ElementTree as ET
-    catalog = json.loads(ET.parse(root / 'src/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)
+    catalog = json.loads(ET.parse(root / 'src/Core/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)
     expected = {release: [{**{key: r[key] for key in ('family', 'state', 'l5')},
         'entries': sorted({e['entry'] for e in catalog['behaviorEntries'] if e['releaseKey'] == release and e['family'] == r['family']})}
         for r in catalog['behaviorPolicies'] if r['releaseKey'] == release] for release in RELEASES}
@@ -865,7 +865,7 @@ def current_parameters(root):
                 # Existing Foundation candidates/builders keep their Foundation declarations.
                 continue
             params[('plc-foundation', name)] = params[('full-engine', name)]
-    aliases = (root / 'src/Logic/V4/CanonicalToolParameters.cs').read_text(encoding='utf-8-sig')
+    aliases = (root / 'src/Core/Logic/V4/CanonicalToolParameters.cs').read_text(encoding='utf-8-sig')
     for literals, legacy, canonical in re.findall(
             r'\bAdd\(\s*((?:"[^"\n]*"\s*\+\s*)*"[^"\n]*")\s*,\s*"([^"\n]+)"\s*,\s*"([^"\n]+)"\s*\)', aliases):
         tools = set(''.join(re.findall(r'"([^"\n]*)"', literals)).split())
@@ -927,7 +927,7 @@ def self_test(args):
     # The inventory table itself must not be able to bless a candidate parameter.
     if 'behaviorCapabilities' not in snapshot:
         import xml.etree.ElementTree as ET
-        catalog = json.loads(ET.parse(root / 'src/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)
+        catalog = json.loads(ET.parse(root / 'src/Core/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)
         snapshot['behaviorCapabilities'] = [{'state': 'current', 'entries': [e['entry'] for e in catalog['behaviorEntries'] if e['releaseKey'] == '21']}]
     count = 0
     for name, accepted in (('ExportPlcBlock', True), ('GetDeviceInfo', False)):
@@ -936,7 +936,7 @@ def self_test(args):
         if accepted:
             check_current_schemas(canonical, contracts, root)
         else:
-            alias_file = root / 'src/Logic/V4/CanonicalToolParameters.cs'
+            alias_file = root / 'src/Core/Logic/V4/CanonicalToolParameters.cs'
             read_text = Path.read_text
             def missing_legacy(path, *args, **kwargs):
                 text = read_text(path, *args, **kwargs)

@@ -56,7 +56,7 @@
   <ItemGroup>
     <Compile Include="../../KeptCode/TiaMcp.KeptCode.Tests/BatchReplacementPolicyTests.cs" Link="BatchReplacementPolicyTests.cs" />
     <Compile Include="../../KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs" Link="ImportStagingTests.cs" />
-    <ProjectReference Include="../../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
+    <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <Compile Include="../../../src/Adapters/Native/Session/BindingSnapshotContract.cs" Link="BindingSnapshotContract.cs" />
     <Compile Include="../../../src/Adapters/Native/Session/BindingSnapshotProcessSource.cs" Link="BindingSnapshotProcessSource.cs" />
@@ -89,8 +89,8 @@
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiContentTokenPolicy.cs" Link="Native/Hmi/HmiContentTokenPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedCodecs.cs" Link="Native/Hmi/UnifiedCodecs.cs" />
     <Compile Include="../../../src/PlcWorker/UnifiedScriptFileCodec.cs" Link="UnifiedScriptFileCodec.cs" />
-    <Compile Include="../../../src/Shared/NativeInputPolicy.cs" Link="NativeInputPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativePathSelection.cs" Link="NativePathSelection.cs" />
+    <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" Link="NativeInputPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" Link="NativePathSelection.cs" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="YamlDotNet" />
     <Compile Include="../../../src/Adapters/Native/Hmi/MigrationRead.cs" Link="Native/Hmi/MigrationRead.cs" />
@@ -117,7 +117,7 @@
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBatchDocumentImportPolicy.cs" Link="PlcBatchDocumentImportPolicy.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>
   <!-- The Workbench's doctor fix command and the PlcWorker's group results, read against the host CLI. -->
   <ItemGroup>

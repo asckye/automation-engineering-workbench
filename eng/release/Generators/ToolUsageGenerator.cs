@@ -9,7 +9,7 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class ToolUsageGenerator
 {
-    internal const string Output = "src/Logic/ModelContextProtocol/ToolUsageData.json";
+    internal const string Output = "src/Core/Logic/ModelContextProtocol/ToolUsageData.json";
 
     internal static void ValidateServedExamples(string root, JsonObject usage)
     {

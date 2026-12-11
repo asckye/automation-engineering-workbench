@@ -21,7 +21,7 @@ public sealed class HistoricalNamespaceSources
         ["src/Adapters/Diagnostics/NativeCallDiagnostics.cs"] = ("TiaMcpServer.ModelContextProtocol", ["NativeCallDiagnostics"], "D-B0 weaver constant"),
         ["src/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["NativeCallDiagnostics"], "D-B0 weaver constant"),
-        ["src/Shared/InvocationJournal.cs"] = ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
+        ["src/Core/Shared/InvocationJournal.cs"] = ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
         ["src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs"] =
             ("TiaMcpServer.ModelContextProtocol", ["InvocationJournal"], "D-B0 weaver constant"),
         ["src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"] =
@@ -141,7 +141,7 @@ public sealed class HistoricalNamespaceSources
 
     private static readonly Dictionary<string, (string[] Files, string Reason)> KeptIdentifiers = new(StringComparer.Ordinal)
     {
-        ["EngineWorker"] = (["src/Logic/CliOptions.cs", "src/Logic/CliOptions.Parse.cs"],
+        ["EngineWorker"] = (["src/Core/Logic/CliOptions.cs", "src/Core/Logic/CliOptions.Parse.cs"],
             "CliOptions.EngineWorker is the parsed `--engine-worker` flag; the member keeps the spelling of the CLI option it carries"),
         ["EngineServices"] = (["src/Host/Pipeline/McpServer.Batch.cs", "src/Host/Pipeline/McpServer.Maintenance.cs", "src/Host/Pipeline/ToolDispatchLanes.cs",
                 "src/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"],
@@ -328,7 +328,7 @@ public sealed class HistoricalNamespaceSources
 
     [Theory]
     [InlineData("src/FoundationHost/TestVisibility.cs")]
-    [InlineData("src/Logic/HostVisibility.cs")]
+    [InlineData("src/Core/Logic/HostVisibility.cs")]
     public void The_visibility_files_keep_their_InternalsVisibleTo_lists(string file) =>
         Assert.Contains("InternalsVisibleTo", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
 

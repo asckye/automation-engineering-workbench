@@ -66,7 +66,7 @@ internal static class CatalogAudits
         var input = Path.Combine(inputsRoot ?? Path.Combine(root, "bin-build"), "prepared", ReleaseVersions.ReadVersionProps(root).Label, VersionAuditFolder);
         Require(Directory.Exists(input), "Missing prepared audit inputs: " + input + ". Run prepare -BuildOnly for the current release.");
         var full = Read(root, "manifest/tools-list.json");
-        var policy = Source(root, "src/Logic/Siemens/ToolVersionPolicy.cs").Split("internal static string ToolProblem", 2)[0];
+        var policy = Source(root, "src/Core/Logic/Siemens/ToolVersionPolicy.cs").Split("internal static string ToolProblem", 2)[0];
         var only21 = Set(Matches(policy, "\\[\"([^\"]+)\"\\]\\s*=")); var names = Set(full["tools"]!.AsArray().Select(t => Text(t!["name"]))); Require(only21.IsSubsetOf(names), "V21 admission policy names absent from built roster");
         var data = new CatalogData(root);
         var results = new Dictionary<string, string>(); var statistics = new JsonArray();

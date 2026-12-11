@@ -44,7 +44,7 @@ namespace TiaMcp.Engine.Tests
         public static IEnumerable<object[]> Examples()
         {
             // Sources are the unchanged builder parser/validation branches, not a new oracle.
-            const string parser = "src/Logic/ModelContextProtocol/Builders/PlcBuilderToolJson.cs:";
+            const string parser = "src/Core/Logic/ModelContextProtocol/Builders/PlcBuilderToolJson.cs:";
             var samples = new[]
             {
                 ("udt", "15", """{"name":"UDT_Status","members":[MEMBER]}""".Replace("MEMBER", MemberJson)),
@@ -75,14 +75,16 @@ namespace TiaMcp.Engine.Tests
             {
                 var valid = samples.Single(s => s.Item1 == kind).Item3;
                 var duplicate = valid.Replace(MemberJson, MemberJson + "," + MemberJson.Replace("Ready", "READY"));
-                yield return new object[] { kind, "src/Logic/ModelContextProtocol/Builders/PlcUdtXmlBuilder.cs:252; PlcGlobalDbXmlBuilder.cs:274", duplicate, duplicate, false };
+                yield return new object[] { kind, "src/Core/Logic/ModelContextProtocol/Builders/PlcUdtXmlBuilder.cs:252; PlcGlobalDbXmlBuilder.cs:274",
+                    duplicate, duplicate, false };
             }
             var badTag = samples[2].Item3.Replace("%I0.0", "I0.0");
-            yield return new object[] { "tagtable", "src/Logic/ModelContextProtocol/Builders/PlcTagTableXmlBuilder.cs:233", badTag, badTag, false };
+            yield return new object[] { "tagtable", "src/Core/Logic/ModelContextProtocol/Builders/PlcTagTableXmlBuilder.cs:233", badTag, badTag, false };
             var badSymbol = St.Replace("#Ready", "a + b");
-            yield return new object[] { "st", "src/Logic/ModelContextProtocol/Builders/StructuredTextXmlBuilder.cs:142", badSymbol, badSymbol, false };
+            yield return new object[] { "st", "src/Core/Logic/ModelContextProtocol/Builders/StructuredTextXmlBuilder.cs:142", badSymbol, badSymbol, false };
             var duplicatePort = Call.Replace("Done", "Start");
-            yield return new object[] { "call", "src/Logic/ModelContextProtocol/Builders/FlgNetCallXmlBuilder.cs:325", duplicatePort, duplicatePort, false };
+            yield return new object[] { "call", "src/Core/Logic/ModelContextProtocol/Builders/FlgNetCallXmlBuilder.cs:325", duplicatePort, duplicatePort,
+                false };
             foreach (var kind in new[] { "fc", "fb", "lad" })
             {
                 var badNumber = samples.Single(s => s.Item1 == kind).Item3.Replace("\"blockNumber\":1", "\"blockNumber\":0").Replace("\"blockNumber\":42", "\"blockNumber\":0");

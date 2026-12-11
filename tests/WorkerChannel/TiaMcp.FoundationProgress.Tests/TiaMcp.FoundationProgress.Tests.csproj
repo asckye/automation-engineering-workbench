@@ -5,7 +5,7 @@
     <DefineConstants>$(DefineConstants);TIA_PLC_PROGRESS_TESTS</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <PackageReference Include="ModelContextProtocol" />
   </ItemGroup>
 </Project>

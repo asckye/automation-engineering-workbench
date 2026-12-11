@@ -5,7 +5,7 @@ commit `7a918b81925ed77bea96157d294610210b3de58c`, under the [MIT license](LICEN
 Copyright (c) 2026 EIDO AUTOMATION, S.L.U. The upstream file and Git blob are pinned
 in [UPSTREAM.json](UPSTREAM.json).
 
-The integrated implementation is [ImportDependencyPlanner.cs](../../src/Shared/ImportDependencyPlanner.cs).
+The integrated implementation is [ImportDependencyPlanner.cs](../../src/Core/Shared/ImportDependencyPlanner.cs).
 It retains dependency-first traversal, stable ordering and cycle detection. The local
 DTO removes the upstream V21-specific artifact model and automatic domain heuristics;
 callers supply dependencies explicitly. Missing dependencies and cycles return issues

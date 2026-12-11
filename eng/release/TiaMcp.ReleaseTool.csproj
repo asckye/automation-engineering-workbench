@@ -15,11 +15,11 @@
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildBinPath)/Roslyn/bincore/Microsoft.CodeAnalysis.CSharp.dll" />
     <Compile Include="../../tests/Shared/FixtureExit.cs" Link="FixtureExit.cs" />
     <Compile Include="../../tests/Shared/TimeSensitiveTests.cs" Link="TimeSensitiveTests.cs" />
-    <Compile Include="../../src/Tools/WriteGuard/ToolNames.cs" Link="Plugin/ToolNames.cs" />
+    <Compile Include="../../src/Tooling/WriteGuard/ToolNames.cs" Link="Plugin/ToolNames.cs" />
     <EmbeddedResource Include="dead-reference-policy.json" />
     <ProjectReference Include="../../eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
-    <ProjectReference Include="../../src/Logic/TiaMcp.Logic.csproj" />
-    <ProjectReference Include="../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <ProjectReference Include="../../src/Core/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>TiaMcp.ReleaseTool.Tests</_Parameter1>
     </AssemblyAttribute>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
   <Import Project="../Shared/ApprovalSources.props" />
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);TIA_APPROVAL_PRIVATE_JOURNAL</DefineConstants>
     <TargetFrameworks>net48;net10.0</TargetFrameworks>
@@ -21,12 +21,12 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>TiaMcp.ToolPipeline.Tests</_Parameter1>
     </AssemblyAttribute>
-    <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
-    <ProjectReference Include="../Core/Security/TiaMcp.Core.Security.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
-    <ProjectReference Include="../Core/Protocol/TiaMcp.Core.Protocol.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../Security/TiaMcp.Core.Security.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../Protocol/TiaMcp.Core.Protocol.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
     <PackageReference Include="Esprima" />
     <PackageReference Include="System.Text.Json" />
-    <ProjectReference Include="../../third_party/TiaGitAddIn.Core/TiaGitAddIn.Core.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../../../third_party/TiaGitAddIn.Core/TiaGitAddIn.Core.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
     <Compile Include="../Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" />
     <Compile Include="../Shared/NativeInputPolicy.cs" Link="Shared/NativeInputPolicy.cs" />
     <Compile Include="../Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
@@ -46,7 +46,7 @@
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="../../content/reference/schemas/standards/v1/*.schema.json" LogicalName="TiaMcp.Generation.Schemas.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../content/reference/schemas/standards/v1/*.schema.json" LogicalName="TiaMcp.Generation.Schemas.%(Filename)%(Extension)" />
   </ItemGroup>
   <!-- Check resolved references as well as declarations, including transitive dependencies. -->
   <Target Name="RejectEngineDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">

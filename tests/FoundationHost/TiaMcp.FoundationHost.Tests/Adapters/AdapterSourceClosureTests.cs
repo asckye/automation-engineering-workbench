@@ -18,7 +18,7 @@ internal static class AdapterSourceClosureTests
             check(path.StartsWith("$(AdapterSourceRoot)/",StringComparison.Ordinal),"Adapter source uses verified source root");
             return Path.GetFullPath(Path.Combine(src,path.Substring("$(AdapterSourceRoot)/".Length)));
         }).ToArray();
-        // The domain primitives (formerly src/Shared/shared-native) are AdapterSource items marked Primitive="true" (ARCH-4E-3).
+        // The domain primitives (formerly src/Core/Shared/shared-native) are AdapterSource items marked Primitive="true" (ARCH-4E-3).
         var primitives=props.Descendants("AdapterSource").Where(IsPrimitive).Select(item=>
         {
             var include=(string)item.Attribute("Include")!;

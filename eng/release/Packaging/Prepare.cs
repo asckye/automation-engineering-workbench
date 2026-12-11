@@ -412,7 +412,7 @@ internal static class Prepare
         capabilities["mcpToolCount"] = tools.Count;
         capabilities["mcpToolLayers"] = new JsonObject(tools.GroupBy(tool => (string?)tool?["layer"] ?? "", StringComparer.Ordinal)
             .OrderBy(group => group.Key, StringComparer.Ordinal).Select(group => KeyValuePair.Create<string, JsonNode?>(group.Key, JsonValue.Create(group.Count()))));
-        var profiles = XDocument.Load(Path.Combine(context.Root, "src/Logic/ModelContextProtocol/ToolProfiles.resx"));
+        var profiles = XDocument.Load(Path.Combine(context.Root, "src/Core/Logic/ModelContextProtocol/ToolProfiles.resx"));
         var profile = JsonNode.Parse(profiles.Descendants("data").Single(row => (string?)row.Attribute("name") == "Catalog").Element("value")!.Value)!;
         var lite = profile["releases"]!["21"]!.AsArray().Where(row => row?["profiles"]!.AsArray().Any(p => (string?)p == "lite") == true)
             .Select(row => (string)row!["currentName"]!).ToArray();

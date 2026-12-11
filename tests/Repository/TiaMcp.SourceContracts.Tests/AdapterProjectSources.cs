@@ -59,7 +59,7 @@ public sealed class AdapterProjectSources
     [Fact]
     public void Shared_native_is_folded_into_the_adapter_sources()
     {
-        Assert.False(Directory.Exists(Path.Combine(Root, "src/Shared/shared-native")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Core/Shared/shared-native")));
         var props = XDocument.Load(Path.Combine(Root, Sources));
         Assert.Empty(props.Descendants("Import"));
         Assert.Empty(props.Descendants("TiaSharedNativePrimitive"));

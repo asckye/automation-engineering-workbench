@@ -48,7 +48,7 @@ public sealed class NotFoundSources
     public void Simulation_runtime_missing_instance_is_not_found()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
+        string source = File.ReadAllText(Path.Combine(root, "src/Channels/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
         Assert.Contains("cause.GetType().Name == \"SimulationRuntimeException\"", source, StringComparison.Ordinal);
         Assert.Matches("""errorCode == -4 // ERuntimeErrorCode\.DoesNotExist\s+\? "NOT_FOUND" : "ReadOrWriteFailed";""", source);
         Assert.Contains("? \"NOT_FOUND\" : \"ReadOrWriteFailed\"", source, StringComparison.Ordinal);
@@ -58,7 +58,7 @@ public sealed class NotFoundSources
     public void Wrapped_missing_instance_is_identified_by_native_error_code()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
+        string source = File.ReadAllText(Path.Combine(root, "src/Channels/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
         Assert.Contains("var native = (cause as PlcSimInvocationException)?.InnerException;", source, StringComparison.Ordinal);
         Assert.Matches("""if \(cause\.GetType\(\)\.Name == "SimulationRuntimeException"\) native = cause;\s+""" +
             """int\? errorCode = native == null \? null : RuntimeErrorCode\(native\);""", source);
@@ -74,7 +74,7 @@ public sealed class NotFoundSources
     public void Failed_lifecycle_reads_state_and_registration_before_releasing_a_handle()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string source = File.ReadAllText(Path.Combine(root, "src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
+        string source = File.ReadAllText(Path.Combine(root, "src/Channels/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs"));
         string lifecycle = source.Split("public PlcSimAdvancedReport ManagePlcSimAdvancedInstance(")[1]
             .Split("public PlcSimAdvancedReport ReadPlcSimAdvancedTags(")[0];
         Assert.Contains("bool IsRegistered() => PlcSimAdvancedChannel.RegisteredInstances(api).Any(r => r.name.Equals(name,", lifecycle);

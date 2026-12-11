@@ -375,7 +375,7 @@ public sealed class WriteGuardPortTests
     {
         using var fixture = new GuardFixture();
         string tool = fixture.Profiles.Single("WritePlcWebVars")["currentName"]!.GetValue<string>();
-        string executable = Path.Combine(fixture.RepositoryRoot, "src", "Tools", "WriteGuard", "bin", "Release", "net10.0", "TiaMcp.WriteGuard.exe");
+        string executable = Path.Combine(fixture.RepositoryRoot, "src", "Tooling", "WriteGuard", "bin", "Release", "net10.0", "TiaMcp.WriteGuard.exe");
         Assert.True(File.Exists(executable), "Build the referenced hook project before running the suite: " + executable);
         var payload = JsonSerializer.Serialize(new
         {
@@ -478,7 +478,7 @@ public sealed class WriteGuardPortTests
         public JsonObject Single(string sourceName) => Rows.Select(node => node!.AsObject()).Single(row => row["sourceName"]!.GetValue<string>() == sourceName);
         public static ProfileCatalog Read(string root)
         {
-            var document = XDocument.Load(Path.Combine(root, "src", "Logic", "ModelContextProtocol", "ToolProfiles.resx"));
+            var document = XDocument.Load(Path.Combine(root, "src", "Core", "Logic", "ModelContextProtocol", "ToolProfiles.resx"));
             string json = document.Descendants("data").Single(item => (string?)item.Attribute("name") == "Catalog").Element("value")!.Value;
             var catalog = JsonNode.Parse(json)!.AsObject();
             return new ProfileCatalog(catalog["releases"]!["21"]!.AsArray());

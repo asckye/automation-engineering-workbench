@@ -90,8 +90,8 @@ public sealed class TidyToolTests
     [Theory]
     [InlineData("src/FoundationHost/FoundationTools.cs")]
     [InlineData("src/FoundationHost/OfflineProjectTools.cs")]
-    [InlineData("src/Logic/ModelContextProtocol/ToolMetadataCore.cs")]
-    [InlineData("src/Logic/ModelContextProtocol/ToolTaxonomy.cs")]
+    [InlineData("src/Core/Logic/ModelContextProtocol/ToolMetadataCore.cs")]
+    [InlineData("src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs")]
     [InlineData("src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs")]
     [InlineData("src/Core/Protocol/Locations/BundleLayout.cs")]
     public void ExcludedFilesStayUntouched(string path)

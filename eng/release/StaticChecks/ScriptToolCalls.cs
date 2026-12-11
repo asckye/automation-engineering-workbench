@@ -21,7 +21,8 @@ internal static class ScriptToolCalls
     internal static HashSet<string> Registrations(string root)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var catalog = XDocument.Load(Path.Combine(root, "src/Logic/ModelContextProtocol/ToolProfiles.resx")).Descendants("data").Single(n => n.Attribute("name")?.Value == "Catalog").Element("value")!.Value;
+        var catalog = XDocument.Load(Path.Combine(root, "src/Core/Logic/ModelContextProtocol/ToolProfiles.resx"))
+            .Descendants("data").Single(n => n.Attribute("name")?.Value == "Catalog").Element("value")!.Value;
         foreach (var release in JsonNode.Parse(catalog)!["releases"]!.AsObject()) foreach (var row in release.Value!.AsArray()) names.Add(row!["name"]!.GetValue<string>());
         return names;
     }

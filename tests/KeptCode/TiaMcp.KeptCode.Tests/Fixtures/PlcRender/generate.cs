@@ -3,7 +3,7 @@
 // Usage: dotnet run tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/generate.cs -- [-Check]
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../../../src/Logic/TiaMcp.Logic.csproj
+#:project ../../../../../src/Core/Logic/TiaMcp.Logic.csproj
 
 using System.Net;
 using System.Text;

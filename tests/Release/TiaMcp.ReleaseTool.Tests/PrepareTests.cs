@@ -152,7 +152,8 @@ public sealed class PrepareTests
     {
         using var tree = VersionTree();
         tree.Copy(DeliveryRules.PolicyPath);
-        foreach (var path in new[] { "manifest/package-manifest.json", "manifest/tools-list.json", "src/Logic/ModelContextProtocol/ToolProfiles.resx" }) tree.Copy(path);
+        foreach (var path in new[] { "manifest/package-manifest.json", "manifest/tools-list.json",
+            "src/Core/Logic/ModelContextProtocol/ToolProfiles.resx" }) tree.Copy(path);
         var context = Context(tree.Root);
         var original = File.ReadAllBytes(Path.Combine(tree.Root, "manifest/package-manifest.json"));
         bool invoked = false;
@@ -542,7 +543,7 @@ public sealed class PrepareTests
     {
         using var tree = VersionTree();
         foreach (var path in new[] { DeliveryRules.PolicyPath, "manifest/package-manifest.json", "manifest/tools-list.json",
-                     "src/Logic/ModelContextProtocol/ToolProfiles.resx" }) tree.Copy(path);
+                     "src/Core/Logic/ModelContextProtocol/ToolProfiles.resx" }) tree.Copy(path);
         var context = Context(tree.Root);
         var roster = JsonNode.Parse(File.ReadAllText(Path.Combine(tree.Root, "manifest/tools-list.json")))!;
         int previous = (int)roster["callDiscipline"]!["parametersUndocumented"]!;
@@ -567,7 +568,7 @@ public sealed class PrepareTests
         using var tree = ManifestTree();
         var context = Context(tree.Root);
         Prepare.GenerateManifests(context);
-        var source = File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "src/Updater/Updater.cs"));
+        var source = File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "src/Tooling/Updater/Updater.cs"));
         var record = Regex.Match(source, @"class InventoryRecord\s*\{(?<body>.*?)\n\s*\}", RegexOptions.Singleline).Groups["body"].Value;
         string Name(string property) => Regex.Match(record, "\\[DataMember\\(Name = \"([^\"]+)\"\\)\\] public [^\\r\\n]+ " + property + " \\{").Groups[1].Value;
         var filesName = Name("Files");
@@ -724,7 +725,7 @@ public sealed class PrepareTests
         var tree = VersionTree();
         tree.Copy("manifest/package-manifest.json");
         tree.Copy("manifest/tools-list.json");
-        tree.Copy("src/Logic/ModelContextProtocol/ToolProfiles.resx");
+        tree.Copy("src/Core/Logic/ModelContextProtocol/ToolProfiles.resx");
         var context = Context(tree.Root, version);
         tree.Write(Path.GetRelativePath(tree.Root, Path.Combine(context.StageDirectory, "manifest/tools-list.json")),
             File.ReadAllText(Path.Combine(tree.Root, "manifest/tools-list.json")));
@@ -736,14 +737,15 @@ public sealed class PrepareTests
     {
         using var tree = new StaticTree();
         var rules = DeliveryRules.Load(StaticCheckVectorTests.Root);
-        string[] tracked = ["README.md", "docs/guides/a.md", "src/Logic/Code.cs", "AGENTS.md", "reference/schemas/standards/v1/package.schema.json", "docs/guides/deleted.md"];
+        string[] tracked = ["README.md", "docs/guides/a.md", "src/Core/Logic/Code.cs", "AGENTS.md", "reference/schemas/standards/v1/package.schema.json",
+            "docs/guides/deleted.md"];
         foreach (var name in tracked.Where(name => name != "docs/guides/deleted.md")) tree.Write(name, name);
         foreach (var name in new[]
         {
             "runtime/v16/TiaMcp.FoundationHost.dll", "runtime/v16/TiaMcp.FoundationHost.pdb", "runtime/v16/worker/Siemens.Engineering.dll", "runtime/v16/Siemens.Simatic.S7.Webserver.API.dll",
             "runtime/v16/Siemens.Collaboration.Net.dll", "runtime/verification/NativeCallWeaver.dll", "runtime/studio/TiaOpenness.exe",
             "runtime/tools/TiaMcp.Updater.exe", "bin-build/updater/TiaMcp.Updater.exe", "bin-build/updater/TiaMcp.Updater.exe.config",
-            "bin-build/updater/TiaMcp.Updater.pdb", "TiaOpenness.exe", "TiaOpenness.pdb", "bin-build/other/file.dll", "src/Logic/bin/Release/x.dll"
+            "bin-build/updater/TiaMcp.Updater.pdb", "TiaOpenness.exe", "TiaOpenness.pdb", "bin-build/other/file.dll", "src/Core/Logic/bin/Release/x.dll"
         }) tree.Write(name, name);
 
         var contents = ReleaseCommands.Contents(tree.Root, tracked, rules.Delivered);

@@ -7,6 +7,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
   </ItemGroup>
 </Project>

@@ -90,7 +90,7 @@ public sealed class AdapterSourceListTests : IDisposable
     [Fact]
     public void SharedAndHostSourcesParticipateInMoveIndependentLookup()
     {
-        foreach (var folder in new[] { "src/Shared", "src/Shared/Host", "src/Host/Pipeline", "src/Host/Tools/Example" })
+        foreach (var folder in new[] { "src/Core/Shared", "src/Core/Shared/Host", "src/Host/Pipeline", "src/Host/Tools/Example" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(scratch.DirectoryPath, folder)).FullName;
             var name = Path.GetFileName(folder) + "Member";

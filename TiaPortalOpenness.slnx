@@ -3,11 +3,11 @@
   <!-- Offline filter: Windows/.NET 10 SDK required for Studio. No Siemens assemblies required.
        Registered xunit suites use the release-tool test-suites command; unregistered console suites require dotnet run. -->
   <Folder Name="/Engine/">
-    <Project Path="src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <Project Path="src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <Project Path="src/Core/Security/TiaMcp.Core.Security.csproj" />
     <Project Path="src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <Project Path="src/Core/Protocol/TiaMcp.Core.Protocol.csproj" />
-    <Project Path="src/Logic/TiaMcp.Logic.csproj" />
+    <Project Path="src/Core/Logic/TiaMcp.Logic.csproj" />
     <Project Path="src/FoundationHost/TiaMcp.FoundationHost.csproj" />
   </Folder>
   <Folder Name="/PlcAdapters/">
@@ -60,11 +60,11 @@
   </Folder>
   <Folder Name="/Tools/">
     <Project Path="eng/scripts/diagnostics/TiaMcp.DiagnosticClients/TiaMcp.DiagnosticClients.csproj" />
-    <Project Path="src/Updater/TiaMcp.Updater.csproj" />
+    <Project Path="src/Tooling/Updater/TiaMcp.Updater.csproj" />
     <Project Path="eng/release/TiaMcp.ReleaseTool.csproj" />
     <Project Path="eng/common/TiaMcp.BuildCommon/TiaMcp.BuildCommon.csproj" />
-    <Project Path="src/Tools/WriteGuard/TiaMcp.WriteGuard.csproj" />
-    <Project Path="src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj" />
+    <Project Path="src/Tooling/WriteGuard/TiaMcp.WriteGuard.csproj" />
+    <Project Path="src/Tooling/PluginLauncher/TiaMcp.PluginLauncher.csproj" />
     <Project Path="tests/TestFixtures/PluginHostFixture/PluginHostFixture.csproj" />
     <Project Path="tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj" />
     <Project Path="eng/native-call-weaver/NativeCallWeaver.csproj" />

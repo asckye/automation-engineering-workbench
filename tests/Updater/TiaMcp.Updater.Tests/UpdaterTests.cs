@@ -513,14 +513,14 @@ namespace TiaMcp.Updater.Tests
         internal static string FindRepositoryRoot()
         {
             for (DirectoryInfo directory = new DirectoryInfo(AppContext.BaseDirectory); directory != null; directory = directory.Parent)
-                if (File.Exists(Path.Combine(directory.FullName, "src", "Updater", "TiaMcp.Updater.csproj"))) return directory.FullName;
+                if (File.Exists(Path.Combine(directory.FullName, "src", "Tooling", "Updater", "TiaMcp.Updater.csproj"))) return directory.FullName;
             throw new DirectoryNotFoundException("Could not find the repository root from the test output directory.");
         }
 
         internal string BuildUpdater(bool testSource)
         {
             string repository = FindRepositoryRoot();
-            string project = Path.Combine(repository, "src/Updater/TiaMcp.Updater.csproj");
+            string project = Path.Combine(repository, "src/Tooling/Updater/TiaMcp.Updater.csproj");
             // Concurrent shards compile into obj before MSBuild copies the executable to its output directory.
             string variantRoot = Path.Combine(_parent, testSource ? "test-source" : "production");
             string intermediates = Path.Combine(variantRoot, "obj") + Path.DirectorySeparatorChar;

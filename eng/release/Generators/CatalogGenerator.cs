@@ -22,7 +22,7 @@ internal static class CatalogGenerator
         Require(proposal.All(known.Contains), "Lite proposal contains an unknown tool");
     }
 
-    internal const string Resource = "src/Logic/ModelContextProtocol/ToolProfiles.resx";
+    internal const string Resource = "src/Core/Logic/ModelContextProtocol/ToolProfiles.resx";
     internal static Dictionary<string, string> Generate(string root, bool legacyNames = false, Action<Dictionary<string, string>>? prepareSources = null)
     {
         var data = new CatalogData(root); var tools = data.CreateContractInputs();
@@ -49,15 +49,16 @@ internal static class CatalogGenerator
             var withheld = ReleaseToolFamilies.Withheld(data.Families, key);
             foreach (var old in tools[key].Select(p => p.Key).Where(n => currentNames.TryGetValue(n, out var current) && withheld.Contains(current)).ToList()) tools[key].Remove(old);
         }
-        var only21 = Set(Matches(Source(root, "src/Logic/Siemens/ToolVersionPolicy.cs").Split("internal static string ToolProblem", 2)[0], "\\[\"([^\"]+)\"\\]\\s*="));
+        var only21 = Set(Matches(Source(root, "src/Core/Logic/Siemens/ToolVersionPolicy.cs").Split("internal static string ToolProblem", 2)[0],
+            "\\[\"([^\"]+)\"\\]\\s*="));
         var unavailable20 = ReleaseToolFamilies.Withheld(data.Families, "20");
         Require(Set(tools["20"].Select(p => p.Key))
                 .SetEquals(currentNames.Keys.Where(n => !only21.Contains(n) && !only21.Contains(currentNames[n]) && !unavailable20.Contains(currentNames[n]))),
                 "V20 admission policy differs");
         Require(Set(Strings(Read(root, "manifest/history/contracts-v3/baseline/20.json")["liteTools"]))
                 .SetEquals(Strings(Read(root, "manifest/history/contracts-v3/baseline/21.json")["liteTools"])), "Frozen engine lite rosters differ");
-        Require(Source(root, "src/Logic/ModelContextProtocol/ToolUsageCatalog.cs").Contains("JsonObject Examples(", StringComparison.Ordinal)
-                && Source(root, "src/Logic/ModelContextProtocol/ToolRecipes.cs").Contains("ToolUsageCatalog.Sequences(", StringComparison.Ordinal)
+        Require(Source(root, "src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs").Contains("JsonObject Examples(", StringComparison.Ordinal)
+                && Source(root, "src/Core/Logic/ModelContextProtocol/ToolRecipes.cs").Contains("ToolUsageCatalog.Sequences(", StringComparison.Ordinal)
                 && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("ToolUsageCatalog.Examples(", StringComparison.Ordinal)
                 && Source(root, "src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs").Contains("exampleId", StringComparison.Ordinal),
                 "Guide merge proof differs");

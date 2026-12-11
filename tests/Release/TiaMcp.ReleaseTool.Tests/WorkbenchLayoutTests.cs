@@ -138,7 +138,7 @@ public sealed class WorkbenchLayoutTests
 
     [Theory]
     [InlineData("src/Core/Protocol/Locations/BundleLayout.cs")]
-    [InlineData("src/Updater/Updater.cs")]
+    [InlineData("src/Tooling/Updater/Updater.cs")]
     public void Runtime_anchors_into_the_workbench_name_tracked_files_or_folders(string file)
     {
         string root = Root;

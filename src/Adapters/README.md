@@ -22,8 +22,8 @@ One traversal, [TiaReleases.proj](../../eng/msbuild/TiaReleases.proj), builds th
 
 ```powershell
 foreach ($p in 'eng/native-call-weaver/NativeCallWeaver.csproj', 'src/Core/Security/TiaMcp.Core.Security.csproj',
-    'src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj', 'src/WorkerChannel/TiaMcp.WorkerChannel.csproj',
-    'src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj') { dotnet build $p -c Release }
+    'src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj', 'src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj',
+    'src/Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj') { dotnet build $p -c Release }
 dotnet msbuild eng/msbuild/TiaReleases.proj -t:Restore -p:TiaPublicApiRoot=<eight-version-sdk-root>
 dotnet msbuild eng/msbuild/TiaReleases.proj -t:Build -m -p:TiaPublicApiRoot=<eight-version-sdk-root>
 ```

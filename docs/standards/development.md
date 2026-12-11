@@ -96,7 +96,7 @@
 | ID | 级别 | 规则 |
 |---|---|---|
 | N-03 | MUST | 两字母缩写全大写（`IO`、`UI`、`IP`、`DB`、`OB`、`FB`、`FC`），三字母以上按单词写（`Xml`、`Json`、`Plc`、`Hmi`、`Tia`、`Mcp`、`Udt`、`Scl`）。[P] 直接映射 Siemens 类型或成员的标识符沿用厂商拼写（`IoSystem`、`GlobalDB`、`InstanceDB`）；已冻结的线上名称（`ErrorCode.IoFailed`、`ErrorCode.Cancelled`）不改（CS-05） |
-| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Workbench` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
+| N-07 | MUST | 新代码的命名空间为 `TiaMcp.<组件>[.<功能>]`，与程序集根命名空间加文件夹一致；不新增 `TiaMcpServer.*`、`TiaMcpConfigurator`，不在 `src/Core/Shared` 新增 `TiaOpenness.Shared`。[P] `src/Workbench` 保留产品命名空间 `TiaOpenness.*`（CS-30）。不新增 `Helper`、`Node`、`Message` 一类泛名类型 |
 | N-08 | MUST | 私有和内部实例字段 `_camelCase`，可变静态字段 `s_camelCase`，`[ThreadStatic]` 字段 `t_camelCase`，常量 PascalCase。[P] 保存不可变对象（`Regex`、冻结集合、序列化选项、只读表）的 `static readonly` 字段可以用 PascalCase（CS-03） |
 | N-10 | MUST | 返回 `Task`、`ValueTask` 等可等待类型的方法以 `Async` 结尾。[P] MCP 工具入口方法由 `Name` 分派、不被 C# 代码按名调用，SHOULD 遵守但不强制 |
 | N-12 | MUST [P] | MCP 工具入口方法显式写 `[McpServerTool(Name = "...")]`；方法的参数名、类型和默认值就是线上参数，只随契约基线改变 |
@@ -141,7 +141,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | 层 | 位置 | 错误表达 |
 |---|---|---|
 | L1 组件内部 | 领域服务、适配器、Logic、WorkerChannel | 抛异常；可预期的输入拒绝可以用结果类型（如 V4 `InputContract.Validate`） |
-| L2 工具边界 | `*ToolContract.Run`/`RunAsync`、`FoundationV4Tool`、[`HostFailurePolicy`](../../src/Shared/HostFailurePolicy.cs)、`HostBehavior` | 把异常和原生结果证据转为 V4 信封（`ok=false`、`error.code`、`meta.outcome`、`meta.execution`、`meta.completeness`）；异常类型到错误码的映射只在这里维护 |
+| L2 工具边界 | `*ToolContract.Run`/`RunAsync`、`FoundationV4Tool`、[`HostFailurePolicy`](../../src/Core/Shared/HostFailurePolicy.cs)、`HostBehavior` | 把异常和原生结果证据转为 V4 信封（`ok=false`、`error.code`、`meta.outcome`、`meta.execution`、`meta.completeness`）；异常类型到错误码的映射只在这里维护 |
 | L3 进程通道 | WorkerChannel 协议 2 | 错误作为数据（`error.data = {outcome, evidence}`）；通道故障使会话失效，不重放 |
 
 | ID | 级别 | 规则 |
@@ -211,9 +211,9 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 
 ### 4.1 现行工具归属
 
-- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被多个工程按不同符号或类型名编译的共用源码留在 `src/Shared`（含 `EnvironmentDoctor.cs`）；只由 PlcWorker 编译的源码在 `src/PlcWorker`，只由适配器编译的原生调用诊断和会话接线在 `src/Adapters/Diagnostics`、`src/Adapters/Session`（会话原语在 `src/Adapters/Native/Session`）。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
+- MCP 管线位于 `src/Host/Pipeline`，宿主工具按领域放在 `src/Host/Tools`，均编入 ToolPipeline。仍被多个工程按不同符号或类型名编译的共用源码留在 `src/Core/Shared`（含 `EnvironmentDoctor.cs`）；只由 PlcWorker 编译的源码在 `src/PlcWorker`，只由适配器编译的原生调用诊断和会话接线在 `src/Adapters/Diagnostics`、`src/Adapters/Session`（会话原语在 `src/Adapters/Native/Session`）。FoundationHost 引用 ToolPipeline，八个发布键共用一份逻辑（[ADR 0022](decisions/0022-engine-retirement-and-eight-release-unification.md)）。
 - 原生实现在 `src/Adapters/Native`，经 `IOpennessAdapter` 的 facet 暴露，按发布键编译；版本 API 差异只放在适配器中，用 `TiaFeatures.props` 的特性符号区分（U-26）。
-- 工具分类在 [`ToolMetadata`](../../src/Logic/ModelContextProtocol/ToolMetadata.cs) 或 `[ToolClassification]` 中显式登记。
+- 工具分类在 [`ToolMetadata`](../../src/Core/Logic/ModelContextProtocol/ToolMetadata.cs) 或 `[ToolClassification]` 中显式登记。
 - 注册与动作范围以生成目录为准：一个工具在某个发布键上至少有一个动作能在该版 API 上运行时才注册，不支持的动作明确拒绝（[ADR 0012](decisions/0012-old-release-tool-registration.md)、[ADR 0014](decisions/0014-tool-counts-follow-official-api.md)）。
 
 ### 4.2 步骤
@@ -285,7 +285,7 @@ MCP 客户端看到的错误语义（错误码、`details`、`OUTCOME_UNKNOWN`�
 | 嵌入目录、工具用法、工具数量块、迁移表 | `generate-catalogs`、`generate-tool-usage`、`generate-tool-counts`、`generate-release-migration`，按此顺序运行 |
 | 分析器警告基线 | `check-analyzer-warnings -UpdateBaseline -Complete` 只能删除；经维护者批准首次启用新规则时用 `-InitializeRules <csv> -ReviewData <file> -Base <ref>` 审查初始化 |
 
-- 不手改测试哈希、`manifest/*.json` 中的哈希和生成文件（`manifest/tools-list.json`、`src/Logic/ModelContextProtocol/ToolUsageData.json`、`docs/reference/tool-matrix.md` 等）。
+- 不手改测试哈希、`manifest/*.json` 中的哈希和生成文件（`manifest/tools-list.json`、`src/Core/Logic/ModelContextProtocol/ToolUsageData.json`、`docs/reference/tool-matrix.md` 等）。
 - 重新生成基线不授权修改阈值或断言。
 
 ### 5.6 必须覆盖的失败路径

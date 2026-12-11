@@ -22,7 +22,7 @@ if (!sourceOnly)
     return await Run(dotnet, new[] { "run", "--project", harness, "-c", "Release", "--no-restore", "--", Path.GetFullPath(exe), "test-match-plc-name" }, root);
 }
 
-var sourceFile = Path.Combine(root, "src", "Logic", "Siemens", "Guard.cs");
+var sourceFile = Path.Combine(root, "src", "Core", "Logic", "Siemens", "Guard.cs");
 var sourceText = await File.ReadAllTextAsync(sourceFile);
 var methodSource = ExtractMember(sourceText, "MatchPlcName");
 var fixtureText = "using System; using System.Collections.Generic; using System.Linq; namespace TiaMcp.Logic.Siemens { internal static class Guard {\n" + methodSource + "\n} }";

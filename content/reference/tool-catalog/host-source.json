@@ -5,7 +5,7 @@
   "behaviorDisclosure": {
     "rule": "On every release, registered behavior entries whose ledger family/release is not PASSED disclose behaviorPolicy=current, UNVERIFIED_BEHAVIOR and the description suffix.",
     "descriptionSuffix": "Native behaviorPolicy=current; V4 native acceptance is pending.",
-    "source": "src/Logic/V4/BehaviorCapabilities.cs",
+    "source": "src/Core/Logic/V4/BehaviorCapabilities.cs",
     "foundationFamily": "FOUNDATION: registered native Foundation definitions and cross-reference analysis are current / NOT RUN; pure offline Foundation entries are excluded."
   },
   "registrations": {

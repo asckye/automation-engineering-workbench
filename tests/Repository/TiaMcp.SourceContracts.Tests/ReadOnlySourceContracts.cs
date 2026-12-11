@@ -483,9 +483,9 @@ public sealed class ReadOnlySourceContracts
         var sources = XDocument.Parse(Read("src/Adapters/build/Adapter.Sources.props")).Descendants("AdapterSource").ToArray();
         string Full(XElement n) => Path.GetFullPath(Path.Combine(Root, "src", n.Attribute("Include")!.Value.Replace("$(AdapterSourceRoot)/", "", StringComparison.Ordinal)));
         var files = sources.Where(n => (string?)n.Attribute("Primitive") != "true").Select(Full).ToList();
-        // The domain primitives (formerly src/Shared/shared-native) are the AdapterSource items marked Primitive="true".
+        // The domain primitives (formerly src/Core/Shared/shared-native) are the AdapterSource items marked Primitive="true".
         foreach (var node in sources.Where(n => (string?)n.Attribute("Primitive") == "true")) files.Add(Full(node));
-        var simulation = Path.Combine(Root, "src/OnlineChannels/Simulation");
+        var simulation = Path.Combine(Root, "src/Channels/OnlineChannels/Simulation");
         foreach (var node in XDocument.Load(Path.Combine(simulation, "TiaMcp.PlcSimAdvanced.csproj")).Descendants("Compile"))
             if (node.Attribute("Include") is { } include && !include.Value.Contains("..", StringComparison.Ordinal))
                 files.Add(Path.GetFullPath(Path.Combine(simulation, include.Value)));

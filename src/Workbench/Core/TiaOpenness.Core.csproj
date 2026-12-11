@@ -5,15 +5,15 @@
     <ProjectReference Include="../../Core/Protocol/TiaMcp.Core.Protocol.csproj" />
     <ProjectReference Include="../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
     <ProjectReference Include="../Contracts/TiaOpenness.Contracts.csproj" />
-    <ProjectReference Include="../../WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <ProjectReference Include="../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <ProjectReference Include="../../Core/Security/TiaMcp.Core.Security.csproj" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../../Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" /></ItemGroup>
-  <ItemGroup><Compile Include="../../Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../Core/Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" /></ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TiaOpenness.Core.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../Shared/CallJournalPayload.cs" Link="Journal/CallJournalPayload.cs" />
+    <Compile Include="../../Core/Shared/CallJournalPayload.cs" Link="Journal/CallJournalPayload.cs" />
   </ItemGroup>
 </Project>

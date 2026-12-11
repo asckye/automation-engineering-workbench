@@ -59,9 +59,9 @@ internal sealed class PrepareBuild
         Prepare.Timed("tools-and-updater", () =>
         {
             var output = Path.Combine(context.Root, "runtime/tools");
-            Publish("src/Tools/WriteGuard/TiaMcp.WriteGuard.csproj", output, "write-guard", "-p:PublishAot=false", "-p:UseAppHost=true");
-            Publish("src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj", output, "plugin-launcher", "-p:UseAppHost=true");
-            Build("src/Updater/TiaMcp.Updater.csproj", "updater");
+            Publish("src/Tooling/WriteGuard/TiaMcp.WriteGuard.csproj", output, "write-guard", "-p:PublishAot=false", "-p:UseAppHost=true");
+            Publish("src/Tooling/PluginLauncher/TiaMcp.PluginLauncher.csproj", output, "plugin-launcher", "-p:UseAppHost=true");
+            Build("src/Tooling/Updater/TiaMcp.Updater.csproj", "updater");
             foreach (var (relative, source) in PrepareBuild.UpdaterOutputs)
                 File.Copy(Path.Combine(context.Root, source), Path.Combine(context.Root, relative), true);
             Launcher();
@@ -81,8 +81,8 @@ internal sealed class PrepareBuild
         "eng/native-call-weaver/NativeCallWeaver.csproj",
         "src/Core/Security/TiaMcp.Core.Security.csproj",
         "src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj",
-        "src/WorkerChannel/TiaMcp.WorkerChannel.csproj",
-        "src/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj"
+        "src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj",
+        "src/Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj"
     ];
 
     internal sealed record Project(string Kind, string Path, string Properties);
@@ -229,7 +229,7 @@ internal sealed class PrepareBuild
             "/win32icon:" + Path.Combine(root, "eng/assets/AppIcon.ico"), "/out:" + Path.Combine(root, "TiaOpenness.exe"),
             .. frameworkFiles.Select(name => "/r:" + Path.Combine(framework, name + ".dll")),
             .. wpfFiles.Select(name => "/r:" + Path.Combine(framework, "WPF", name + ".dll")),
-            Path.Combine(root, "src/Workbench/Launcher/Launcher.cs"), Path.Combine(root, "src/Shared/ProcessArguments.cs"), metadata];
+            Path.Combine(root, "src/Workbench/Launcher/Launcher.cs"), Path.Combine(root, "src/Core/Shared/ProcessArguments.cs"), metadata];
     }
 
     private void TestProducers()

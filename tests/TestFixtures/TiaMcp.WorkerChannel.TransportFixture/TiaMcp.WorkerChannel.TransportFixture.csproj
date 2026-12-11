@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
+    <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" />
     <FixtureRelease Include="14sp1;15.1;16;17;18;19;20;21" />
   </ItemGroup>
   <!-- Synthetic adapter identities, confined to the fixture build directory. -->

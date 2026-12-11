@@ -503,7 +503,7 @@ def run(args):
                         passed += 1
                 tools = rpc('tools/list')['result']['tools']
                 require(any(tool['name'] == 'GetSessionState' for tool in tools), 'Tools disappeared')
-                check_prompts(rpc, {row['currentName'] for row in json.loads(ET.parse(Path(__file__).resolve().parents[3] / 'src/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)['releases'][str(args.major)]}, Path(__file__).resolve().parents[3])
+                check_prompts(rpc, {row['currentName'] for row in json.loads(ET.parse(Path(__file__).resolve().parents[3] / 'src/Core/Logic/ModelContextProtocol/ToolProfiles.resx').find(".//data[@name='Catalog']/value").text)['releases'][str(args.major)]}, Path(__file__).resolve().parents[3])
                 instructions = initialized['result'].get('instructions', '')
                 require('GetToolUsage' in instructions and len(instructions) < 1200,
                         'Initialization should point to the unified library concisely')

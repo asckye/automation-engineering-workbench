@@ -22,7 +22,7 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 
 正常退出的 Windows 命令最多等待 2 分钟，以确认本次启动的后代进程已结束，再读完标准输出和错误流。命令剩余时限较短时按剩余时间等待。清理失败会报告命令名与原因。
 
-命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/FoundationHost/`、`src/Logic/` 命中可以按 D1 不选 GUI。
+命令按 merge-base、工作树和未跟踪文件选择普通构建与完整注册套件。`-DryRun` 显示路径选择原因，`-All` 选择全集。合并门不读取证据或结果缓存。Foundation 的共享计时历史来自主 checkout 的 `bin-build/check-timings`，只决定分片分配，未知测试回退到哈希分桶，数量仍由合并后的 TRX 判定并拒绝重复测试。其他分片调用可通过 `-TimingHistory <目录>` 指定历史，默认使用当前 worktree。Foundation 分片保留注册总数门槛和派生子集自己的门槛。只有纯 `src/FoundationHost/`、`src/Core/Logic/` 命中可以按 D1 不选 GUI。
 
 `tests/test-suites.json` 的改动若只是数量变化，计划保持窄范围：读取 merge-base 与工作树中的注册表，把两边每个条目顶层及 `platforms.<os>` 下的 `minimumPassed`、`maximumSkipped` 替换为占位值后，条目集合、顺序、键和其他值都相同，即为纯数量变化。此时只选数量变化的套件（原因 `tests/test-suites.json count (<套件>)`）和读取注册表的 `release-tool`，同一改动集中的其他路径照常按项目闭包映射；派生子集随其超集选择，数量变化的派生子集（如 `workbench-control`、`foundation`）同时选其超集，仍由超集合并后的 TRX 判定。新增或删除条目、改动过滤条件或其他字段、任一侧 JSON 无法解析时，仍按宽范围选择全集。`manifest/`、`content/reference/` 等规则六路径不在此列。
 
@@ -159,7 +159,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 554 | 0 |
+| `source-contracts` | 562 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |

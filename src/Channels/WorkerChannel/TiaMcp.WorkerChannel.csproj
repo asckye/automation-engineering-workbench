@@ -1,12 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <TargetFrameworks>net48;net10.0</TargetFrameworks>
     <LangVersion>latest</LangVersion><Nullable>enable</Nullable>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
+    <Compile Include="../../Core/Shared/WorkerRequestIdentity.cs" Link="Shared/WorkerRequestIdentity.cs" />
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
   </ItemGroup>

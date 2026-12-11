@@ -22,12 +22,12 @@
     <Compile Include="../../../src/Adapters.Contracts/Portal/Dto.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Portal/Enums.cs" />
     <Compile Include="../../../src/Adapters.Contracts/Portal/VersionControl.cs" />
-    <Compile Include="../../../src/Shared/NativePathSelection.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
     <PackageReference Include="System.Text.Json" />
-    <Compile Include="../../../src/Logic/ModelContextProtocol/ResponseClock.cs" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/ResponseClock.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlPrimitives.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/LegacyVciPortPrimitives.cs" />
     <Compile Include="../../../src/Adapters/Native/Vci/VersionControlAdapter.cs" />

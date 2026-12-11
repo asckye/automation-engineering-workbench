@@ -192,7 +192,7 @@ public sealed class PlcIoListAnalysisTests
         Assert.Null(data["rows"]![0]!["slot"]);
         Assert.True(JsonNode.DeepEquals(new JsonArray(), data["rows"]![0]!["slotPath"]));
         var sheet = TableFile.ReadXlsx(File.ReadAllBytes((string)data["files"]!["io-list.xlsx"]!), "IO");
-        var labels = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "src/Logic/Exchange/IoListText.json");
+        var labels = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory), "src/Core/Logic/Exchange/IoListText.json");
         string notRead = (string)JsonNode.Parse(File.ReadAllBytes(labels))!["zh-CN"]!["notRead"]!;
         Assert.Equal(notRead, sheet.Rows[0][1]);
         Assert.Equal(notRead, sheet.Rows[0][6]);

@@ -2,7 +2,7 @@
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../src/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../../src/Core/Logic/TiaMcp.Logic.csproj" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Adapters/Native/Plc/PlcBatchImportPolicy.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/CredentialScope.cs" />
@@ -14,7 +14,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/McpServer.VersionPolicy.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolDescriptor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/ToolPipeline/ModelContextProtocol/Tools/ToolUsageTools.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/CallJournalPayload.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Core/Shared/CallJournalPayload.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/DeclaredToolMetadata.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareAddressingService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareAddressTools.cs" />
@@ -27,13 +27,13 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareNetworkTools.Contract.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareServicesPortService.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Hardware/HardwareToolContract.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/EnvironmentDoctor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Core/Shared/EnvironmentDoctor.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.Batch.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ExportFailure.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Search.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Pipeline/McpServer.ToolBridge.Preflight.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Shared/InvocationJournal.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../../src/Core/Shared/InvocationJournal.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../../src/Host/Tools/Plc/PlcToolContract.cs" />
   </ItemGroup>
   <Target Name="RejectProductionEngineFixtureDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">

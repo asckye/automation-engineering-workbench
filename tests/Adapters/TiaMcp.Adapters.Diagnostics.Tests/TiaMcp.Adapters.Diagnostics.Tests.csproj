@@ -19,7 +19,7 @@
   </ItemGroup>
   <ItemGroup><Compile Include="../../../src/Adapters/Diagnostics/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>
-  <ItemGroup><Compile Include="../../../src/Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../../src/Core/Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" /></ItemGroup>
 </Project>

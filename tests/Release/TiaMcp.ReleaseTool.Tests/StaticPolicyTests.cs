@@ -281,14 +281,14 @@ public sealed class StaticPolicyTests
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
 
-    // ARCH-6B-1a: src/Logic sources linked into the adapter declare TiaMcp.Logic.* namespaces; only those namespaces may appear in adapter sources.
+    // ARCH-6B-1a: src/Core/Logic sources linked into the adapter declare TiaMcp.Logic.* namespaces; only those namespaces may appear in adapter sources.
     private static StaticTree LinkedLogicTree()
     {
         var tree = new StaticTree();
-        tree.Write("src/Logic/Siemens/Policy.cs", "namespace TiaMcp.Logic.Siemens { internal static class Policy { } }");
-        tree.Write("src/Logic/V4/Envelope.cs", "namespace TiaMcp.Logic.V4 { internal static class Envelope { } }");
+        tree.Write("src/Core/Logic/Siemens/Policy.cs", "namespace TiaMcp.Logic.Siemens { internal static class Policy { } }");
+        tree.Write("src/Core/Logic/V4/Envelope.cs", "namespace TiaMcp.Logic.V4 { internal static class Envelope { } }");
         tree.Write("src/Adapters/Adapter.csproj", "<Project><PropertyGroup><SourceRoot>$(MSBuildThisFileDirectory)../</SourceRoot></PropertyGroup>" +
-            "<ItemGroup><AdapterSource Include=\"$(SourceRoot)Logic/Siemens/Policy.cs\" /></ItemGroup></Project>");
+            "<ItemGroup><AdapterSource Include=\"$(SourceRoot)Core/Logic/Siemens/Policy.cs\" /></ItemGroup></Project>");
         return tree;
     }
 
@@ -317,9 +317,9 @@ public sealed class StaticPolicyTests
     public void AdapterBoundaryStillRefusesAProjectReferenceToLogicNextToALinkedSource()
     {
         using var tree = LinkedLogicTree();
-        tree.Write("src/Logic/TiaMcp.Logic.csproj", "<Project />");
+        tree.Write("src/Core/Logic/TiaMcp.Logic.csproj", "<Project />");
         tree.Write("src/Adapters.Contracts/Contracts.csproj",
-            "<Project><ItemGroup><ProjectReference Include=\"../Logic/TiaMcp.Logic.csproj\" /></ItemGroup></Project>");
+            "<Project><ItemGroup><ProjectReference Include=\"../Core/Logic/TiaMcp.Logic.csproj\" /></ItemGroup></Project>");
         Assert.Contains(AdapterBoundary.Check(tree.Root), error => error.Contains("forbidden ProjectReference", StringComparison.Ordinal));
     }
 
@@ -623,7 +623,7 @@ public sealed class StaticPolicyTests
     public void ScriptCallCommandScansPythonAndPowerShellFiles(string extension, string source)
     {
         using var tree = new StaticTree();
-        tree.Copy("src/Logic/ModelContextProtocol/ToolProfiles.resx");
+        tree.Copy("src/Core/Logic/ModelContextProtocol/ToolProfiles.resx");
         tree.Write("eng/scripts/probe." + extension, source);
         Assert.Equal(1, ScriptToolCalls.Run(tree.Root));
         tree.Write("eng/scripts/probe." + extension, source.Replace("RemovedTool", "GetSessionState", StringComparison.Ordinal));

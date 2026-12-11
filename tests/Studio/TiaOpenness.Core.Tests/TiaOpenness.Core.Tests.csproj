@@ -12,10 +12,10 @@
     <EmbeddedResource Include="../V4RealEnvelopes.json" Link="V4RealEnvelopes.json" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../../../src/Shared/InvocationJournal.cs" Link="Journal/InvocationJournal.Shared.cs" />
+    <Compile Include="../../../src/Core/Shared/InvocationJournal.cs" Link="Journal/InvocationJournal.Shared.cs" />
     <Compile Include="../../../src/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" Link="Journal/InvocationJournal.cs" />
-    <Compile Include="../../../src/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Journal/PortalFailureClassifier.cs" />
-    <Compile Include="../../../src/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Journal/PortalFailureClassifier.cs" />
+    <Compile Include="../../../src/Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Shared/ShardFramework.cs" Link="Shared/ShardFramework.cs" />

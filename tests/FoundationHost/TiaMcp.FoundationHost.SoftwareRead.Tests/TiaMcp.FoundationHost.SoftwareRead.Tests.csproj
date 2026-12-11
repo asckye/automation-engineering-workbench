@@ -12,14 +12,14 @@
     <Compile Include="../../../src/Adapters/Native/Session/OpennessAdapter.cs" Link="OpennessAdapter.cs" />
     <Compile Include="../../../src/Adapters/Policy/OpennessReleaseContract.cs" Link="OpennessReleaseContract.cs" />
     <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" Link="TiaVersionCatalog.cs" />
-    <Compile Include="../../../src/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
-    <Compile Include="../../../src/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
+    <Compile Include="../../../src/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
+    <Compile Include="../../../src/Core/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
     <ProjectReference Include="../../../src/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcNativeSoftwareRead.cs" Link="PlcSoftwareRead.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcBlockPrimitives.cs" Link="PlcBlockPrimitives.cs" />
     <Compile Include="../../../src/Adapters/Policy/PlcSoftwareReadPolicy.cs" Link="PlcSoftwareReadPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcReadPathPolicy.cs" Link="PlcReadPathPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
     <Compile Include="../../../src/FoundationHost/SoftwareReadContract.cs" Link="SoftwareReadContract.cs" />
     <Compile Include="../../../src/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
   </ItemGroup>

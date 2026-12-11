@@ -7,7 +7,7 @@
     <GenerateProgramFile>true</GenerateProgramFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FB.xml"
           Link="Fixtures/SimaticMl/17/MCP_RC_FB.xml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FB_B2_Scl.s7*;../../FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/SimaticSd/21/FC_B2_Calc.s7*"

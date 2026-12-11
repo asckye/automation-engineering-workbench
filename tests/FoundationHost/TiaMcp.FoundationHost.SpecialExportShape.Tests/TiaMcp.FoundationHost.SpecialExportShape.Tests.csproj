@@ -25,7 +25,7 @@
     <Compile Include="../../../src/Adapters/Native/Plc/PlcCompilePolicy.cs" Link="PlcCompilePolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcUnitScope.cs" Link="PlcUnitScope.cs" />
     <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" Link="TiaVersionCatalog.cs" />
-    <Compile Include="../../../src/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
-    <Compile Include="../../../src/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
+    <Compile Include="../../../src/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
+    <Compile Include="../../../src/Core/Shared/OpennessEnvironment.cs" Link="OpennessEnvironment.cs" />
   </ItemGroup>
 </Project>

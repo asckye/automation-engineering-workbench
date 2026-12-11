@@ -98,7 +98,7 @@ internal static partial class MergeCheck
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("TiaPortalOpenness", StringComparison.OrdinalIgnoreCase) && path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
         || Under(path, "tests/Shared") || Under(path, "eng/common")
-        || Under(path, "src/Shared") && !path[11..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
+        || Under(path, "src/Core/Shared") && !path[16..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
         || Under(path, "eng/msbuild") && !path[12..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase);
 
     internal static Evaluation Evaluate(string root, string project, string[] properties, SuiteProcess process, string dotnet)
@@ -257,7 +257,7 @@ internal static partial class MergeCheck
         if (!plan.Wide && (WorkerChange(false, changes) || EngineHarnessChange(changes))) Suite("engine-harness", string.Join(", ", changes));
         if (!plan.Wide)
             foreach (var name in plan.Suites.Keys.Where(name => name == "studio-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "studio-gui").ToArray())
-                if (plan.Suites[name].All(path => Under(path, "src/FoundationHost") || Under(path, "src/Logic"))) plan.Suites.Remove(name);
+                if (plan.Suites[name].All(path => Under(path, "src/FoundationHost") || Under(path, "src/Core/Logic"))) plan.Suites.Remove(name);
         foreach (var name in plan.Suites.Keys.ToArray())
             foreach (var companion in DotnetSuites.WithCompanions([name], catalog))
                 foreach (var reason in plan.Suites[name].ToArray()) Suite(companion, reason);

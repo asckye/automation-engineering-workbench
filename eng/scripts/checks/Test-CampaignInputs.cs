@@ -2,7 +2,7 @@
 // The campaign harness's schema-only checks on the kept production validator; no engine or TIA.
 #:property PublishAot=false
 #:property NuGetAudit=false
-#:project ../../../src/Logic/TiaMcp.Logic.csproj
+#:project ../../../src/Core/Logic/TiaMcp.Logic.csproj
 
 using System.Text;
 using System.Text.Json;

@@ -29,7 +29,7 @@ def coverage(records, output):
     # on Foundation. This audit must not bless or rewrite an unrelated manifest.
     matrix = {key: json.loads((ROOT / f'manifest/contracts/v4/baseline/{key}.json').read_text('utf-8'))['tools']
               for key in RELEASES}
-    source = ROOT / 'src/Logic/ModelContextProtocol/ToolUsageData.json'
+    source = ROOT / 'src/Core/Logic/ModelContextProtocol/ToolUsageData.json'
     catalog = json.loads(source.read_text('utf-8'))
     by_release = {}
     for record in records:

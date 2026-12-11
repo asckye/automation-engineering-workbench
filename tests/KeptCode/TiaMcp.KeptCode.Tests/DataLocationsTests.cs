@@ -338,10 +338,10 @@ namespace TiaMcp.Core.Protocol.Tests
             {
                 ["src/Workbench/App/Configuration/ClientProfiles.cs"] = 2,
                 ["src/FoundationHost/Cli/McpConfigInstaller.cs"] = 1,
-                ["src/Updater/Program.cs"] = 1,
-                ["src/Updater/Updater.cs"] = 1
+                ["src/Tooling/Updater/Program.cs"] = 1,
+                ["src/Tooling/Updater/Updater.cs"] = 1
             };
-            foreach (string tree in new[] { "src", "src/Shared", "src/Workbench" })
+            foreach (string tree in new[] { "src", "src/Core/Shared", "src/Workbench" })
                 foreach (string path in Directory.EnumerateFiles(Path.Combine(root, tree), "*.cs", SearchOption.AllDirectories))
                 {
                     string relative = path.Substring(root.Length + 1).Replace('\\', '/');

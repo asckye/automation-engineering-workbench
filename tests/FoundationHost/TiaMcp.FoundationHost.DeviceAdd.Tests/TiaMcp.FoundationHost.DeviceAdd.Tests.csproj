@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup><ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" /></ItemGroup>
   <ItemGroup><Compile Include="../../../src/Adapters/Native/Hardware/HardwarePrimitives.cs" Link="HardwarePrimitives.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../../../src/Adapters/Native/Hardware/ProjectDeviceWalk.cs" Link="ProjectDeviceWalk.cs" /></ItemGroup>
   <Import Project="../../Shared/Xunit.props" /><PropertyGroup>

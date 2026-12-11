@@ -8,7 +8,7 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class SourceCheck
 {
-    internal static readonly string[] Roots = ["src", "src/Shared", "src/Workbench"];
+    internal static readonly string[] Roots = ["src", "src/Core/Shared", "src/Workbench"];
     internal static int Line(string source, int offset) => source.AsSpan(0, Math.Min(offset, source.Length)).Count('\n') + 1;
     internal static string Hash(object? value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
         PythonJson.Dumps(value, ensureAscii: false, compactSeparators: true))));
@@ -33,10 +33,14 @@ internal static class SourceCheck
         {
             var directory = Path.Combine(root, relative);
             if (!Directory.Exists(directory)) { errors.Add("missing source root: " + relative); continue; }
+            // src/Core/Shared is its own root (project openness-shared), so the src walk skips it and scans it once.
+            string shared = Path.GetFullPath(Path.Combine(root, Roots[1])) + Path.DirectorySeparatorChar;
             var paths = relative == "src"
                 ? Directory.EnumerateDirectories(directory)
-                    .Where(p => Path.GetFileName(p) is not ("Shared" or "Workbench") && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p)))
-                    .Order(PythonStringComparer.Instance).SelectMany(Files).Concat(Directory.EnumerateFiles(directory))
+                    .Where(p => Path.GetFileName(p) is not "Workbench" && !CSharpLexer.SkipDirs.Contains(Path.GetFileName(p)))
+                    .Order(PythonStringComparer.Instance).SelectMany(Files)
+                    .Where(p => !Path.GetFullPath(p).StartsWith(shared, StringComparison.OrdinalIgnoreCase))
+                    .Concat(Directory.EnumerateFiles(directory))
                 : Files(directory);
             foreach (var path in paths)
             {

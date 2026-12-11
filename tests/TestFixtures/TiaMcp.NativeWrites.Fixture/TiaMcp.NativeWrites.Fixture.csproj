@@ -21,7 +21,7 @@
     <Compile Include="../../../src/Adapters/Native/Vci/VciExportPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcB5Documents.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcObjectPath.cs" />
-    <Compile Include="../../../src/Shared/NativeExportPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/NativeExportPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Engineering/EngineeringWriteJournal.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetwork.MappingRules.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedUiModelAdapter.Dynamization.cs" />
@@ -35,13 +35,13 @@
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAddressingPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareScalarEvidence.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareNetworkPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativeInputPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativePathSelection.cs" />
-    <Compile Include="../../../src/Logic/ModelContextProtocol/ResponseClock.cs" />
+    <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/ResponseClock.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiScalar.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/HmiReadSafety.cs" />
-    <Compile Include="../../../src/Logic/ModelContextProtocol/PortalFailureClassifier.cs" />
-    <Compile Include="../../../src/Shared/ProcessLossPolicy.cs" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/PortalFailureClassifier.cs" />
+    <Compile Include="../../../src/Core/Shared/ProcessLossPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Plc/PlcGroupCreation.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwarePath.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />

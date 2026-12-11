@@ -14,7 +14,7 @@
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAml.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
     <Compile Include="../../../src/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativeInputPolicy.cs" />
-    <Compile Include="../../../src/Shared/NativePathSelection.cs" />
+    <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />
   </ItemGroup>
 </Project>

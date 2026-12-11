@@ -625,7 +625,10 @@ public sealed class GeneratorTests
     [Fact]
     public void UnknownTaxonomyGrammarAndCategoryDowngradeAreRefused()
     {
-        var source = Source(Root, "src/Logic/ModelContextProtocol/ToolTaxonomy.cs"); Assert.Equal("ONLINE-WRITE", ToolsListChecks.Classifier(source)("DownloadSentinel")); Assert.Equal("UNSPECIFIED", ToolsListChecks.Classifier(source)("Anything")); Assert.Throws<ReleaseException>(() => ToolsListChecks.Classifier(source.Replace("Starts(\"Compile\", \"Run\")", "OtherRule(name)", StringComparison.Ordinal)));
+        var source = Source(Root, "src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs"); Assert.Equal("ONLINE-WRITE",
+            ToolsListChecks.Classifier(source)("DownloadSentinel")); Assert.Equal("UNSPECIFIED", ToolsListChecks.Classifier(source)("Anything"));
+            Assert.Throws<ReleaseException>(() => ToolsListChecks.Classifier(source.Replace("Starts(\"Compile\", \"Run\")", "OtherRule(name)",
+                StringComparison.Ordinal)));
         Assert.Throws<ReleaseException>(() => ToolsListChecks.CompareOperation("Renamed", "WRITE", new JsonObject { ["Renamed"] = "ONLINE-WRITE" }, new JsonObject { ["EXCEPTIONS"] = new JsonObject() }, new JsonObject()));
     }
     [Fact]
@@ -751,7 +754,8 @@ public sealed class GeneratorTests
         var (input, sdk, _) = WriteNativeAuditInputs(tree);
         foreach (var file in Repository.GitFiles(Root, "eng/msbuild/Version.props", "src/FoundationHost/*.cs",
             "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
-            "src/Logic/Siemens/ToolVersionPolicy.cs", "src/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs", "src/Host/Tools/Plc/PlcOfflineTools.cs",
+            "src/Core/Logic/Siemens/ToolVersionPolicy.cs", "src/Core/Logic/ModelContextProtocol/ToolMetadata.Classifications.cs",
+                "src/Host/Tools/Plc/PlcOfflineTools.cs",
             "src/Host/Tools/Plc/OfflineAnalysisTools.LibraryCompare.cs",
             "src/ToolPipeline/SharedToolCatalog.cs", "content/reference/tool-catalog/*.json", "manifest/history/contracts-v3/baseline/*.json"))
             tree.Copy(file);

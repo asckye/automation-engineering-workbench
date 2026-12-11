@@ -54,7 +54,7 @@ public sealed class PrepSlimTests
     }
 
     [Theory]
-    [InlineData("src/WorkerChannel/Channel.cs", false, true)]
+    [InlineData("src/Channels/WorkerChannel/Channel.cs", false, true)]
     [InlineData("eng/scripts/checks/Test-FoundationTransport.py", false, true)]
     [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs", false, true)]
     [InlineData("docs/manuals/release.md", false, false)]
@@ -93,7 +93,7 @@ public sealed class PrepSlimTests
     [InlineData(true, 16, "8")]
     public void TransportChecksRespectParallelismAndKeepFullProfile(bool all, int parallelism, string expected)
     {
-        const string path = "src/WorkerChannel/Channel.cs";
+        const string path = "src/Channels/WorkerChannel/Channel.cs";
         var plan = MergeCheck.Select([path], all, new JsonObject(),
             new Dictionary<string, HashSet<string>> { ["worker-channel"] = new() { path } },
             (_, _) => false, [], "dotnet", "python", "sdk", "output", parallelism);
@@ -174,7 +174,7 @@ public sealed class PrepSlimTests
     }
 
     [Theory]
-    [InlineData("src/WorkerChannel/channel.cs", true)]
+    [InlineData("src/Channels/WorkerChannel/channel.cs", true)]
     [InlineData("src/Adapters/Native/tool.cs", true)]
     [InlineData("content/reference/tool-catalog/tools.json", true)]
     [InlineData("eng/release/Generators/ToolUsageGenerator.cs", true)]

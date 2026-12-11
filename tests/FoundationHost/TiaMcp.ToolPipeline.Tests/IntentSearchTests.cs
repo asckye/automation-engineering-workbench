@@ -194,7 +194,7 @@ public sealed partial class PipelineTests
     public void Every_English_word_of_the_search_vocabulary_is_a_whole_word_of_a_current_tool_name_or_description()
     {
         var vocabulary = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(Path.Combine(
-            RepositoryRootPath(), "src", "Logic", "ModelContextProtocol", "ToolSearchTerms.json")))!;
+            RepositoryRootPath(), "src", "Core", "Logic", "ModelContextProtocol", "ToolSearchTerms.json")))!;
         Assert.True(vocabulary.Count >= 140, "vocabulary entries: " + vocabulary.Count);
         string text = string.Join("\n", ProductTools().Select(tool => ((string)tool!["name"]! + " " + (string)tool["description"]!).ToLowerInvariant()));
         var words = SearchableWords(ProductTools().Select(tool => (string)tool!["name"]! + " " + (string)tool["description"]!));

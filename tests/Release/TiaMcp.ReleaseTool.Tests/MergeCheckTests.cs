@@ -186,7 +186,7 @@ public sealed partial class MergeCheckTests
 
     [Theory]
     [InlineData("src/FoundationHost/FoundationTools.cs", true)]
-    [InlineData("src/Logic/Approval/ApprovalSettings.cs", true)]
+    [InlineData("src/Core/Logic/Approval/ApprovalSettings.cs", true)]
     [InlineData("eng/msbuild/CodeAnalysis.props", true)]
     [InlineData("eng/release/Packaging/PrepareContents.cs", true)]
     [InlineData("eng/release/TrendNotice.cs", false)]
@@ -689,7 +689,7 @@ public sealed partial class MergeCheckTests
     [InlineData("eng/msbuild/Version.props")]
     [InlineData("TiaPortalOpenness.slnx")]
     [InlineData("tests/test-suites.json")]
-    [InlineData("src/Shared/Adapter.Sources.props")]
+    [InlineData("src/Core/Shared/Adapter.Sources.props")]
     [InlineData("eng/msbuild/CodeAnalysis.props")]
     [InlineData("tests/Shared/new.cs")]
     [InlineData("eng/common/new.cs")]
@@ -806,7 +806,7 @@ public sealed partial class MergeCheckTests
     public void MultiTargetLibrarySourcesSelectEveryReferencingSuite(string framework)
     {
         using var tree = new StaticTree();
-        const string path = "src/Logic/Siemens/StartdriveLogic.cs", library = "src/Logic/TiaMcp.Logic.csproj";
+        const string path = "src/Core/Logic/Siemens/StartdriveLogic.cs", library = "src/Core/Logic/TiaMcp.Logic.csproj";
         var catalog = new JsonObject { ["tool-pipeline"] = Suite("tests/pipeline.csproj"), ["other"] = Suite("tests/other.csproj") };
         JsonArray Rows(params string[] paths) => new(paths.Select(p => (JsonNode)new JsonObject { ["FullPath"] = Path.Combine(tree.Root, p) }).ToArray());
         var closures = MergeCheck.Closures(catalog, [], "sdk", (project, properties) => MergeCheck.Evaluate(tree.Root, project, properties,
@@ -855,9 +855,9 @@ public sealed partial class MergeCheckTests
     [Theory]
     [InlineData("src/FoundationHost/StdioFrameTransport.cs")]
     [InlineData("src/ToolPipeline/ToolHostPipeline.cs")]
-    [InlineData("src/WorkerChannel/Channel.cs")]
+    [InlineData("src/Channels/WorkerChannel/Channel.cs")]
     [InlineData("src/PlcWorker/Program.cs")]
-    [InlineData("src/Shared/ProgressHeartbeat.cs")]
+    [InlineData("src/Core/Shared/ProgressHeartbeat.cs")]
     [InlineData("src/Host/Pipeline/ProgressHeartbeat.cs")]
     [InlineData("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/Program.cs")]
     [InlineData("eng/scripts/checks/Test-FoundationTransport.py")]
@@ -886,7 +886,7 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Shared/Host/McpServer.Worker.cs")]
+    [InlineData("src/Core/Shared/Host/McpServer.Worker.cs")]
     [InlineData("src/Host/Pipeline/McpServer.Worker.cs")]
     public void PipelineInputsSelectWorkerAndApprovalChecks(string path)
     {
@@ -904,11 +904,44 @@ public sealed partial class MergeCheckTests
         }
     }
 
-    // E-SEL for ARCH-TAIL-1b: a file moved out of src/Shared selects at least the checks its old path selected.
+    // E-SEL for ARCH-6E-1: src/Core/Logic and src/Core/Shared select exactly what src/Logic and src/Shared selected before they moved under src/Core.
     [Theory]
-    [InlineData(ToolUsageGenerator.Output, "src/Shared/ToolUsageData.json")]
-    [InlineData("src/Logic/ModelContextProtocol/ToolUsageCatalog.cs", "src/Shared/ToolUsageCatalog.cs")]
-    [InlineData("src/Workbench/Core/Environment/WindowsFirewallRule.cs", "src/Shared/WindowsFirewallRule.cs")]
+    [InlineData("src/Core/Logic/Siemens/PortalProcessLease.cs", false)]
+    [InlineData("src/Core/Logic/V4/HostBehavior.cs", false)]
+    [InlineData("src/Core/Shared/InvocationJournal.cs", true)]
+    [InlineData("src/Core/Shared/Host/McpServer.Worker.cs", true)]
+    public void LogicAndSharedUnderCoreSelectWhatTheirFormerFoldersSelected(string path, bool shared)
+    {
+        var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
+        Assert.False(plan.Wide);
+        Assert.Contains("foundation-api", plan.Suites.Keys);
+        // The worker inputs also select the engine-harness suite; src/Core/Logic did not.
+        Assert.Equal(shared, plan.Suites.ContainsKey("engine-harness"));
+        // Neither folder selected the adapter input checks (only the other src/Core folders do).
+        Assert.DoesNotContain(plan.Checks, job => job.Name is "adapter-inputs" or "worker-isolation");
+        string[] workerAndTransport = ["foundation-transport", "foundation-transport-plc", "stdio-framing",
+            "approval-v20-host", "approval-v21-host", "usage-v20-plc", "usage-v21-plc", "campaign-inputs-v20-plc", "campaign-inputs-v21-plc"];
+        foreach (var name in workerAndTransport)
+            Assert.Equal(shared, plan.Checks.Any(job => job.Name == name));
+        Assert.Equal(shared, plan.Builds.ContainsKey(MergeCheck.TransportFixtureProject));
+        Assert.Equal(shared, plan.Builds.ContainsKey(MergeCheck.ApiCompileProject));
+    }
+
+    // The other src/Core folders still select the adapter input checks.
+    [Fact]
+    public void OtherCoreFoldersSelectTheAdapterInputChecks()
+    {
+        var plan = Select(["src/Core/Protocol/Locations/BundleLayout.cs"]);
+        Assert.Contains(plan.Checks, job => job.Name == "adapter-inputs");
+        Assert.Contains(plan.Checks, job => job.Name == "worker-isolation");
+        Assert.Contains(plan.Checks, job => job.Name == "foundation-transport");
+    }
+
+    // E-SEL for ARCH-TAIL-1b: a file moved out of src/Shared (now src/Core/Shared) selects at least the checks its old path selected.
+    [Theory]
+    [InlineData(ToolUsageGenerator.Output, "src/Core/Shared/ToolUsageData.json")]
+    [InlineData("src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs", "src/Core/Shared/ToolUsageCatalog.cs")]
+    [InlineData("src/Workbench/Core/Environment/WindowsFirewallRule.cs", "src/Core/Shared/WindowsFirewallRule.cs")]
     public void SourcesMovedOutOfSharedKeepTheirWorkerTransportAndApprovalChecks(string moved, string former)
     {
         var plan = Select([moved], closures: new() { ["source-contracts"] = new() { moved } });
@@ -945,7 +978,7 @@ public sealed partial class MergeCheckTests
     [Fact]
     public void EngineHarnessClosureImpliesTheEightReleaseTable()
     {
-        const string path = "src/Logic/x.cs";
+        const string path = "src/Core/Logic/x.cs";
         var plan = Select([path], closures: new() { ["engine-harness"] = new() { path } });
         Assert.False(plan.Wide);
         Assert.Contains("engine-harness", plan.Suites.Keys);
@@ -985,7 +1018,7 @@ public sealed partial class MergeCheckTests
     [Fact]
     public void AdapterDiagnosticsClosureImpliesTheEightReleaseTable()
     {
-        const string path = "src/Logic/x.cs";
+        const string path = "src/Core/Logic/x.cs";
         var plan = Select([path], closures: new() { ["adapter-diagnostics"] = new() { path } });
         Assert.False(plan.Wide);
         Assert.Contains("adapter-diagnostics", plan.Suites.Keys);
@@ -1034,7 +1067,7 @@ public sealed partial class MergeCheckTests
     [Fact]
     public void LogicFoundationAndSharedClosureReachTheWholeTable()
     {
-        Assert.True(Select(["src/Logic/a.cs"], closures: new() { ["foundation-api"] = new() { "src/Logic/a.cs" } }).Table);
+        Assert.True(Select(["src/Core/Logic/a.cs"], closures: new() { ["foundation-api"] = new() { "src/Core/Logic/a.cs" } }).Table);
         Assert.True(Select(["src/Core/Protocol/Locations/BundleLayout.cs"],
             closures: new() { ["table:0"] = new() { "src/Core/Protocol/Locations/BundleLayout.cs" } }).Table);
         var plan = Select(["named-source.cs"], mentions: (name, _) => name == "named-source.cs");
@@ -1056,19 +1089,20 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("src/Logic/a.cs", false)]
+    [InlineData("src/Core/Logic/a.cs", false)]
     [InlineData("src/FoundationHost/a.cs", false)]
     [InlineData("src/Core/Protocol/V4/a.cs", true)]
     [InlineData("src/Core/Protocol/Audit/AuditLog.cs", true)]
     [InlineData("src/Workbench/a.cs", true)]
-    [InlineData("src/Shared/a.cs", true)]
+    [InlineData("src/Core/Shared/a.cs", true)]
     [InlineData("Directory.Build.props", true)]
     [InlineData("reference/x", true)]
     [InlineData("content/reference/x", true)]
     public void D1OnlyDropsGuiForExclusivelyHostOrLogicReasons(string path, bool gui)
     {
-        var closures = new Dictionary<string, HashSet<string>> { ["studio-gui"] = new() { "src/Logic/a.cs", path }, ["workbench-control"] = new() { "src/Logic/a.cs", path } };
-        var plan = Select(["src/Logic/a.cs", path], closures: closures);
+        var closures = new Dictionary<string, HashSet<string>> { ["studio-gui"] = new() { "src/Core/Logic/a.cs", path },
+            ["workbench-control"] = new() { "src/Core/Logic/a.cs", path } };
+        var plan = Select(["src/Core/Logic/a.cs", path], closures: closures);
         Assert.Equal(gui, plan.Suites.ContainsKey("studio-gui"));
         Assert.Equal(gui, plan.Suites.ContainsKey("workbench-control"));
     }
@@ -1092,7 +1126,7 @@ public sealed partial class MergeCheckTests
         var catalog = Catalog();
         var names = new[] { "foundation", "worker-robustness", "workbench-control-host", "shared-pipeline", "shared-lifecycle-plc" };
         foreach (var name in names) catalog[name] = Suite("tests/foundation.csproj", "--filter", "FullyQualifiedName~" + name.Replace('-', '_'));
-        var plan = Select(["src/Logic/a.cs"], catalog, new() { ["foundation-api"] = new() { "src/Logic/a.cs" } });
+        var plan = Select(["src/Core/Logic/a.cs"], catalog, new() { ["foundation-api"] = new() { "src/Core/Logic/a.cs" } });
         Assert.Equal(names.Order(), plan.Derived.Keys.Order());
         var trx = Path.Combine(tree.Root, "source.trx");
         WriteTrx(trx, names.Select(name => name.Replace('-', '_')).ToArray());
@@ -1423,7 +1457,7 @@ public sealed partial class MergeCheckTests
         foreach (var folder in new[] { "content/scripts", "src", "eng" }) Directory.CreateDirectory(Path.Combine(tree.Root, folder));
         var sdk = WriteSdk(tree);
         var python = tree.Write("python.exe", "fixture");
-        const string source = "src/WorkerChannel/Channel.cs";
+        const string source = "src/Channels/WorkerChannel/Channel.cs";
         const string uncompiled = "eng/scripts/checks/Uncompiled.cs";
         var compiledPath = tree.Write(source, "class Channel { }");
         var project = tree.Write("tests/one.csproj", "<Project />");

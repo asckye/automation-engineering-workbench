@@ -19,7 +19,7 @@ public sealed class ReleaseKeyedSitesTests(ITestOutputHelper output)
     public void EveryV21OnlyPolicyKeyHasAToolListRow()
     {
         var root = Repository.FindRoot(AppContext.BaseDirectory);
-        var keys = DictionaryKeys(root, "src/Logic/Siemens/ToolVersionPolicy.cs", "V21Only");
+        var keys = DictionaryKeys(root, "src/Core/Logic/Siemens/ToolVersionPolicy.cs", "V21Only");
         using var tools = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "manifest/tools-list.json")));
         var names = tools.RootElement.GetProperty("tools").EnumerateArray().Select(row => row.GetProperty("name").GetString()).ToHashSet();
         Assert.NotEmpty(keys);
@@ -30,7 +30,7 @@ public sealed class ReleaseKeyedSitesTests(ITestOutputHelper output)
     public void EveryV21OnlyPolicyKeyHasAPortedToolRelease()
     {
         var root = Repository.FindRoot(AppContext.BaseDirectory);
-        var policy = DictionaryKeys(root, "src/Logic/Siemens/ToolVersionPolicy.cs", "V21Only");
+        var policy = DictionaryKeys(root, "src/Core/Logic/Siemens/ToolVersionPolicy.cs", "V21Only");
         var releases = DictionaryKeys(root, "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs", "ToolReleases").ToHashSet(StringComparer.Ordinal);
         Assert.NotEmpty(policy);
         Assert.All(policy, key => Assert.Contains(key, releases));

@@ -233,4 +233,27 @@ public sealed class PackageMapTests
         Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../scripts/checks/Test-Example.py", map, delivered));
         Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../eng/scripts/checks/Test-Example.py", map, delivered));
     }
+
+    [Fact]
+    public void Archived_documents_follow_the_source_folders_moved_under_core_channels_and_tooling()
+    {
+        using var tree = new StaticTree();
+        tree.Write(PackageMap.MapPath, Map(("content/templates/", "templates/")));
+        foreach (var path in new[] { "src/Core/Logic/V4/Error.cs", "src/Core/Shared/LocalProcess.cs", "src/Channels/WorkerChannel/ChannelClient.cs",
+                     "src/Channels/OnlineChannels/S7LiveReader.cs", "src/Tooling/Updater/Updater.cs", "src/Tooling/PluginLauncher/Program.cs",
+                     "src/Tooling/WriteGuard/Program.cs" })
+            tree.Write(path, "fixture");
+        var archived = tree.Write("docs/archive/development/old.md", "fixture");
+        var developer = tree.Write("docs/standards/x.md", "fixture");
+        var map = PackageMap.Load(tree.Root);
+        Func<string, bool> delivered = _ => false;
+        foreach (var link in new[] { "../../../src/Logic/V4/Error.cs", "../../../src/Shared/LocalProcess.cs", "../../../src/WorkerChannel/ChannelClient.cs",
+                     "../../../src/OnlineChannels/S7LiveReader.cs", "../../../src/Updater/Updater.cs", "../../../src/Tools/PluginLauncher/Program.cs",
+                     "../../../src/Tools/WriteGuard/Program.cs" })
+            Assert.Null(RepositoryChecks.LocalTarget(tree.Root, archived, link, map, delivered));
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, archived, "../../../src/Logic/V4/Missing.cs", map, delivered));
+        // Current documents link by today's checkout path only.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Logic/V4/Error.cs", map, delivered));
+        Assert.Null(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Core/Logic/V4/Error.cs", map, delivered));
+    }
 }

@@ -17,7 +17,7 @@ reject null entries, as required by the HMI builders.
 |---|---|
 | `UnifiedThemeSpec` | [HmiUnifiedThemeLayoutBuilder.cs](../../ModelContextProtocol/Builders/HmiUnifiedThemeLayoutBuilder.cs), lines 13–40 and 146–155: `Page`, `Background`, `Surface`, `Text`, `Border` use `0x` plus eight hex digits; Pascal palette keys take precedence over their legacy camel aliases. Other string palette entries are copied verbatim. |
 | `ClassicScreenSpec` | [ClassicHmiScreenXmlBuilder.cs](../../ModelContextProtocol/Builders/ClassicHmiScreenXmlBuilder.cs), lines 43–55, 165–256, 362–402: minimum 320×240, default 640×480, positive item sizes, nonnegative positions, screen containment, case-insensitive unique nonblank names; Text/Button/IOField/Rectangle/Lamp; per-control properties; Classic RGB pass-through and hex conversion. Bounds use Int64 to prevent overflow bypass. |
-| `UnifiedScreenSpec` | [HmiTemplateDesignJsonBuilder.cs](../../ModelContextProtocol/Builders/HmiTemplateDesignJsonBuilder.cs) and [UnifiedHmiAdapter.cs](../../../Adapters/Native/Hmi/UnifiedHmiAdapter.cs): separate Text/Button/IOField/Rectangle union, geometry, scalar native properties, font/content/padding, text omission versus clearing; IOField's seven-property allowlist and Rectangle exclusions. Text parsing is [UnifiedMultilingualText.cs](../../../Adapters/Native/Hmi/UnifiedMultilingualText.cs). |
+| `UnifiedScreenSpec` | [HmiTemplateDesignJsonBuilder.cs](../../ModelContextProtocol/Builders/HmiTemplateDesignJsonBuilder.cs) and [UnifiedHmiAdapter.cs](../../../../Adapters/Native/Hmi/UnifiedHmiAdapter.cs): separate Text/Button/IOField/Rectangle union, geometry, scalar native properties, font/content/padding, text omission versus clearing; IOField's seven-property allowlist and Rectangle exclusions. Text parsing is [UnifiedMultilingualText.cs](../../../../Adapters/Native/Hmi/UnifiedMultilingualText.cs). |
 | `ClassicTagTableSpec` | [ClassicHmiTagTableXmlBuilder.cs](../../ModelContextProtocol/Builders/ClassicHmiTagTableXmlBuilder.cs), lines 43–51, 127–159, 170–207: nonblank table/tag names, at least one tag, case-insensitive unique tags, paired connection/controllerTag, original type-dependent length defaults. `length` stays a string, matching the current builder. |
 | `ClassicPackageSpec` | [ClassicHmiMinimalPackageBuilder.cs](../../ModelContextProtocol/Builders/ClassicHmiMinimalPackageBuilder.cs), lines 19–59 and 260–323: required screen/tag table, original reference/readiness checking. Undeclared tag references remain builder findings (`ok=false`), not invented parse errors. |
 | `UnifiedLayoutSpec` | [HmiUnifiedThemeLayoutBuilder.cs](../../ModelContextProtocol/Builders/HmiUnifiedThemeLayoutBuilder.cs), lines 43–109 and 157–170: required named item objects, grid rounding, defaults, minimum-one clamping of columns/cells/spans, negative row/column meaning automatic placement. Retains left/top/gap and supported optional control fields. Layout controls use the same Unified field restrictions. |
@@ -58,7 +58,7 @@ code. They are not replaced by schema validation. Schema comments describe the
 cross-field/runtime checks. Standard JSON Schema integer semantics also cannot
 express System.Text.Json's rejection of fractional lexical spellings for Int32.
 
-Budget provenance matters: H entries in [phase6-review.md](../../../../docs/archive/development/phase6-review.md)
+Budget provenance matters: H entries in [phase6-review.md](../../../../../docs/archive/development/phase6-review.md)
 appendix B1 have **no character or string-length limit**. The 262144-character,
 4096-string and depth-16 budgets are Foundation PLC construction limits, not H
 limits. The shared input budget retains JSON depth 64 and reports excess depth as
@@ -70,7 +70,7 @@ It also tests text longer than 262144 characters to guard against importing an
 unrelated Foundation restriction. No H string/character cap has been invented.
 
 Equivalence evidence is in
-[V4HmiEquivalenceTests.cs](../../../../tests/KeptCode/TiaMcp.KeptCode.Tests/V4HmiEquivalenceTests.cs)
+[V4HmiEquivalenceTests.cs](../../../../../tests/KeptCode/TiaMcp.KeptCode.Tests/V4HmiEquivalenceTests.cs)
 with source-file/line citations per sample group. Deterministic Classic XML and
 theme/layout design output are compared as UTF-8 bytes. Package XML, readiness
 and other fields are compared after removing only its three report timestamps.
@@ -99,5 +99,5 @@ limit details before constructors raise their existing `ArgumentException`.
 Both paths use the same family traversal and `InputGuard.Limit` checks.
 No project files, tool/catalog registration, Siemens calls or manifest hashes
 are changed. The original HMI contract/equivalence tests are unchanged;
-[V4HmiInputUnificationTests.cs](../../../../tests/KeptCode/TiaMcp.KeptCode.Tests/V4HmiInputUnificationTests.cs)
+[V4HmiInputUnificationTests.cs](../../../../../tests/KeptCode/TiaMcp.KeptCode.Tests/V4HmiInputUnificationTests.cs)
 also exercises their samples through text, element and typed contract entry points.

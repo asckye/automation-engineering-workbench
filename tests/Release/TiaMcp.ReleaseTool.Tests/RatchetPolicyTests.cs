@@ -79,6 +79,17 @@ public sealed class RatchetPolicyTests
         Assert.Empty(errors);
     }
     [Fact]
+    public void CoreSharedSourceIsScannedOnceAsTheSharedProject()
+    {
+        using var tree = new StaticTree(); Roots(tree);
+        const string path = "src/Core/Shared/Example.cs";
+        tree.Write(path, "class Example { }");
+        var errors = new List<string>();
+        var row = Assert.Single(SourceCheck.Sources(tree.Root, errors));
+        Assert.Equal((path, "openness-shared"), (row.Path, row.Project));
+        Assert.Empty(errors);
+    }
+    [Fact]
     public void SourceScanExclusionsAndMissingRootsMatchPython()
     {
         using var tree = new StaticTree(); Roots(tree);

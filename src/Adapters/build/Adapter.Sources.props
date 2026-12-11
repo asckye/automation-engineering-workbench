@@ -20,12 +20,12 @@
     <DefineConstants>$(DefineConstants);PLC_HMI_UNIFIED</DefineConstants>
   </PropertyGroup>
   <ItemGroup Label="Shared host policies">
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeInputPolicy.cs" Link="Shared/NativeInputPolicy.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/NativeExportPolicy.cs" Link="Shared/NativeExportPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/NativeInputPolicy.cs" Link="Shared/NativeInputPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/HostFailurePolicy.cs" Link="Shared/HostFailurePolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/NativePathSelection.cs" Link="Shared/NativePathSelection.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/NativeExportPolicy.cs" Link="Shared/NativeExportPolicy.cs" />
   </ItemGroup>
   <ItemGroup Label="Collaboration">
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Native/Collaboration/TeamcenterAdapter.cs" />
@@ -456,11 +456,11 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Adapters/Session/WorkerSessionCallbacks.cs" />
   </ItemGroup>
   <ItemGroup Label="Other source roots">
-    <AdapterSource Include="$(AdapterSourceRoot)/Logic/Siemens/DownloadPromptPolicy.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Logic/Siemens/SubnetTypePolicy.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Shared/SafetyPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/DownloadPromptPolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/SubnetTypePolicy.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Shared/SafetyPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Core/Protocol/Locations/TiaVersionCatalog.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Logic/Siemens/EngineeringAssemblyIdentity.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" />
   </ItemGroup>
   <ItemGroup Label="Contracts">
     <ProjectReference Include="$(MSBuildThisFileDirectory)../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
@@ -469,13 +469,13 @@
     <Compile Include="@(AdapterSource)" Link="NativeShared/%(Filename)%(Extension)" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.cs" Link="Diagnostics/NativeCallDiagnostics.Shared.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/NativeCallDiagnostics.Journal.cs" Link="Diagnostics/NativeCallDiagnostics.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.Shared.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.Shared.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/JournalRetention.cs" Link="Diagnostics/JournalRetention.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/DataLocations.cs" Link="Diagnostics/DataLocations.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Core/Protocol/Locations/BundleLayout.cs" Link="Diagnostics/BundleLayout.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Diagnostics/InvocationJournal.cs" Link="Diagnostics/InvocationJournal.cs" />
-    <Compile Include="$(AdapterSourceRoot)/Logic/ModelContextProtocol/ResponseClock.cs" Link="Diagnostics/ResponseClock.cs" />
-    <Compile Include="$(AdapterSourceRoot)/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Diagnostics/PortalFailureClassifier.cs" />
+    <Compile Include="$(AdapterSourceRoot)/Core/Logic/ModelContextProtocol/ResponseClock.cs" Link="Diagnostics/ResponseClock.cs" />
+    <Compile Include="$(AdapterSourceRoot)/Core/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Diagnostics/PortalFailureClassifier.cs" />
     <Reference Include="@(AdapterApi)">
       <HintPath>%(Reference.Identity)</HintPath><Private>false</Private><SpecificVersion>true</SpecificVersion>
     </Reference>
@@ -486,6 +486,6 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>TiaReleaseKey</_Parameter1><_Parameter2>$(AdapterReleaseKey)</_Parameter2></AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>AdapterIntegration</_Parameter1><_Parameter2>standalone-worker-preview</_Parameter2></AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>NativeCallInstrumentation</_Parameter1><_Parameter2>weave-and-verify-required</_Parameter2></AssemblyAttribute>
-    <Compile Include="$(MSBuildThisFileDirectory)../../Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../Core/Shared/OpennessEnvironment.cs" Link="Shared/OpennessEnvironment.cs" />
   </ItemGroup>
 </Project>

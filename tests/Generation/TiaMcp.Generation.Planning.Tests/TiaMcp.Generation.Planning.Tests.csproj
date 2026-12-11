@@ -7,7 +7,7 @@
     <GenerateProgramFile>true</GenerateProgramFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
     <None Update="Golden/*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Golden/Basic/*" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../content/templates/standards/tiamcp.basic/**/*" Link="BasicPackage/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

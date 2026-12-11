@@ -37,7 +37,7 @@
 
     <Compile Include="../../../src/Adapters/Native/Plc/PlcSoftwareValues.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/UnifiedCodecs.cs" />
-    <Compile Include="../../../src/Updater/UpdaterText.cs" />
+    <Compile Include="../../../src/Tooling/Updater/UpdaterText.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/MigrationRead.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/MigrationReadAdapter.cs" />
     <Compile Include="../../../src/Adapters/Native/Hmi/GraphicSelectionAdapter.cs" />
@@ -90,27 +90,27 @@
     <Compile Include="../../../src/Adapters/Native/Plc/PlcGroupOperations.cs" />
     <Compile Include="../../../src/ToolPipeline/Siemens/ProjectSecurityLogic.cs" />
     <Compile Include="../../../src/ToolPipeline/Siemens/SecurityDeepLogic.cs" />
-    <Compile Include="../../../src/Logic/Siemens/StartdriveLogic.cs" />
-    <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedChannel.cs" />
-    <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs" />
-    <Compile Include="../../../src/OnlineChannels/Simulation/PlcSimAdvancedValueAdmission.cs" />
+    <Compile Include="../../../src/Core/Logic/Siemens/StartdriveLogic.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedChannel.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedValueAdmission.cs" />
     <Compile Include="../../../src/PlcWorker/CompilerDiagnostics.cs" />
     <Compile Include="../../../src/Host/Tools/Hardware/DeviceServiceObjectRules.cs" />
     <Compile Include="../../../src/Host/Tools/Hardware/HardwareUtilityRules.cs" />
     <Compile Include="../../../src/Host/Tools/Hmi/HmiTagDeletionTools.cs" />
-    <Compile Include="../../../src/Shared/ImportDependencyPlanner.cs" />
+    <Compile Include="../../../src/Core/Shared/ImportDependencyPlanner.cs" />
     <Compile Include="../../../src/Host/Tools/Hmi/MotionProDiagClassicHmiLogic.cs" />
     <Compile Include="../../../src/PlcWorker/PlcVerifiedImport.cs" />
     <Compile Include="../../../src/PlcWorker/PlcVerifiedImportBridge.cs" />
     <Compile Include="../../../src/Host/Pipeline/ProgressHeartbeat.cs" />
     <Compile Include="../../../src/PlcWorker/UnifiedHmiPropertyAdmission.cs" />
-    <Compile Include="../../../src/Shared/UnifiedHmiPropertyPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/UnifiedHmiPropertyPolicy.cs" />
     <Compile Include="../../../src/Host/Tools/Hmi/UnifiedScreenItemsTools.cs" />
-    <Compile Include="../../../src/Updater/Updater.cs" />
-    <Compile Include="../../../src/Updater/UpdaterModels.cs" />
-    <Compile Include="../../../src/Updater/Updater.Release.cs" />
-    <Compile Include="../../../src/Updater/Updater.Files.cs" />
-    <EmbeddedResource Include="../../../src/Updater/UpdaterMessages.resx" LogicalName="TiaMcp.Updater.UpdaterMessages.resources" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.cs" />
+    <Compile Include="../../../src/Tooling/Updater/UpdaterModels.cs" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.Release.cs" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.Files.cs" />
+    <EmbeddedResource Include="../../../src/Tooling/Updater/UpdaterMessages.resx" LogicalName="TiaMcp.Updater.UpdaterMessages.resources" />
     <EmbeddedResource Include="ArgumentRulesCharacterization.json" LogicalName="ArgumentRulesCharacterization.json" />
     <EmbeddedResource Include="../../FoundationHost/TiaMcp.Engine.Harness/Golden/response-bytes-v20.txt" LogicalName="ResponseGolden.v20.txt" />
     <EmbeddedResource Include="../../FoundationHost/TiaMcp.Engine.Harness/Golden/response-bytes-v21.txt" LogicalName="ResponseGolden.v21.txt" />

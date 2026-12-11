@@ -100,7 +100,7 @@
 
 #### TIA 进程租约
 
-八版 PLC worker 在附着前、在所属线程上取得租约（`src/Logic/Siemens/PortalProcessLease.cs`）。租约文件为 `<数据根>/leases/<PID>-<进程启动 UTC ticks>.lease`，独占文件句柄覆盖整个连接期，内容是一行 UTF-8 状态：
+八版 PLC worker 在附着前、在所属线程上取得租约（`src/Core/Logic/Siemens/PortalProcessLease.cs`）。租约文件为 `<数据根>/leases/<PID>-<进程启动 UTC ticks>.lease`，独占文件句柄覆盖整个连接期，内容是一行 UTF-8 状态：
 
 | 状态 | 含义 | 另一会话附着时 |
 |---|---|---|
@@ -153,24 +153,24 @@
 |---|---|
 | 宿主入口、选项、传输 | `src/FoundationHost/Program.cs`、`HostOptions.cs`、`SharedReleaseHost.cs` |
 | 会话对象、人与 AI 归属、会话视图 | `src/FoundationHost/HostSession.cs`、`SharedSessionState.cs`、`src/Core/Security/ActorScope.cs` |
-| 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`FamilyToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Shared/SessionBehavior.cs` |
+| 工具注册与准入、结果映射 | `src/FoundationHost/FoundationPassiveDiagnostics.cs`（`LegacyHostToolRegistry`）、`FoundationV4Tool.cs`、`FoundationV4Result.cs`、`FamilyToolContract.cs`、`src/Core/Logic/V4/HostBehavior.cs`、`src/Core/Shared/SessionBehavior.cs` |
 | 桥接、批次、导出句柄 | `src/ToolPipeline/ToolHostPipeline.cs`、`src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs` |
 | Openness 通道 | `src/Host/Pipeline/ToolDispatchLanes.cs` |
 | worker 客户端与 job object | `src/FoundationHost/WorkerClient.cs`、`WorkerJob.cs` |
-| worker 协议 | `src/WorkerChannel/` |
-| PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Logic/Siemens/PortalProcessLease.cs` |
+| worker 协议 | `src/Channels/WorkerChannel/` |
+| PLC worker 与租约 | `src/PlcWorker/Program.cs`、`FoundationWorkerDispatcher.cs`、`FoundationProcessLease.cs`、`src/Core/Logic/Siemens/PortalProcessLease.cs` |
 | 族与发布键注册表 | `src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs` |
 | Foundation 适配器 | `src/Adapters/Native/`、`src/Adapters/Policy/`、`src/Adapters/build/Adapter.Sources.props` |
 | 版本目录与编译特性 | `src/Core/Protocol/Locations/TiaVersionCatalog.cs`、`eng/msbuild/TiaFeatures.props`、`eng/msbuild/TiaPublicApi.props` |
 | V4 信封、错误、计划 | `src/Core/Protocol/V4/` |
-| 工具分类、执行位置、档案、用法 | `src/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Logic/ModelContextProtocol/ToolUsageCatalog.cs` |
+| 工具分类、执行位置、档案、用法 | `src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs`、`ToolMetadata.cs`、`ToolExecution.cs`、`ToolProfiles.resx`；`src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs` |
 | 安装布局与数据目录 | `src/Core/Protocol/Locations/BundleLayout.cs`、`src/Core/Protocol/Locations/DataLocations.cs` |
-| 审批 | `src/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
-| 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`eng/native-call-weaver` |
+| 审批 | `src/Core/Shared/ApprovalPipe.cs`、`ApprovalProtocol.cs`；`src/Core/Protocol/Settings/ApprovalSettings.cs`；工作台 `src/Workbench/App/Services/ApprovalService.cs` |
+| 审计链与调用日志 | `src/Core/Protocol/Audit/`（`AuditLog.cs`、`AuditInvocation.cs`、`AuditCli.cs`）、`src/Core/Shared/InvocationJournal.cs`、`src/Core/Protocol/Locations/JournalRetention.cs`、`eng/native-call-weaver` |
 | 工作台控制与操作端 | `src/Core/Protocol/WorkbenchControlPipe.cs`、`WorkbenchControl*.cs`、`OperatorProtocol.cs`；`src/Core/Security/OperatorPipe.cs`、`LocalPipeSecurity.cs`；`src/FoundationHost/WorkbenchControl*.cs`、`OperatorEndpoint.cs`、`HostRegistration.cs`；`src/Workbench/App/Control/` |
-| 生成框架 | `src/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
-| 导入暂存 | `src/Logic/ModelContextProtocol/ImportStagingStore.cs` |
-| 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/OnlineChannels/` |
+| 生成框架 | `src/Core/Logic/Generation/`、`src/Host/Tools/Generation/`、`reference/schemas/standards/v1/`、`templates/standards/` |
+| 导入暂存 | `src/Core/Logic/ModelContextProtocol/ImportStagingStore.cs` |
+| 运行时通道（S7、OPC UA、Web API、Open Pipe） | `src/Channels/OnlineChannels/` |
 
 ### 2.7 过渡状态与已知缺口
 
@@ -336,7 +336,7 @@ runtime/v<发布键>/        （八个发布键相同）
 
 ## 4 V4 协议
 
-V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Core/Protocol/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Logic/V4/`（宿主行为与其他策略）、`src/Shared/HostFailurePolicy.cs` 与 `src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
+V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通道、审批和审计复用。证据来源是 `src/Core/Protocol/V4/`（信封、错误、校验、编解码、分页、计划）、`src/Core/Logic/V4/`（宿主行为与其他策略）、`src/Core/Shared/HostFailurePolicy.cs` 与 `src/Host/Pipeline/McpServer.{ToolBridge,Batch,Exports}.cs`。1.1 [领域 A](https://github.com/asckye/engineering-standards/blob/ec8e722f332cf4ca2091501896037f350bbeb53f/handbook/domains/a-mcp.md) 的通用规则在此不重复。
 
 ### 4.1 MCP 修订与 V4 会话
 
@@ -675,7 +675,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 ## 5 worker 协议
 
-宿主与 worker 之间是 WorkerChannel 协议 2，线格式以 `src/WorkerChannel` 的帧、状态机和 profile 为准；MCP 对外信封与内部通道信封分开，内部 outcome 不暴露为 MCP 枚举。八版 PLC worker 使用 `adapter.*` 方法。
+宿主与 worker 之间是 WorkerChannel 协议 2，线格式以 `src/Channels/WorkerChannel` 的帧、状态机和 profile 为准；MCP 对外信封与内部通道信封分开，内部 outcome 不暴露为 MCP 枚举。八版 PLC worker 使用 `adapter.*` 方法。
 
 | 方面 | 规则 |
 |---|---|
@@ -726,7 +726,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 
 | 规则 | 依据 |
 |---|---|
-| MUST：每个工具在 `ToolMetadata`（`src/Logic/ModelContextProtocol/ToolMetadata.cs`）或 `[ToolClassification]` 中登记显式分类，不按名称推断。分类是安全开关：会改变项目、设备、包外文件或 Windows 状态的动作必须落在需要审批的类别中 | 1.1 MCP-22 |
+| MUST：每个工具在 `ToolMetadata`（`src/Core/Logic/ModelContextProtocol/ToolMetadata.cs`）或 `[ToolClassification]` 中登记显式分类，不按名称推断。分类是安全开关：会改变项目、设备、包外文件或 Windows 状态的动作必须落在需要审批的类别中 | 1.1 MCP-22 |
 | MUST：注解由实际发布的描述符和 `ToolMetadata` 生成，四个 hint 全部显式输出，按最有副作用的动作与参数组合取值；带 `dryRun` 参数的工具 `readOnlyHint` 为 false；删除、覆盖、属性替换和目录导出覆盖按具体动作决定 `destructiveHint`，`Ensure` 不代表非破坏性；`ONLINE` 的连接与断开、`SESSION`、`EXECUTE`、`UI` 用逐工具取值 | 1.1 MCP-22 |
 | MUST：`WRITE`、`ONLINE-WRITE` 的实际执行经工作台审批；不得新增绕过审批的入口 | 第 4.10 节；SEC-01 |
 | MUST：写工具提供预览，有 `dryRun` 参数的工具默认预览，预览路径不写项目、文件或在线设备。维护者 2026-11-01 决定每个写入都可预览、多步写入失败时回滚，由 DES-3 实施，尚未完成 | 1.1 MCP-23 |
@@ -837,9 +837,9 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 |---|---|
 | MUST：标准包是“目录 + JSON 清单与分部文件”，分发时整个目录无损打成 zip；包清单与分部只用 JSON，按 [`content/reference/schemas/standards/v1`](../../content/reference/schemas/standards/v1/README.md) 的 JSON Schema 2020-12 校验，并做静态交叉引用检查。包用 SemVer，格式用整数 `schemaVersion` | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md) |
 | MUST：规则只用声明式结构（`forEach`、`when`、命名模板）和受限占位符（字段路径与白名单函数）；不执行包内代码，不用正则替换链、任意表达式或网络访问；包可以带 SCL、库文件等资源，但不运行它们。复杂逻辑放在包的 SCL 源或库类型中 | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md)；SEC-08 |
-| MUST：`extends` 与 `dependsOn` 用包 id 加版本范围；派生包按条目 id 整条替换，不做深层合并；`parts.rules` 是精确文件路径列表，不展开 glob | `src/Logic/Generation/` |
+| MUST：`extends` 与 `dependsOn` 用包 id 加版本范围；派生包按条目 id 整条替换，不做深层合并；`parts.rules` 是精确文件路径列表，不展开 glob | `src/Core/Logic/Generation/` |
 | MUST：加载限制默认 1,024 个文件、2,048 个条目、单文件 16 MiB、总量 64 MiB、压缩 zip 32 MiB；路径最多 240 个 UTF-16 单元、16 段，NFC、正斜杠，拒绝越界、链接、Windows 保留名、大小写重复和文件与目录冲突；JSON 是无 BOM 的严格 UTF-8，拒绝重复键和非法 Unicode，深度最多 64；zip 只在内存中读取，不解压 | SEC-08 |
-| MUST：哈希用精确十进制的规范 JSON（键按 ordinal UTF-16 排序；有意不采用浮点 RFC 8785）；包哈希包含清单及全部文件的排序摘要；计划哈希只排除根 `planHash`；布局换行不影响哈希，字符串和 SCL 中的换行属于内容 | `src/Logic/Generation/CanonicalJson.cs` |
+| MUST：哈希用精确十进制的规范 JSON（键按 ordinal UTF-16 排序；有意不采用浮点 RFC 8785）；包哈希包含清单及全部文件的排序摘要；计划哈希只排除根 `planHash`；布局换行不影响哈希，字符串和 SCL 中的换行属于内容 | `src/Core/Logic/Generation/CanonicalJson.cs` |
 | MUST：机器描述 `tiamcp.machine/1` 是唯一的生成输入；由包导出的 xlsx/CSV 模板和工作台表单都只是同一份 JSON 的来源或编辑器；`type` 必须是所选包的设备类型，`params` 按该类型的 schema 校验，IO 与 IP 可写 `auto` 由包的分配规则确定 | [ADR 0049](decisions/0049-standard-packages-and-machine-description.md) |
 | MUST：内置包放在 `templates/standards/<id>/`，用户导入的包放在 `<数据根>/standards/<id>/<版本>/`。仓库只放自有内容和开放许可内容；SAF、LGF、LPMLV30、VASS、SICAR 等专有标准不入库，只能由用户自备后作为外部引用或私有包；ISA、IEC、VDI 和 OPC 规范只按公开信息自写实现，不转载原文 | ADR 待补写 B23 |
 

@@ -7,7 +7,7 @@ namespace TiaMcp.SourceContracts.Tests;
 public sealed partial class VersionCatalogWiring
 {
     private static readonly string ROOT = Repository.FindRoot(AppContext.BaseDirectory);
-    private static readonly string LOGIC = Path.Combine(ROOT, "src/Logic");
+    private static readonly string LOGIC = Path.Combine(ROOT, "src/Core/Logic");
     private static readonly AdapterSourceList Sources = new(ROOT);
     private static string Read(string path) => Repository.ReadSource(path);
     private static bool Has(string source, string value) => source.Contains(value, StringComparison.Ordinal);

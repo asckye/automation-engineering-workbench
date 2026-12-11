@@ -17,7 +17,7 @@ public sealed class AdapterSourceList
         root ??= Repository.FindRoot();
         directory = Path.Combine(root, "src", "ToolPipeline");
         ReadTree(directory);
-        foreach (var folder in new[] { "src/Shared", "src/Shared/Host" })
+        foreach (var folder in new[] { "src/Core/Shared", "src/Core/Shared/Host" })
         {
             var shared = Path.Combine(root, folder);
             if (Directory.Exists(shared))

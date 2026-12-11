@@ -30,26 +30,26 @@ namespace TiaMcp.Engine.Tests
                 yield return new object[] { "P", value, "src/Engine/Siemens/ProjectSecurityLogic.cs:55-64" };
             foreach (string value in new[] { "[]", "[\"A\",\"B\"]", "[\"A\",\"a\"]", "[\" A \"]", "[\"A\",\"A\"]", "[\"\"]", "[null]", "[3]", "{}",
                 V4Json.Serialize(Enumerable.Range(0, 64).Select(i => i.ToString()).ToArray()), V4Json.Serialize(Enumerable.Range(0, 65).Select(i => i.ToString()).ToArray()) })
-                yield return new object[] { "S", value, "src/Logic/Siemens/HardwareNetworkLogic.cs:51-60" };
+                yield return new object[] { "S", value, "src/Core/Logic/Siemens/HardwareNetworkLogic.cs:51-60" };
             foreach (string value in new[] { "[]", "[0]", "[65535]", "[1000,1000]", "[-1]", "[65536]", "[2147483648]", "[1.5]", "[1.0]", "[1e2]", "[\"1\"]", "[null]",
                 V4Json.Serialize(new int[200]), V4Json.Serialize(new int[201]) })
-                yield return new object[] { "N", value, "src/Logic/Siemens/StartdriveLogic.cs:107-120 (arrayIndex=-1)" };
+                yield return new object[] { "N", value, "src/Core/Logic/Siemens/StartdriveLogic.cs:107-120 (arrayIndex=-1)" };
             foreach (string value in new[] { "[]", "[{\"property\":\"Value\"}]", "[{\"property\":\"TagTables\",\"name\":\"Table\"},{\"property\":\"Tags\",\"name\":\"Tag\"}]",
                 "[{\"property\":\"Parent\"}]", "[{\"property\":\"parent\"}]", "[{\"property\":\"GetType()\"}]", "[{\"property\":\"Value\",\"name\":\"\"}]",
                 "[{\"Property\":\"Value\"}]", "[{\"property\":\"Value\",\"index\":0}]", "[null]", "{}" })
                 yield return new object[] { "R", value, "src/Engine/Siemens/EngineeringObjectAddress.cs:11-27" };
             foreach (string value in new[] { "{}", "{\"Name\":\"PLC\"}", "{\"Enabled\":true,\"Count\":2}", "{\"Name\":null}", "{\"Name\":[]}", "{\"Name\":{}}", "{\"Other\":1}", "{\"name\":1}", "[]", "null" })
-                yield return new object[] { "M", value, "src/Logic/Siemens/ArgumentRules.cs:38-42,53-87" };
+                yield return new object[] { "M", value, "src/Core/Logic/Siemens/ArgumentRules.cs:38-42,53-87" };
             foreach (string value in new[] { "{\"en-US\":\"Motor\"}", "{\"zh-CN\":\"\"}", "{\"en-US\":\"A\",\"zh-CN\":\"B\"}", "{}", "{\" \":\"x\"}", "{\"12345678901234567\":\"x\"}", "{\"en-US\":1}", "{\"en-US\":null}", "{\"en-US\":[]}", "[]" })
-                yield return new object[] { "L", value, "src/Logic/Siemens/PlcTagEditingLogic.cs:48-66" };
+                yield return new object[] { "L", value, "src/Core/Logic/Siemens/PlcTagEditingLogic.cs:48-66" };
             foreach (string value in new[] { "true", "42.5", "\"text\"", "{\"bicoSource\":\"r19\"}", "{\"bicoSource\":\"P2050[0].6\"}", "null", "[]", "{}", "{\"bicoSource\":\"bad\"}", "{\"bicoSource\":\"r19\",\"other\":0}", "{\"BicoSource\":\"r19\"}", "{\"bicoSource\":null}" })
-                yield return new object[] { "V", value, "src/Logic/Siemens/StartdriveLogic.cs:131-158" };
+                yield return new object[] { "V", value, "src/Core/Logic/Siemens/StartdriveLogic.cs:131-158" };
             foreach (string value in new[] { "[{\"name\":\"GetSessionState\",\"arguments\":{}}]", "[]", "{}", "[null]", "[{\"name\":\"CallTool\",\"arguments\":{}}]", "[{\"name\":\"RunToolTransaction\",\"arguments\":{}}]", "[{\"name\":\"GetSessionState\",\"arguments\":[]}]", "[{\"name\":\"bad name\",\"arguments\":{}}]",
                 "[" + string.Join(",", Enumerable.Repeat("{\"name\":\"GetSessionState\",\"arguments\":{}}", 20)) + "]",
                 "[" + string.Join(",", Enumerable.Repeat("{\"name\":\"GetSessionState\",\"arguments\":{}}", 21)) + "]" })
                 yield return new object[] { "C", value, "src/Engine/Siemens/ToolTransactionRules.cs:12-28" };
             foreach (string value in new[] { "[{\"name\":\"Ready\",\"value\":true}]", "[{\"name\":\" Speed \",\"value\":42.5}]", "[{\"name\":\"Text\",\"value\":\"ok\"}]", "[]", "[null]", "[{\"name\":\"\",\"value\":1}]", "[{\"name\":\"A\"}]", "[{\"name\":\"A\",\"value\":null}]", "[{\"name\":\"A\",\"value\":[]}]", "[{\"name\":\"A\",\"value\":{}}]", "[{\"name\":\"A\",\"value\":1},{\"name\":\" A \",\"value\":2}]" })
-                yield return new object[] { "W", value, "src/Logic/Runtime/RuntimeChannelsLogic.cs:111-160" };
+                yield return new object[] { "W", value, "src/Core/Logic/Runtime/RuntimeChannelsLogic.cs:111-160" };
         }
 
 

@@ -8,12 +8,12 @@
     <Compile Include="../../../src/Workbench/Launcher/Launcher.cs" Link="Launcher.cs" />
     <Compile Include="../../KeptCode/TiaMcp.KeptCode.Tests/DataLocationsTests.cs" Link="DataLocationsTests.cs" />
     <ProjectReference Include="../../../src/Workbench/App/TiaOpenness.Gui.csproj" OutputItemType="IconApplication" />
-    <ProjectReference Include="../../../src/Updater/TiaMcp.Updater.csproj" ReferenceOutputAssembly="false"
+    <ProjectReference Include="../../../src/Tooling/Updater/TiaMcp.Updater.csproj" ReferenceOutputAssembly="false"
       SkipGetTargetFrameworkProperties="true" OutputItemType="IconApplication" />
-    <ProjectReference Include="../../../src/Tools/PluginLauncher/TiaMcp.PluginLauncher.csproj" ReferenceOutputAssembly="false"
+    <ProjectReference Include="../../../src/Tooling/PluginLauncher/TiaMcp.PluginLauncher.csproj" ReferenceOutputAssembly="false"
       OutputItemType="IconApplication" AdditionalProperties="UseAppHost=true" />
     <ProjectReference Include="../../../src/FoundationHost/TiaMcp.FoundationHost.csproj" ReferenceOutputAssembly="false" OutputItemType="LifecycleHostOutput" />
-    <ProjectReference Include="../../../src/Logic/TiaMcp.Logic.csproj" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
     <EmbeddedResource Include="../../../src/Workbench/App/**/*.xaml;../../../src/Workbench/App/**/*.cs"
       Exclude="../../../src/Workbench/App/bin/**;../../../src/Workbench/App/obj/**" LinkBase="Source" WithCulture="false" />
   </ItemGroup>

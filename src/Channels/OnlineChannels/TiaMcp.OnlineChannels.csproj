@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup>
     <RootNamespace>TiaMcp.OnlineChannels</RootNamespace>
     <AssemblyName>TiaMcp.Runtime</AssemblyName>
@@ -16,7 +16,7 @@
     <PackageReference Include="Sharp7" />
     <PackageReference Include="Workstation.UaClient" />
     <PackageReference Include="Siemens.Simatic.S7.Webserver.API" />
-    <ProjectReference Include="../Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+    <ProjectReference Include="../../Core/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
   </ItemGroup>
   <!-- The protocol clients run without Openness. The PLCSIM runtime loader belongs to the net48 worker. -->
   <Target Name="RejectEngineeringDependencies" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">

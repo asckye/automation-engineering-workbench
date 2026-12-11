@@ -13,7 +13,7 @@ namespace TiaMcp.Engine.Tests
     public sealed class V4DomainOpenPipeTests
     {
         // Expert message acceptance, cookie normalization and read-only classification:
-        // src/Logic/Runtime/RuntimeChannelsLogic.cs:335-358. No channel is opened.
+        // src/Core/Logic/Runtime/RuntimeChannelsLogic.cs:335-358. No channel is opened.
         [Theory]
         [InlineData("ReadConfig", true)]
         [InlineData("BrowseConfiguredAlarms", true)]

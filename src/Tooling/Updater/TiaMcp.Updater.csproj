@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Product FileVersion/InformationalVersion from the release property the hosts use (Version.props), so the shipped
        updater carries the release label (for example 4.0.0-beta.1); the binding identity stays AssemblyVersion 1.0.0.0. -->
-  <Import Project="$(MSBuildThisFileDirectory)../../eng/msbuild/Version.props" />
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/Version.props" />
   <PropertyGroup><AssemblyVersion>1.0.0.0</AssemblyVersion></PropertyGroup>
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -9,8 +9,8 @@
     <AssemblyName>TiaMcp.Updater</AssemblyName>
     <RootNamespace>TiaMcp.Updater</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>../../eng/assets/AppIcon.ico</ApplicationIcon>
-    <OutputPath Condition="'$(UpdaterTestSource)' != 'true'">$(MSBuildThisFileDirectory)..\..\bin-build\updater\</OutputPath>
+    <ApplicationIcon>../../../eng/assets/AppIcon.ico</ApplicationIcon>
+    <OutputPath Condition="'$(UpdaterTestSource)' != 'true'">$(MSBuildThisFileDirectory)..\..\..\bin-build\updater\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
@@ -19,11 +19,11 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(UpdaterTestSource)' == 'true'">
     <DefineConstants>$(DefineConstants);UPDATER_TEST_SOURCE</DefineConstants>
-    <OutputPath>$(MSBuildThisFileDirectory)..\..\bin-build\updater-test\</OutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\..\bin-build\updater-test\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\Shared\ProductReleaseVersion.cs" Link="Shared\ProductReleaseVersion.cs" />
-    <Compile Include="..\Shared\DeliveryPackage.cs" Link="Shared\DeliveryPackage.cs" />
+    <Compile Include="..\..\Core\Shared\ProductReleaseVersion.cs" Link="Shared\ProductReleaseVersion.cs" />
+    <Compile Include="..\..\Core\Shared\DeliveryPackage.cs" Link="Shared\DeliveryPackage.cs" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Net.Http" />

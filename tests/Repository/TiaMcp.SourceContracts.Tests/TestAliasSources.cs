@@ -13,7 +13,7 @@ public sealed class TestAliasSources
     // Built from parts so this contract does not name the removed alias itself.
     private static readonly string WorkbenchLogicAlias = "Plc" + "Rendering";
 
-    private static readonly string[] ProcessHelpers = ["Shared/LocalProcess.cs", "Shared/ProcessArguments.cs"];
+    private static readonly string[] ProcessHelpers = ["Core/Shared/LocalProcess.cs", "Core/Shared/ProcessArguments.cs"];
 
     private static IEnumerable<string> Files(string directory, params string[] patterns) =>
         patterns.SelectMany(pattern => Directory.EnumerateFiles(Path.Combine(Root, directory), pattern, SearchOption.AllDirectories))
@@ -59,7 +59,7 @@ public sealed class TestAliasSources
         foreach (string helper in ProcessHelpers)
         {
             Assert.Contains("src/" + helper, CompiledSources("src/Core/Protocol/TiaMcp.Core.Protocol.csproj"));
-            Assert.DoesNotContain("src/" + helper, CompiledSources("src/Logic/TiaMcp.Logic.csproj"));
+            Assert.DoesNotContain("src/" + helper, CompiledSources("src/Core/Logic/TiaMcp.Logic.csproj"));
             Assert.DoesNotContain("src/" + helper, CompiledSources("src/Workbench/Core/TiaOpenness.Core.csproj"));
         }
     }
@@ -71,10 +71,10 @@ public sealed class TestAliasSources
         string[] gui = CompiledSources("src/Workbench/App/TiaOpenness.Gui.csproj");
         Assert.Contains("src/Workbench/Core/Environment/WindowsFirewallRule.cs", CompiledSources("src/Workbench/Core/TiaOpenness.Core.csproj"));
         Assert.DoesNotContain(gui, path => path.EndsWith("/WindowsFirewallRule.cs", StringComparison.Ordinal));
-        Assert.Contains("src/Logic/ModelContextProtocol/ToolUsageCatalog.cs", CompiledSources("src/Logic/TiaMcp.Logic.csproj"));
+        Assert.Contains("src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs", CompiledSources("src/Core/Logic/TiaMcp.Logic.csproj"));
         foreach (string moved in new[] { "ToolUsageCatalog.cs", "ToolUsageData.json", "WindowsFirewallRule.cs" })
-            Assert.False(File.Exists(Path.Combine(Root, "src/Shared", moved)), moved);
-        Assert.False(Directory.Exists(Path.Combine(Root, "src/Shared/Host")));
+            Assert.False(File.Exists(Path.Combine(Root, "src/Core/Shared", moved)), moved);
+        Assert.False(Directory.Exists(Path.Combine(Root, "src/Core/Shared/Host")));
     }
 
     // ARCH-5D-4: the remaining aliases are fixture families (one test process needs two builds of the same type names, which is what

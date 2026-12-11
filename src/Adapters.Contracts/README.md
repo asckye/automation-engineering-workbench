@@ -13,7 +13,7 @@ original Studio DTO shapes in a distinct namespace; Studio Core keeps its origin
 session; the Studio bridge and Studio adapter projects are deleted (ARCH-2B-1), and the Studio-native implementation (`StudioAdapter`
 and its sources under `src/Adapters/Native/Studio`) was retired in ARCH-4D-5s ([adapter documentation](../Adapters/README.md)).
 
-This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
+This component is part of the shared FoundationHost and per-session worker architecture. Ported native tools live in `src/Adapters/Native`; shared declarations and host mappings live in `src/Core/Shared`. Historical step tables below record the original migration. Current ownership and acceptance follow the architecture specification and generated catalogs.
 
 ## Layout
 

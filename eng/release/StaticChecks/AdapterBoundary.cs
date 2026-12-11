@@ -52,7 +52,7 @@ internal static class AdapterBoundary
         {
             if (Relative(path) is "src/Adapters/build/Test-AdapterInputs.cs" or "src/Adapters/build/Test-WorkerIsolation.cs") continue;
             var source = Repository.ReadSource(path);
-            // JSON and host libraries: any occurrence fails, as before. TiaMcp.Logic: only a namespace declared by a src/Logic source that
+            // JSON and host libraries: any occurrence fails, as before. TiaMcp.Logic: only a namespace declared by a src/Core/Logic source that
             // the adapter projects compile through a link (that code is part of the adapter itself); any other Logic namespace fails.
             var json = Forbidden.Matches(source).Any(match => !match.Value.StartsWith("TiaMcp.Logic", StringComparison.OrdinalIgnoreCase));
             var logic = LogicToken.Matches(source).Select(match => Regex.Replace(match.Value, @"\s+", ""))
@@ -63,7 +63,7 @@ internal static class AdapterBoundary
         return errors;
     }
 
-    // A token's namespace part is its longest prefix that some src/Logic source declares; it is allowed only when a linked source declares it.
+    // A token's namespace part is its longest prefix that some src/Core/Logic source declares; it is allowed only when a linked source declares it.
     private static bool Allowed(string token, HashSet<string> linked, HashSet<string> declared)
     {
         var parts = token.Split('.');
@@ -78,7 +78,7 @@ internal static class AdapterBoundary
     private static (HashSet<string> Linked, HashSet<string> Declared) LogicNamespaces(string root, List<(string File, string Include)> items,
         Dictionary<string, string> properties)
     {
-        var logicRoot = Path.GetFullPath(Path.Combine(root, "src/Logic")) + Path.DirectorySeparatorChar;
+        var logicRoot = Path.GetFullPath(Path.Combine(root, "src/Core/Logic")) + Path.DirectorySeparatorChar;
         static IEnumerable<string> Declares(string file) => Namespace.Matches(Repository.ReadSource(file)).Select(match => match.Groups[1].Value);
         var declared = (Directory.Exists(logicRoot) ? Directory.EnumerateFiles(logicRoot, "*.cs", SearchOption.AllDirectories) : [])
             .Where(path => !path[logicRoot.Length..].Replace('\\', '/').Split('/').Any(p => p is "bin" or "obj"))

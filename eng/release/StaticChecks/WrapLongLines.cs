@@ -13,9 +13,9 @@ internal static partial class WrapLongLines
         // CatalogData and Snapshot-ToolContracts.py read one registration per line.
         "src/FoundationHost/FoundationTools.cs", "src/FoundationHost/Offline*Tools.cs",
         // CatalogData and ToolsListChecks read one classification per line.
-        "src/Logic/ModelContextProtocol/ToolMetadata*.cs",
+        "src/Core/Logic/ModelContextProtocol/ToolMetadata*.cs",
         // ToolsListChecks.Classifier splits single-line conditions on ||.
-        "src/Logic/ModelContextProtocol/ToolTaxonomy.cs",
+        "src/Core/Logic/ModelContextProtocol/ToolTaxonomy.cs",
         // BuildCommon/ReleaseToolFamilies and release_tool_families.py read the source table.
         "src/Adapters.Contracts/Releases/ReleaseToolFamilies.cs",
         // BundleLayoutChecks reads the resource table.
@@ -25,13 +25,13 @@ internal static partial class WrapLongLines
     internal static readonly string[] NoLiteralSplitFiles =
     [
         // OptionalEngineeringPolicyParityTests compares the literal tokens.
-        "src/Logic/Siemens/StartdriveLogic.cs", "src/Logic/Siemens/SivarcLogic.cs", "src/Logic/Siemens/DccLogic.cs",
+        "src/Core/Logic/Siemens/StartdriveLogic.cs", "src/Core/Logic/Siemens/SivarcLogic.cs", "src/Core/Logic/Siemens/DccLogic.cs",
         "src/Adapters/Native/Optional/StartdrivePolicy.cs", "src/Adapters/Native/Optional/SivarcPolicy.cs",
         "src/Adapters/Native/Optional/DccPolicy.cs",
         // AnalyzerWarnings baseline members include Description argument tokens.
         "src/Host/Tools/Hardware/HardwareNetworkTools.cs",
         // AnalyzerWarnings anchors the ArgumentException in ImportStagingStore.Validate.
-        "src/Logic/ModelContextProtocol/ImportStagingStore.cs"
+        "src/Core/Logic/ModelContextProtocol/ImportStagingStore.cs"
     ];
 
     internal static readonly string[] PinnedFragments =

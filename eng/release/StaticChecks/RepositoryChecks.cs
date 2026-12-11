@@ -36,10 +36,13 @@ internal static class RepositoryChecks
         if (relative.StartsWith("docs/archive/", StringComparison.Ordinal)) path = ArchivedCheckoutPath(root, path);
         return (path, CheckoutPath(root, path, map));
     }
-    // Archived documents link to developer scripts and the version source where the checkout kept them when they were written.
+    // Archived documents link to developer scripts, the version source and source folders where the checkout kept them when they were written.
     internal static readonly (string Old, string New)[] ArchivedCheckoutMoves = [("scripts/checks", "eng/scripts/checks"),
         ("scripts/diagnostics", "eng/scripts/diagnostics"), ("scripts/README.md", "eng/scripts/README.md"),
-        ("scripts/mcp_results.py", "eng/scripts/mcp_results.py"), ("Version.props", "eng/msbuild/Version.props")];
+        ("scripts/mcp_results.py", "eng/scripts/mcp_results.py"), ("Version.props", "eng/msbuild/Version.props"),
+        ("src/Logic", "src/Core/Logic"), ("src/Shared", "src/Core/Shared"), ("src/WorkerChannel", "src/Channels/WorkerChannel"),
+        ("src/OnlineChannels", "src/Channels/OnlineChannels"), ("src/Updater", "src/Tooling/Updater"),
+        ("src/Tools/PluginLauncher", "src/Tooling/PluginLauncher"), ("src/Tools/WriteGuard", "src/Tooling/WriteGuard")];
     private static string ArchivedCheckoutPath(string root, string path)
     {
         if (!Within(root, path)) return path;

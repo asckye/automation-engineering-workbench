@@ -691,9 +691,9 @@ public sealed class AnalyzerWarningTests
     public void RemapNameScopeEndsAtAPathSegmentBoundary()
     {
         using var tree = new StaticTree();
-        var map = AnalyzerWarnings.ReadRemap(tree.Write("map.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home\",\"path\":\"src/Logic\"}]}"));
-        Assert.Equal("New . Home/C", AnalyzerWarnings.RemapNames(map, "src/Logic/C.cs", "Old . Home/C", tokens: true));
-        Assert.Equal("Old . Home/C", AnalyzerWarnings.RemapNames(map, "src/LogicX/C.cs", "Old . Home/C", tokens: true));
+        var map = AnalyzerWarnings.ReadRemap(tree.Write("map.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home\",\"path\":\"src/Core/Logic\"}]}"));
+        Assert.Equal("New . Home/C", AnalyzerWarnings.RemapNames(map, "src/Core/Logic/C.cs", "Old . Home/C", tokens: true));
+        Assert.Equal("Old . Home/C", AnalyzerWarnings.RemapNames(map, "src/Core/LogicX/C.cs", "Old . Home/C", tokens: true));
     }
 
     [Fact]

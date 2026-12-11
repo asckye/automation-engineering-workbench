@@ -8,7 +8,7 @@ public sealed class DocumentImportSafetySources
 {
     private static readonly string ROOT = Repository.FindRoot(AppContext.BaseDirectory);
     private static readonly string SRC = Path.Combine(ROOT, "src/Engine");
-    private static readonly string LOGIC = Path.Combine(ROOT, "src/Logic");
+    private static readonly string LOGIC = Path.Combine(ROOT, "src/Core/Logic");
     private static readonly AdapterSourceList Sources = new(ROOT, "src/Adapters/Native/Plc");
     private static string Read(string path) => Repository.ReadSource(path);
     private static bool Has(string source, string value) => source.Contains(value, StringComparison.Ordinal);

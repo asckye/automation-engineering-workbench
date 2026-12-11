@@ -133,8 +133,8 @@ return ExtractedChecks.Run(root, work, program, links: [
     "src/Adapters.Contracts/PlcExchange/PlcExternalSourceImportContracts.cs",
     "src/Adapters.Contracts/PlcExchange/PlcExternalSourceDeleteContracts.cs",
     "src/Adapters.Contracts/Common/IWorkerOperationReply.cs",
-    "src/Shared/NativePathSelection.cs",
-    "src/Shared/NativeInputPolicy.cs"
+    "src/Core/Shared/NativePathSelection.cs",
+    "src/Core/Shared/NativeInputPolicy.cs"
 ]);
 
 static string FindRoot() => Repository.FindRoot();
