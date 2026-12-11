@@ -247,7 +247,9 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             // 原子：寄存 + 取头部在同一把锁里完成。分成两步的话，中间别的线程 Put 时
             // 的淘汰可能把我们刚存的挤掉，Slice 就拿到 Error != null、Text=""，
             // 于是模型收到一份「成功但空」的响应 —— 原文既不在上下文也不在句柄里。
-            var (entry, head) = ResponseExports.PutAndSliceEntry(toolName, target, full, limit);
+            // The Workbench reads a parked block logic response once, outside the shared pool.
+            var (entry, head) = toolName == "DescribePlcBlockLogic" && TiaMcp.Core.Security.ActorScope.Actor == TiaMcp.Core.Security.ActorScope.Workbench
+                ? ResponseExports.PutReadOnce(toolName, target, full, limit) : ResponseExports.PutAndSliceEntry(toolName, target, full, limit);
             var id = entry.Id;
             // fail-open：头部都取不到就原样放行完整响应。多花上下文可以接受，丢内容不行。
             if (head.Error != null) return result;

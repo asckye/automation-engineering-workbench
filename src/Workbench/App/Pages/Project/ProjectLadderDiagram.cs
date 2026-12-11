@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
@@ -26,8 +27,10 @@ public sealed class ProjectLadderDiagram : Panel
     {
         Children.Clear();
         if (network?.Diagram is not { } svg) { Width = Height = 0; return; }
-        Width = (double)svg.Attribute("width")!;
-        Height = (double)svg.Attribute("height")!;
+        // Primitives are drawn unscaled in viewBox coordinates; labels beside a compact rail extend past its width.
+        var view = ((string)svg.Attribute("viewBox")!).Split(' ');
+        Width = double.Parse(view[2], CultureInfo.InvariantCulture);
+        Height = double.Parse(view[3], CultureInfo.InvariantCulture);
         foreach (var element in svg.Descendants())
         {
             string kind = (string?)element.Attribute("class") ?? "";

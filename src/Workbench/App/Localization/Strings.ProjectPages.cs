@@ -20,6 +20,7 @@ internal static partial class Strings
         ("Project.LoadingCode", "Reading block logic…", "正在读取程序块逻辑…"),
         ("Project.NoSource", "This block has no readable logic.", "此程序块没有可显示的逻辑。"),
         ("Project.IncompleteDiagram", "The block data could not be read completely. Select the block again.", "块数据未读取完整，请重新选择程序块。"),
+        ("Project.DiagramTooLarge", "The block is too large to draw. The logic summary is shown.", "程序块过大，无法绘制，以下显示逻辑摘要。"),
         ("Project.NoInterface", "No interface members are available for this block.", "此程序块没有可显示的接口成员。"),
         ("Project.OneLine", "1 line", "1 行"),
         ("Project.Lines", "{0} lines", "{0} 行"),

@@ -135,6 +135,99 @@ public sealed class PlcObjectPathHostTests
         Assert.Empty(xml.Descendants("Interface"));
     }
 
+    private static Host.PlcReadModifyTools LogicTools(string language)
+    {
+        string unit = "<SW.Blocks.CompileUnit><AttributeList><ProgrammingLanguage>" + language + "</ProgrammingLanguage>"
+            + "<NetworkSource><FlgNet><Parts/><Wires/></FlgNet></NetworkSource></AttributeList></SW.Blocks.CompileUnit>";
+        return new Host.PlcReadModifyTools(new Services.PlcOrganisationPortService((_, arguments) => {
+            var directory = (string)arguments["request"]!["FilePath"]!;
+            File.WriteAllText(Path.Combine(directory, "Example.xml"), "<Document><Interface/><ObjectList>" + unit + "</ObjectList></Document>");
+            return JsonSerializer.SerializeToNode(new { Data = new { Name = "Example", ProgrammingLanguage = language, Warnings = Array.Empty<string>() } });
+        }, () => true, () => "fixture.ap16"));
+    }
+
+    private static string ReadExport(string id)
+    {
+        var text = "";
+        while (true)
+        {
+            var page = new Host.ExportTools().GetExport(id, text.Length).StructuredContent!;
+            Assert.True((bool?)page["ok"], page.ToJsonString());
+            text += (string)page["data"]!["text"]!;
+            if ((bool?)page["meta"]!["paging"]!["complete"] == true) return text;
+        }
+    }
+
+    [Fact]
+    public void Workbench_block_reads_do_not_grow_the_shared_export_pool_or_evict_an_AI_handle()
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        string ai = TiaMcp.Logic.ModelContextProtocol.ExportStore.PutAndSlice("ListPlcBlocks", "ai", "AI handle", 1).id;
+        int pooled = Engine.SessionExportStore.Stats().count;
+        var tools = LogicTools("LAD");
+        var issued = new List<string>();
+        using (TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel"))
+            for (int read = 0; read < 40; read++)
+            {
+                var id = (string)tools.DescribeBlockLogicV4("PLC", "Example").StructuredContent!["data"]!["networkSourceId"]!;
+                issued.Add(id);
+                Assert.Null(TiaMcp.Logic.ModelContextProtocol.ExportStore.Get(id));
+                // Every other read is abandoned before its pages are read; the next read replaces it.
+                if (read % 2 == 1) continue;
+                Assert.Contains("FlgNet", ReadExport(id));
+                Assert.Null(Engine.SessionExportStore.Get(id));
+            }
+        Assert.Equal(pooled, Engine.SessionExportStore.Stats().count);
+        Assert.InRange(issued.Count(id => Engine.SessionExportStore.Get(id) != null), 0, 2);
+        Assert.Equal("AI handle", TiaMcp.Logic.ModelContextProtocol.ExportStore.Get(ai)?.Content);
+        TiaMcp.Logic.ModelContextProtocol.ExportStore.Delete(ai);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void A_parked_workbench_logic_response_is_released_with_its_last_page(bool workbench)
+    {
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        using var actor = workbench ? TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel") : null;
+        var large = new global::ModelContextProtocol.Protocol.CallToolResult { Content = new[] {
+            new global::ModelContextProtocol.Protocol.TextContentBlock { Text = "\"" + new string('x', 50000) + "\"" } } };
+        var parked = Host.ResponseGuardTool.Shrink(large, "DescribePlcBlockLogic", "Example", force: true);
+        var id = (string)parked.StructuredContent!["meta"]!["exportId"]!;
+        Assert.Equal(!workbench, TiaMcp.Logic.ModelContextProtocol.ExportStore.Get(id) != null);
+        Assert.Equal(50002, ReadExport(id).Length);
+        Assert.Equal(!workbench, Engine.SessionExportStore.Get(id) != null);
+        Engine.SessionExportStore.Delete(id);
+    }
+
+    [Fact]
+    public void A_failure_to_park_the_network_source_keeps_the_readable_result()
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        using var actor = TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel");
+        // An ended session refuses new handles.
+        Engine.HostConfiguration.Current.Exports.Dispose();
+        var result = LogicTools("LAD").DescribeBlockLogicV4("PLC", "Example").StructuredContent!;
+        Assert.True((bool?)result["ok"], result.ToJsonString());
+        Assert.Contains("程序段 1", (string?)result["data"]!["readable"]);
+        Assert.False(result["data"]!.AsObject().ContainsKey("networkSourceId"));
+    }
+
+    [Fact]
+    public void Safety_ladder_blocks_park_their_network_source_for_the_workbench()
+    {
+        using var selected = Host.HardwareContract.UseRelease("16");
+        using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
+        using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, "16");
+        using var actor = TiaMcp.Core.Security.ActorScope.EnterWorkbench("panel");
+        var id = (string?)LogicTools("F_LAD").DescribeBlockLogicV4("PLC", "Example").StructuredContent!["data"]!["networkSourceId"];
+        Assert.NotNull(id);
+        Assert.Contains("<ProgrammingLanguage>F_LAD</ProgrammingLanguage>", Engine.SessionExportStore.Get(id)!.Content);
+    }
+
     [Theory, InlineData("14sp1", true), InlineData("15.1", false)]
     public void Describe_block_logic_reports_the_native_export_limit(string release, bool interfaceOnly)
     {

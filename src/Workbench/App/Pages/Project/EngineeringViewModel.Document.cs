@@ -288,14 +288,18 @@ public sealed partial class EngineeringViewModel
                 string normalized = source.ReplaceLineEndings("\n");
                 if (normalized.EndsWith('\n')) normalized = normalized[..^1];
                 var lines = normalized.Split('\n');
-                var networks = row.HasLadderOrFbd && logic.NetworkXml is { } xml
-                    ? await Task.Run(() => ProjectLadderNetwork.FromXml(xml, lines), token) : null;
+                IReadOnlyList<ProjectLadderNetwork>? networks = null;
+                string? diagramError = logic.DiagramReadError;
+                // A malformed network source keeps the block's listing, as before diagrams existed.
+                if (row.HasLadderOrFbd && logic.NetworkXml is { } xml)
+                    try { networks = await Task.Run(() => ProjectLadderNetwork.FromXml(xml, lines), token); }
+                    catch (Exception error) when (!token.IsCancellationRequested && error is not OutOfMemoryException) { diagramError = error.Message; }
                 if (request != _sourceRequest) return;
                 _sourceText = source;
                 SetSource(lines, LocalizedText.Empty, networks: networks);
-                if (logic.DiagramReadError != null)
+                if (diagramError != null)
                 {
-                    _activity.Append(logic.DiagramReadError, WorkbenchActivity.Severity.Warning);
+                    _activity.Append(diagramError, WorkbenchActivity.Severity.Warning);
                     _activity.Notify(ToastKind.Warning, LocalizedText.Key("Project.LadderLayoutUnavailable"), "block-diagram");
                 }
                 if (!token.IsCancellationRequested && Networks.Count != 0) await ResolveLadderMetadataAsync(plc.Id ?? "", request, token);

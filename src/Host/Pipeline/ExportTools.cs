@@ -50,7 +50,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             var slice = ResponseExports.SliceRetained(entry, offset, limit);
             if (slice.Error != null) return Missing(tool, exportId);
             var export = Describe(entry);
-            return ResponseGuardTool.FitTextPage(slice, length => ResponseExports.SliceRetained(entry, offset, length), page =>
+            var result = ResponseGuardTool.FitTextPage(slice, length => ResponseExports.SliceRetained(entry, offset, length), page =>
                 page.Error != null ? Missing(tool, exportId) : PlcExchangeContract.Result(tool,
                     new JsonObject { ["export"] = export.DeepClone(), ["returned"] = page.Returned, ["text"] = page.Text },
                     completeness: page.Eof ? Completeness.Complete : Completeness.Partial,
@@ -59,6 +59,10 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                     pageLimit: requested > limit ? new Warning(WarningCode.PageLimitCapped, $"Requested {requested} UTF-16 code units. The limit is {limit}.",
                         new Dictionary<string, JsonElement> { ["requested"] = JsonSerializer.SerializeToElement(requested),
                             ["maximum"] = JsonSerializer.SerializeToElement(limit) }) : null));
+            // A Workbench block read holds its entry only until the last page has been served.
+            if (ResponseExports.IsReadOnce(exportId) && (bool?)result.StructuredContent?["meta"]?["paging"]?["complete"] == true)
+                ResponseExports.Delete(exportId);
+            return result;
         }
 
         [McpServerTool(Name = "ListExportHandles"),
