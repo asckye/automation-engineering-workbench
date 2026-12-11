@@ -447,7 +447,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     left = (int)box.Attribute("x")!; right = left + (int)box.Attribute("width")!;
                     var flow = node.Elements()
                         .FirstOrDefault(e => (string?)e.Attribute("class") == "pin-name"
-                            && (e.Value == "ENO" || e.Value == "Q" || e.Value == "QU" || e.Value == "QD") && (int)e.Attribute("x")! > (left + right) / 2);
+                            && new[] { "ENO", "Q", "QU", "QD" }.Contains(e.Value, StringComparer.OrdinalIgnoreCase)
+                            && (int)e.Attribute("x")! > (left + right) / 2);
                     y = flow == null ? (int)box.Attribute("y")! : (int)flow.Attribute("y")! - 4;
                     var pins = node.Elements().Where(e => (string?)e.Attribute("class") == "pin-name")
                         .Where(e => (int)e.Attribute("x")! > (left + right) / 2)

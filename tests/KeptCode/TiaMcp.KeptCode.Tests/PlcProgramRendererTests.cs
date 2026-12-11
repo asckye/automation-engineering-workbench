@@ -444,7 +444,7 @@ namespace TiaMcp.Engine.Tests
                 Assert.DoesNotContain(node.Elements(), e => e.Value == "pre" || e.Value == "PRE");
                 if (i == 1) Assert.Contains(node.Elements(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == "EN");
                 else if (i == 2) Assert.Contains(node.Elements(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == "IN" && (int)e.Attribute("y")! == rungY + 4);
-                else Assert.DoesNotContain(node.Elements(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == "START");
+                else Assert.DoesNotContain(node.Elements(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == "Start");
                 if (i == 3) Assert.Contains(node.Elements(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == "IN");
             }
         }
@@ -666,6 +666,25 @@ namespace TiaMcp.Engine.Tests
             Assert.Equal(Sorted("EN", "ENO", "IN", "COUNT", "OUT"), Texts(drawings[1], "11", "pin-name"));
             Assert.Equal(Sorted("EN", "ENO", "IN", "OUT1"), Texts(drawings[1], "14", "pin-name"));
             Assert.Equal(new[] { "UInt" }, Texts(drawings[1], "10", "instruction-type"));
+        }
+
+        [Fact]
+        public void Mixed_case_vendor_flow_output_continues_to_the_rail_like_an_upper_case_one()
+        {
+            string[] Wires(string eno)
+            {
+                string flg = $"""
+                    <FlgNet><Parts><Part Name="VendorLatch" UId="1"><Parameter Name="Set" Section="Input" Type="Bool"/>
+                    <Parameter Name="{eno}" Section="Output" Type="Bool"/></Part></Parts><Wires>
+                    <Wire><Powerrail/><NameCon UId="1" Name="Set"/></Wire></Wires></FlgNet>
+                    """;
+                var svg = PlcProgramRenderer.RenderLadderNetwork(XElement.Parse(flg), new System.Collections.Generic.HashSet<string>());
+                Assert.Contains(svg.Descendants(), e => (string?)e.Attribute("class") == "pin-name" && e.Value == eno);
+                return svg.Elements().Where(e => (string?)e.Attribute("class") == "wire").Select(e => (string)e.Attribute("d")!).ToArray();
+            }
+            var upper = Wires("ENO");
+            Assert.Contains(upper, d => d.EndsWith(" H 640", StringComparison.Ordinal) && !d.StartsWith("M 24 ", StringComparison.Ordinal));
+            Assert.Equal(upper, Wires("Eno"));
         }
 
         [Fact]
