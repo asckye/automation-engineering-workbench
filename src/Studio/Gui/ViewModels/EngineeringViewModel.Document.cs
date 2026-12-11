@@ -220,14 +220,14 @@ public sealed partial class EngineeringViewModel
         Raise(nameof(SourcePath)); Raise(nameof(SourceErrorTitle));
     }
 
-    private void SetSource(IReadOnlyList<string> lines, LocalizedText status, bool failed = false)
+    private void SetSource(IReadOnlyList<string> lines, LocalizedText status, bool failed = false, IReadOnlyList<ProjectLadderNetwork>? networks = null)
     {
         SourceFailed = failed;
         Raise(nameof(SourceFailed));
         RetrySource.RaiseCanExecuteChanged();
         if (lines.Count == 0) _sourceText = "";
         SourceLines = lines;
-        if (Xml.Length == 0) Networks = FocusedBlock?.HasLadderOrFbd == true ? ProjectLadderNetwork.FromListing(lines) : [];
+        if (Xml.Length == 0) Networks = networks ?? (FocusedBlock?.HasLadderOrFbd == true ? ProjectLadderNetwork.FromListing(lines) : []);
         Raise(nameof(Networks)); Raise(nameof(TextLines)); Raise(nameof(HasTextLines));
         _sourceStatus = status;
         Raise(nameof(SourceLines)); Raise(nameof(SourceStatus)); Raise(nameof(LineCountLabel));
@@ -248,7 +248,7 @@ public sealed partial class EngineeringViewModel
         }
 
         IReadOnlyList<TagInfo> tags = [];
-        if (networks.SelectMany(n => n.Rungs).SelectMany(r => r.Elements).Any(e => !e.Operand.StartsWith('#')))
+        if (networks.Any(n => n.NeedsTagMetadata))
         {
             // Only PLC-root tags can resolve symbols in these PLC-root blocks.
             try { tags = await _client.ListPlcTagsAsync(plc, "", includeUnits: false, token); }
@@ -277,18 +277,28 @@ public sealed partial class EngineeringViewModel
         {
             try
             {
-                string source = await _client.DescribeBlockLogicAsync(plc.Id, row.Path, token);
+                var logic = await _client.ReadBlockLogicAsync(plc.Id, row.Path, token);
                 if (request != _sourceRequest) return;
+                string source = logic.Readable;
                 if (string.IsNullOrWhiteSpace(source))
                 {
                     SetSource([], LocalizedText.Key("Project.NoSource"));
                     _activity.SetStatus("Project.NoSource", kind: null);
                     return;
                 }
-                _sourceText = source;
                 string normalized = source.ReplaceLineEndings("\n");
                 if (normalized.EndsWith('\n')) normalized = normalized[..^1];
-                SetSource(normalized.Split('\n'), LocalizedText.Empty);
+                var lines = normalized.Split('\n');
+                var networks = row.HasLadderOrFbd && logic.NetworkXml is { } xml
+                    ? await Task.Run(() => ProjectLadderNetwork.FromXml(xml, lines), token) : null;
+                if (request != _sourceRequest) return;
+                _sourceText = source;
+                SetSource(lines, LocalizedText.Empty, networks: networks);
+                if (logic.DiagramReadError != null)
+                {
+                    _activity.Append(logic.DiagramReadError, WorkbenchActivity.Severity.Warning);
+                    _activity.Notify(ToastKind.Warning, LocalizedText.Key("Project.LadderLayoutUnavailable"), "block-diagram");
+                }
                 if (!token.IsCancellationRequested && Networks.Count != 0) await ResolveLadderMetadataAsync(plc.Id, request, token);
                 if (request != _sourceRequest) return;
                 if (SourceLines.Count == 1) _activity.SetStatus("Project.OneLine", kind: null);

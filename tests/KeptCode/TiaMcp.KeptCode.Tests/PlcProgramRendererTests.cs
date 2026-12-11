@@ -593,6 +593,91 @@ namespace TiaMcp.Engine.Tests
             => Regex.Matches(html, "<svg\\b.*?</svg>", RegexOptions.Singleline).Cast<Match>().Select(m => XElement.Parse(m.Value)).ToArray();
 
         [Fact]
+        public void Serial_receive_branches_keep_the_gate_output_pins_and_array_labels()
+        {
+            string html = RenderFixture("tests/FoundationHost/TiaMcp.Engine.Tests/Fixtures/PlcRender/ReceiveBranches.xml", out string input);
+            var drawings = Svgs(html);
+            var networks = XDocument.Load(input).Descendants().Where(e => e.Name.LocalName == "FlgNet").ToArray();
+            for (int i = 0; i < drawings.Length; i++)
+            {
+                var unknown = new System.Collections.Generic.HashSet<string>();
+                var svg = PlcProgramRenderer.RenderLadderNetwork(networks[i], unknown);
+                Assert.True(XNode.DeepEquals(drawings[i], svg));
+                Assert.Empty(unknown);
+            }
+            XElement Node(XElement network, string id) => network.Descendants().Single(e => (string?)e.Attribute("data-uid") == id);
+            XElement Label(XElement node, string kind, string value) => node.Elements().Single(e => (string?)e.Attribute("class") == kind && e.Value == value);
+            static (int left, int right, int enY) Bounds(XElement node)
+            {
+                var box = node.Elements().Single(e => (string?)e.Attribute("class") == "box");
+                int left = (int)box.Attribute("x")!;
+                var en = node.Elements().Single(e => (string?)e.Attribute("class") == "pin-name" && e.Value == "EN");
+                return (left, left + (int)box.Attribute("width")!, (int)en.Attribute("y")! - 4);
+            }
+
+            var receive = Node(drawings[0], "10");
+            Assert.Contains(receive.Elements(), e => (string?)e.Attribute("class") == "instance" && e.Value == "#Receiver");
+            foreach (string pin in new[] { "EN_R", "PORT", "BUFFER" })
+                Assert.Equal("start", (string?)Label(receive, "pin-name", pin).Attribute("text-anchor"));
+            foreach (string pin in new[] { "NDR", "ERROR", "STATUS", "LENGTH" })
+                Assert.Equal("end", (string?)Label(receive, "pin-name", pin).Attribute("text-anchor"));
+
+            var graph = drawings[1];
+            Assert.Equal(8, graph.Descendants().Count(e => e.Attribute("data-uid") != null));
+            var fill = Node(graph, "11"); var copy = Node(graph, "12"); var move = Node(graph, "14");
+            var middle = Node(graph, "15"); var clear = Node(graph, "16"); var convert = Node(graph, "17");
+            var gate = SymbolBounds(graph, "13"); var compare = SymbolBounds(graph, "10");
+            Assert.True(Bounds(copy).right < gate.left && gate.right < Bounds(move).left);
+            var bus = Assert.Single(VerticalBranches(graph));
+            void Connected(int x, int y, int to) => Assert.Contains(graph.Elements(), e => (string?)e.Attribute("class") == "wire"
+                && (string?)e.Attribute("d") == $"M {x} {y} H {to}");
+            Connected(compare.right, compare.y, bus.x);
+            foreach (var entry in new[] { fill, middle, convert }) Connected(Bounds(entry).left, Bounds(entry).enY, bus.x);
+            Assert.Equal(compare.y, bus.top);
+            Assert.Equal(Bounds(convert).enY, bus.bottom);
+            foreach (var edge in new[] { (Bounds(fill).right, Bounds(copy).left, gate.y), (Bounds(copy).right, gate.left, gate.y),
+                (gate.right, Bounds(move).left, gate.y), (Bounds(middle).right, Bounds(clear).left, Bounds(clear).enY) })
+            {
+                int bend = (edge.Item1 + edge.Item2) / 2;
+                Connected(edge.Item1, edge.Item3, bend); Connected(edge.Item2, edge.Item3, bend);
+            }
+            Assert.Equal("end", (string?)Label(convert, "pin-name", "STRG").Attribute("text-anchor"));
+            Assert.True((int)Label(convert, "pin-value", "#Text").Attribute("x")! > Bounds(convert).right);
+            Assert.Equal("start", (string?)Label(convert, "pin-name", "CHARS").Attribute("text-anchor"));
+            var output = Label(fill, "pin-value", "#StorageAreaForIncomingCharacters[0]");
+            var source = Label(copy, "pin-value", "#SerialReceiveBufferCharacters[3]");
+            int LongestLine(XElement e) => e.HasElements ? e.Elements().Max(t => t.Value.Length) : e.Value.Length;
+            Assert.True((int)output.Attribute("x")! + 7 * LongestLine(output) < (int)source.Attribute("x")! - 7 * LongestLine(source));
+        }
+
+        [Fact]
+        public void Unknown_instruction_between_contacts_stays_visible_and_explicitly_open_ENO_is_preserved()
+        {
+            const string flg = """
+                <FlgNet><Parts><Part Name="Contact" UId="1"/><Part Name="VendorPredicate" UId="2"/>
+                <Part Name="Chars_TO_Strg" UId="3"/></Parts><Wires>
+                <Wire><Powerrail/><NameCon UId="1" Name="in"/></Wire>
+                <Wire><NameCon UId="1" Name="out"/><NameCon UId="2" Name="in"/></Wire>
+                <Wire><NameCon UId="2" Name="out"/><NameCon UId="3" Name="en"/></Wire>
+                <Wire><NameCon UId="3" Name="eno"/><OpenCon UId="5"/></Wire></Wires></FlgNet>
+                """;
+            var unknown = new System.Collections.Generic.HashSet<string>();
+            var svg = PlcProgramRenderer.RenderLadderNetwork(XElement.Parse(flg), unknown);
+            Assert.Contains("VendorPredicate", unknown);
+            Assert.Contains(svg.Descendants(), e => (string?)e.Attribute("class") == "instruction-name" && e.Value == "VendorPredicate");
+            var conversion = svg.Descendants().Single(e => (string?)e.Attribute("data-uid") == "3");
+            var box = conversion.Elements().Single(e => (string?)e.Attribute("class") == "box");
+            int right = (int)box.Attribute("x")! + (int)box.Attribute("width")!;
+            var eno = conversion.Elements().Single(e => (string?)e.Attribute("class") == "pin-name" && e.Value == "ENO");
+            int y = (int)eno.Attribute("y")! - 4;
+            var open = svg.Elements().Single(e => (string?)e.Attribute("class") == "open-pin");
+            Assert.Equal(right + 18, (int)open.Attribute("cx")!);
+            Assert.Equal(y, (int)open.Attribute("cy")!);
+            var wires = svg.Elements().Where(e => (string?)e.Attribute("class") == "wire").Select(e => (string)e.Attribute("d")!).ToArray();
+            Assert.Equal(new[] { $"M {right} {y} H {right + 18}" }, wires.Where(path => path.StartsWith($"M {right} {y} H ", StringComparison.Ordinal)));
+        }
+
+        [Fact]
         public void Invalid_paths_xml_and_multi_block_input_do_not_create_output()
         {
             Assert.Equal(ErrorCode.InvalidArgument, PlcProgramRenderer.Write("relative.xml", Output(), false, "21").Error!.Code);

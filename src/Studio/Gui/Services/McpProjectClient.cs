@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -291,12 +292,52 @@ public sealed partial class McpProjectClient : IProjectClient
     }
     private static string Escape(string name) => Uri.EscapeDataString(name);
     public async Task<string> DescribeBlockLogicAsync(string softwarePath, string blockPath, CancellationToken token = default)
+        => (await ReadBlockLogicAsync(softwarePath, blockPath, token)).Readable;
+
+    public async Task<ProjectBlockLogic> ReadBlockLogicAsync(string softwarePath, string blockPath, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
+        var sessionKey = Session.SessionKey;
         var data = await Read("DescribePlcBlockLogic", new() { ["softwarePath"] = softwarePath, ["blockPath"] = blockPath }, CancellationToken.None);
+        if (data["export"]?["id"] is JsonValue saved && data["continuation"] != null)
+        {
+            string full = await ReadExportTextAsync(saved.GetValue<string>(), sessionKey, token);
+            data = JsonNode.Parse(full)?["data"] as JsonObject ?? throw new InvalidDataException(Loc.Current["Project.IncompleteDiagram"]);
+        }
         if ((string?)data["evidence"]?["xmlContent"] == "interface-only")
             throw new InvalidOperationException((string?)data["summary"] ?? Loc.Current["Project.NoSource"]);
-        return (string?)data["readable"] ?? "";
+        string readable = (string?)data["readable"] ?? "";
+        if (data["networkSourceId"] is not JsonValue id) return new(readable);
+        try { return new(readable, await ReadExportTextAsync(id.GetValue<string>(), sessionKey, token)); }
+        catch (InvalidDataException error) when (Session.SessionKey == sessionKey && !token.IsCancellationRequested)
+        { return new(readable, DiagramReadError: error.Message); }
+    }
+
+    private async Task<string> ReadExportTextAsync(string id, string? sessionKey, CancellationToken token)
+    {
+        var text = new StringBuilder();
+        int? total = null;
+        while (true)
+        {
+            token.ThrowIfCancellationRequested();
+            var offset = text.Length;
+            if (Session.SessionKey != sessionKey) throw new InvalidDataException(Loc.Current["Project.IncompleteDiagram"]);
+            // The call journal already records each read. Do not copy raw PLC network XML into GUI activity logs.
+            var page = await Session.CallAsync("GetExportContent", new Dictionary<string, object?> { ["exportId"] = id, ["offset"] = offset }, token);
+            if ((bool?)page["ok"] != true)
+                throw new InvalidDataException((string?)page["error"]?["message"] ?? Loc.Current["Project.IncompleteDiagram"]);
+            var paging = page["meta"]?["paging"];
+            var data = page["data"];
+            total ??= (int?)paging?["total"];
+            if (Session.SessionKey != sessionKey || (string?)data?["export"]?["id"] != id || (int?)paging?["offset"] != offset
+                || total is null || (int?)paging?["total"] != total || data?["text"]?.GetValue<string>() is not { } chunk
+                || (int?)data["returned"] != chunk.Length || chunk.Length > total - offset)
+                throw new InvalidDataException(Loc.Current["Project.IncompleteDiagram"]);
+            text.Append(chunk);
+            if ((bool?)paging["complete"] == true && total == text.Length) return text.ToString();
+            if (chunk.Length == 0 || (int?)paging["nextOffset"] != text.Length)
+                throw new InvalidDataException(Loc.Current["Project.IncompleteDiagram"]);
+        }
     }
 
     public async Task<List<TagInfo>> ListPlcTagsAsync(string plc, string table, bool includeUnits, CancellationToken token = default)

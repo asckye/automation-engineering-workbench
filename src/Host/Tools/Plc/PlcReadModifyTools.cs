@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.ComponentModel;
 using System.Text.Json.Nodes;
+using System.Xml.Linq;
+using TiaMcp.Core.Security;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -487,6 +489,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     BlockPath = blockPath,
                     Language = lang,
                     Readable = readable,
+                    NetworkSourceId = ActorScope.Actor == ActorScope.Workbench && (lang is "LAD" or "FBD") ? ParkNetworks(xml, blockPath) : null,
                     Message =
                         $"Logic of '{block.Name}' [{lang}] decoded. Series contacts joined with ' · ', parallel branches with ' + '; '⟨常量⟩' marks a contact wired to a literal constant (disabled/forced rung).",
                     Meta = ResponseMeta.Basic(DateTime.Now, true, ("language", lang))
@@ -504,6 +507,15 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch {  /* swallow(cleanup): Temporary logic export cleanup must not replace the analysis result or export error. */}
             }
+        }
+
+        // The summary and the diagram must come from the same native export. Keep the block interface and
+        // other project metadata out of the optional, session-scoped diagram payload.
+        private static string ParkNetworks(string xml, string blockPath)
+        {
+            var units = TiaMcp.Adapters.Contracts.SafeXml.ParseDocument(xml).Descendants().Where(node => node.Name.LocalName == "SW.Blocks.CompileUnit");
+            string source = new XElement("Document", units).ToString(SaveOptions.DisableFormatting);
+            return TiaMcp.FoundationHost.SessionExportStore.PutAndSlice("DescribePlcBlockLogic", blockPath, source, 1).id;
         }
         [McpServerTool(Name = "ImportPlcTagTablesFromDirectory"),
                 Description("[L2][PLC-Software][WRITE] Preview every regex-selected XML in ordinal filename order through the canonical " +

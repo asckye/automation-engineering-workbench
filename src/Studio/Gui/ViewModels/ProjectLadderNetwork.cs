@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Contracts.Models;
 using LadTextRenderer = PlcRendering::TiaMcpServer.ModelContextProtocol.LadTextRenderer;
+using PlcProgramRenderer = PlcRendering::TiaMcpServer.ModelContextProtocol.PlcProgramRenderer;
 
 namespace TiaOpenness.Gui.ViewModels;
 
@@ -41,6 +43,22 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
 {
     public string NumberLabel { get; init; } = "";
     public string Language { get; init; } = "";
+    internal XElement? Diagram { get; private init; }
+    public bool HasDiagram => Diagram != null;
+    public string Comment { get; private init; } = "";
+    public string GenericParts { get; private init; } = "";
+    public bool HasGenericParts => GenericParts.Length > 0;
+    public string? DiagramError { get; private init; }
+    public bool DiagramUnavailable => DiagramError != null;
+    private IReadOnlyDictionary<string, string>? TagLabels { get; init; }
+    internal bool NeedsTagMetadata => Diagram == null
+        ? Rungs.SelectMany(r => r.Elements).Any(e => !e.Operand.StartsWith('#'))
+        : Diagram.Descendants(Diagram.Name.Namespace + "text").Any(e => IsTagOperand((string?)e.Attribute("class"), e.Value));
+    private static bool IsTagOperand(string? kind, string value) =>
+        (kind is "operand" or "compare-operand" or "pin-value" or "edge-memory") && (value.StartsWith('"') || value.StartsWith('%'));
+
+    internal string? TagLabel(string kind, string value) => IsTagOperand(kind, value) && TagLabels?.TryGetValue(value.Trim('"'), out string? label) == true
+        ? label : null;
     public string CallIdentity => Rungs.Count == 1 && Rungs[0].IsBox
         ? string.Join(" · ", new[] { "CALL " + Rungs[0].Box, Rungs[0].Instance }.Where(s => s.Length != 0)) : "";
     private static readonly Regex Header = new(@"^程序段 (\d+)(?: · (.*?))?\s+\[([^\]]+)\]$");
@@ -135,17 +153,24 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
             var sameName = names[e.Operand.Trim('"')].ToArray();
             return sameName.Length == 1 ? e with { Address = sameName[0].LogicalAddress ?? "" } : e;
         }
-        return networks.Select((network, index) => network with { Rungs = network.Rungs.Select(r => r with
+        var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var tag in tags)
+        {
+            if (string.IsNullOrEmpty(tag.Name) || string.IsNullOrEmpty(tag.LogicalAddress)) continue;
+            if (names[tag.Name].Count() == 1) labels[tag.Name] = tag.LogicalAddress;
+            if (addresses[tag.LogicalAddress].Count() == 1) labels[tag.LogicalAddress] = tag.Name;
+        }
+        return networks.Select((network, index) => network with { TagLabels = labels, Rungs = network.Rungs.Select(r => r with
         {
             Elements = r.Elements.Select(Resolve).ToArray(),
-            Pins = r.Pins.Select(pin => pin with { Section = section(index, r.Box, pin.Name) ?? "" }).ToArray(),
+            Pins = r.Pins.Select(pin => pin with { Section = section(index, r.Box, pin.Name) ?? pin.Section }).ToArray(),
         }).ToArray() }).ToArray();
     }
 
-    internal static IReadOnlyList<ProjectLadderNetwork> FromXml(string xml)
+    internal static IReadOnlyList<ProjectLadderNetwork> FromXml(string xml, IReadOnlyList<string>? lines = null)
     {
-        var sections = SafeXml.ParseDocument(xml).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit")
-            .Select(unit => unit.Descendants().Where(e => e.Name.LocalName == "CallInfo")
+        var units = SafeXml.ParseDocument(xml).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit").ToArray();
+        var sections = units.Select(unit => unit.Descendants().Where(e => e.Name.LocalName == "CallInfo")
                 .SelectMany(call => call.Elements().Where(p => p.Name.LocalName == "Parameter")
                     .Select(p => (Block: (string?)call.Attribute("Name"), Pin: (string?)p.Attribute("Name"), Section: (string?)p.Attribute("Section"))))
                 .ToLookup(p => (p.Block, p.Pin), p => p.Section)).ToArray();
@@ -154,6 +179,35 @@ public sealed record ProjectLadderNetwork(string Title, IReadOnlyList<LadderRung
             var values = index < sections.Length ? sections[index][(block, pin)].Distinct().ToArray() : [];
             return values.Length == 1 ? values[0] : null;
         }
-        return WithMetadata(FromListing(LadTextRenderer.Render(xml).ReplaceLineEndings("\n").Split('\n')), [], Section);
+        var listing = FromListing(lines ?? LadTextRenderer.Render(xml).ReplaceLineEndings("\n").Split('\n'));
+        if (units.Length == 0) return listing;
+        var byNumber = listing.ToLookup(n => n.NumberLabel);
+        return WithMetadata(units.Select((unit, index) =>
+        {
+            string number = $"Network {index + 1}";
+            var attributes = unit.Elements().FirstOrDefault(e => e.Name.LocalName == "AttributeList");
+            string language = attributes?.Elements().FirstOrDefault(e => e.Name.LocalName == "ProgrammingLanguage")?.Value.Trim() ?? "";
+            string Text(string name) => unit.Elements().Where(e => e.Name.LocalName == "ObjectList")
+                .SelectMany(e => e.Elements()).FirstOrDefault(e => e.Name.LocalName == "MultilingualText" && (string?)e.Attribute("CompositionName") == name)?
+                .Descendants().FirstOrDefault(e => e.Name.LocalName == "Text" && !string.IsNullOrWhiteSpace(e.Value))?.Value.Trim() ?? "";
+            var network = (byNumber[number].FirstOrDefault() ?? new("", [])) with
+            {
+                NumberLabel = number, Language = language, Title = Text("Title"), Comment = Text("Comment")
+            };
+            var flg = attributes?.Elements().FirstOrDefault(e => e.Name.LocalName == "NetworkSource")?
+                .Elements().FirstOrDefault(e => e.Name.LocalName == "FlgNet");
+            if (flg == null || language is not ("LAD" or "FBD" or "F-LAD" or "F-FBD")) return network;
+            var generic = new SortedSet<string>(StringComparer.Ordinal);
+            try
+            {
+                var svg = PlcProgramRenderer.RenderLadderNetwork(flg, generic);
+                return network with { Diagram = svg, GenericParts = string.Join(", ", generic) };
+            }
+            catch (ArgumentException error)
+            {
+                // A single unsupported network must not hide the remaining networks or their readable listing.
+                return network with { DiagramError = error.Message, Rungs = network.Rungs.Select(r => new LadderRung(r.Description, [])).ToArray() };
+            }
+        }).ToArray(), [], Section);
     }
 }
