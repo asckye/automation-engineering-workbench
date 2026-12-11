@@ -13,6 +13,7 @@ using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 using Services = toolpipeline::TiaMcpServer.Siemens.Services;
 using Xunit;
 
+[Collection(GitProcessEnvironmentCollection.Name)]
 public sealed class VersionControlAdmissionTests
 {
     [Theory]

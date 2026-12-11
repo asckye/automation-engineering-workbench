@@ -66,10 +66,18 @@ namespace TiaMcpServer.ModelContextProtocol
 
         public static string QuoteArgument(string value) => TiaOpenness.Shared.ProcessArguments.Quote(value);
 
-        public static async Task<JsonObject> Run(string executable, IEnumerable<string> arguments, string directory, string? input, int timeoutSeconds)
+        public static Task<JsonObject> Run(string executable, IEnumerable<string> arguments, string directory, string? input, int timeoutSeconds)
+            => Run(executable, arguments, directory, input, timeoutSeconds, null);
+
+        // environment entries are added to (or override) the Python encoding variables every child receives.
+        public static async Task<JsonObject> Run(string executable, IEnumerable<string> arguments, string directory, string? input, int timeoutSeconds,
+            IReadOnlyDictionary<string, string>? environment)
         {
+            var variables = new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" };
+            if (environment != null)
+                foreach (var item in environment) variables[item.Key] = item.Value;
             var result = await TiaOpenness.Shared.LocalProcess.Run(executable, arguments, directory, input, timeoutSeconds,
-                environment: new Dictionary<string, string> { ["PYTHONIOENCODING"] = "utf-8", ["PYTHONUTF8"] = "1" }).ConfigureAwait(false);
+                environment: variables).ConfigureAwait(false);
             return new JsonObject { ["success"] = result.Success, ["exitCode"] = result.ExitCode, ["timedOut"] = result.TimedOut,
                 ["stdout"] = result.Stdout, ["stderr"] = result.Stderr, ["outputTruncated"] = result.OutputTruncated,
                 ["dataComplete"] = result.DataComplete, ["effectsMayHaveOccurred"] = true };

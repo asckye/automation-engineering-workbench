@@ -72,40 +72,53 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (string.IsNullOrWhiteSpace(path) || Path.IsPathRooted(path) || !Path.GetFullPath(Path.Combine(root, path))
                             .StartsWith(root, StringComparison.OrdinalIgnoreCase) || Directory.Exists(Path.Combine(root, path)))
                         throw new ArgumentException("Select individual repository-relative files, no directories/traversal.");
-                var prefix = new[] { "--no-pager", "--literal-pathspecs", "-c", "color.ui=false", "-c", "core.quotepath=false",
-                    "-c", "core.fsmonitor=false", "-c", "core.hooksPath=NUL", "-c", "commit.gpgsign=false",
-                    "-c", "safe.bareRepository=explicit" };
-                var args = new List<string>(prefix); string? input = null;
+                var command = new List<string>(); string? input = null;
                 switch (action)
                 {
-                    case "status": args.AddRange(new[] { "status", "--porcelain=v1", "--untracked-files=all" }); break;
-                    case "history": args.AddRange(new[] { "log", "-n", limit.ToString(), "--format=%H%x09%aI%x09%an%x09%s" }); break;
-                    case "diff": args.AddRange(new[] { "diff", "--no-ext-diff", "--no-textconv", "HEAD", "--" }); args.AddRange(paths); break;
+                    case "status": command.AddRange(new[] { "status", "--porcelain=v1", "--untracked-files=all" }); break;
+                    case "history": command.AddRange(new[] { "log", "-n", limit.ToString(), "--format=%H%x09%aI%x09%an%x09%s" }); break;
+                    case "diff": command.AddRange(new[] { "diff", "HEAD", "--" }); command.AddRange(paths); break;
                     case "show":
                         if (paths.Count != 1 || revision.Length > 128 || !System.Text.RegularExpressions.Regex
                                 .IsMatch(revision, @"\A[A-Za-z0-9][A-Za-z0-9_./~^{}@-]*\z"))
                             throw new ArgumentException("show needs exactly one file and a safe revision name/hash.");
-                        args.AddRange(new[] { "show", "--no-ext-diff", "--no-textconv", revision + ":" + paths[0].Replace('\\', '/') }); break;
+                        command.AddRange(new[] { "show", revision + ":" + paths[0].Replace('\\', '/') }); break;
                     case "stage": case "commit":
                         if (paths.Count == 0) throw new ArgumentException("Select files explicitly.");
                         if (action == "commit" && (string.IsNullOrWhiteSpace(message) || message.Length > 10000))
                             throw new ArgumentException("A commit message of 1..10000 characters is required.");
-                        args.AddRange(new[] { "add", "-A", "--" }); args.AddRange(paths); break;
+                        command.AddRange(new[] { "add", "-A", "--" }); command.AddRange(paths); break;
                     default: throw new ArgumentException("action must be status/history/diff/show/stage/commit.");
                 }
                 meta["selectedFiles"] = nodes.DeepClone();
+                // Filters, Git LFS commands, config hooks or partial-clone settings in the repository's own config would run a
+                // repository-chosen program on status, diff, show, stage or commit.
+                string? refusal = await TiaOpenness.Shared.SafeGit.RepositoryCommandRefusal(root, "git.exe").ConfigureAwait(false);
+                if (refusal != null)
+                    throw new OfflineContracts
+                        .Rejected(new TiaMcp.Logic.V4
+                            .Error(refusal, new TiaMcp.Logic.V4.PreconditionFailedDetails("repository-filter-command", root)));
+                // A commit with nothing to commit prints a status that runs inside each submodule with its own config.
+                if (action is "stage" or "commit"
+                        && await TiaOpenness.Shared.SafeGit.SubmoduleRefusal(root, "git.exe").ConfigureAwait(false) is { } submodules)
+                    throw new OfflineContracts
+                        .Rejected(new TiaMcp.Logic.V4
+                            .Error(submodules, new TiaMcp.Logic.V4.PreconditionFailedDetails("repository-has-submodules", root)));
+                var args = TiaOpenness.Shared.SafeGit.Arguments(command);
                 // envelope: legacy-single-verdict
                 if ((action == "stage" || action == "commit") && dryRun) {
                     meta["success"] = true; meta["executed"] = false; return new ResponseMessage {
                         Message = "Git change preview; selected files only.", Meta = meta };
                 }
                 meta["dispatchStarted"] = true;
-                var result = await EcosystemFiles.Run("git.exe", args, root, input, 60).ConfigureAwait(false);
+                var result = await EcosystemFiles.Run("git.exe", args, root, input, 60, TiaOpenness.Shared.SafeGit.Environment)
+                    .ConfigureAwait(false);
                 if (action == "commit" && result["success"]?.GetValue<bool>() == true)
                 {
-                    meta["staging"] = result.DeepClone(); args = new List<string>(prefix); args.AddRange(new[] { "commit", "--only", "--file=-", "--" }); args
-                        .AddRange(paths);
-                    result = await EcosystemFiles.Run("git.exe", args, root, message, 60).ConfigureAwait(false);
+                    meta["staging"] = result.DeepClone();
+                    args = TiaOpenness.Shared.SafeGit.Arguments(new[] { "commit", "--only", "--file=-", "--" }.Concat(paths));
+                    result = await EcosystemFiles.Run("git.exe", args, root, message, 60, TiaOpenness.Shared.SafeGit.Environment)
+                        .ConfigureAwait(false);
                 }
                 foreach (var item in result) meta[item.Key] = item.Value?.DeepClone();
                 meta["executed"] = true; meta["mayHaveModifiedRepository"] = action == "stage" || action == "commit";

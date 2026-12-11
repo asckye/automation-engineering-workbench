@@ -51,10 +51,19 @@ namespace TiaOpenness.Core.Inspection
                 return diff;
             }
 
+            // Filters, Git LFS commands, config hooks or partial-clone settings from the repository's own config would run a
+            // repository-chosen program on status and diff.
+            var refusal = SafeGit.RepositoryCommandRefusal(Path.GetFullPath(root)).GetAwaiter().GetResult();
+            if (refusal != null)
+            {
+                diff.Detail = refusal;
+                return diff;
+            }
+
             diff.Available = true;
 
             string names;
-            if (TryRun(root, new[] { "-c", "core.quotepath=false", "status", "--porcelain" }, out names))
+            if (TryRun(root, new[] { "status", "--porcelain" }, out names))
             {
                 diff.ChangedFiles = names
                     .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
@@ -174,8 +183,9 @@ namespace TiaOpenness.Core.Inspection
             output = string.Empty;
             try
             {
-                var result = LocalProcess.Run("git", arguments, Path.GetFullPath(workingDirectory), null, 30,
-                    maxOutputCharacters: int.MaxValue).GetAwaiter().GetResult();
+                // Glob pathspecs stay on: a VCI file name has no extension and is matched with a trailing wildcard.
+                var result = LocalProcess.Run("git", SafeGit.Arguments(arguments, literalPathspecs: false), Path.GetFullPath(workingDirectory), null, 30,
+                    maxOutputCharacters: int.MaxValue, environment: SafeGit.Environment).GetAwaiter().GetResult();
                 output = result.Stdout;
                 // Only diff --no-index uses exit 1 as the normal "different" result.
                 return result.DataComplete && (result.ExitCode == 0 || allowDifferenceExit && result.ExitCode == 1);

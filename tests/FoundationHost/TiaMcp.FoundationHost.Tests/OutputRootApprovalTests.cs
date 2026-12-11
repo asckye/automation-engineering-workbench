@@ -10,6 +10,7 @@ using TiaOpenness.Shared;
 using Xunit;
 using Host = toolpipeline::TiaMcpServer.ModelContextProtocol;
 
+[Collection(GitProcessEnvironmentCollection.Name)]
 public sealed class OutputRootApprovalTests
 {
     public static IEnumerable<object[]> WhitespaceTargets()
