@@ -86,6 +86,23 @@ public sealed class GitWorkspaceDiffTests
     }
 
     [Fact]
+    public void Partial_clone_is_refused_before_a_missing_object_is_fetched()
+    {
+        var source = CreateRepository();
+        CommitFilteredFile(source);
+        Git(source, "config", "uploadpack.allowFilter", "true");
+        var root = source + "-partial";
+        var marker = source + "-lazy-fetch.marker";
+        Git(Path.GetDirectoryName(source)!, "clone", "--quiet", "--filter=blob:none", "--no-checkout",
+            "file:///" + source.Replace('\\', '/'), Path.GetFileName(root));
+        Git(root, "config", "remote.origin.uploadpack", MarkerCommand(marker) + "; git-upload-pack");
+        var diff = GitWorkspaceDiff.Read("test", root, null);
+        Assert.False(diff.Available);
+        Assert.Contains("remote.origin.promisor (local config)", diff.Detail);
+        Assert.False(File.Exists(marker));
+    }
+
+    [Fact]
     public void Repository_local_config_hook_is_refused_before_status_runs_it()
     {
         // Config-defined hooks (Git 2.54+) ignore core.hooksPath; status refreshes the index and fires post-index-change.

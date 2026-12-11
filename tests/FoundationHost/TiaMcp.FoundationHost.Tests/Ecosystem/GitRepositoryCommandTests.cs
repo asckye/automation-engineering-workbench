@@ -158,6 +158,33 @@ public sealed class GitRepositoryCommandTests
         Assert.False(temp.MarkerExists("gpg"));
     }
 
+    [Theory]
+    [InlineData("show")]
+    [InlineData("diff")]
+    public async Task Partial_clone_is_refused_before_a_missing_object_is_fetched(string action)
+    {
+        using var temp = new TempRepository();
+        string partial = temp.ClonePartialWithMarkerUploadPack();
+        var result = await Call(partial, action, action == "show" ? new[] { "a.scl" } : null);
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        Assert.Contains("remote.origin.promisor (local config)", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.Contains("Partial clones", (string?)result.StructuredContent?["error"]?["message"]);
+        Assert.False(temp.MarkerExists("lazy-fetch"));
+    }
+
+    // The second guard: even past the refusal, no SafeGit invocation fetches a missing object.
+    [Fact]
+    public async Task SafeGit_environment_disables_the_lazy_fetch()
+    {
+        using var temp = new TempRepository();
+        string partial = temp.ClonePartialWithMarkerUploadPack();
+        var result = await TiaMcp.Shared.LocalProcess.Run("git.exe", TiaMcp.Core.Protocol.SafeGit.Arguments(new[] { "show", "HEAD:a.scl" }),
+            partial, null, 30, environment: TiaMcp.Core.Protocol.SafeGit.Environment);
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.False(temp.MarkerExists("lazy-fetch"));
+    }
+
     private static Task<CallToolResult> Call(string root, string action, string[]? files = null)
         => new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(root, action, files);
 
@@ -206,6 +233,17 @@ public sealed class GitRepositoryCommandTests
             Git("commit", "--quiet", "-m", "submodule");
             Run(Path.Combine(Root, "lib"), "config", "filter.x.clean", MarkerCommand("submodule"));
             File.SetLastWriteTimeUtc(Path.Combine(Root, "lib", "b.scl"), DateTime.UtcNow.AddMinutes(5));
+        }
+
+        // A blob-less clone of Root whose promisor remote fetches through a marker upload-pack command; a.scl stays missing.
+        internal string ClonePartialWithMarkerUploadPack()
+        {
+            CommitFilteredFile();
+            Git("config", "uploadpack.allowFilter", "true");
+            string partial = Path.Combine(Directory, "partial");
+            Run(Directory, "clone", "--quiet", "--filter=blob:none", "--no-checkout", "file:///" + Root.Replace('\\', '/'), "partial");
+            Run(partial, "config", "remote.origin.uploadpack", MarkerCommand("lazy-fetch") + "; git-upload-pack");
+            return partial;
         }
 
         internal string Git(params string[] arguments) => Run(Root, arguments);

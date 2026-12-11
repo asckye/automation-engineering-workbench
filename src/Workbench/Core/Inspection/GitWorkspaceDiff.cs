@@ -52,7 +52,8 @@ namespace TiaOpenness.Core.Inspection
                 return diff;
             }
 
-            // A clean/process filter from the repository's own config would run on status and diff.
+            // Filters, Git LFS commands, config hooks or partial-clone settings from the repository's own config would run a
+            // repository-chosen program on status and diff.
             var refusal = SafeGit.RepositoryCommandRefusal(Path.GetFullPath(root)).GetAwaiter().GetResult();
             if (refusal != null)
             {
@@ -185,7 +186,7 @@ namespace TiaOpenness.Core.Inspection
             {
                 // Glob pathspecs stay on: a VCI file name has no extension and is matched with a trailing wildcard.
                 var result = LocalProcess.Run("git", SafeGit.Arguments(arguments, literalPathspecs: false), Path.GetFullPath(workingDirectory), null, 30,
-                    maxOutputCharacters: int.MaxValue).GetAwaiter().GetResult();
+                    maxOutputCharacters: int.MaxValue, environment: SafeGit.Environment).GetAwaiter().GetResult();
                 output = result.Stdout;
                 // Only diff --no-index uses exit 1 as the normal "different" result.
                 return result.DataComplete && (result.ExitCode == 0 || allowDifferenceExit && result.ExitCode == 1);

@@ -285,6 +285,7 @@ namespace TiaMcp.Engine.Tests.Shared
                 "Relative_workspace_path_still_reads_the_real_repository",
                 "Repository_local_clean_filter_is_refused_before_status_runs_it",
                 "Repository_local_config_hook_is_refused_before_status_runs_it",
+                "Partial_clone_is_refused_before_a_missing_object_is_fetched",
                 "Local_fsmonitor_and_external_diff_stay_allowed_and_do_not_run",
                 "Submodule_filter_does_not_run_from_the_superproject",
                 "Unreadable_local_configuration_leaves_the_review_unavailable"

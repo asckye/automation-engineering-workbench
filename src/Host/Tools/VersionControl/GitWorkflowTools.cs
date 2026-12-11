@@ -92,7 +92,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                     default: throw new ArgumentException("action must be status/history/diff/show/stage/commit.");
                 }
                 meta["selectedFiles"] = nodes.DeepClone();
-                // A clean/process filter in the repository's own config would run on status, diff and stage.
+                // Filters, Git LFS commands, config hooks or partial-clone settings in the repository's own config would run a
+                // repository-chosen program on status, diff, show, stage or commit.
                 string? refusal = await TiaMcp.Core.Protocol.SafeGit.RepositoryCommandRefusal(root, "git.exe").ConfigureAwait(false);
                 if (refusal != null)
                     throw new OfflineContracts
@@ -105,12 +106,14 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                         Message = "Git change preview; selected files only.", Meta = meta };
                 }
                 meta["dispatchStarted"] = true;
-                var result = await EcosystemFiles.Run("git.exe", args, root, input, 60).ConfigureAwait(false);
+                var result = await EcosystemFiles.Run("git.exe", args, root, input, 60, TiaMcp.Core.Protocol.SafeGit.Environment)
+                    .ConfigureAwait(false);
                 if (action == "commit" && result["success"]?.GetValue<bool>() == true)
                 {
                     meta["staging"] = result.DeepClone();
                     args = TiaMcp.Core.Protocol.SafeGit.Arguments(new[] { "commit", "--only", "--file=-", "--" }.Concat(paths));
-                    result = await EcosystemFiles.Run("git.exe", args, root, message, 60).ConfigureAwait(false);
+                    result = await EcosystemFiles.Run("git.exe", args, root, message, 60, TiaMcp.Core.Protocol.SafeGit.Environment)
+                        .ConfigureAwait(false);
                 }
                 foreach (var item in result) meta[item.Key] = item.Value?.DeepClone();
                 meta["executed"] = true; meta["mayHaveModifiedRepository"] = action == "stage" || action == "commit";
