@@ -54,6 +54,7 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
                 "Missing PLC artifact target digest."));
         }
         internal string BoundProject => service.BoundProject;
+        internal bool HasProject => service.HasProject;
         public string SoftwarePath(string path) => (string?)Invoke("softwarePath", path)["Message"] ?? "";
         public PlcArtifactBlock? ExportBlock(string path, string block, string folder)
         {

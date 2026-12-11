@@ -5,7 +5,8 @@ using TiaMcp.FoundationHost;
 using Xunit;
 
 // BuildAndImportPlcArtifact with overwrite=true: the preview reads the object the artifact would replace and issues a plan hash; a
-// replacing apply needs it. The fake worker answers the artifact actions with the worker's TargetStatePolicy rules.
+// replacing apply needs it. The fake worker answers the artifact actions like PlcOrganisationAdapter (ArtifactPlanDispatchTests drives
+// that code); it uses only TargetStatePolicy members that predate this rule, so the rows also run on the previous host.
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ArtifactReplacementPlanTests
 {
@@ -31,10 +32,10 @@ public sealed class ArtifactReplacementPlanTests
             Assert.Equal("Drive", (string?)request["Name"]);
             var states = States();
             return JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(new { Found = true,
-                Data = new Dictionary<string, object?> { ["TargetState"] = states, ["StateDigest"] = TargetStatePolicy.StateDigest(states) } }));
+                Data = new Dictionary<string, object?> { ["TargetState"] = states, ["StateDigest"] = StateDigest(states) } }));
         }
         Assert.Equal("importType", action);
-        try { TargetStatePolicy.RequireArtifactPlan((string)request["ExpectedPlanHash"]!, States()); }
+        try { RequirePlan((string?)request["ExpectedPlanHash"] ?? "", States()); }
         catch (AdapterPreconditionException refusal)
         {
             var evidence = new JsonObject { ["parameter"] = refusal.ParamName, ["mayHaveChanged"] = false,
@@ -47,9 +48,30 @@ public sealed class ArtifactReplacementPlanTests
         return new JsonObject { ["Found"] = true, ["MayHaveChanged"] = true };
     }
 
-    private static object Arguments(bool dryRun, string expectedPlanHash = "") => new { softwarePath = "PLC", kind = "udt", dryRun,
-        overwrite = true, compileAfter = false, expectedPlanHash,
-        spec = new { name = "Drive", members = new[] { new { name = "Speed", datatype = "Real" } } } };
+    // The target half of a plan hash.
+    private static string StateDigest(TargetState[] states)
+        => TargetStatePolicy.PlanHash("", "", "", "", "", "", true, null, null, "", states).Substring(32);
+
+    private static void RequirePlan(string expected, TargetState[] states)
+    {
+        if (expected.Length == 0)
+        {
+            if (states.Length != 0) throw new AdapterPreconditionException("overwrite requires the planHash of a dryRun preview.", "expectedPlanHash");
+            return;
+        }
+        if (TargetStatePolicy.Mismatch(expected, expected.Substring(0, Math.Min(32, expected.Length)) + StateDigest(states)) is string reason)
+            throw AdapterPreconditionException.Failed("The reviewed import plan changed. Preview the import again.", reason, "expectedPlanHash");
+    }
+
+    // expectedPlanHash null omits the key, as a caller that never previewed.
+    private static JsonObject Arguments(bool dryRun, string? expectedPlanHash = null)
+    {
+        var arguments = new JsonObject { ["softwarePath"] = "PLC", ["kind"] = "udt", ["dryRun"] = dryRun, ["overwrite"] = true,
+            ["compileAfter"] = false, ["spec"] = new JsonObject { ["name"] = "Drive",
+                ["members"] = new JsonArray(new JsonObject { ["name"] = "Speed", ["datatype"] = "Real" }) } };
+        if (expectedPlanHash != null) arguments["expectedPlanHash"] = expectedPlanHash;
+        return arguments;
+    }
 
     private async Task<JsonNode> Call(object arguments)
     {
@@ -112,6 +134,16 @@ public sealed class ArtifactReplacementPlanTests
         Assert.Equal("arguments-or-target", (string?)body["error"]?["details"]?["reason"]);
         Assert.Empty(actions);
         Assert.Equal(0, imports);
+    }
+
+    [Fact]
+    public async Task An_overwrite_preview_without_a_bound_project_is_project_not_bound()
+    {
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("15.1");
+        using var session = fixture.EnterSession();
+        var body = (await fixture.Call(Tool, Arguments(true))).StructuredContent!;
+        Assert.True((string?)body["error"]?["code"] == "PROJECT_NOT_BOUND", body.ToJsonString());
+        Assert.Equal("not-started", (string?)body["meta"]?["execution"]);
     }
 
     [Fact]

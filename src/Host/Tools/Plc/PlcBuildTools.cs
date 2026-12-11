@@ -39,7 +39,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
 
         public PlcBuildTools(PlcOrganisationPortService service) => _session = new PlcArtifactPortSession(service, "BuildAndImportPlcArtifact");
 
-        [McpServerTool(Name = "BuildAndImportPlcArtifact"), Description("[L1][PLC-Software] MAIN tool for creating new PLC blocks from natural language. Build one PLC artifact (UDT/tag table/GlobalDB/FC/FB) from structured JSON, then optionally import and compile. Use dryRun=true first to validate. Workflow: describe block in JSON → dryRun → review → dryRun=false to import. Replaces the multi-step Build*Xml + ImportPlcBlock sequence. kind fc|fb writes the V21 document format and is available on V21 only; udt, tagtable and globaldb use the serving release's header. overwrite=false (default) refuses an existing object of the same name before the import (Siemens.Engineering.ImportOptions.None); overwrite=true replaces it (Siemens.Engineering.ImportOptions.Override). With overwrite=true and softwarePath, dryRun returns data.evidence.targetState and data.evidence.planHash for the object the artifact would replace; replacing an existing object requires that planHash as expectedPlanHash and returns PLAN_STALE if the object changed since the preview. Native behaviorPolicy remains current; V4 native acceptance is pending.")]
+        [McpServerTool(Name = "BuildAndImportPlcArtifact"), Description("[L1][PLC-Software] MAIN tool for creating new PLC blocks from natural language. Build one PLC artifact (UDT/tag table/GlobalDB/FC/FB) from structured JSON, then optionally import and compile. Use dryRun=true first to validate. Workflow: describe block in JSON → dryRun → review → dryRun=false to import. Replaces the multi-step Build*Xml + ImportPlcBlock sequence. kind fc|fb writes the V21 document format and is available on V21 only; udt, tagtable and globaldb use the serving release's header. overwrite=false (default) refuses an existing object of the same name before the import (Siemens.Engineering.ImportOptions.None); overwrite=true replaces it (Siemens.Engineering.ImportOptions.Override). With overwrite=true and softwarePath, dryRun needs a bound project (else PROJECT_NOT_BOUND) and returns data.evidence.targetState and data.evidence.planHash for the object the artifact would replace; replacing an existing object requires that planHash as expectedPlanHash and returns PLAN_STALE if the object changed since the preview. Native behaviorPolicy remains current; V4 native acceptance is pending.")]
         public CallToolResult PlcBuildAndImportV4(
             [Description("softwarePath: PLC software path, e.g. 'PLC_1'. Required only when dryRun=false.")] string softwarePath,
             [Description("kind: udt|tagtable|globaldb|fc|fb")] string kind,
@@ -173,7 +173,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 if (plan != null && dryRun) response.Meta["evidence"] = plan;
                 return response;
             }
-            catch (Exception error) when (!importStarted && error is OperationCanceledException or TiaMcp.Adapters.Contracts.AdapterPreconditionException)
+            catch (Exception error) when (!importStarted
+                && error is OperationCanceledException or TiaMcp.Adapters.Contracts.AdapterPreconditionException or OfflineContracts.Rejected)
             {
                 if ((string?)fileState["filePath"] is string path) OfflineToolExecution.RecordOutputCleanup(fileState, path);
                 error.Data[BeforeImportEvidence] = fileState;
@@ -266,6 +267,9 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         private JsonObject? ReplacementPlan(string softwarePath, string kind, string group, string name, string xml, bool dryRun, bool precheck,
             string expectedPlanHash)
         {
+            if (dryRun && !_session.HasProject)
+                throw new OfflineContracts.Rejected(new TiaMcp.Core.Protocol.V4.Error("No project is bound.",
+                    new TiaMcp.Core.Protocol.V4.ProjectNotBoundDetails()));
             try { return ReadReplacementPlan(softwarePath, kind, group, name, xml, dryRun, precheck, expectedPlanHash); }
             catch (Exception error) when (error is not (TiaMcp.Adapters.Contracts.AdapterPreconditionException or OperationCanceledException))
             {
