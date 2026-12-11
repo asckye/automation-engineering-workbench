@@ -2,8 +2,9 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed partial class PipelineTests
 {

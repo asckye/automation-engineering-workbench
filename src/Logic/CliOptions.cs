@@ -1,5 +1,5 @@
 using System;
-namespace TiaMcpServer
+namespace TiaMcp.Logic
 {
     public partial class CliOptions
     {

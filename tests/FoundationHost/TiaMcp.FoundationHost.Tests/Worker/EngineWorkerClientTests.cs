@@ -3,8 +3,8 @@ using Xunit;
 using System.Text.Json.Nodes;
 using System.Diagnostics;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Options = TiaMcp.FoundationHost.HostOptions;
+using TiaMcp.Shared;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class EngineWorkerClientTests
@@ -147,7 +147,7 @@ public sealed class EngineWorkerClientTests
                     Assert.False(running.IsCompleted);
                     Assert.Throws<IOException>(() => File.ReadAllText(path));
                     Assert.Equal(SessionBehavior.LeaseReserved, Assert.Throws<InvalidOperationException>(() =>
-                        TiaMcpServer.Siemens.PortalProcessLease.Acquire(root, 123, 1)).Message);
+                        TiaMcp.Logic.Siemens.PortalProcessLease.Acquire(root, 123, 1)).Message);
                 }
                 finally
                 {
@@ -156,7 +156,7 @@ public sealed class EngineWorkerClientTests
                     Assert.True(child.WaitForExit(TestDeadlines.HangMilliseconds));
                 }
                 Assert.Equal("RELEASED\n", File.ReadAllText(path));
-                using var next = TiaMcpServer.Siemens.PortalProcessLease.Acquire(root, 123, 1);
+                using var next = TiaMcp.Logic.Siemens.PortalProcessLease.Acquire(root, 123, 1);
                 Assert.NotNull(next);
                 next.ReleaseCleanly();
                 return;
@@ -166,7 +166,7 @@ public sealed class EngineWorkerClientTests
                 try { File.ReadAllText(path); break; } catch (IOException) { await Task.Delay(10); }
             }
             Assert.Equal("UNCERTAIN\n", File.ReadAllText(path));
-            using var acquired = TiaMcpServer.Siemens.PortalProcessLease.Acquire(root, 123, 1);
+            using var acquired = TiaMcp.Logic.Siemens.PortalProcessLease.Acquire(root, 123, 1);
             Assert.Equal("UNCERTAIN", acquired.PreviousOwnerState);
         }
         finally
@@ -181,16 +181,16 @@ public sealed class EngineWorkerClientTests
     public void Lease_policy_distinguishes_native_dispatch_from_local_tools()
     {
         foreach (string name in new[] { "AttachOpenProject", "OpenProject", "GetProjectInfo", "CompileDevice", "ReadPlcTags", "GetHmiScreenSnapshot" })
-            Assert.True(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.MayCallOpenness(name), name);
+            Assert.True(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.MayCallOpenness(name), name);
         foreach (string name in new[] { "GetUnifiedRuntimeTags", "BuildStructuredText", "CheckProductUpdate", "GeneratePlcDocumentation", "DescribeUnifiedScreenItemType" })
-            Assert.False(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.MayCallOpenness(name), name);
-        Assert.True(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.MayCallOpenness("ConnectPortal"));
+            Assert.False(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.MayCallOpenness(name), name);
+        Assert.True(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.MayCallOpenness("ConnectPortal"));
         foreach (string name in new[] { "CompileHmiDiagnostics", "ConnectDeviceNodesToProfinetSubnet", "CreatePlcBlockGroup",
             "EnsureUnifiedHmiButtonAction", "EnsureUnifiedHmiConnection", "ExportHmiProgram", "ExportPlcWatchTablesToDirectory",
             "ImportMasterCopyFromGlobalLibrary", "ImportPlcTagTablesFromDirectory", "MovePlcBlockToGroup", "RepairAndReimportPlcBlock", "SeedProjectFromReference" })
-            Assert.True(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.CanRefuseUnknownWithoutPortal(name), name);
+            Assert.True(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.CanRefuseUnknownWithoutPortal(name), name);
         foreach (string name in new[] { "GetPlcCrossReferences", "GetProjectInfo", "ConnectIsolatedPortal", "ConnectPortal" })
-            Assert.False(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.CanRefuseUnknownWithoutPortal(name), name);
+            Assert.False(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.CanRefuseUnknownWithoutPortal(name), name);
     }
 
     private sealed class ClientBridge : IFoundationWorker

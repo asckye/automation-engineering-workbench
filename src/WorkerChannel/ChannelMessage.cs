@@ -39,7 +39,7 @@ namespace TiaMcp.WorkerChannel
     public static class ChannelLimits
     {
         public const int RequestBytes = 1024 * 1024;
-        public const int UnsettledRequestCount = TiaOpenness.Shared.WorkerRequestIdentity.MaximumUnsettledRequests;
+        public const int UnsettledRequestCount = TiaMcp.Shared.WorkerRequestIdentity.MaximumUnsettledRequests;
         public const int ResponseBytes = 16 * 1024 * 1024;
         public static void CheckRequest(string method, string argumentsJson, string? correlationId = null)
             => ChannelCodec.Request(long.MaxValue, method, argumentsJson, long.MaxValue, correlationId);

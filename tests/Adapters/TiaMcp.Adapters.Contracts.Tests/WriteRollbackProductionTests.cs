@@ -154,11 +154,11 @@ namespace TiaMcp.Adapters.Contracts.Tests
             Assert.Single(((IEnumerable)result.Meta["applied"]!).Cast<object>());
         }
 
-        private sealed class NormalizingCpu : Siemens.Engineering.HW.HardwareObject
+        private sealed class NormalizingCpu : global::Siemens.Engineering.HW.HardwareObject
         {
             internal int Accepted;
-            public override IEnumerable<Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
-                => new[] { "Accepted", "Masked" }.Select(name => new Siemens.Engineering.EngineeringAttributeInfo { Name = name });
+            public override IEnumerable<global::Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
+                => new[] { "Accepted", "Masked" }.Select(name => new global::Siemens.Engineering.EngineeringAttributeInfo { Name = name });
             public override object GetAttribute(string name) => name == "Accepted" ? (long)Accepted : 1L;
             public override void SetAttribute(string name, object? value) { if (name == "Accepted") Accepted = Convert.ToInt32(value); }
         }
@@ -175,10 +175,10 @@ namespace TiaMcp.Adapters.Contracts.Tests
             Assert.False(Equals(result.Meta.GetValueOrDefault("writeOutcomeUnknown"), true));
         }
 
-        private sealed class IgnoredCpuWrite : Siemens.Engineering.HW.HardwareObject
+        private sealed class IgnoredCpuWrite : global::Siemens.Engineering.HW.HardwareObject
         {
-            public override IEnumerable<Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
-                => new[] { new Siemens.Engineering.EngineeringAttributeInfo { Name = "Value" } };
+            public override IEnumerable<global::Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
+                => new[] { new global::Siemens.Engineering.EngineeringAttributeInfo { Name = "Value" } };
             public override object GetAttribute(string name) => 1;
             public bool Refuse;
             public override void SetAttribute(string name, object? requested) { if (Refuse) throw new InvalidOperationException("Setter refused."); }
@@ -194,9 +194,9 @@ namespace TiaMcp.Adapters.Contracts.Tests
             }
         }
 
-        private static Siemens.Engineering.EngineeringException NativeRefusal(string message)
+        private static global::Siemens.Engineering.EngineeringException NativeRefusal(string message)
         {
-            var error = new Siemens.Engineering.EngineeringException(message);
+            var error = new global::Siemens.Engineering.EngineeringException(message);
             error.MessageData.Text = message;
             error.MessageData.DetailText = "";
             return error;
@@ -258,9 +258,10 @@ namespace TiaMcp.Adapters.Contracts.Tests
             var fixture = HardwareWriteFailureTests.NativeFixture();
             if (tool != "SetPlcCpuSettings")
             {
-                fixture.Engine.RollbackNode = new Siemens.Engineering.HW.Node { Name = "PN", FailWrite = failure == "write", FailUndo = failure == "undo" };
+                fixture.Engine.RollbackNode = new global::Siemens.Engineering.HW.Node { Name = "PN", FailWrite = failure == "write",
+                    FailUndo = failure == "undo" };
                 fixture.Engine.RollbackNode.Attached = subnet => fixture.Engine.RollbackSubnets.Add(subnet);
-                if (tool == "AttachDeviceNodeToSubnet") fixture.Engine.RollbackSubnets.Add(new Siemens.Engineering.HW.Subnet { Name = "PN" });
+                if (tool == "AttachDeviceNodeToSubnet") fixture.Engine.RollbackSubnets.Add(new global::Siemens.Engineering.HW.Subnet { Name = "PN" });
                 return tool == "EnsureSubnet" ? fixture.Engine.HardwareDevice.HardwareEnsureSubnet("PLC/CPU", "PN", "PN")
                     : fixture.Engine.HardwareDevice.HardwareAttachDeviceNodeToSubnet("PLC/CPU", 0, "PN");
             }
@@ -388,7 +389,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         public static HardwareAddressingReply GroupFailure()
         {
             var fixture = HardwareWriteFailureTests.NativeFixture();
-            var software = new Siemens.Engineering.SW.PlcSoftware();
+            var software = new global::Siemens.Engineering.SW.PlcSoftware();
             var adapter = new PlcOrganisationAdapter(new GroupSession(fixture.Engine, software));
             var result = adapter.ManagePlcUserGroup("PLC", "blocks", "A/B/C", "create", dryRun: false);
             Assert.Empty(software.BlockGroup.Groups);
@@ -429,12 +430,12 @@ namespace TiaMcp.Adapters.Contracts.Tests
             }
         }
 
-        public sealed class CpuTarget : Siemens.Engineering.HW.HardwareObject
+        public sealed class CpuTarget : global::Siemens.Engineering.HW.HardwareObject
         {
             private int value = 1;
             private bool failRead;
-            public override IEnumerable<Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
-                => new[] { new Siemens.Engineering.EngineeringAttributeInfo { Name = "Value" } };
+            public override IEnumerable<global::Siemens.Engineering.EngineeringAttributeInfo> GetAttributeInfos()
+                => new[] { new global::Siemens.Engineering.EngineeringAttributeInfo { Name = "Value" } };
             public override object GetAttribute(string name)
             {
                 if (failRead) { failRead = false; throw new InvalidOperationException("Readback unavailable."); }

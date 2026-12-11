@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests;

@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using Esprima;
 using Esprima.Ast;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class JavaScriptEvidence
     {

@@ -142,7 +142,7 @@ namespace TiaMcp.Logic.V4.Domain
         public string Mode => Optional("mode", "singleStep").Equals("default", System.StringComparison.OrdinalIgnoreCase) ? "default" : "singleStep";
         public bool StopOnFailure => Optional("stopOnFailure", true);
         public IReadOnlyList<string>? TraceTags => Optional<string[]?>("traceTags", null);
-        public int MaxTraceEvents => Optional("maxTraceEvents", TiaMcpServer.Runtime.PlcSimAdvancedLogic.DefaultMaxTraceEvents);
+        public int MaxTraceEvents => Optional("maxTraceEvents", TiaMcp.Logic.Runtime.PlcSimAdvancedLogic.DefaultMaxTraceEvents);
         public IReadOnlyList<PlcSimStep> Steps => Items<PlcSimStep>("steps");
         public PlcPlantSpec? PlantModel => Optional<PlcPlantSpec?>("plantModel", null);
     }

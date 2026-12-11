@@ -4,9 +4,9 @@ using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

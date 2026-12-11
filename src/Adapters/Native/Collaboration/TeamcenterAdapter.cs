@@ -14,6 +14,8 @@ using Siemens.Engineering;
 using Siemens.Engineering.Library;
 using Siemens.Engineering.TeamcenterGateway;
 
+using TiaMcp.Adapters.Contracts.Siemens;
+
 namespace TiaMcp.Adapters.Native.Collaboration
 {
     // Typed Teamcenter Gateway option package (Siemens.Engineering.TeamcenterGateway, identical on V20 / V21).
@@ -125,7 +127,7 @@ namespace TiaMcp.Adapters.Native.Collaboration
                         using (var secure = CollaborationEvidence.ToSecureString(password)) _teamcenterConnection = provider
                             .Connect(userName, secure, group, role, hostUrl, instance);
                         _teamcenterConnectionLabel = new HmiObject {
-                            ["mode"] = "user", ["userName"] = userName, ["hostUrl"] = hostUrl, ["instance"] = instance, ["connectedAt"] = TiaMcpServer
+                            ["mode"] = "user", ["userName"] = userName, ["hostUrl"] = hostUrl, ["instance"] = instance, ["connectedAt"] = TiaMcp.Logic
                                 .ModelContextProtocol.ResponseClock.Now
                         };
                         break;
@@ -134,7 +136,7 @@ namespace TiaMcp.Adapters.Native.Collaboration
                         _teamcenterConnection = provider.ConnectSSO(hostUrl, instance, loginUrl, applicationId);
                         _teamcenterConnectionLabel = new HmiObject {
                             ["mode"] = "sso", ["hostUrl"] = hostUrl, ["instance"] = instance, ["loginUrl"] = loginUrl, ["applicationId"] = applicationId,
-                                ["connectedAt"] = TiaMcpServer.ModelContextProtocol.ResponseClock.Now
+                                ["connectedAt"] = TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now
                         };
                         break;
                     case "disconnect":

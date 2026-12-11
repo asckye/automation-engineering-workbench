@@ -553,7 +553,7 @@ public sealed class PortedPortalAdmissionTests
     public static IEnumerable<object[]> LaneCases =>
         from name in PortedFamilies.All
             .Where(f => f.Name is "F04" or "F22" or "F33" or "F06" or "F23" or "F35" or "F07" or "F24" or "F25" or "F27" or "F28" or "F29" or "F30" or "F31")
-            .SelectMany(f => f.Tools).Where(name => TiaMcpServer.ModelContextProtocol.ToolExecution.Table[name] != "host").Prepend("CreatePlcBlockGroup")
+            .SelectMany(f => f.Tools).Where(name => TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table[name] != "host").Prepend("CreatePlcBlockGroup")
         from cancel in new[] { false, true }
         select new object[] { name, cancel };
 
@@ -642,7 +642,7 @@ public sealed class PortedPortalAdmissionTests
                 target.Canonical == "exportFile" ? "fixture.xml" : "input");
         }
         // Missing-portal cases need valid HMI paths to reach the portal admission boundary.
-        if (TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true)
+        if (TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true)
             foreach (var field in new[] { "screenPath", "folderPath", "groupPath", "plantPath", "typePath" })
                 if (args[field] is JsonValue value && value.TryGetValue<string>(out var path) && path.Length != 0)
                     args[field] = "/" + path.TrimStart('/');

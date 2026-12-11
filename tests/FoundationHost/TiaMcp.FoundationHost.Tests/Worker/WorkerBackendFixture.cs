@@ -23,7 +23,7 @@ internal sealed class WorkerBackendFixture : Foundation.IFoundationSessionWorker
     }
     private Foundation.IFoundationSessionWorker Inner => plc;
     internal object Client => plc;
-    internal static string Hash(string path) => TiaMcpServer.Siemens.ArgumentRules.HashFile(path, FileShare.Read);
+    internal static string Hash(string path) => TiaMcp.Logic.Siemens.ArgumentRules.HashFile(path, FileShare.Read);
     public bool Faulted => services.Faulted;
     public bool HasPendingRebindTarget => Inner.HasPendingRebindTarget;
     public Engine.UnsettledCalls Unsettled => plc.Unsettled;

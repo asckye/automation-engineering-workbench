@@ -8,11 +8,11 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Descriptor = TiaMcpServer.ModelContextProtocol.ToolDescriptor;
 using View = TiaMcpServer.ModelContextProtocol.IToolCatalogView;
+using TiaMcp.Shared;
 
 public sealed class SharedPipelineTests
 {

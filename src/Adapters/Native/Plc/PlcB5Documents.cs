@@ -64,7 +64,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 if (action == "read") { meta["block"] = EngineeringScalarProperties.Read(block!); return "Exact block properties read."; }
                 if (!Path.IsPathRooted(directoryPath) || !Directory.Exists(directoryPath))
                     throw new ArgumentException("directoryPath must be an existing absolute directory on the server.");
-                var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directoryPath));
+                var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directoryPath));
                 if (action == "export")
                 {
                     if (directory.GetFiles(name + ".*").Length != 0) throw new IOException("Export basename already exists; choose a fresh directory/name.");
@@ -80,7 +80,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         throw new PortalException("ExportFailed", "Document export did not return Success.");
                     return "Exact scoped block exported as SIMATIC SD; format limitations apply.";
                 }
-                var declaration = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.Combine(directoryPath, name + ".s7dcl")));
+                var declaration = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.Combine(directoryPath, name + ".s7dcl")));
                 if (!declaration.Exists) throw new FileNotFoundException("SIMATIC SD declaration missing.", declaration.FullName);
                 var files = new SdDeclarationFiles();
                 string text = files.Read(declaration);

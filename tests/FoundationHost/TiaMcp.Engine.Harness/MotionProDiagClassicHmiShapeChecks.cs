@@ -141,7 +141,7 @@ internal static class MotionProDiagClassicHmiShapeChecks
                 if (domain.Name == "PlcProDiag")
                 {
                     var ownership = (IReadOnlyDictionary<string, string>)Program.LoadSibling(server, "TiaMcp.Logic")
-                        .GetType("TiaMcpServer.ModelContextProtocol.ToolExecution", true)!.GetField("Table", all)!.GetValue(null)!;
+                        .GetType("TiaMcp.Logic.ModelContextProtocol.ToolExecution", true)!.GetField("Table", all)!.GetValue(null)!;
                     check(ownership[name] == "foundation", name + " executes through Foundation portal admission");
                     check(!service.GetFields(all).Any(field => field.FieldType.Name == "IEngineeringSession"),
                         name + " port keeps native session objects behind the worker bridge");

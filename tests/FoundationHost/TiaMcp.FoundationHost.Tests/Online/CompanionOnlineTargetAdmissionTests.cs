@@ -2,11 +2,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Engine = TiaMcp.FoundationHost;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CompanionOnlineTargetAdmissionTests

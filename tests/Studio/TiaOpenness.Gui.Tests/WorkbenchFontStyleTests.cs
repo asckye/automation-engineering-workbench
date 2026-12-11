@@ -6,7 +6,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
@@ -14,6 +13,7 @@ using TiaOpenness.Gui.Themes;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Views;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

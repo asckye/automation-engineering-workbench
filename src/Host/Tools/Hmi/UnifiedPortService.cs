@@ -7,6 +7,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.Siemens.Services
 {
@@ -91,7 +92,7 @@ namespace TiaMcpServer.Siemens.Services
                             new InvalidArgumentDetails(field, Array.Empty<string>(), expected: "exact name or absolute HMI path")); }
             if (TiaMcp.Adapters.Contracts.PortedFamilies.Contains(tool)
                 && TiaMcp.Adapters.Contracts.PortedFamilies.ForTool(tool).Tools.Contains(tool)
-                && TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(tool)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true)
+                && TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(tool)?.Domain.StartsWith("HMI", StringComparison.Ordinal) == true)
                 foreach (var field in new[] { "screenPath", "groupPath", "plantPath", "typePath", "folderPath" })
                     if (args.TryGetProperty(field, out var path) && path.ValueKind == JsonValueKind.String && path.GetString()!.Length != 0)
                         try { EngineeringInputValidation.AbsoluteHmiPath(path.GetString()!, rootAllowed: field == "folderPath"); }
@@ -237,6 +238,6 @@ namespace TiaMcpServer.Siemens.Services
             return false;
         }
 
-        internal static UnifiedValue Decode(JsonElement value) => TiaOpenness.Shared.CapabilityInput.Unified(value);
+        internal static UnifiedValue Decode(JsonElement value) => TiaMcp.Logic.CapabilityInput.Unified(value);
     }
 }

@@ -9,7 +9,7 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Schema;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // PublicAPI ships fragment schemas, not a complete SimaticML Document schema.
     public static class PlcSchemaValidation

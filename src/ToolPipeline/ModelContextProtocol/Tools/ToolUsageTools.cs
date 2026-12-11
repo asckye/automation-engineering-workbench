@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
+using TiaMcp.Logic;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -59,7 +59,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     usage = ToolUsageCatalog.Describe(name, release, ToolUsageCatalog.ExampleSource(toolName, release), McpServer.ToolDescription(method),
                         (JsonObject)JsonNode.Parse(tool.InputSchema.GetRawText())!, example?.ArgumentsJson, example?.Note, operation,
                         methods.Keys, UsageResultContract(name),
-                        args => Siemens.ToolVersionPolicy.CallProblem(release, name, key => args[key]?.ToString()), schemaFor: SchemaFor);
+                        args => TiaMcp.Logic.Siemens.ToolVersionPolicy.CallProblem(release, name, key => args[key]?.ToString()), schemaFor: SchemaFor);
                     if (language.Length > 0 || exampleId.Length > 0 || exampleKind != "all")
                         usage["examples"] = ToolUsageCatalog
                             .Examples(release, ToolUsageCatalog.ExampleSource(toolName, release), methods.Keys, language, exampleId, name,

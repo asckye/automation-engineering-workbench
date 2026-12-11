@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>Format choices for newly generated flat UDT/GlobalDB declarations, not an XML converter.</summary>
     public sealed class PlcDeclarationXmlFormat

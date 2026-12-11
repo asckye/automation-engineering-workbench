@@ -1,6 +1,6 @@
 using System;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// 判断一个异常的含义是「这次调用失败了」还是「TIA Portal 进程已经没了」。
@@ -28,7 +28,7 @@ namespace TiaMcpServer.ModelContextProtocol
         /// </summary>
         internal static bool IsPortalProcessLost(Exception? ex)
         {
-            string? reason = TiaOpenness.Shared.ProcessLossPolicy.Reason(ex);
+            string? reason = TiaMcp.Shared.ProcessLossPolicy.Reason(ex);
             return reason != null && Lost(reason);
         }
 

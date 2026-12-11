@@ -9,15 +9,15 @@ internal static class SimulationDocumentationShapeChecks
 {
     internal static void Run(Assembly server, Action<bool, string> check)
     {
-        var channel = Program.FindServerType(server, "TiaMcpServer.Runtime.PlcSimAdvancedChannel");
+        var channel = Program.FindServerType(server, "TiaMcp.OnlineChannels.Runtime.PlcSimAdvancedChannel");
         foreach (var member in new[] { "Load", "ProbePaths", "RegisteredInstances", "OpenInterface", "Register", "Lifecycle", "SetOperatingMode", "RunToNextSyncPoint", "UpdateTagList", "Tags", "Read", "Write", "Dispose" })
             check(channel.GetMethod(member) != null, "PlcSimAdvancedChannel." + member);
-        var logic = Program.FindServerType(server, "TiaMcpServer.Runtime.PlcSimAdvancedLogic");
+        var logic = Program.FindServerType(server, "TiaMcp.Logic.Runtime.PlcSimAdvancedLogic");
         check((string?)logic.GetField("ApiFileName")?.GetRawConstantValue() == "Siemens.Simatic.Simulation.Runtime.Api.x64.dll", "API file name is the official x64 assembly");
         check(server.GetReferencedAssemblies().All(a => !a.Name.StartsWith("Siemens.Simatic.Simulation", StringComparison.OrdinalIgnoreCase)), "server does not reference the PLCSIM Advanced assembly at compile time (late binding only)");
 
-        var docLogic = Program.FindServerType(server, "TiaMcpServer.ModelContextProtocol.PlcDocumentationLogic");
+        var docLogic = Program.FindServerType(server, "TiaMcp.Logic.ModelContextProtocol.PlcDocumentationLogic");
         check(docLogic.GetMethod("RuleCatalog") != null && docLogic.GetMethod("ParseFlgNet") != null && docLogic.GetMethod("Mermaid") != null, "PlcDocumentationLogic rendering/lint entry points");
-        check(Program.FindServerType(server, "TiaMcpServer.Siemens.HardwareAmlLogic").GetMethod("BuiltinSkeleton") != null, "HardwareAmlLogic.BuiltinSkeleton");
+        check(Program.FindServerType(server, "TiaMcp.Logic.Siemens.HardwareAmlLogic").GetMethod("BuiltinSkeleton") != null, "HardwareAmlLogic.BuiltinSkeleton");
     }
 }

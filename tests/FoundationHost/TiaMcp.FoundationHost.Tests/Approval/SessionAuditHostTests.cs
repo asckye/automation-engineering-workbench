@@ -11,8 +11,8 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.WorkerChannel;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 // P8-81c (API audit 2026-10-19): owned-portal disconnect (F1), UMAC credentials (F2) and explicit refusal codes (F4).
 public sealed class SessionAuditHostTests

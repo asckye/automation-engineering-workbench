@@ -9,7 +9,7 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.SW;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Adapters
 {

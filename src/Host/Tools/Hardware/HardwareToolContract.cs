@@ -12,6 +12,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
 using CpuSettings = TiaMcp.Logic.V4.Domain.CpuSettings;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -112,7 +113,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 if (HostBehavior.DevicePathRefusal(ex, write) is { } deviceRefusal)
                     return Result(tool, null, deviceRefusal, Outcome.RejectedBeforeOperation, current);
-                if (TiaOpenness.Shared.HostFailurePolicy.Precondition(ex) is { } refusal)
+                if (TiaMcp.Shared.HostFailurePolicy.Precondition(ex) is { } refusal)
                     return Result(tool, null, new Error(refusal.Message, refusal.IsArgument
                         ? McpServer.ArgumentDetails(tool, refusal.ParamName)
                         : refusal.Condition == "not-found" ? McpServer.MissingTargetDetails(tool, refusal.ParamName)
@@ -127,7 +128,7 @@ namespace TiaMcpServer.ModelContextProtocol
                         ? new Error("The hardware catalog is unavailable.", new ResourceUnavailableDetails("HardwareCatalog"))
                     : cause is PortalException invalid && invalid.Code == PortalErrorCode.InvalidParams
                         ? new Error(McpServer.InvalidInput("").Message,
-                            McpServer.ArgumentDetails(tool, TiaOpenness.Shared.HostFailurePolicy.Parameter(invalid)))
+                            McpServer.ArgumentDetails(tool, TiaMcp.Shared.HostFailurePolicy.Parameter(invalid)))
                     : cause is global::ModelContextProtocol.McpException { ErrorCode: global::ModelContextProtocol.McpErrorCode.InvalidParams } invalidArguments
                         ? new Error(HostBehavior.SafeDiagnostic(invalidArguments.Message) ?? "The hardware arguments are invalid.",
                             new InvalidArgumentDetails("", Array.Empty<string>()))

@@ -6,10 +6,10 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
-using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 public sealed class ExtractComponentLibraryToolTests : IDisposable
 {

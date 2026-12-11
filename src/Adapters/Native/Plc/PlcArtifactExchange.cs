@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
         private PreparedImport PrepareXmlForImport(string path, string parameter = "importPath")
         {
-            var bytes = TiaOpenness.Shared.NativeInputPolicy.Read(parameter, () => File.ReadAllBytes(path));
+            var bytes = TiaMcp.Shared.NativeInputPolicy.Read(parameter, () => File.ReadAllBytes(path));
             SimaticMlImportWindow.Require(_session.ReleaseKey, bytes, parameter);
             var document = SimaticMlImportWindow.Load(bytes);
             SimaticMlImportWindow.RequireBlockProgram(_session.ReleaseKey, document, parameter);
@@ -150,12 +150,12 @@ namespace TiaMcp.Adapters.Native.Plc
                     throw new PlcSoftwareException("NotFound",
                         $"PLC block group not found for groupPath='{groupPath}'; use empty string for root program blocks");
 
-                if (!new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
+                if (!new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
                     throw new PlcSoftwareException("InvalidParams", $"Import file not found: {importPath}");
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, true, false, "importPath");
                 RequireImportTarget("block", prepared.Name, ExistingBlocks(plcSoftware), group, overwrite);
-                var fileInfo = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(prepared.Path));
+                var fileInfo = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
 
                 MutationStarted = true;
                 var imported = PlcBlockPrimitives.Import(PlcBlockPrimitives.Blocks(group), fileInfo, overwrite ? ImportOptions.Override : ImportOptions.None);
@@ -222,12 +222,12 @@ namespace TiaMcp.Adapters.Native.Plc
                     throw new PlcSoftwareException("NotFound",
                         $"PLC type group not found for groupPath='{groupPath}'; use empty string for root PLC data types");
 
-                if (!new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
+                if (!new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
                     throw new PlcSoftwareException("InvalidParams", $"Import file not found: {importPath}");
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, false, true, "importPath");
                 RequireImportTarget("data type", prepared.Name, ExistingTypes(plcSoftware.TypeGroup), group, overwrite);
-                var fileInfo = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(prepared.Path));
+                var fileInfo = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
 
                 MutationStarted = true;
                 var imported = PlcBlockPrimitives.Types(group).Import(fileInfo, overwrite ? ImportOptions.Override : ImportOptions.None);
@@ -267,14 +267,14 @@ namespace TiaMcp.Adapters.Native.Plc
                     group = group.Groups.Find(part) ?? throw new PlcSoftwareException("NotFound",
                         $"PLC tag table group not found for folderPath='{folderPath}' (segment '{part}'); use empty string for the root tag table group. Nothing was imported.");
 
-                if (!new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
+                if (!new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(importPath)).Exists)
                     throw new PlcSoftwareException("InvalidParams", $"Import file not found: {importPath}");
                 using var prepared = PrepareXmlForImport(importPath);
                 RequireKind(prepared, false, false, "importPath");
                 RequireImportTarget("tag table", prepared.Name, ExistingTagTables(plc.TagTableGroup), group, overwrite);
 
                 var tables = PlcOrganisationPrimitives.TagTables(group);
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(prepared.Path));
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(prepared.Path));
                 if (!overwrite && prepared.Temporary && prepared.SingleTag != null)
                 {
                     try { prepared.SourceHash = prepared.HashFile(); }
@@ -335,7 +335,7 @@ namespace TiaMcp.Adapters.Native.Plc
 
         public PlcSeedHmiReply ImportBlocksFromDirectory(string softwarePath, string groupPath, string dir, string regexName = "", bool overwrite = true)
         {
-            if (!_session.IsProjectNull()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            if (!_session.IsProjectNull()) TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 _session.SelectPlc(softwarePath).ExactPath, true);
 
             var imported = new List<string>();
@@ -394,7 +394,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 {
                     try
                     {
-                        var fi = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(item.Prepared.Path));
+                        var fi = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(item.Prepared.Path));
                         MutationStarted = true;
                         var list = PlcBlockPrimitives.Import(group.Blocks, fi, overwrite ? ImportOptions.Override : ImportOptions.None);
                         var names = list?.Select(block => block?.Name).ToArray();

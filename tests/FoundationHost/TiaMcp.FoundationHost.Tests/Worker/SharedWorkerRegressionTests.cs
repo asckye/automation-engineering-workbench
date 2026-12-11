@@ -528,7 +528,7 @@ public sealed class SharedWorkerRegressionTests
         typed.Data["foundationSessionEnded"] = true;
         typed.Data["foundationRequestSent"] = false;
         var original = new InvalidOperationException(typed.Message);
-        var policy = typeof(TiaMcp.Logic.V4.HostBehavior).Assembly.GetType("TiaOpenness.Shared.HostFailurePolicy")!;
+        var policy = typeof(TiaMcp.Logic.V4.HostBehavior).Assembly.GetType("TiaMcp.Shared.HostFailurePolicy")!;
         var precondition = policy.GetMethod("Precondition", BindingFlags.NonPublic | BindingFlags.Static)!;
         var diagnostic = typeof(TiaMcp.Logic.V4.HostBehavior).GetMethod("AdmissionDiagnostic", BindingFlags.NonPublic | BindingFlags.Static)!;
         Assert.Null(precondition.Invoke(null, new object[] { typed }));

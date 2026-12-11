@@ -4,7 +4,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class ArgumentRules
     {

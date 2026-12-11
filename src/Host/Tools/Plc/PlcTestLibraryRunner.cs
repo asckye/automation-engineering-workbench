@@ -7,9 +7,9 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Shared;
-using TiaMcpServer.Runtime;
 using TiaMcpServer.Siemens.Services;
 using TiaMcp.Core.Protocol.Audit;
+using TiaMcp.Logic.Runtime;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     // Dependency-free so the Studio journal classifier shares the hosts' process-loss rule.
     internal static class ProcessLossPolicy

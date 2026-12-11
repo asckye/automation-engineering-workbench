@@ -23,11 +23,11 @@ public sealed class LowBetaRegressionTests
         int exports = 0;
         const string message = "Error when calling method 'Export' of type 'Siemens.Engineering.HW.Utilities.OpcUaExportProvider'.";
         const string detail = "MCP_RC_PLC must be successfully compiled.";
-        fixture.Project.HwUtilities.Add(new Siemens.Engineering.HW.Utilities.OpcUaExportProvider {
+        fixture.Project.HwUtilities.Add(new global::Siemens.Engineering.HW.Utilities.OpcUaExportProvider {
             Identifier = "OPCUAExportProvider", OnExport = (item, _) => {
                 exports++;
                 Assert.Same(cpu, item);
-                var failure = new Siemens.Engineering.EngineeringException(message);
+                var failure = new global::Siemens.Engineering.EngineeringException(message);
                 failure.MessageData.Text = message;
                 failure.MessageData.DetailText = detail;
                 throw failure;
@@ -45,7 +45,8 @@ public sealed class LowBetaRegressionTests
         Assert.False(result.MayHaveChanged);
     }
 
-    public static (PlcFoundationEngine Engine, Siemens.Engineering.Project Project, Siemens.Engineering.HW.DeviceItem Cpu) ExportFixture(string release)
+    public static (PlcFoundationEngine Engine, global::Siemens.Engineering.Project Project,
+        global::Siemens.Engineering.HW.DeviceItem Cpu) ExportFixture(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
         fixture.Cpu.Name = fixture.Project.Devices.Single().Name = "MCP_RC_PLC";

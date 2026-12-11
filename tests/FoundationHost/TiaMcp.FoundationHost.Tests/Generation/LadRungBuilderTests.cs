@@ -12,9 +12,9 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LadRungBuilderTests
 {

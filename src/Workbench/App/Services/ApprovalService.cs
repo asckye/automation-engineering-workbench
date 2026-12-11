@@ -10,9 +10,9 @@ using TiaMcp.Core.Security;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services.Stubs;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Gui.Services;
 

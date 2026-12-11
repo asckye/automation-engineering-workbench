@@ -9,8 +9,8 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
-using TiaMcpServer.Siemens;
-using TiaMcpServer.Runtime;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -51,7 +51,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 int? inUse = TiaMcp.Versioning.TiaVersionCatalog.Get(HardwareContract.ReleaseKey).MajorVersion;
                 int? detected = Engineering.DetectTiaMajorVersion();
                 string? firstEnvFixZh = null;
-                foreach (var c in Runtime.EnvironmentDoctor
+                foreach (var c in TiaMcp.Shared.Runtime.EnvironmentDoctor
                         .Run(TiaMcp.Versioning.TiaVersionCatalog.Get(HardwareContract.ReleaseKey).MajorVersion, inUse ?? detected))
                 {
                     if (!c.Ok && firstEnvFixZh == null) firstEnvFixZh = c.FixZh;
@@ -138,10 +138,10 @@ namespace TiaMcpServer.ModelContextProtocol
                         ? "Environment OK — connect/open a project next."
                         : $"Not ready. Fix: {string.Join("; ", failed)}.";
                 string? recommendedFixZh = ready ? null
-                    : !Runtime.OpennessReadiness.Ready ? Runtime.OpennessReadiness.FixZh ?? Runtime.EnvironmentDoctor.DefaultFixZh
-                    : !envOk ? firstEnvFixZh ?? Runtime.EnvironmentDoctor.DefaultFixZh
-                    : !groupOk ? Runtime.EnvironmentDoctor.OpennessGroupFixZh
-                    : Runtime.EnvironmentDoctor.DefaultFixZh;
+                    : !Runtime.OpennessReadiness.Ready ? Runtime.OpennessReadiness.FixZh ?? TiaMcp.Shared.Runtime.EnvironmentDoctor.DefaultFixZh
+                    : !envOk ? firstEnvFixZh ?? TiaMcp.Shared.Runtime.EnvironmentDoctor.DefaultFixZh
+                    : !groupOk ? TiaMcp.Shared.Runtime.EnvironmentDoctor.OpennessGroupFixZh
+                    : TiaMcp.Shared.Runtime.EnvironmentDoctor.DefaultFixZh;
 
                 return new DoctorResponseWithFixZh
                 {

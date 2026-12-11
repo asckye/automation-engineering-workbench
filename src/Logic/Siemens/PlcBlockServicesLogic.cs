@@ -5,8 +5,10 @@ using System.Globalization;
 using System.Linq;
 using System.Security;
 using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation/parsing for the PlcBlockServices family; no Siemens.Engineering dependency so it is testable offline.
     internal static class PlcBlockServicesLogic

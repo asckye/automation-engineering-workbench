@@ -4,27 +4,27 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation/parsing for the Safety tool family (Siemens.Engineering.Safety); no Siemens.Engineering
     // dependency so it is testable offline. Member names below are the official ones from the V20/V21 PublicAPI
     // XML and the "F-related Openness" chapter of the online help.
     internal static class SafetyLogic
     {
-        internal static readonly string[] Actions = TiaOpenness.Shared.SafetyPolicy.Actions;
-        internal static readonly string[] ConfirmedActions = TiaOpenness.Shared.SafetyPolicy.ConfirmedActions;
-        internal static readonly string[] RuntimeGroupActions = TiaOpenness.Shared.SafetyPolicy.RuntimeGroupActions;
-        internal static readonly string[] PasswordActions = TiaOpenness.Shared.SafetyPolicy.PasswordActions;
-        internal static readonly string[] RuntimeGroupAttributes = TiaOpenness.Shared.SafetyPolicy.RuntimeGroupAttributes;
-        internal static readonly string[] SettingsAttributes = TiaOpenness.Shared.SafetyPolicy.SettingsAttributes;
-        internal static readonly string[] BlockNumberProperties = TiaOpenness.Shared.SafetyPolicy.BlockNumberProperties;
-        internal static readonly string[] GlobalSettingNames = TiaOpenness.Shared.SafetyPolicy.GlobalSettingNames;
-        internal static readonly string[] Printers = TiaOpenness.Shared.SafetyPolicy.Printers;
-        internal static readonly string[] PrintoutOptions = TiaOpenness.Shared.SafetyPolicy.PrintoutOptions;
-        internal const string DefaultDocumentLayout = TiaOpenness.Shared.SafetyPolicy.DefaultDocumentLayout;
+        internal static readonly string[] Actions = TiaMcp.Shared.SafetyPolicy.Actions;
+        internal static readonly string[] ConfirmedActions = TiaMcp.Shared.SafetyPolicy.ConfirmedActions;
+        internal static readonly string[] RuntimeGroupActions = TiaMcp.Shared.SafetyPolicy.RuntimeGroupActions;
+        internal static readonly string[] PasswordActions = TiaMcp.Shared.SafetyPolicy.PasswordActions;
+        internal static readonly string[] RuntimeGroupAttributes = TiaMcp.Shared.SafetyPolicy.RuntimeGroupAttributes;
+        internal static readonly string[] SettingsAttributes = TiaMcp.Shared.SafetyPolicy.SettingsAttributes;
+        internal static readonly string[] BlockNumberProperties = TiaMcp.Shared.SafetyPolicy.BlockNumberProperties;
+        internal static readonly string[] GlobalSettingNames = TiaMcp.Shared.SafetyPolicy.GlobalSettingNames;
+        internal static readonly string[] Printers = TiaMcp.Shared.SafetyPolicy.Printers;
+        internal static readonly string[] PrintoutOptions = TiaMcp.Shared.SafetyPolicy.PrintoutOptions;
+        internal const string DefaultDocumentLayout = TiaMcp.Shared.SafetyPolicy.DefaultDocumentLayout;
 
         internal static bool ValidateRequest(string action, string runtimeGroup, string password, bool confirmSafetyChange, bool dryRun)
-            => TiaOpenness.Shared.SafetyPolicy.ValidateRequest(action, runtimeGroup, password, confirmSafetyChange, dryRun);
+            => TiaMcp.Shared.SafetyPolicy.ValidateRequest(action, runtimeGroup, password, confirmSafetyChange, dryRun);
 
         internal sealed class SettingsChanges
         {
@@ -133,9 +133,9 @@ namespace TiaMcpServer.Siemens
             return result;
         }
 
-        internal static TiaOpenness.Shared.SafetyPolicy
+        internal static TiaMcp.Shared.SafetyPolicy
             .PrintoutRequest ValidatePrintoutRequest(string filePath, string printer, string option, string documentLayout)
-            => TiaOpenness.Shared.SafetyPolicy.ValidatePrintoutRequest(filePath, printer, option, documentLayout);
+            => TiaMcp.Shared.SafetyPolicy.ValidatePrintoutRequest(filePath, printer, option, documentLayout);
 
         // One signature row; value 0 means "no valid signature" per the official SafetySignatureProvider page.
         internal static JsonObject SignatureRow(string type, ulong value) => new JsonObject
@@ -145,7 +145,7 @@ namespace TiaMcpServer.Siemens
         };
 
         internal static string JoinBlockPath(IEnumerable<string> groupNames, string blockName)
-            => TiaOpenness.Shared.SafetyPolicy.JoinBlockPath(groupNames, blockName);
+            => TiaMcp.Shared.SafetyPolicy.JoinBlockPath(groupNames, blockName);
 
         private static JsonObject ParseObject(string propertiesJson)
             => ArgumentRules.ParseObject(propertiesJson, "propertiesJson", ArgumentRules.ObjectRule.Safety);

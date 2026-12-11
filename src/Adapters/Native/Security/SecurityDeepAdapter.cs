@@ -9,6 +9,7 @@ using TiaMcp.Adapters.Hardware;
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
+using TiaMcp.Adapters.Contracts.Siemens;
 #if SECURITY_CERTIFICATE
 using Siemens.Engineering.Security;
 #endif

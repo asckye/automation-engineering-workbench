@@ -177,7 +177,7 @@ public sealed class RealMachineStatusTests
                 .ToDictionary(t => (string)t!["name"]!, t => t!["inputSchema"]!.AsObject());
             JsonObject Args(string tool)
             {
-                var usage = TiaOpenness.Shared.ToolUsageCatalog.Describe(tool, key, "plc-foundation", "", schemas[tool]);
+                var usage = TiaMcp.Logic.ToolUsageCatalog.Describe(tool, key, "plc-foundation", "", schemas[tool]);
                 var request = usage["example"]!["request"]!["params"]!;
                 Assert.Equal(tool, (string?)request["name"]);
                 return request["arguments"]!.AsObject();

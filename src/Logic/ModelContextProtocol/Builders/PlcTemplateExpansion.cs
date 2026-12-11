@@ -8,7 +8,7 @@ using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class PlcTemplateExpansion
     {

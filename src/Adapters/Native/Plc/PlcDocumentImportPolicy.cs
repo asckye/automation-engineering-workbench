@@ -49,7 +49,7 @@ namespace TiaMcp.Adapters
         }
         internal static void ValidateDirectory(string directory)
         {
-            directory=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(directory);
+            directory=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(directory);
             if(directory.Length>1024 || directory.Length<4 || directory[1]!=':' || directory[2]!='\\' || directory.IndexOf('/')>=0
                     || !((directory[0]>='A' && directory[0]<='Z') || (directory[0]>='a' && directory[0]<='z')) || directory
                     .EndsWith("\\",StringComparison.Ordinal) || MutationIdentityPolicy.AbsoluteFile(directory)!=directory)
@@ -60,14 +60,14 @@ namespace TiaMcp.Adapters
         internal static string[] Scan(PlcDocumentImportRequest r)
         {
             if(Path.DirectorySeparatorChar!='\\') throw new PlatformNotSupportedException("Document input requires local Windows paths.");
-            r.Directory=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(r.Directory);
+            r.Directory=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(r.Directory);
             var directory=r.Directory;ValidateDirectory(directory);
             if(directory.Length>1024 || directory.Length<3 || directory[1]!=':' || directory[2]!='\\' || directory.IndexOf('/')>=0 || !char
                     .IsLetter(directory[0]) || directory.StartsWith("\\",StringComparison.Ordinal) || Path.GetFullPath(directory)!=directory || directory
                     .EndsWith("\\",StringComparison.Ordinal))
                 throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Canonical existing local Windows directory required, without trailing separator.");
-            var root=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directory)); if(!root.Exists) throw new TiaMcp.Adapters.Contracts
+            var root=new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directory)); if(!root.Exists) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Input directory missing.");SafePath(root);
             var entries=root.EnumerateFileSystemInfos().Take(4097).ToArray();
             if(entries.Length>4096) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Directory inventory exceeds 4096 entries.");

@@ -19,7 +19,7 @@ internal static class V17ProjectEnvelope
         {
             string file = SecondaryProjectAbsence.ValidateResult(result);
             response = new JsonObject { [Wire("Message")] = "Secondary project confirmed absent; no operation executed",
-                [Wire("Meta")] = TiaMcpServer.ModelContextProtocol.ResponseMeta.Unstamped(true,
+                [Wire("Meta")] = TiaMcp.Logic.ModelContextProtocol.ResponseMeta.Unstamped(true,
                     ("timestamp", JsonValue.Create(DateTimeOffset.UtcNow.ToString("O"))), ("executed", JsonValue.Create(false)),
                     ("dryRun", JsonValue.Create(dryRun)), ("projectFile", JsonValue.Create(file)), (Wire("SecondaryProjectGone"), JsonValue.Create(true))) };
         }

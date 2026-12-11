@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic for ManagePlcTagDefinition. PlcTag.Comment / PlcUserConstant.Comment are MultilingualText (official:
     // "The multilingual comment of the PlcTag"), not scalars. A real project refused scalar comment writes with

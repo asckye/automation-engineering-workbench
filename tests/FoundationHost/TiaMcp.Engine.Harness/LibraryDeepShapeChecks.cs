@@ -116,7 +116,7 @@ internal static class LibraryDeepShapeChecks
         Enum(types+"ConsistencyStatus","None","Consistent","DefaultVersionInconsistent","DuplicateVersionInconsistent","NonDefaultVersionInstantiation","MultipleVersionsInstantiationInSameDevice");
         Enum(types+"LibraryTypeVersionState","InWork","Committed"); Enum(compare+"DetailCompareStatus","NotCompared","ObjectsDifferent","ObjectsIdentical"); Enum(lib+"TransferResultState","Success","Warning");
         // Execute only our pure metadata guard against the real SDK Type, never a native setter.
-        var guard=Program.FindServerType(server, "TiaMcpServer.Siemens.LibraryDeepLogic").GetMethod("GuardKnownTypeWrites",BindingFlags.Static|BindingFlags.NonPublic)!;
+        var guard=Program.FindServerType(server, "TiaMcp.Logic.Siemens.LibraryDeepLogic").GetMethod("GuardKnownTypeWrites",BindingFlags.Static|BindingFlags.NonPublic)!;
         var scriptModuleType=T("Siemens.Engineering.HmiUnified.Library.ScriptModuleType",unified);
         bool renameBlocked=false;
         try { guard.Invoke(null,new object[]{21,scriptModuleType,new[]{"Name"}}); }

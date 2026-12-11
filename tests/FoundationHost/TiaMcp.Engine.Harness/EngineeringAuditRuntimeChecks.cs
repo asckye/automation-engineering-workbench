@@ -14,7 +14,7 @@ internal static class EngineeringAuditRuntimeChecks
         var crossReferences = adapter.GetType("TiaMcp.Adapters.Native.Plc.PlcCrossReferences", true)!;
         CheckNativeQueryFilter(crossReferences, check);
         var api = crossReferences.GetMethod("BuildPlcCrossReference", BindingFlags.NonPublic | BindingFlags.Static)!.GetParameters()[0].ParameterType.Assembly;
-        var read = adapter.GetType("TiaMcpServer.Siemens.CrossReferenceTreeReader", true)!.GetMethod("Read", BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(typeof(object), typeof(object), typeof(object), typeof(object));
+        var read = adapter.GetType("TiaMcp.Adapters.CrossReferenceTreeReader", true)!.GetMethod("Read", BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(typeof(object), typeof(object), typeof(object), typeof(object));
         Func<object, System.Collections.Generic.IEnumerable<object>> noRows = _ => Array.Empty<object>();
         Func<object, object, object, object> entry = (s, r, l) => new object();
         var empty = (IList)read.Invoke(null, new object[] { Array.Empty<object>(), noRows, noRows, noRows, entry })!;

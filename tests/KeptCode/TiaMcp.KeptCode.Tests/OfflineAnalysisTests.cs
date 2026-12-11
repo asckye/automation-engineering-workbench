@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

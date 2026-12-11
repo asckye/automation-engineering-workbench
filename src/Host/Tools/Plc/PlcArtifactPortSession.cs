@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcpServer.Siemens.Services
 {
     internal sealed class PlcArtifactBlock
@@ -59,7 +60,7 @@ namespace TiaMcpServer.Siemens.Services
                 ErrorCount = result.ErrorCount, WarningCount = result.WarningCount, Errors = result.Errors, Warnings = result.Warnings, Info = result.Info,
                     RawMessages = result.RawMessages,
                 Meta = JsonSerializer.SerializeToNode(result.Meta)!.AsObject() }; }
-            catch (Exception error) when (tool == "CompileHmiDiagnostics" && TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(error)
+            catch (Exception error) when (tool == "CompileHmiDiagnostics" && TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(error)
                 && error.Data["nativeResultEvidence"] is JsonObject evidence && (string?)evidence["status"] == "NotFound")
             {
                 var missing = AdapterPreconditionException.NotFound(error.Message, (string?)evidence["parameter"]);

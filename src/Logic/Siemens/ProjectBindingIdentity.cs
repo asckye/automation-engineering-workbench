@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Immutable managed data; diagnostics never dereference an Openness proxy.
     internal sealed class ProjectBindingIdentity

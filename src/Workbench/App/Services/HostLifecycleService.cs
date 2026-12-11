@@ -87,7 +87,7 @@ internal sealed class HostLifecycleService(string dataRoot, string currentVersio
     internal static bool IsOlder(string? actual, string current)
     {
         if (string.IsNullOrEmpty(actual)) return true;
-        return TiaMcpConfigurator.UpdateCheck.Compare(current, actual) > 0;
+        return TiaOpenness.Gui.Configuration.UpdateCheck.Compare(current, actual) > 0;
     }
     private static bool CallsInProgress(JsonObject record) => (record["sessions"] as JsonArray)?.OfType<JsonObject>().Any(session =>
         (bool?)session["callInProgress"] == true || session["lane"] != null || (string?)session["worker"]?["state"] is "busy" or "stopping") == true;

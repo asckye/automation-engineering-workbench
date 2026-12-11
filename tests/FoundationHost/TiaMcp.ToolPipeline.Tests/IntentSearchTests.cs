@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // FindTools intent search: Chinese vocabulary and partial credit for queries of three or more typed words (AI-DX-1).
 // The served per-release path is covered in TiaMcp.FoundationHost.Tests (IntentSearchServedTests).

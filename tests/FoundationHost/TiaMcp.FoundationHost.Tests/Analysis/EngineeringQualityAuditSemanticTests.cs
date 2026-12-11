@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class EngineeringQualityAuditSemanticTests : IDisposable

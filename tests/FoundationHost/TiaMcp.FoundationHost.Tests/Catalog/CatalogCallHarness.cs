@@ -12,10 +12,10 @@ using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Testing;
 using TiaMcp.Versioning;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using Engine = TiaMcp.FoundationHost;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Shared;
 
 internal sealed class CatalogCallHarness : IDisposable
 {
@@ -58,7 +58,8 @@ internal sealed class CatalogCallHarness : IDisposable
                 ["dataComplete"] = true, ["effectsMayHaveOccurred"] = false })
         });
         invoker.SetLocalTarget(typeof(Host.RuntimeChannelTools), new Host.RuntimeChannelTools {
-            Exchange = (_, _, _, _, _) => new() { ConnectionFailure = TiaMcpServer.Runtime.OpenPipeConnectionFailure.NotFound, Error = "Fixture pipe absent." }
+            Exchange = (_, _, _, _, _) => new() { ConnectionFailure = TiaMcp.OnlineChannels.Runtime.OpenPipeConnectionFailure.NotFound,
+                Error = "Fixture pipe absent." }
         });
     }
 
@@ -69,7 +70,7 @@ internal sealed class CatalogCallHarness : IDisposable
         bool dryRun = fields.TryGetProperty("dryRun", out _);
         bool previewMode = fields.TryGetProperty("mode", out var mode) && (mode.TryGetProperty("default", out var value)
             && value.ToString() == "preview" || mode.TryGetProperty("enum", out var choices) && choices.EnumerateArray().Any(v => v.ToString() == "preview"));
-        var classification = TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation;
+        var classification = TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Operation;
         bool read = tool.ProtocolTool.Annotations?.ReadOnlyHint == true || classification is "READ" or "OFFLINE";
         var select = allOperations || dryRun || previewMode || read ? static (JsonObject _) => true : ReadOrPreviewSelector(name);
         if (select == null) yield break;
@@ -296,7 +297,7 @@ internal sealed class RecordingWorker(string release, string project, Action<Jso
             ["projectName"] = Path.GetFileNameWithoutExtension(Project), ["generation"] = 1 } } };
     public Task<JsonObject> Status(CancellationToken token) => Task.FromResult(Snapshot());
     public Task<JsonObject> Restart(bool confirmed, CancellationToken token) => confirmed ? throw new InvalidOperationException("Unexpected restart.")
-        : Task.FromResult(TiaMcpServer.ModelContextProtocol.ResponseMeta.Unstamped(true, ("dryRun", JsonValue.Create(true)), ("worker", Snapshot())));
+        : Task.FromResult(TiaMcp.Logic.ModelContextProtocol.ResponseMeta.Unstamped(true, ("dryRun", JsonValue.Create(true)), ("worker", Snapshot())));
     public Task<IDisposable> Acquire(CancellationToken token) => Task.FromResult<IDisposable>(new Lane());
     private sealed class Lane : IDisposable { public void Dispose() { } }
     public void Dispose() { } // The pipeline owns the shared staging session.

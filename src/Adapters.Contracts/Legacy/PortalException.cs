@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.Siemens
 {

@@ -9,6 +9,7 @@ using ModelContextProtocol.Server;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -162,7 +163,7 @@ namespace TiaMcpServer.ModelContextProtocol
             => tool.Parameters.Select(p => new PreflightLogic.ParameterSpec(p.Name, p.FriendlyType, p.Required,
                 p.DefaultJson, p.Description, p.Synthesized, p.AllowedValues)).ToList();
         internal static string ToolDescription(ToolDescriptor tool)
-            => BehaviorCapabilities.Describe(ReleaseKey, tool.Name, TiaOpenness.Shared.ToolUsageCatalog.WithHint(tool.Name, tool.RawDescription));
+            => BehaviorCapabilities.Describe(ReleaseKey, tool.Name, TiaMcp.Logic.ToolUsageCatalog.WithHint(tool.Name, tool.RawDescription));
         private static ToolDescriptorClassification? ClassificationOf(ToolDescriptor tool) => tool.Classification;
         private static bool IsWrite(ToolDescriptorClassification? classification)
             => classification?.Operation is "WRITE" or "ONLINE-WRITE";

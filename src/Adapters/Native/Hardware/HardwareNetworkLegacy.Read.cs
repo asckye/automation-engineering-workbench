@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters
 
                 object vObj;
                 try { vObj = di.GetAttribute(info.Name); }
-                catch (Exception error) when (!TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error)) /* swallow(probe-optional): retain the named unreadable attribute as incomplete evidence */
+                catch (Exception error) when (!TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(error)) /* swallow(probe-optional): retain the named unreadable attribute as incomplete evidence */
                 {
                     list.Add(new HardwareNetworkAttribute { Name = info.Name });
                     continue;

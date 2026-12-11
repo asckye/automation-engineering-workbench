@@ -6,11 +6,11 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using Xunit;
+using TiaMcp.Logic;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class OfflineReadinessTests
@@ -20,7 +20,7 @@ public sealed class OfflineReadinessTests
             new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }
                 .SelectMany(release => ToolUsageCatalog.ProfileEntries(release).OfType<JsonObject>()
                     .Select(row => (string)row["currentName"]!).Distinct()
-                    .Where(name => TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)?.Operation == "OFFLINE")
+                    .Where(name => TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)?.Operation == "OFFLINE")
                     .Select(name => new object[] { release, name })),
             row => (string)row[1], row => (string)row[0]);
 
@@ -52,7 +52,7 @@ public sealed class OfflineReadinessTests
     public async Task Every_registered_offline_tool_runs_without_SDK_or_readiness(string release, string name)
     {
         if (name == "DecodePlcSimaticMl") TiaMcp.Engine.Tests.Shared.DecoderRuntimeFixture.Ensure();
-        Assert.True(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(name), name);
+        Assert.True(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(name), name);
         Assert.DoesNotContain(typeof(Host.McpServer).Assembly.GetReferencedAssemblies(), a => a.Name!.StartsWith("Siemens."));
         using var fixture = new Files();
         using var worker = new ForbiddenWorker();
@@ -97,8 +97,8 @@ public sealed class OfflineReadinessTests
     [InlineData("PlanPlcExternalSourceImport", "READ")] [InlineData("RenderPlcBlockDocument", "FILE")]
     public void Tools_with_project_read_paths_are_not_offline(string name, string operation)
     {
-        Assert.Equal(operation, TiaMcpServer.ModelContextProtocol.ToolMetadata.Find(name)!.Operation);
-        Assert.False(TiaMcpServer.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(name));
+        Assert.Equal(operation, TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find(name)!.Operation);
+        Assert.False(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(name));
     }
 
     private static JsonObject Unready() => new() { ["ready"] = false, ["cause"] = "fixture: no SDK or TIA",
@@ -163,7 +163,7 @@ public sealed class OfflineReadinessTests
             File.WriteAllText(Path.Combine(root, "report.json"), """
                 {"mode":"tia-mcp-offline-release-validation-suite","offlineOnly":true,"ok":true,"items":[]}
                 """);
-            var block = TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("{\"blockName\":\"FC_Ready\",\"blockNumber\":10,\"inputs\":[],\"outputs\":[{\"name\":\"Ready\",\"datatype\":\"Bool\"}],\"structuredText\":{\"operations\":[{\"op\":\"assign\",\"target\":\"#Ready\",\"literalValue\":\"TRUE\"}]}}");
+            var block = TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("{\"blockName\":\"FC_Ready\",\"blockNumber\":10,\"inputs\":[],\"outputs\":[{\"name\":\"Ready\",\"datatype\":\"Bool\"}],\"structuredText\":{\"operations\":[{\"op\":\"assign\",\"target\":\"#Ready\",\"literalValue\":\"TRUE\"}]}}");
             Directory.CreateDirectory(Path.Combine(root, "exports"));
             File.WriteAllText(Path.Combine(root, "exports/FC_Ready.xml"), (string)block["xml"]!);
             File.WriteAllText(Path.Combine(root, "tags.xml"), """
@@ -199,7 +199,7 @@ public sealed class OfflineReadinessTests
             }
             if (name is "ValidateClassicHmiMinimalPackageFiles" or "ValidateClassicHmiMinimalPackagePlcSync")
             {
-                var package = TiaMcpServer.ModelContextProtocol.ClassicHmiMinimalPackageBuilder.WriteFiles("""
+                var package = TiaMcp.Logic.ModelContextProtocol.ClassicHmiMinimalPackageBuilder.WriteFiles("""
                     {"name":"Fixture","screenDesign":{"screen":{"name":"Overview","width":800,"height":480},
                      "items":[{"type":"Text","name":"StatusText","left":20,"top":20,"width":160,"height":40,"text":"Ready"}]},
                      "tagTable":{"name":"FixtureTags","tags":[{"name":"Ready","dataType":"Bool","length":"1"}]}}
@@ -224,7 +224,7 @@ public sealed class OfflineReadinessTests
             }
             if (name == "DecodePlcSimaticMl")
             {
-                var built = TiaMcpServer.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("""
+                var built = TiaMcp.Logic.ModelContextProtocol.PlcBuilderToolJson.ComposeFcBlock("""
                     {"blockName":"FC_Ready","blockNumber":10,"inputs":[],"outputs":[{"name":"Ready","datatype":"Bool"}],
                      "structuredText":{"operations":[{"op":"assign","target":"#Ready","literalValue":"TRUE"}]}}
                     """);

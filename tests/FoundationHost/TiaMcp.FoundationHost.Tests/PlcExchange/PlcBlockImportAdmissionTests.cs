@@ -5,9 +5,9 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
-using TiaMcpServer.ModelContextProtocol;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class PlcBlockImportAdmissionTests
 {

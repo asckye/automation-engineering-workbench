@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
-using TiaMcpServer.Siemens;
 using Xunit;
-using static TiaMcpServer.Siemens.WindowsOpennessGroup;
+using static TiaMcp.PlcWorker.Siemens.WindowsOpennessGroup;
 
 public sealed class WindowsOpennessGroupTests
 {

@@ -7,7 +7,7 @@
 
 using System.Net;
 using System.Text;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 var check = args.Length == 1 && args[0] is "-Check" or "--check";
 if (args.Length != 0 && !check) throw new ArgumentException("Unexpected argument");

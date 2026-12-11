@@ -7,9 +7,9 @@ using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
 using Argument = TiaMcp.FoundationHost.Argument;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Shared;
 
 public sealed class V4ProtocolRulesTests
 {

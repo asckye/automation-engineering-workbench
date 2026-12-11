@@ -5,8 +5,9 @@ using System.IO.Pipes;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using TiaMcp.Logic.Runtime;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     // RUNTIME channel to WinCC Unified Runtime over "WinCC Unified Open Pipe": the
     // OpennessManager of the Runtime serves a local named pipe (\\.\pipe\HmiRuntime);

@@ -1,8 +1,9 @@
 using System.Linq;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.PlcWorker.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests;
 

@@ -6,6 +6,8 @@ using TiaMcp.Adapters.Contracts.Candidates;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens;
 
+using TiaMcp.Adapters.Contracts.Siemens;
+
 namespace TiaMcp.Adapters.Session
 {
     // The engine and the standalone worker use the same cached identity and native
@@ -65,7 +67,7 @@ namespace TiaMcp.Adapters.Session
             var ambient = BeginEditAccess(connected, verify, transactionActive);
             if (ambient != null) return ambient;
             try { return exclusive(); }
-            catch (Exception error) when (TiaOpenness.Shared.ProcessLossPolicy.Reason(error) == null)
+            catch (Exception error) when (TiaMcp.Shared.ProcessLossPolicy.Reason(error) == null)
             {
                 throw new AdapterPreconditionException("TIA Portal did not grant exclusive access: " + error.GetBaseException().Message,
                     "exclusive-access", error);

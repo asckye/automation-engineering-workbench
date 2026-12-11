@@ -263,7 +263,7 @@ public sealed class WriteReadbackTests
     public static HardwareAddressingReply MissingBlockGroup()
     {
         var fixture = HardwareWriteFailureTests.NativeFixture();
-        var software = new Siemens.Engineering.SW.PlcSoftware();
+        var software = new global::Siemens.Engineering.SW.PlcSoftware();
         var adapter = new PlcOrganisationAdapter(new GroupSession(fixture.Engine, software));
         return adapter.ManagePlcUserGroup("PLC", "blocks", "Missing", "deleteEmpty", dryRun: false);
     }

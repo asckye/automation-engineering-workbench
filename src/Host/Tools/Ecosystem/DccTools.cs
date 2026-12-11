@@ -12,6 +12,7 @@ using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     // The option-package boundary preserves the services' execution and observation evidence.

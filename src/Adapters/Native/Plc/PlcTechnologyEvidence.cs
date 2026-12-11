@@ -13,9 +13,9 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
+using Policy = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Plc
 {
@@ -137,7 +137,7 @@ namespace TiaMcp.Adapters.Native.Plc
 #if PLC_DOCUMENT_EXPORT
             view["interpreterProgramSupport"] = to.GetService<InterpreterProgramSupport>() != null;
 #else
-            view["interpreterProgramSupport"] = OptionalOfficialService(to, Logic.MotionNs + "InterpreterProgramSupport", out _) != null;
+            view["interpreterProgramSupport"] = OptionalOfficialService(to, Policy.MotionNs + "InterpreterProgramSupport", out _) != null;
 #endif
 #if !PLC_MOTION_V21
             view["v20Note"] =

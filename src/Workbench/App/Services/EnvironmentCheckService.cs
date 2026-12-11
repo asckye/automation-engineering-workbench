@@ -7,11 +7,11 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaMcpConfigurator;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Localization;
 using TiaMcp.Core.Protocol.Locations;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Services;
 

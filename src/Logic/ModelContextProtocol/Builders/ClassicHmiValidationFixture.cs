@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static class ClassicHmiValidationFixture
     {

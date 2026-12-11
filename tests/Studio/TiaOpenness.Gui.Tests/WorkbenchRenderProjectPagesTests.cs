@@ -188,9 +188,11 @@ public sealed class WorkbenchRenderProjectPagesTests(WpfContext wpf)
             {
                 var previous = ThemeManager.Current.Theme;
                 var contrast = ThemeManager.Current.HighContrastOverride;
-                var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1", false, false, true, "fixture-private-key", "09:41:02  Ready\n",
+                var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1",
+                    false, false, true, "fixture-private-key", "09:41:02  Ready\n",
                     new[] { "Claude Code", "Codex", "Gemini CLI", "VS Code · Copilot" }.Select((name, i) =>
-                        new TiaMcpConfigurator.ClientProfile("fixture-" + i, name, @"C:\fixture\client-" + i + ".json", "Offline client fixture") { Detected = i < 2 }).ToList());
+                        new TiaOpenness.Gui.Configuration.ClientProfile("fixture-" + i, name,
+                            @"C:\fixture\client-" + i + ".json", "Offline client fixture") { Detected = i < 2 }).ToList());
                 var diagnostics = new FeaturePageFixtures.Diagnostics(); diagnostics.Complete();
                 var window = new MainWindow(ProjectPageTestSupport.Model(results: true, release: "21"), false, FeaturePageFixtures.Approvals(), diagnostics, preview);
                 try
@@ -295,7 +297,8 @@ public sealed class WorkbenchRenderProjectPagesTests(WpfContext wpf)
                     model.Activity.Append("[ERROR] 导入失败 · Import failed", Services.WorkbenchActivity.Severity.Error);
                     model.Activity.Append("[DEBUG] 读取程序块列表 · Reading blocks", Services.WorkbenchActivity.Severity.Debug);
                 }
-                var window = new MainWindow(model, false, preview: new TiaMcpConfigurator.ConfigurationPreview("14sp1", @"C:\Program Files\Siemens\Automation\Portal V14", "192.168.86.131", false, false, false, "", "", [] ));
+                var window = new MainWindow(model, false, preview: new TiaOpenness.Gui.Configuration.ConfigurationPreview("14sp1",
+                    @"C:\Program Files\Siemens\Automation\Portal V14", "192.168.86.131", false, false, false, "", "", [] ));
                 try
                 {
                     window.ShowConfiguration(false);

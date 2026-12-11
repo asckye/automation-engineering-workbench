@@ -61,7 +61,7 @@ namespace TiaMcp.PlcWorker
             engine.PlcOrganisation.ExecutePlcVerifiedWorkflow = PlcVerifiedImportBridge.Execute;
             engine.PlcOrganisation.CollectPlcCompilerEvidence = PlcVerifiedImportBridge.Compiler;
 #if HMI_UNIFIED
-            TiaMcpServer.Siemens.Services.UnifiedWorkerCodecs.Configure(engine.Hmi);
+            TiaMcp.PlcWorker.Siemens.Services.UnifiedWorkerCodecs.Configure(engine.Hmi);
 #endif
             // Only this application's typed facades are reflected; no arbitrary Siemens
             // type/member names or object handles are accepted on the wire. One registry per release binds each row to its instance.
@@ -144,7 +144,7 @@ namespace TiaMcp.PlcWorker
                     var onlineRequest = JsonSerializer.Deserialize<OnlineRequest>(online.GetRawText())!;
                     OnlineDownloadGuard.Require(onlineRequest, WorkerJson.Get(values, "dryRun").ValueKind == JsonValueKind.True,
                         () => JsonSerializer.SerializeToNode(PlcSimAdvancedWorkerModule.Adapter.ReadPlcSimAdvancedInstances())
-                            as System.Text.Json.Nodes.JsonObject, TiaMcpServer.Siemens.LocalNetworkPolicy.Inspect);
+                            as System.Text.Json.Nodes.JsonObject, TiaMcp.Logic.Siemens.LocalNetworkPolicy.Inspect);
                     readOnly |= OnlineCapabilities.IsReadOnly(onlineRequest);
                 }
                 string actionName = WorkerJson.Get(values, "action").ValueKind == JsonValueKind.String ? WorkerJson.Get(values, "action").GetString()! : "";
@@ -163,7 +163,7 @@ namespace TiaMcp.PlcWorker
                 if(name=="Disconnect" && values.Count!=0) throw new ArgumentException("Disconnect takes no arguments.");
                 readOnly=readOnly || (WorkerJson.Get(values,"dryRun").ValueKind==JsonValueKind.True);
                 if (WorkerOperations.RequiresPortal(name) && !State.IsAttached)
-                    throw new AdapterPreconditionException(TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false);
+                    throw new AdapterPreconditionException(TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false);
                 var confirm=WorkerJson.Get(values,"confirm");
                 var expected=WorkerJson.Get(values,"expectedProjectFile");
                 if(!method.GetParameters().Any(p=>p.Name=="confirm")) values.Remove("confirm");

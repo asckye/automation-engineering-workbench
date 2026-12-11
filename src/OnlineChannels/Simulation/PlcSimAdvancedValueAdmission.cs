@@ -1,8 +1,8 @@
 using System;
 using System.Text.Json.Nodes;
-using TiaMcpServer.Runtime;
+using TiaMcp.Logic.Runtime;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.OnlineChannels.ModelContextProtocol
 {
     // The host retains the complete typed V4 write contract. Here the already-read
     // simulator type admits the same scalar conversion/finite-number rule without

@@ -2,7 +2,7 @@ using System.Linq;
 using TiaMcp.Versioning;
 using TiaOpenness.Gui.Common;
 
-namespace TiaMcpConfigurator;
+namespace TiaOpenness.Gui.Configuration;
 
 /// <summary>
 /// Typed state and controlled commands of the MCP configuration page. The view binds its inputs to these properties,

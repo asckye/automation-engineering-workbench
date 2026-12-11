@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcp.BuildCommon;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
 
 namespace TiaMcp.ReleaseTool.Tests;
 

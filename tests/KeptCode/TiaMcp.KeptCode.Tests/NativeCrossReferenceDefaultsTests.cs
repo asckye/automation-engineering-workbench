@@ -1,7 +1,7 @@
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
-using TiaMcpServer.Siemens;
 using Xunit;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests;
 

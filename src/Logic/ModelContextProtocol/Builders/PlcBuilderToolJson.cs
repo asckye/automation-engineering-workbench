@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4.Construction;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// PLC Builder MCP 工具的 JSON 适配层。
@@ -496,7 +496,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         private static JsonObject ParseObject(string json, string path)
-            => Siemens.ArgumentRules.ParseObject(json, path, Siemens.ArgumentRules.ObjectRule.Required);
+            => TiaMcp.Logic.Siemens.ArgumentRules.ParseObject(json, path, TiaMcp.Logic.Siemens.ArgumentRules.ObjectRule.Required);
 
         private static JsonObject AsObject(JsonNode? node, string path)
         {

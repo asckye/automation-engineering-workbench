@@ -4,8 +4,8 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Redaction;
 using TiaOpenness.Core.Environment;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core.Tests;
 

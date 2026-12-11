@@ -7,8 +7,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml;
-using TiaMcpServer.ModelContextProtocol;
-using ParsedMember = TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic.InterfaceMember;
+using ParsedMember = TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic.InterfaceMember;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Logic.Generation
 {

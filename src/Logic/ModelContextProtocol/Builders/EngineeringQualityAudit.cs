@@ -12,7 +12,7 @@ using System.Xml.XPath;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Generation;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>Independent rule implementation; no tia-linter/TiaUtilities GPL source used.</summary>
     public static partial class EngineeringQualityAudit

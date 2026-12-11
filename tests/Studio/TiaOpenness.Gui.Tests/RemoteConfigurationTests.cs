@@ -22,7 +22,6 @@ using Microsoft.Extensions.Logging;
 using TiaMcp.Core.Security;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.Versioning;
-using TiaMcpConfigurator;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
@@ -30,6 +29,7 @@ using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Themes;
 using TiaMcp.Core.Protocol;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 
@@ -337,7 +337,7 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
             var host = WorkbenchRenderTests.CreateHost(window);
             void CheckCounts()
             {
-                var roster = TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(mcp.SelectedReleaseKey);
+                var roster = TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(mcp.SelectedReleaseKey);
                 Assert.Equal(roster.Count + " tools", mcp.ToolCount.Text);
                 Assert.Equal(Loc.Current.T("Config.ToolCount", roster.Count), mcp.ToolCount.ToolTip);
                 int lite = roster.Count(row => row!["profiles"]!.AsArray().Any(profile => (string?)profile == "lite"));

@@ -13,13 +13,13 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _model;
     private readonly bool _loadExistingConfiguration;
-    private readonly TiaMcpConfigurator.ConfigurationPreview? _preview;
+    private readonly TiaOpenness.Gui.Configuration.ConfigurationPreview? _preview;
 
     public MainWindow() : this(new MainViewModel(MainViewModel.OfflineDemoRequested(System.Environment.GetCommandLineArgs()))) { }
 
     internal MainWindow(MainViewModel model, bool loadExistingConfiguration = true,
         Services.Stubs.IApprovalService? approvals = null, Services.Stubs.IDiagnosticBundleService? diagnostics = null,
-        TiaMcpConfigurator.ConfigurationPreview? preview = null, Func<TimeSpan>? toastClock = null)
+        TiaOpenness.Gui.Configuration.ConfigurationPreview? preview = null, Func<TimeSpan>? toastClock = null)
     {
         _toasts = new Services.ToastQueue(toastClock ?? (() => System.Diagnostics.Stopwatch.GetElapsedTime(0)));
         _preview = preview;

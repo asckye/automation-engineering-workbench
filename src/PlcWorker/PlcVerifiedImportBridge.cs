@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.PlcWorker.ModelContextProtocol;
 namespace TiaMcp.PlcWorker
 {
     internal static class PlcVerifiedImportBridge

@@ -1,12 +1,12 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
 using Fixture = BatchSoftwarePathTests.Fixture;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Journal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
 using Services = TiaMcpServer.Siemens.Services;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ReadOnlyDispatchTests

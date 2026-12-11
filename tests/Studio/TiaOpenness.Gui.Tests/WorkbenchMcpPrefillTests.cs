@@ -29,12 +29,13 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
         wpf.Run(() =>
         {
             string path = Path.Combine(Path.GetTempPath(), "ui2d-client-" + Guid.NewGuid().ToString("N") + ".json");
-            var profiles = new List<TiaMcpConfigurator.ClientProfile>
+            var profiles = new List<TiaOpenness.Gui.Configuration.ClientProfile>
             {
                 new("fixture-one", "First client", path + ".one", "Offline fixture"),
                 new("fixture-two", "Second client", path, "Offline fixture")
             };
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1", false, false, true, "fixture-secret", "", profiles);
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1",
+                false, false, true, "fixture-secret", "", profiles);
             var window = new MainWindow(ProjectPageTestSupport.Model(), false, preview: preview);
             try
             {
@@ -58,11 +59,11 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
                 provider.Toggle(); WpfContext.Drain(); host.UpdateLayout();
                 Assert.False(toggle.IsChecked);
                 Assert.Equal(System.Windows.Automation.ToggleState.Off, provider.ToggleState);
-                Assert.DoesNotContain(profiles[1], choices.SelectedItems.Cast<TiaMcpConfigurator.ClientProfile>());
+                Assert.DoesNotContain(profiles[1], choices.SelectedItems.Cast<TiaOpenness.Gui.Configuration.ClientProfile>());
                 configuration.ConfirmClientSelection = _ => { previews++; return true; };
                 provider.Toggle(); WpfContext.Drain(); host.UpdateLayout();
                 Assert.True(toggle.IsChecked);
-                Assert.Contains(profiles[1], choices.SelectedItems.Cast<TiaMcpConfigurator.ClientProfile>());
+                Assert.Contains(profiles[1], choices.SelectedItems.Cast<TiaOpenness.Gui.Configuration.ClientProfile>());
                 provider.Toggle(); WpfContext.Drain(); host.UpdateLayout();
                 Assert.False(toggle.IsChecked);
                 Assert.Equal(2, previews);

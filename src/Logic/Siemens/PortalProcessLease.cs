@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Session-lifetime OS file handle: release may occur on a different MTA thread.
     // Same Windows user, all MCP ports/profiles/versions. Durable request states
@@ -48,8 +48,8 @@ namespace TiaMcpServer.Siemens
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 foreach (string id in parts.Length == 2 ? parts[1].Split(',') : Array.Empty<string>())
                 {
-                    if (!TiaOpenness.Shared.WorkerRequestIdentity.IsValid(id)
-                        || previousRequests.Count == TiaOpenness.Shared.WorkerRequestIdentity.MaximumUnsettledRequests)
+                    if (!TiaMcp.Shared.WorkerRequestIdentity.IsValid(id)
+                        || previousRequests.Count == TiaMcp.Shared.WorkerRequestIdentity.MaximumUnsettledRequests)
                     { discarded = true; continue; }
                     if (seen.Add(id)) previousRequests.Add(id);
                 }
@@ -68,7 +68,7 @@ namespace TiaMcpServer.Siemens
             {
                 using (var handle = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
                 {
-                    if (handle.Length > 1024) return TiaOpenness.Shared.SessionBehavior.LeaseReserved;
+                    if (handle.Length > 1024) return TiaMcp.Shared.SessionBehavior.LeaseReserved;
                     using (var record = JsonDocument.Parse(handle))
                     {
                         var root = record.RootElement;
@@ -76,8 +76,8 @@ namespace TiaMcpServer.Siemens
                             && host.TryGetInt32(out int pid) && pid > 0 && root.TryGetProperty("releaseKey", out var release)
                             && release.ValueKind == JsonValueKind.String)
                         {
-                            string message = TiaOpenness.Shared.SessionBehavior.LeaseReservedBy(pid, release.GetString()!);
-                            if (TiaOpenness.Shared.SessionBehavior.IsLeaseReserved(message)) return message;
+                            string message = TiaMcp.Shared.SessionBehavior.LeaseReservedBy(pid, release.GetString()!);
+                            if (TiaMcp.Shared.SessionBehavior.IsLeaseReserved(message)) return message;
                         }
                     }
                 }
@@ -85,7 +85,7 @@ namespace TiaMcpServer.Siemens
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException || error is JsonException
                     || error is InvalidOperationException)
             { /* swallow(env-probe): an unavailable holder sidecar retains the lease admission refusal. */ }
-            return TiaOpenness.Shared.SessionBehavior.LeaseReserved;
+            return TiaMcp.Shared.SessionBehavior.LeaseReserved;
         }
         internal void SetUnsettledRequests(IReadOnlyList<string>? ids)
         {

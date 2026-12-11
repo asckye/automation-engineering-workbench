@@ -28,11 +28,11 @@ public sealed class DataBlockStartValueToolTests
         var schema = JsonNode.Parse(descriptor.Tool.InputSchema.GetRawText())!.AsObject();
         Assert.Contains("dataBlockStartValues", schema["properties"]!["kind"]!.ToJsonString());
         Assert.Contains("dataBlockStartValues", descriptor.Parameters.Single(p => p.Name == "kind").AllowedValues);
-        var usage = TiaOpenness.Shared.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine",
+        var usage = TiaMcp.Logic.ToolUsageCatalog.Describe("ConvertEngineeringTable", release, "full-engine",
             descriptor.Tool.Description!, schema, operation: "fromTable", roster: catalog.Keys);
         Assert.Contains("dataBlockStartValues", usage["resultReading"]!.ToJsonString());
         Assert.Contains("db-start-values-excel", usage.ToJsonString());
-        var examples = TiaOpenness.Shared.ToolUsageCatalog.Examples(release, "plc-foundation", catalog.Keys,
+        var examples = TiaMcp.Logic.ToolUsageCatalog.Examples(release, "plc-foundation", catalog.Keys,
             exampleId: "sequence/db-start-values-excel", schemaFor: name => catalog.TryGetValue(name, out var tool)
                 ? JsonNode.Parse(tool.Tool.InputSchema.GetRawText())!.AsObject() : null);
         var sequence = Assert.Single(examples["examples"]!.AsArray());

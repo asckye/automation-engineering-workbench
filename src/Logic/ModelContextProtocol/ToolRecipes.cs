@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Multi-step sequences. Real-machine trials exposed call-order dependencies: protection before hardware compile
     // before download, PLC side before HMI side, and dryRun before execution. Historical native runs and the acceptance
@@ -32,7 +32,7 @@ namespace TiaMcpServer.ModelContextProtocol
             { Topic = topic; Purpose = purpose; Preconditions = preconditions; Notes = notes; Steps = steps; }
         }
 
-        private static readonly Recipe[] Rows = TiaOpenness.Shared.ToolUsageCatalog.Sequences(engineSource: true)
+        private static readonly Recipe[] Rows = TiaMcp.Logic.ToolUsageCatalog.Sequences(engineSource: true)
             .GroupBy(row => (string)row!["topic"]!, StringComparer.Ordinal).Select(group => group.First())
             .Select(r => new Recipe((string)r!["topic"]!, (string)r["purpose"]!,
                 (string)r["preconditions"]!, (string)r["notes"]!,
@@ -56,7 +56,7 @@ namespace TiaMcpServer.ModelContextProtocol
         public static JsonArray ForRelease(string release, IEnumerable<string> roster, string? topic = null)
         {
             var selection = Selection(topic);
-            return TiaOpenness.Shared.ToolUsageCatalog.Examples(release, "engine-source", roster,
+            return TiaMcp.Logic.ToolUsageCatalog.Examples(release, "engine-source", roster,
                 exampleId: (string?)selection["exampleId"] ?? "", exampleKind: "sequence")["examples"]!.AsArray();
         }
 

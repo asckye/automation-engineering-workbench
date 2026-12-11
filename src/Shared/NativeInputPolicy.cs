@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     // Only wrap caller-input access before the native operation. Output publication
     // and native exceptions must retain their uncertain/partial outcome.

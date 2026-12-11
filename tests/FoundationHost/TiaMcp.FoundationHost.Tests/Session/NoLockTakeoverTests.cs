@@ -7,7 +7,6 @@ using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.WorkerChannel;
 using Xunit;
@@ -16,6 +15,7 @@ using HostSession = TiaMcp.FoundationHost.HostSession;
 using FoundationTool = TiaMcp.FoundationHost.FoundationTool;
 using FoundationTools = TiaMcp.FoundationHost.FoundationTools;
 using FoundationV4Tool = TiaMcp.FoundationHost.FoundationV4Tool;
+using TiaMcp.Shared;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class NoLockTakeoverTests

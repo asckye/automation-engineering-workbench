@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the SiVArc option package - rule families (screen / tag /
     // advanced tag / alarm / copy / text list), rule folders / tables / groups / rules, block tag / text definitions and tag member

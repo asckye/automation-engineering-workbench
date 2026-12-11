@@ -6,7 +6,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Xml;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the CFC option package (Siemens.Engineering.CFC, V18+;
     // ExportInstructionData V19+): ChartProvider XML (ZIP) exchange, chart passwords and the ChartProviderS7 instruction data export.

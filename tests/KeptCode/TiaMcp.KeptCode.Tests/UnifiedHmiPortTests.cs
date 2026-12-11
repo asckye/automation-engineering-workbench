@@ -9,6 +9,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

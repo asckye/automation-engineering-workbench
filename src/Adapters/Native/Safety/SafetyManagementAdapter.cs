@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Adapters.Hardware;
-using SafetyLogic = TiaOpenness.Shared.SafetyPolicy;
+using SafetyLogic = TiaMcp.Shared.SafetyPolicy;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Safety.SafetyScalars;
 using PlcBlockServicesLogic = TiaMcp.Adapters.Native.Safety.SafetyPrimitives;
 using NativeFileOutput = TiaMcp.Adapters.Native.Safety.SafetyFileOutput;
@@ -15,7 +15,6 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.Safety;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
 
 namespace TiaMcp.Adapters.Native.Safety
 {

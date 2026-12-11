@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure logic (no Siemens dependency) for the Teamcenter Gateway option package
     // (Siemens.Engineering.TeamcenterGateway, identical on V20 / V21): connection (user / SSO), dataset locks, search and download,

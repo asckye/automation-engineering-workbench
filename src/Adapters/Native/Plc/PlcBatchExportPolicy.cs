@@ -28,7 +28,7 @@ namespace TiaMcp.Adapters
             if(maxItems<1 || maxItems>MaximumItems)
                 throw new AdapterPreconditionException("maxItems must be between 1 and 256; oversized inventories are refused, never truncated.","maxItems");
             if(!Path.IsPathRooted(directory)) throw new AdapterPreconditionException("An absolute existing export directory is required.","exportPath");
-            var root=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directory));
+            var root=new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directory));
             if(!root.Exists) throw new AdapterPreconditionException("Export directory must already exist.","exportPath");
             for(var ancestor=root; ancestor!=null; ancestor=ancestor.Parent)
                 if((ancestor.Attributes & FileAttributes.ReparsePoint)!=0)
@@ -38,7 +38,7 @@ namespace TiaMcp.Adapters
                 throw new AdapterPreconditionException("Complete inventory exceeds maxItems; narrow the exact group scope.","groupPath");
             if(sources.Select(x=>x.Path).Distinct(StringComparer.Ordinal).Count()!=sources.Length)
                 throw new AdapterPreconditionException("Ambiguous inventory paths.","groupPath");
-            TiaOpenness.Shared.NativeExportPolicy.RequireConsistent(kind,sources.Where(x=>!x.Consistent).Select(x=>x.Path),"groupPath");
+            TiaMcp.Shared.NativeExportPolicy.RequireConsistent(kind,sources.Where(x=>!x.Consistent).Select(x=>x.Path),"groupPath");
             var result=new PlcScopedBatchExportResult {
                 Executed=!dryRun,ProjectFile=project,SoftwarePath=software,UnitName=unitName,GroupPath=group,Recursive=recursive };
             result.Items=sources.Select(source=>new PlcBatchExportItem {
@@ -67,7 +67,7 @@ namespace TiaMcp.Adapters
                 try
                 {
                     requireOffline();
-                    var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(item.OutputFile));
+                    var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(item.OutputFile));
                     var recovery=publish!=null ? publish(file,sources[i].Export)
                         : PlcExportPublication.Publish(file,sources[i].Export,stripVolatile,value=>item.VolatileNormalized=value);
                     item.Status="exported";

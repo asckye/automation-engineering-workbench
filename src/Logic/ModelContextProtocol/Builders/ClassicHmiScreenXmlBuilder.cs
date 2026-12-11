@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// Classic/Basic HMI 画面 XML 离线构建器。

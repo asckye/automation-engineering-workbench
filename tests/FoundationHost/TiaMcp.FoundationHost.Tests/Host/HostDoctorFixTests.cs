@@ -5,15 +5,16 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json.Nodes;
 using TiaMcp.Versioning;
-using TiaMcpServer.Siemens;
 using TiaOpenness.Gui.Services;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
-using EnvironmentDoctor = TiaMcpServer.Runtime.EnvironmentDoctor;
+using EnvironmentDoctor = TiaMcp.Shared.Runtime.EnvironmentDoctor;
 using HostCliCommands = TiaMcp.FoundationHost.HostCliCommands;
 using HostCliOptions = TiaMcp.FoundationHost.HostCliOptions;
 using HostDoctorGroupOutcome = TiaMcp.FoundationHost.HostDoctorGroupOutcome;
 using IHostDoctorProbe = TiaMcp.FoundationHost.IHostDoctorProbe;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.PlcWorker.Siemens;
 
 namespace TiaMcp.FoundationHost.Tests;
 

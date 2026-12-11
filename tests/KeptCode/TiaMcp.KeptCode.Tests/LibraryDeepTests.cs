@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Engine.Tests
 {

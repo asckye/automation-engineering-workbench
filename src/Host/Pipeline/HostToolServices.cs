@@ -40,7 +40,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (response["Status"] != null)
             {
                 var error = new Siemens.PortalException(
-                    (Siemens.PortalErrorCode)Enum.Parse(typeof(Siemens.PortalErrorCode), (string)response["Status"]!), (string)response["Message"]!);
+                    (TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode)Enum.Parse(typeof(TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode),
+                        (string)response["Status"]!), (string)response["Message"]!);
                 if (response["MayHaveChanged"] is JsonValue changed && changed.TryGetValue<bool>(out var mayHaveChanged) && !mayHaveChanged)
                     error.Data["foundationKnownNoMutation"] = true;
                 throw error;

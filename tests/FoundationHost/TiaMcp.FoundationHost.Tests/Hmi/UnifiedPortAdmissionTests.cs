@@ -25,7 +25,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         foreach (var tool in PortedToolContract.Create(worker, release).OfType<FoundationTool>())
         {
             string name = tool.ProtocolTool.Name;
-            if (TiaOpenness.Shared.ToolUsageCatalog.ServedCall(name, release)?["operations"] is not JsonObject { Count: > 0 }) continue;
+            if (TiaMcp.Logic.ToolUsageCatalog.ServedCall(name, release)?["operations"] is not JsonObject { Count: > 0 }) continue;
             names.Add(name);
             foreach (var (operation, usage) in catalog.For(name))
             {
@@ -261,7 +261,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     {
         using var worker = new ApprovalWorker();
         var tools = LegacyHostToolRegistry.Create(worker, release, false).ToDictionary(t => t.ProtocolTool.Name);
-        var usage = TiaOpenness.Shared.ToolUsageCatalog.Examples(release, "plc-foundation", tools.Keys,
+        var usage = TiaMcp.Logic.ToolUsageCatalog.Examples(release, "plc-foundation", tools.Keys,
             exampleId: "sequence/unified-script-module-create", schemaFor: name => tools.TryGetValue(name, out var tool)
                 ? JsonNode.Parse(tool.ProtocolTool.InputSchema.GetRawText())!.AsObject() : null);
         var sequence = Assert.Single(usage["examples"]!.AsArray())!;
@@ -1050,12 +1050,12 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
         var previousWait = Host.McpServer.ApprovalWaitOverrideForTests;
         var previousSettings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
         new TiaMcp.Core.Protocol.Settings.ApprovalSettings(true, 1).Save(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-        Task<TiaOpenness.Shared.ApprovalOutcome> Wait(TiaOpenness.Shared.PendingApproval pending,
+        Task<TiaMcp.Shared.ApprovalOutcome> Wait(TiaMcp.Shared.PendingApproval pending,
             TiaMcp.Core.Protocol.Settings.ApprovalSettings settings, CancellationToken token)
         {
             waits++;
             Assert.Equal(0, worker.Applies);
-            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, "denied"));
+            return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, "denied"));
         }
         Host.McpServer.ApprovalWaitOverrideForTests = Wait;
         // Foundation releases use the production Foundation wrapper; full-engine

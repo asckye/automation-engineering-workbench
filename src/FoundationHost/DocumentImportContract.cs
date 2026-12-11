@@ -86,8 +86,8 @@ internal static class DocumentImportContract
                     || Text("PlanHash")!=request["expectedPlanHash"]?.GetValue<string>())
                 throw new InvalidDataException("Document result differs from reviewed project/hash.");
         }
-        if(!TiaOpenness.Shared.NativeExportPolicy.ResolvedIdentityMatches(request["softwarePath"]!.GetValue<string>(),Text("SoftwarePath")) || TiaOpenness
-                .Shared.NativeInputPolicy.FullPath(request["importPath"]!.GetValue<string>())!=TiaOpenness.Shared.NativeInputPolicy
+        if(!TiaMcp.Shared.NativeExportPolicy.ResolvedIdentityMatches(request["softwarePath"]!.GetValue<string>(),Text("SoftwarePath")) || TiaMcp
+                .Shared.NativeInputPolicy.FullPath(request["importPath"]!.GetValue<string>())!=TiaMcp.Shared.NativeInputPolicy
                 .FullPath(Text("InputDirectory")))
             throw new InvalidDataException("Document input/software identity mismatch.");
         foreach(var pair in new[]{("GroupPath","groupPath"),("DeclaredName","fileNameWithoutExtension")})

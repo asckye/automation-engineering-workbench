@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  「执行 JSON 检查」不许是复述已知事实的同义反复。

@@ -6,7 +6,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Cli
+namespace TiaMcp.FoundationHost.Cli
 {
     /// <summary>
     /// One-click MCP registration: writes the `tia-portal` server entry into an AI host's

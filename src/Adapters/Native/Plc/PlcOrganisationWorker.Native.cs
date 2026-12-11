@@ -197,7 +197,7 @@ namespace TiaMcp.Adapters
                                 .Operation == "RepairAndReimportPlcBlock");
                         if (request.Operation == "RepairAndReimportPlcBlock") {
                             reply.Compiler.Meta["compileElapsedMs"] = watch.ElapsedMilliseconds; reply.Compiler.Meta["softwarePath"] = request.SoftwarePath;
-                            reply.Compiler.Meta["timestamp"] = TiaMcpServer.ModelContextProtocol.ResponseClock.Now;
+                            reply.Compiler.Meta["timestamp"] = TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now;
                         }
                     }
                     else throw new ArgumentException("Unregistered PLC artifact action: " + request.Action);
@@ -218,7 +218,7 @@ namespace TiaMcp.Adapters
                     var compileWatch = System.Diagnostics.Stopwatch.StartNew();
                     reply.Compiler = compilerEvidence(adapter.CompileSoftware(request.SoftwarePath), true);
                     reply.Compiler.Meta["compileElapsedMs"] = compileWatch.ElapsedMilliseconds; reply.Compiler.Meta["softwarePath"] = request.SoftwarePath;
-                    reply.Compiler.Meta["timestamp"] = TiaMcpServer.ModelContextProtocol.ResponseClock.Now;
+                    reply.Compiler.Meta["timestamp"] = TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now;
                     break;
                 default: throw new ArgumentException("Unregistered PLC organisation operation: " + request.Operation);
             }

@@ -419,7 +419,7 @@ public sealed class FoundationRecoveryTests
         var failure = await Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() =>
             worker.Call("SaveProject", new() { ["dryRun"] = true }, CancellationToken.None));
         Assert.Equal(new TiaMcp.Adapters.Contracts.AdapterPreconditionException(
-            TiaOpenness.Shared.SessionBehavior.PortalRequired, "session", false).Message, failure.Message);
+            TiaMcp.Shared.SessionBehavior.PortalRequired, "session", false).Message, failure.Message);
         Assert.Equal("session", failure.ParamName);
         Assert.Null(failure.Condition);
         Assert.Equal(2, (long?)worker.OperatorSnapshot()["generation"]);
@@ -549,7 +549,7 @@ public sealed class FoundationRecoveryTests
         TiaMcp.Engine.Tests.Shared.TestPaths
             .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
-        foreach (var item in new[] { (904, TiaOpenness.Shared.SessionBehavior.LeaseReserved) })
+        foreach (var item in new[] { (904, TiaMcp.Shared.SessionBehavior.LeaseReserved) })
         {
             var failure = await Assert
                 .ThrowsAsync<WorkerOperationException>(() => worker.Call("Attach", new JsonObject { ["processId"] = item.Item1 }, CancellationToken.None));

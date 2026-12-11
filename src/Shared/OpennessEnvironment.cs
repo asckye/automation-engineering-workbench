@@ -3,7 +3,7 @@ using System;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     // Read-only Windows facts. Each caller keeps its installation selection policy.
     internal static class OpennessEnvironment

@@ -115,7 +115,7 @@ internal sealed class WorkbenchControlTool : McpServerTool
         string form = args.GetProperty("form").GetString()!;
         string mode = args.GetProperty("mode").GetString()!;
         var fields = args.GetProperty("fields").EnumerateObject().Select(field => field.Name).ToArray();
-        var problem = TiaMcpServer.ModelContextProtocol.PreflightLogic.PrefillFieldsProblem(form, mode, fields);
+        var problem = TiaMcp.Logic.ModelContextProtocol.PreflightLogic.PrefillFieldsProblem(form, mode, fields);
         return problem == null ? null : new Error(problem, new InvalidArgumentDetails("/fields", Array.Empty<string>()));
     }
 

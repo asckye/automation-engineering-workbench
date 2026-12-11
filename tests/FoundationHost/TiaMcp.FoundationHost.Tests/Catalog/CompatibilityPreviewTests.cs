@@ -3,9 +3,9 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Shared;
 
 public sealed class CompatibilityPreviewTests
 {
@@ -15,7 +15,7 @@ public sealed class CompatibilityPreviewTests
         var methods = typeof(TiaMcpServer.ModelContextProtocol.HardwareDevicesTools).GetMethods();
         var registered = Assert.Single(methods, method => method.GetCustomAttribute<McpServerToolAttribute>()?.Name == "CreateDevice");
         Assert.Equal("CreateDeviceV4", registered.Name);
-        Assert.Equal("WRITE", TiaMcpServer.ModelContextProtocol.ToolMetadata.RuntimeOperation(registered.Name));
+        Assert.Equal("WRITE", TiaMcp.Logic.ModelContextProtocol.ToolMetadata.RuntimeOperation(registered.Name));
     }
 
     [Fact]

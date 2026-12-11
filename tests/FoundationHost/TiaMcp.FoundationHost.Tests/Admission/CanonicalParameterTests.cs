@@ -240,7 +240,7 @@ public sealed class CanonicalParameterTests
         context.ExportDirectory = Path.Combine(Path.GetTempPath(), "des4-approval-" + Guid.NewGuid().ToString("N"));
         var input = new ToolArguments(JsonSerializer.SerializeToElement(new { exportId = "fixture" }));
         var effective = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults("SaveExportContent", input);
-        var approval = TiaOpenness.Shared.PendingApproval.Create("fixture", "21", "SaveExportContent", effective.Json.GetRawText(), null, 30);
+        var approval = TiaMcp.Shared.PendingApproval.Create("fixture", "21", "SaveExportContent", effective.Json.GetRawText(), null, 30);
         Assert.Equal(Path.Combine(context.ExportDirectory, "SaveExportContent.txt"), Assert.Single(approval.Operations).Target);
         Assert.False(Directory.Exists(context.ExportDirectory));
     }

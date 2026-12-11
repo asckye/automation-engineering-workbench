@@ -2,9 +2,9 @@ using System.Text;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Engine.Tests.Shared;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class EngineeringGuidelineUnifiedTests : IDisposable

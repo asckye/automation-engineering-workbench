@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using TiaOpenness.Contracts.Models;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core.Inspection
 {

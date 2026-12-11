@@ -23,9 +23,8 @@ using Siemens.Engineering.Library.Types;
 using Siemens.Engineering.SiVArc;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using CreateOptions = Siemens.Engineering.SiVArc.CreateOptions;
+using Policy = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using SivarcFamily = TiaMcp.Adapters.Native.Optional.OptionalSession.SivarcFamily;
 
 namespace TiaMcp.Adapters.Native.Optional
@@ -45,9 +44,9 @@ namespace TiaMcp.Adapters.Native.Optional
         {
             var plc = _session.ExactPlcForEngineering(softwarePath, writing);
             var block = _session.ExactObjectUnder(plc.BlockGroup, blockPath, "Blocks", "PLC block") as CodeBlock;
-            try { Logic.RequireSupportedBlockClass(block?.GetType().Name ?? "non-code block"); }
+            try { Policy.RequireSupportedBlockClass(block?.GetType().Name ?? "non-code block"); }
             catch (NotSupportedException) { meta["v4Rejection"] = "UNSUPPORTED_CAPABILITY"; meta["mayHaveChanged"] = false; throw; }
-            var provider = Logic.BlockProvider(block!.GetType().Name, () => block.GetService<SivarcDataProvider>())
+            var provider = Policy.BlockProvider(block!.GetType().Name, () => block.GetService<SivarcDataProvider>())
                 ?? throw new PlcSoftwareException("NotSupportedOnVersion",
                     "SivarcDataProvider unavailable on this block (SiVArc option package not installed).");
             return (block!, provider);
@@ -59,7 +58,8 @@ namespace TiaMcp.Adapters.Native.Optional
             {
                 case "AcquisitionCycle": member.AcquisitionCycle = value?.OptionalValue<string>() ?? ""; break;
                 case "AcquisitionMode": member.AcquisitionMode = (AcquisitionMode)Enum
-                    .Parse(typeof(AcquisitionMode), Logic.RequireOneOf(value?.OptionalValue<string>() ?? "", Logic.AcquisitionModes, "AcquisitionMode")); break;
+                    .Parse(typeof(AcquisitionMode),
+                        Policy.RequireOneOf(value?.OptionalValue<string>() ?? "", Policy.AcquisitionModes, "AcquisitionMode")); break;
                 default: member.Comment = value?.OptionalValue<string>() ?? ""; break;
             }
         }
@@ -91,10 +91,10 @@ namespace TiaMcp.Adapters.Native.Optional
                 string propertiesJson = "{}", string textsJson = "{}", bool confirmDelete = false, bool dryRun = true)
             => _session.RunHmiStepTool("ManageSivarcBlockDefinition", meta =>
             {
-                bool write = Logic.ValidateDefinitionRequest(blockPath, kind, name, action, propertiesJson, textsJson, confirmDelete, dryRun);
+                bool write = Policy.ValidateDefinitionRequest(blockPath, kind, name, action, propertiesJson, textsJson, confirmDelete, dryRun);
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var (block, provider) = RequireSivarcBlock(softwarePath, blockPath, write, meta);
-                var properties = Logic.ParseObject(propertiesJson, "propertiesJson"); var texts = Logic.ParseObject(textsJson, "textsJson");
+                var properties = Policy.ParseObject(propertiesJson, "propertiesJson"); var texts = Policy.ParseObject(textsJson, "textsJson");
                 meta["softwarePath"] = softwarePath; meta["blockPath"] = blockPath; meta["kind"] = kind; meta["name"] = name; meta["action"] = action;
                 meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
                 string S(string key) => properties[key]?.OptionalValue<string>() ?? "";
@@ -193,12 +193,12 @@ namespace TiaMcp.Adapters.Native.Optional
                 string libraryItemKind, string libraryItemPath, string expression, string libraryName = "", int maxResults = 500)
             => _session.RunHmiStepTool("ResolveSivarcExpression", meta =>
             {
-                Logic.ValidateExpressionRequest(blockPath, devicePathJson, itemPathJson, libraryItemKind, libraryItemPath, expression, maxResults);
+                Policy.ValidateExpressionRequest(blockPath, devicePathJson, itemPathJson, libraryItemKind, libraryItemPath, expression, maxResults);
                 var sivarc = _session.RequireSivarc();
                 var plc = _session.ExactPlcForEngineering(softwarePath, false);
                 var block = _session.ExactObjectUnder(plc.BlockGroup, blockPath, "Blocks", "PLC block") as CodeBlock
                     ?? throw new ArgumentException("The expression resolver takes a code block (FB / FC), not " + blockPath + ".");
-                var deviceItem = _session.ExactDeviceItem(Logic.ParseNames(devicePathJson, "devicePathJson"), Logic.ParseNames(itemPathJson, "itemPathJson"));
+                var deviceItem = _session.ExactDeviceItem(Policy.ParseNames(devicePathJson, "devicePathJson"), Policy.ParseNames(itemPathJson, "itemPathJson"));
                 object libraryItem = libraryItemKind == "masterCopy" ? _session.ExactMasterCopy(libraryName, libraryItemPath) : _session
                     .ExactLibraryType(_session.ExactOpenEngineeringLibrary(libraryName), libraryItemPath);
                 meta["block"] = new HmiObject { ["name"] = block.Name, ["blockClass"] = block.GetType().Name }; meta["deviceItem"] = deviceItem.Name;
@@ -222,7 +222,7 @@ namespace TiaMcp.Adapters.Native.Optional
             bool dryRun = true, bool allowRemoveScreenItems = false)
             => _session.RunHmiStepTool("ManageSivarcScreenLayout", meta =>
             {
-                Logic.ValidateLayoutRequest(screenName, action, filePath, dryRun, allowRemoveScreenItems);
+                Policy.ValidateLayoutRequest(screenName, action, filePath, dryRun, allowRemoveScreenItems);
                 var screen = _session.ResolveHmiScreenOrThrow(softwarePath, screenName);
                 meta["softwarePath"] = softwarePath; meta["screenName"] = screenName; meta["screenClass"] = screen.GetType().Name; meta["action"] = action;
                 meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
@@ -249,7 +249,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     meta["screenItemsBefore"] = inventory;
                     meta["wouldRemoveScreenItems"] = inventory["rows"];
                     if (items == null) meta["dataComplete"] = false;
-                    bool requiresAllow = Logic.LayoutImportRefusal(items?.Length ?? 0, items != null, allowRemoveScreenItems: false);
+                    bool requiresAllow = Policy.LayoutImportRefusal(items?.Length ?? 0, items != null, allowRemoveScreenItems: false);
                     meta["requiresAllowRemoveScreenItems"] = requiresAllow;
                     string effect = "Import replaces the screen content with the file's layouts. " + (items == null
                         ? "Current screen items could not be read and may be removed." : $"All {items.Length} current screen items are removed.");
@@ -338,7 +338,7 @@ namespace TiaMcp.Adapters.Native.Optional
             {
                 using var access = dryRun ? null : _session.AcquireHmiEditAccess();
                 var device = _session.ExactEngineeringDevice(new[] { hmiDeviceName });
-                var targets = new[] { device }.Concat(Logic.ParseNames(additionalHmiDeviceNamesJson, "additionalHmiDeviceNamesJson")
+                var targets = new[] { device }.Concat(Policy.ParseNames(additionalHmiDeviceNamesJson, "additionalHmiDeviceNamesJson")
                     .Select(n => _session.ExactEngineeringDevice(new[] { n }))).ToArray();
                 var devices = targets.Select(target => target.Name).ToArray();
                 if (devices.Distinct(StringComparer.Ordinal).Count() != devices.Length) throw new ArgumentException("HMI device names repeat.");
@@ -351,7 +351,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 if (plcs.Distinct(StringComparer.Ordinal).Count() != plcs.Length)
                     throw new InvalidOperationException("Native PLC device names repeat (two PLC paths inside the same device).");
                 var sivarc = _session.RequireSivarc();
-                var names = Logic.ParseGenerationOptions(generationOptions);
+                var names = Policy.ParseGenerationOptions(generationOptions);
                 GenerationOptions options = names
                     .Aggregate(GenerationOptions.None, (acc, n) => acc | (GenerationOptions)Enum.Parse(typeof(GenerationOptions), n));
                 meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false; meta["hmiDeviceName"] = device.Name; meta["hmiDeviceNames"] =

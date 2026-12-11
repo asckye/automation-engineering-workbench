@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

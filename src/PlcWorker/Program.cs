@@ -50,9 +50,9 @@ internal static class Program
     private static int Run(WorkerLaunchOptions options)
     {
         string releaseKey = options.ReleaseKey, api = options.ApiDirectory, nonce = options.Nonce;
-        TiaMcpServer.Siemens.Engineering.TiaMajorVersion = TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion;
-        TiaMcpServer.Siemens.Engineering.TiaPortalLocationOverride = options.TiaPortalLocation;
-        TiaMcpServer.Runtime.OpennessReadiness.MarkReady(TiaMcpServer.Runtime.EnvironmentDoctor.CurrentUserInOpennessGroup()
+        TiaMcp.Logic.Siemens.Engineering.TiaMajorVersion = TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion;
+        TiaMcp.Logic.Siemens.Engineering.TiaPortalLocationOverride = options.TiaPortalLocation;
+        TiaMcp.Shared.Runtime.OpennessReadiness.MarkReady(TiaMcp.Shared.Runtime.EnvironmentDoctor.CurrentUserInOpennessGroup()
             || WorkerFaultInjection.PlcSdkReady(key => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
                 .SingleOrDefault(attribute => attribute.Key == key)?.Value));
         if (WorkerFaultInjection.PlcSdkReady(key => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -69,7 +69,7 @@ internal static class Program
             engine.Hmi.UnifiedPropertyAdmission = TiaMcp.Shared.UnifiedHmiPropertyAdmission.Validate;
 #if !OPCUA_NO_EXTENSION
             engine.PlcOrganisation.PlcB5GenerateModelled = request => JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object
-                ?>>(new TiaMcpServer.Siemens.OpcUaModelledNative(engine.PlcOrganisation.PlcB5Session)
+                ?>>(new TiaMcp.PlcWorker.Siemens.OpcUaModelledNative(engine.PlcOrganisation.PlcB5Session)
                     .GenerateOpcUaModelledInterface(request.SoftwarePath, request.InterfaceName, request.NamespaceUri, request.OutputPath, request.UnitName,
                         request.KeepFolderStructure, request.KeepEmptyDataBlocks, request.AccessLevelsJson, request.DryRun)
                     .ToJsonString())!;
@@ -91,9 +91,9 @@ internal static class Program
                 processExited: recovery.ObserveProcessExit
                 );
             dispatcher.ProcessStartTicks = () => session.ProcessStartTicks;
-            engine.ProjectLifecycle.ProjectEnsureGroup = () => TiaMcpServer.Siemens.WindowsOpennessGroup.RequireEffectiveMembership(
-                TiaMcpServer.Siemens.WindowsOpennessGroup.EnsureMembership(new TiaMcpServer.Siemens.WindowsOpennessGroupPlatform(
-                    TiaMcpServer.Runtime.EnvironmentDoctor.CurrentUserInOpennessGroup)));
+            engine.ProjectLifecycle.ProjectEnsureGroup = () => TiaMcp.PlcWorker.Siemens.WindowsOpennessGroup.RequireEffectiveMembership(
+                TiaMcp.PlcWorker.Siemens.WindowsOpennessGroup.EnsureMembership(new TiaMcp.PlcWorker.Siemens.WindowsOpennessGroupPlatform(
+                    TiaMcp.Shared.Runtime.EnvironmentDoctor.CurrentUserInOpennessGroup)));
             engine.ProjectLifecycle.ProjectConnectionCreated = connection => {
                 int processId = connection.GetCurrentProcess().Id;
                 engine.AdoptCreatedProjectLifecycleProcess(processId, session.ReserveCreatedProcess(processId));
@@ -103,14 +103,14 @@ internal static class Program
             engine.ProjectLifecycle.ProjectReleased = engine.ReleaseProjectLifecycleProject;
             engine.ConfigureWorkerSessionCallbacks(() => session.ProcessStartTicks, () => session.Reserved,
                 (major, pid, ticks, path, name) => {
-                    var binding = new TiaMcpServer.Siemens.ProjectBindingIdentity(major, pid, ticks, path, name);
+                    var binding = new TiaMcp.Logic.Siemens.ProjectBindingIdentity(major, pid, ticks, path, name);
                     return new WorkerSessionIdentity(binding.ProcessId, binding.StartUtcTicks, binding.ProjectPath,
                         binding.ProjectName, binding.Generation,
                         JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object?>>(binding.ToJson().ToJsonString())!,
                         binding.Verify);
                 }, value => JsonSerializer.Deserialize<PlcSeedHmiReply>(JsonSerializer.Serialize(value))!);
             engine.ConfigureWorkerFamilyCallbacks(text => JsonSerializer.Deserialize<object>(
-                TiaMcpServer.Siemens.EngineeringAuditLogic.DocumentPreflight(text,
+                TiaMcp.Logic.Siemens.EngineeringAuditLogic.DocumentPreflight(text,
                     TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion, null).ToJsonString())!,
                 path => JsonSerializer.Deserialize<string[]>(path) ?? throw new ArgumentException("devicePathJson must be an array."));
 #if WORKER_SEED_HMI_IMPORT
@@ -122,7 +122,7 @@ internal static class Program
                 var response = session.Dispatch(new ChannelRequest(0, "adapter." + operation, arguments.ToJsonString(), (_, _) => { }));
                 if (response.Failure != null) throw new WorkerPrimitiveFailureException(response.Failure);
                 return System.Text.Json.Nodes.JsonNode.Parse(response.ResultJson);
-            }, text => TiaMcpServer.Siemens.EngineeringAuditLogic.DocumentPreflight(text,
+            }, text => TiaMcp.Logic.Siemens.EngineeringAuditLogic.DocumentPreflight(text,
                 TiaMcp.Versioning.TiaVersionCatalog.Get(releaseKey).MajorVersion, null));
 #endif
             string HashFile(string path)

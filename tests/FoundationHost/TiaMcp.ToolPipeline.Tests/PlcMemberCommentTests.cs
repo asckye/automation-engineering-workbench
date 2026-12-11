@@ -1,8 +1,9 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class PlcMemberCommentTests
 {

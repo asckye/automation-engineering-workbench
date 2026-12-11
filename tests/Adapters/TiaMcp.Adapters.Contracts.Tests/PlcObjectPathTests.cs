@@ -423,7 +423,7 @@ public sealed class PlcObjectPathTests
     public void Group_edits_keep_relative_encoded_paths(string release)
     {
         Assert.Contains(Releases(), row => (string)row[0] == release);
-        var root = new Siemens.Engineering.SW.Blocks.PlcBlockGroup();
+        var root = new global::Siemens.Engineering.SW.Blocks.PlcBlockGroup();
         Func<string, string[]> parse = value => TiaMcp.Adapters.Native.Plc.PlcObjectPath.Parts(value, true);
         var created = TiaMcp.Adapters.Native.Plc.PlcGroupOperations.Manage(root, "G%2FA/Sub%25", "create", "", false, "Blocks", pathParts: parse);
         Assert.Equal("G%2FA/Sub%25", created["groupPath"]);
@@ -450,7 +450,7 @@ public sealed class PlcObjectPathTests
         engine.ConfigureFixture();
         engine.ProjectLifecycle.ProjectConnectionCreated!(engine.Connection);
         engine.ProjectLifecycle.ProjectRetrieved!(engine.NewProject("PathFixture"));
-        var software = new Siemens.Engineering.SW.PlcSoftware();
+        var software = new global::Siemens.Engineering.SW.PlcSoftware();
         var adapter = new TiaMcp.Adapters.Native.Plc.PlcOrganisationAdapter(new TiaMcp.Adapters.Native.Plc.GroupSession(engine, software));
         var created = adapter.ManagePlcUserGroup("PLC", "blocks", "G%2FA", "create", dryRun: false);
         Assert.True((bool)created.Meta["operationSuccess"]!);

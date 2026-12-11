@@ -6,12 +6,12 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.PlcWorker;
 using TiaMcp.FoundationHost;
-using TiaMcpServer.ModelContextProtocol;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Services = TiaMcpServer.Siemens.Services;
 using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.HardwareWriteFailureTests;
 using Step = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests;
 using Xunit;
+using TiaMcp.PlcWorker.ModelContextProtocol;
 
 public sealed class ReturnedWriteOutcomeTests
 {

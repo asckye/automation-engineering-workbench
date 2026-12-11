@@ -10,11 +10,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
 using TiaOpenness.Gui.Themes;
 using Xunit;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

@@ -22,7 +22,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                 if (names.Length == 0 || names.Length > 500 || names.Any(string.IsNullOrWhiteSpace) || names.Distinct(StringComparer.OrdinalIgnoreCase)
                         .Count() != names.Length)
                     throw new ArgumentException("Provide 1..500 unique exact expected list names for readback.");
-                var file = new System.IO.FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists) throw new System.IO
+                var file = new System.IO.FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists) throw new System.IO
                     .FileNotFoundException("Native list import file not found.", filePath);
                 var collectionName = _session.UnifiedCollection(category);
                 using var access = dryRun ? null : _session.AcquireHmiEditAccess();

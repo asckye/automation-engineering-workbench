@@ -1,4 +1,4 @@
-using DiffEngine = TiaMcpServer.ModelContextProtocol.OfflineAnalysisLogic;
+using DiffEngine = TiaMcp.Logic.ModelContextProtocol.OfflineAnalysisLogic;
 using System;
 using System.Collections.Generic;
 using System.Linq;

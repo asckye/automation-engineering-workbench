@@ -37,14 +37,14 @@ namespace TiaMcp.Adapters
                 .Adapters.Contracts.AdapterPreconditionException("Exact project/software/canonical group identity required.");
             if(maxItems<1 || maxItems>256) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("maxItems must be 1..256; oversized inventories are refused, never truncated.");
-            output=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(output);
+            output=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(output);
             var destination=PlcDocumentExportPolicy.Destination(output);
             var sources=inventory.Take(maxItems+1).OrderBy(x=>x.Path,StringComparer.Ordinal).ToArray();
             if(sources.Length==0 || sources.Length>maxItems) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("A nonempty complete inventory within maxItems is required.");
             if(sources.Select(x=>x.Path).Distinct(StringComparer.Ordinal).Count()!=sources.Length) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Ambiguous block inventory.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireConsistent("blocks",sources.Where(x=>!x.Consistent).Select(x=>x.Path),"groupPath");
+            TiaMcp.Shared.NativeExportPolicy.RequireConsistent("blocks",sources.Where(x=>!x.Consistent).Select(x=>x.Path),"groupPath");
             var result=new PlcBatchDocumentExportResult {
                 ReleaseKey=release,ProjectFile=project,SoftwarePath=software,GroupPath=group,Recursive=recursive,MaxItems=maxItems,OutputDirectory=output};
             result.Items=sources.Select(source=> {
@@ -72,12 +72,12 @@ namespace TiaMcp.Adapters
             if(dryRun) return result;
             if(expectedHash!=result.PlanHash) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Execution requires exact fresh preview plan hash.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireApply(result.Status);
+            TiaMcp.Shared.NativeExportPolicy.RequireApply(result.Status);
             if(move==null && Environment.OSVersion.Platform!=PlatformID.Win32NT)
                 throw new PlatformNotSupportedException("Document tree publication requires the Windows worker.");
             requireOffline(); PlcDocumentExportPolicy.Destination(output);
             var stage=
-                new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                     .FullPath(System.IO.Path.Combine(destination.Parent!.FullName,".tia-batch-documents-"+Guid.NewGuid().ToString("N"))));
             result.Executed=true; bool exportReturned=false; foreach(var item in result.Items) item.Status="not-attempted";
             bool exporting = false;
@@ -90,7 +90,7 @@ namespace TiaMcp.Adapters
                     var item=result.Items[i]; item.Status="failed";
                     requireOffline();
                     var directory=
-                        new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                        new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                             .FullPath(System.IO.Path.Combine(stage.FullName,new DirectoryInfo(item.OutputDirectory).Name)));
                     directory.Create();
                     if((directory.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("Staging directory cannot be a link.");
@@ -107,7 +107,7 @@ namespace TiaMcp.Adapters
                 if((stage.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("Staging root became a link.");
                 var expected=result.Items
                     .Select(item=>System.IO.Path
-                        .Combine(stage.FullName,new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(item.OutputDirectory)).Name))
+                        .Combine(stage.FullName,new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(item.OutputDirectory)).Name))
                     .OrderBy(x=>x,StringComparer.Ordinal).ToArray();
                 if(!Directory.EnumerateFileSystemEntries(stage.FullName).Take(maxItems+1).OrderBy(x=>x,StringComparer.Ordinal)
                         .SequenceEqual(expected,StringComparer.Ordinal))
@@ -115,7 +115,7 @@ namespace TiaMcp.Adapters
                 foreach(var item in result.Items)
                 {
                     var directory=
-                        new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                        new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                             .FullPath(System.IO.Path.Combine(stage.FullName,new DirectoryInfo(item.OutputDirectory).Name)));
                     if((directory.Attributes & FileAttributes.ReparsePoint)!=0) throw new IOException("Staged block directory became a link.");
                     PlcDocumentExportPolicy

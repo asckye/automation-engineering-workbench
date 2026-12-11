@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  两块「必要能力」的离线回归：参数诊断 与 大响应寄存分页。

@@ -8,6 +8,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcpServer.Siemens.Services
 {
     internal sealed partial class PlcOrganisationPortService
@@ -126,7 +128,7 @@ namespace TiaMcpServer.Siemens.Services
         {
             foreach (var file in files)
                 SimaticMlImportWindow
-                    .Require(HardwareContract.ReleaseKey, TiaOpenness.Shared.NativeInputPolicy.Read(parameter, () => File.ReadAllBytes(file)), parameter);
+                    .Require(HardwareContract.ReleaseKey, TiaMcp.Shared.NativeInputPolicy.Read(parameter, () => File.ReadAllBytes(file)), parameter);
         }
 
         public ResponseImportBatch ImportPlcTagTablesFromDirectory(string softwarePath, string folderPath, string dir, string regexName = "", bool overwrite =
@@ -134,7 +136,7 @@ namespace TiaMcpServer.Siemens.Services
         {
             var unsupported = PlcImportOptionPolicy.Unsupported(HardwareContract.ReleaseKey, "TagTable", swImportOptions, importOptions, unitName);
             if (unsupported != null) throw new NotSupportedException(unsupported) { Data = { ["foundationKnownNoMutation"] = true } };
-            if (hasProject()) TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
+            if (hasProject()) TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,
                 new PlcArtifactPortSession(this, "ImportPlcTagTablesFromDirectory").SoftwarePath(softwarePath), true);
 
             var imported = new List<string>();
@@ -209,7 +211,7 @@ namespace TiaMcpServer.Siemens.Services
                     {
                         if (imported.Count + failed.Count == 0 && error is AdapterPreconditionException or NotSupportedException) throw;
                         verifiedRefusal |= error.Data["nativeResultEvidence"] is JsonObject evidence && (bool?)evidence["verifiedAbsent"] == true;
-                        unknown |= TiaOpenness.Shared.HostFailurePolicy.Classify(error, sent, dryRun) == TiaOpenness.Shared.HostFailureKind.Unknown;
+                        unknown |= TiaMcp.Shared.HostFailurePolicy.Classify(error, sent, dryRun) == TiaMcp.Shared.HostFailureKind.Unknown;
                         failed.Add(new ImportFailure { Path = file, Error = error.Message });
                         if (!unknown && error is not (PortalException or AdapterPreconditionException)) break;
                     }

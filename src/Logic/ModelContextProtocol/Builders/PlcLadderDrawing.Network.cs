@@ -10,7 +10,7 @@ using TiaGitAddIn.Models.Sact;
 using TiaGitAddIn.Services;
 using TiaGitAddIn.Services.SimaticMl;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     internal static partial class PlcLadderDrawing
     {

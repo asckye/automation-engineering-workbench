@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Offline documentation and pre-check over exported PLC documents. No TIA Portal session:
     //   - RenderBlock: one SimaticML/SCL document -> Markdown with the interface table and one section

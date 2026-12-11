@@ -14,6 +14,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -82,10 +83,10 @@ namespace TiaMcpServer.ModelContextProtocol
                         ErrorDetails details = exception is PortalException { Code: PortalErrorCode.NotSupportedOnVersion }
                             || exception is NotSupportedException ? new UnsupportedCapabilityDetails(HardwareContract.ReleaseKey, tool, null)
                             : exception is PortalException { Code: PortalErrorCode.NotFound }
-                                ? McpServer.MissingTargetDetails(tool, TiaOpenness.Shared.HostFailurePolicy.Parameter(exception), safeEvidence)
+                                ? McpServer.MissingTargetDetails(tool, TiaMcp.Shared.HostFailurePolicy.Parameter(exception), safeEvidence)
                             : exception is ArgumentException || exception is TiaMcp.Adapters.Contracts.AdapterPreconditionException { IsArgument: true }
                                 || exception is PortalException { Code: PortalErrorCode.InvalidParams }
-                                ? new InvalidArgumentDetails(TiaOpenness.Shared.HostFailurePolicy.Parameter(exception) ?? "", Array.Empty<string>())
+                                ? new InvalidArgumentDetails(TiaMcp.Shared.HostFailurePolicy.Parameter(exception) ?? "", Array.Empty<string>())
                                 : new PreconditionFailedDetails("move-admission", null);
                         return Result(tool, new JsonObject { ["evidence"] = safeEvidence },
                             new Error(HostBehavior.SafeDiagnostic(exception.Message) ?? "Move refused before source deletion.", details),
@@ -115,17 +116,17 @@ namespace TiaMcpServer.ModelContextProtocol
             #endif
             // Exceptions after a write may have been issued cannot establish its outcome.
             // The original exception remains in the existing diagnostic log, not the wire data.
-            var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception, true, !writes, nativeRead: InvocationJournal.NativeCallIssued);
+            var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception, true, !writes, nativeRead: InvocationJournal.NativeCallIssued);
             return ClassifiedFailure(tool, exception, kind, writes, current, moveEvidence);
         }
 
-        internal static CallToolResult ClassifiedFailure(string tool, Exception exception, TiaOpenness.Shared.HostFailureKind kind,
+        internal static CallToolResult ClassifiedFailure(string tool, Exception exception, TiaMcp.Shared.HostFailureKind kind,
             bool writes, bool current, JsonObject? moveEvidence = null)
         {
             var evidence = HostBehavior.FailureEvidence(exception.GetType().Name, exception.Message);
-            if (kind == TiaOpenness.Shared.HostFailureKind.Unknown)
+            if (kind == TiaMcp.Shared.HostFailureKind.Unknown)
                 evidence = HostBehavior.WorkerReplyEvidence(tool, exception, evidence)!;
-            string? parameter = TiaOpenness.Shared.HostFailurePolicy.Parameter(exception);
+            string? parameter = TiaMcp.Shared.HostFailurePolicy.Parameter(exception);
             return Result(tool, new JsonObject { ["evidence"] = moveEvidence ?? JsonSerializer.SerializeToNode(evidence) },
                 NativeFailureDiagnostics.FromException(HostBehavior.FailureError(kind, parameter, evidence,
                     HostBehavior.AdmissionDiagnostic(exception)), exception),

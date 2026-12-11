@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.Logic.Runtime
 {
     // Pure logic for the PLCSIM Advanced channel (no Siemens assembly, no I/O): API path probing order,
     // scenario parsing, value conversion per PLCSIM primitive type and comparison with tolerance.

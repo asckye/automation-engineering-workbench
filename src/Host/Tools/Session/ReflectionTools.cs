@@ -19,6 +19,8 @@ using TiaMcpServer.Siemens;
 
 
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

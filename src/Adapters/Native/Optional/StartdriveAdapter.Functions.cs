@@ -23,9 +23,8 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
+using Policy = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
 using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
@@ -45,12 +44,12 @@ namespace TiaMcp.Adapters.Native.Optional
                 string action = "read", string valueJson = "{}", bool dryRun = true)
             => _session.RunHmiStepTool("ManageDriveFunctions", meta =>
             {
-                var r = Logic.ValidateFunctionRequest(action, valueJson, dryRun);
+                var r = Policy.ValidateFunctionRequest(action, valueJson, dryRun);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 var dfi = drive.GetService<DriveFunctionInterface>()
                     ?? throw StepFailureStatus.UnsupportedByTarget("DriveFunctionInterface not provided by this drive object.");
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
                 meta["mayHaveChanged"] = false;
                 meta["before"] = FunctionInterfaceRow(dfi);
                 if (action == "read")
@@ -172,12 +171,12 @@ namespace TiaMcp.Adapters.Native.Optional
                 string action = "read", string password = "", bool dryRun = true)
             => _session.RunHmiStepTool("ManageDriveSecurity", meta =>
             {
-                bool write = Logic.ValidateSecurityRequest(action, password, dryRun);
+                bool write = Policy.ValidateSecurityRequest(action, password, dryRun);
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 global::Siemens.Engineering.MC.Drives.Security security = drive.Security
                     ?? throw StepFailureStatus.UnsupportedByTarget("Security is not provided by this drive object (SINAMICS FW V6.1+).");
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
                 meta["mayHaveChanged"] = false;
                 Safe(meta, "umacConfigurationAvailable", () => security.UmacConfiguration != null);
                 Safe(meta, "driveDataEncryptionAvailable", () => security.DriveDataEncryption != null);
@@ -210,9 +209,9 @@ namespace TiaMcp.Adapters.Native.Optional
                 bool includeParameters = false, bool dryRun = true)
             => _session.RunHmiStepTool("ManageTechnologyExtensions", meta =>
             {
-                bool write = Logic.ValidateTechnologyExtensionRequest(action, identifier, filePath, confirmUninstallInUse, dryRun);
+                bool write = Policy.ValidateTechnologyExtensionRequest(action, identifier, filePath, confirmUninstallInUse, dryRun);
                 meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
-                if (Logic.IsPortalScopedExtensionAction(action))
+                if (Policy.IsPortalScopedExtensionAction(action))
                 {
                     var provider = (_session.CurrentPortal as IEngineeringServiceProvider)?.GetService<TechnologyExtensionInstallationProvider>()
                         ?? throw StepFailureStatus.UnsupportedByTarget(
@@ -236,9 +235,9 @@ namespace TiaMcp.Adapters.Native.Optional
                     switch (action)
                     {
                         case "install": meta["nativeSignature"] = "TechnologyExtensionInstallationProvider.Install(FileInfo)"; meta["result"] = provider
-                            .Install(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath))); break;
+                            .Install(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath))); break;
                         case "installAndGetIdentifier": meta["nativeSignature"] = "TechnologyExtensionInstallationProvider.InstallAndGetIdentifier(FileInfo)";
-                        var id = provider.InstallAndGetIdentifier(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath))); meta["identifier"] =
+                        var id = provider.InstallAndGetIdentifier(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath))); meta["identifier"] =
                             id;
                         Safe(meta, "package", () => {
                                 var p = provider.TechnologyExtensionPackages.Find(id); return p == null ? null : TechnologyExtensionPackageRow(p); });
@@ -255,7 +254,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 var container = drive.GetService<TechnologyExtensionContainer>()
                     ?? throw StepFailureStatus.UnsupportedByTarget("TechnologyExtensionContainer not provided by this drive object.");
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label;
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label;
                 HmiArray Rows() =>
                     new HmiArray(EngineeringGroupOperations.Items(container.TechnologyExtensions).Cast<TechnologyExtension>()
                         .Select(e => (object)TechnologyExtensionRow(e, includeParameters)).ToArray());
@@ -280,7 +279,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 int positionNumber = -1, bool dryRun = true)
             => _session.RunHmiStepTool("ManageDriveHardwareModule", meta =>
             {
-                bool write = Logic.ValidateHardwareModuleRequest(action, typeIdentifier, positionNumber, dryRun);
+                bool write = Policy.ValidateHardwareModuleRequest(action, typeIdentifier, positionNumber, dryRun);
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var item = _session.ExactDriveItem(devicePathJson, itemPathJson);
                 meta["deviceItem"] = item.Name; meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
@@ -324,7 +323,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 "", bool active = false, string filePath = "", string fileOperation = "", bool dryRun = true)
             => _session.RunHmiStepTool("ManageDriveSafetyAcceptanceTest", meta =>
             {
-                bool write = Logic.ValidateSafetyTestRequest(action, identifier, filePath, fileOperation, dryRun);
+                bool write = Policy.ValidateSafetyTestRequest(action, identifier, filePath, fileOperation, dryRun);
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var item = _session.ExactDriveItem(devicePathJson, itemPathJson);
                 meta["deviceItem"] = item.Name; meta["action"] = action; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false; meta["mayHaveWrittenFiles"] =
@@ -349,7 +348,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     var report = device?.GetService<SafetyAcceptanceTestReport>()
                         ?? throw StepFailureStatus.UnsupportedByTarget("SafetyAcceptanceTestReport not provided by the owning device.");
                     var operation = (FileOperations)Enum.Parse(typeof(FileOperations), fileOperation);
-                    var file = operation == FileOperations.Overwrite ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput
+                    var file = operation == FileOperations.Overwrite ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : NativeFileOutput
                         .Plan(filePath);
                     meta["file"] = file.FullName; meta["fileOperation"] = fileOperation;
                     if (!write) return "Safety acceptance test protocol preview; no file written.";
@@ -381,10 +380,10 @@ namespace TiaMcp.Adapters.Native.Optional
                 int offset = 0, int limit = 100, bool includeValue = true)
             => _session.RunHmiStepTool("GetOnlineDriveParameters", meta =>
             {
-                var selector = Logic.ValidateParametersRequest("read", namesJson, numbersJson, offset, limit);
+                var selector = Policy.ValidateParametersRequest("read", namesJson, numbersJson, offset, limit);
                 var item = _session.ExactDriveItem(devicePathJson, itemPathJson);
-                var drive = ExactOnlineDriveObject(item, Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex));
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["online"] = true;
+                var drive = ExactOnlineDriveObject(item, Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex));
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["online"] = true;
                 Safe(meta, "driveObjectNumber", () => drive.DriveObjectNumber);
                 ReadDriveParameterComposition parameters = drive.ReadParameters; var missing = new HmiArray(); object[] rows;
                 if (selector.Enumerate) {
@@ -407,12 +406,12 @@ namespace TiaMcp.Adapters.Native.Optional
                 int driveObjectIndex = -1, string action = "read", string resetMode = "", string activationState = "", bool confirmOnline = false)
             => _session.RunHmiStepTool("ManageOnlineDriveFunctions", meta =>
             {
-                Logic.ValidateOnlineFunctionRequest(action, resetMode, activationState, confirmOnline);
+                Policy.ValidateOnlineFunctionRequest(action, resetMode, activationState, confirmOnline);
                 var item = _session.ExactDriveItem(devicePathJson, itemPathJson);
-                var drive = ExactOnlineDriveObject(item, Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex));
+                var drive = ExactOnlineDriveObject(item, Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex));
                 var dfi = drive.GetService<OnlineDriveFunctionInterface>()
                     ?? throw StepFailureStatus.UnsupportedByTarget("OnlineDriveFunctionInterface not provided (drive offline or unsupported).");
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["online"] = true;
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["online"] = true;
                 meta["mayHaveChanged"] = false;
                 HmiObject Row()
                 {

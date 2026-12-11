@@ -13,7 +13,7 @@ using TiaOpenness.Gui;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Themes;
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     public static class Tests
     {

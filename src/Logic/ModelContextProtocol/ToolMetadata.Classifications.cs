@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static partial class ToolMetadata
     {

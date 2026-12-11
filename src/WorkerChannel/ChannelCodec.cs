@@ -13,7 +13,7 @@ namespace TiaMcp.WorkerChannel
         internal const int ResponseLimit = 16 * 1024 * 1024;
         internal const int ProgressLimit = 1024;
 
-        internal static bool ValidIdentity(string text) => TiaOpenness.Shared.WorkerRequestIdentity.IsValid(text);
+        internal static bool ValidIdentity(string text) => TiaMcp.Shared.WorkerRequestIdentity.IsValid(text);
 
         internal static bool ValidMethod(string method, ChannelProfile profile) =>
             profile == ChannelProfile.Studio ? !string.IsNullOrWhiteSpace(method) :

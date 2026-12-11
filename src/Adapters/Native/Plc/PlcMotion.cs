@@ -14,7 +14,7 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
+using Policy = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
@@ -48,15 +48,15 @@ namespace TiaMcp.Adapters.Native.Plc
         public HardwareAddressingReply ReadMotionAxisConfiguration(string softwarePath, string objectPath, bool includeParameters = false, int offset = 0,
                 int limit = 100)
             => RunTool("GetMotionAxisConfiguration", meta => {
-                Logic.RequirePagination(offset, limit);
+                Policy.RequirePagination(offset, limit);
                 var target = ExactTechnology(softwarePath, objectPath, false);
                 meta["softwarePath"] = softwarePath; meta["objectPath"] = objectPath; meta["object"] = HardwareScalarEvidence.Read(target);
                 var services = new Dictionary<string, object?>(); var states = new Dictionary<string, object?>(); bool complete = true;
-                foreach (var typeName in Logic.ReadableMotionServices)
+                foreach (var typeName in Policy.ReadableMotionServices)
                 {
                     var service = OptionalOfficialService(target, typeName, out var state); states[typeName] = state;
                     if (service == null) continue;
-                    var row = DescribeNode(service, 0); services[Logic.ShortTypeName(typeName)] = row;
+                    var row = DescribeNode(service, 0); services[Policy.ShortTypeName(typeName)] = row;
                     if (row["dataComplete"] as bool? == false) complete = false;
                 }
                 meta["services"] = services; meta["serviceStates"] = states;
@@ -110,7 +110,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 MotionConnectionTarget targetRequest, Dictionary<string, HardwareScalar> properties, string targetError, string propertiesError,
                 int sensorIndex = 0, bool confirmDelete = false, bool dryRun = true)
             => RunTool("ManageMotionAxis", meta => {
-                var category = Logic.MotionCategory(action, aspect);
+                var category = Policy.MotionCategory(action, aspect);
                 bool writing = action != "read" && !dryRun;
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
                 var to = ExactTechnology(softwarePath, objectPath, writing);
@@ -119,13 +119,13 @@ namespace TiaMcp.Adapters.Native.Plc
                 {
                     meta["object"] = HardwareScalarEvidence.Read(to);
                     var states = new Dictionary<string, object?>();
-                    foreach (var typeName in Logic.ReadableMotionServices) { OptionalOfficialService(to, typeName, out var state); states[typeName] = state; }
+                    foreach (var typeName in Policy.ReadableMotionServices) { OptionalOfficialService(to, typeName, out var state); states[typeName] = state; }
                     meta["serviceStates"] = states; meta["apiCallSuccess"] = true; meta["dataComplete"] = false;
                     return "Technology object summary read; GetMotionAxisConfiguration returns service detail.";
                 }
                 if (category == "masterValue")
                 {
-                    var (serviceName, property) = Logic.MasterValueAspects[aspect];
+                    var (serviceName, property) = Policy.MasterValueAspects[aspect];
                     var association = PlcGroupOperations.Get(RequireOfficialService(to, serviceName), property);
                     var master = ExactTechnology(softwarePath, name, false) as TechnologicalInstanceDB
                         ?? throw new ArgumentException("name must be the exact path of the master technology object.");
@@ -154,9 +154,9 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 if (category == "mapping")
                 {
-                    var (serviceName, property) = Logic.MappingAspects[aspect];
+                    var (serviceName, property) = Policy.MappingAspects[aspect];
                     var composition = PlcGroupOperations.Get(RequireOfficialService(to, serviceName), property);
-                    Logic.RequireName(name, "alias");
+                    Policy.RequireName(name, "alias");
                     var matches = PlcGroupOperations.Items(composition)
                         .Where(x => string.Equals(PlcGroupOperations.Get(x, "Alias").ToString(), name, StringComparison.Ordinal)).Take(2).ToList();
                     if (matches.Count > 1) throw new InvalidOperationException("Ambiguous alias: " + name);
@@ -170,7 +170,7 @@ namespace TiaMcp.Adapters.Native.Plc
 #endif
                     if (propertiesError.Length != 0) throw new ArgumentException(propertiesError);
                     var changes = new Dictionary<string, HardwareScalar>(properties);
-                    Logic.ValidateMappingProperties(aspect, changes.Keys);
+                    Policy.ValidateMappingProperties(aspect, changes.Keys);
                     string? masterPath = null;
                     if (changes.ContainsKey("TechnologicalObject"))
                     {
@@ -259,7 +259,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 if (category == "ident")
                 {
-                    var provider = RequireOfficialService(to, Logic.IdentProvider);
+                    var provider = RequireOfficialService(to, Policy.IdentProvider);
                     var target = (targetError.Length == 0 ? targetRequest : throw new ArgumentException(targetError));
                     if (target.Mode != "deviceItem") throw new ArgumentException("connectIdent requires a deviceItem target.");
                     var item = ExactDeviceItem(target.DevicePath!, target.ItemPath!);
@@ -285,7 +285,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 // connection
                 {
-                    var (serviceName, property) = Logic.ConnectionAspects[aspect];
+                    var (serviceName, property) = Policy.ConnectionAspects[aspect];
                     var service = RequireOfficialService(to, serviceName);
                     object iface;
                     if (property == "") iface = service;
@@ -333,10 +333,10 @@ namespace TiaMcp.Adapters.Native.Plc
                         return "Hardware interface disconnected and verified; no save/compile/download or motion command.";
                     }
                     var target = (targetError.Length == 0 ? targetRequest : throw new ArgumentException(targetError));
-                    Logic.RequireConnectionMode(aspect, target.Mode);
+                    Policy.RequireConnectionMode(aspect, target.Mode);
                     meta["targetMode"] = target.Mode;
                     Type[] signature; object[] args;
-                    var optionType = OfficialType(Logic.MotionNs + "ConnectOption") ?? throw new NotSupportedException("ConnectOption enum unavailable.");
+                    var optionType = OfficialType(Policy.MotionNs + "ConnectOption") ?? throw new NotSupportedException("ConnectOption enum unavailable.");
                     object Option() => HardwareAddressingPolicy.ConvertValue(new HardwareScalar { Kind = "string", Text = target.ConnectOption },optionType)!;
                     switch (target.Mode)
                     {
@@ -389,7 +389,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 var service=HardwareOfficialService
                     .Require(target,"Siemens.Engineering.SW.TechnologicalObjects.Motion.CamDataSupport","Siemens.Engineering.Step7");
                 var call=service.GetType().GetMethods().Single(m=>m.Name==method);
-                var file=write ? new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)) : PlcSourceFileOutput.Plan(filePath);
+                var file=write ? new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)) : PlcSourceFileOutput.Plan(filePath);
                 if(write&&!file.Exists)throw new FileNotFoundException("Cam input not found.");
                 var parameters=call.GetParameters();var args=new object[parameters.Length];args[0]=file;
                 for(int i=1;i<parameters.Length;i++)args[i]=parameters[i].ParameterType==typeof(int) ? pointCount : HardwareAddressingPolicy
@@ -442,7 +442,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 if(!write)return "Motion hardware mapping read/preview. Addresses are bits; no drive operation performed.";
                 if(action=="connect") {
                     var option=(global::Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption)mode!;
-                    ProbeConnect(meta, softwarePath, objectPath, Logic.ConnectionAspects["actor"].Service, () => {
+                    ProbeConnect(meta, softwarePath, objectPath, Policy.ConnectionAspects["actor"].Service, () => {
                         if (selected is AxisEncoderHardwareConnectionInterface axisInterface)
                             axisInterface.Connect(inputBitAddress, outputBitAddress, option);
 #if PLC_WATCH_READ

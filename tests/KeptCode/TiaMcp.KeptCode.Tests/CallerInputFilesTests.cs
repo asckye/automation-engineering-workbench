@@ -121,7 +121,7 @@ namespace TiaMcp.Engine.Tests
 
         [Fact]
         public void Missing_drive_letter_path_is_admitted()
-            => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(@"Z:\offline-fixture\input.xml", "filePath");
+            => TiaMcp.Shared.NativeInputPolicy.RequireLocal(@"Z:\offline-fixture\input.xml", "filePath");
 
         [Theory]
         [InlineData(@"C:\x\NUL")]
@@ -144,7 +144,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("lpt³:stream")]
         public void Dos_device_inputs_are_refused_before_reading(string path)
         {
-            var error = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(path, "filePath"));
+            var error = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeInputPolicy.RequireLocal(path, "filePath"));
             Assert.True(error.IsArgument);
             Assert.Equal("filePath", error.ParamName);
             Assert.Contains("Network and device", error.Message);
@@ -153,14 +153,14 @@ namespace TiaMcp.Engine.Tests
         [Theory]
         [InlineData(@"C:\x\console.txt")]
         [InlineData(@"C:\x\COM10.txt")]
-        public void Ordinary_input_names_pass_admission(string path) => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(path, "filePath");
+        public void Ordinary_input_names_pass_admission(string path) => TiaMcp.Shared.NativeInputPolicy.RequireLocal(path, "filePath");
 
         [Fact]
         public void Resolved_handle_paths_must_identify_a_drive_volume()
         {
-            Assert.False(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\UNC\server\share\input.xml"));
-            Assert.False(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\GLOBALROOT\Device\HarddiskVolume1\input.xml"));
-            Assert.True(TiaOpenness.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\C:\folder\input.xml"));
+            Assert.False(TiaMcp.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\UNC\server\share\input.xml"));
+            Assert.False(TiaMcp.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\GLOBALROOT\Device\HarddiskVolume1\input.xml"));
+            Assert.True(TiaMcp.Shared.NativeInputPolicy.IsFinalDrivePath(@"\\?\C:\folder\input.xml"));
         }
 
         [Theory]
@@ -180,7 +180,7 @@ namespace TiaMcp.Engine.Tests
                 Assert.Equal(Path.GetPathRoot(input), path);
                 return finalRoot;
             }
-            void Check() => TiaOpenness.Shared.NativeInputPolicy.RequireLocalFinalPath(input, "filePath", Resolve);
+            void Check() => TiaMcp.Shared.NativeInputPolicy.RequireLocalFinalPath(input, "filePath", Resolve);
             if (allowed) Check();
             else
             {
@@ -201,7 +201,7 @@ namespace TiaMcp.Engine.Tests
             catch (IOException error) when ((error.HResult & 0xffff) == 1314) { return; }
             try
             {
-                var refusal = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link, "dir"));
+                var refusal = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeInputPolicy.RequireLocal(link, "dir"));
                 Assert.Equal("dir", refusal.ParamName);
                 Assert.Contains("Network and device", refusal.Message);
             }
@@ -231,9 +231,9 @@ namespace TiaMcp.Engine.Tests
                 Assert.Equal(parameter, refusal.ParamName);
                 Assert.Contains("Network and device", refusal.Message);
             }
-            Check(() => TiaOpenness.Shared.NativeInputPolicy.RequireReadable(path, parameter, false));
-            Check(() => TiaOpenness.Shared.NativeInputPolicy.RequireReadable(path, parameter, true));
-            Check(() => TiaOpenness.Shared.NativeInputPolicy.OpenRead(path, parameter).Dispose());
+            Check(() => TiaMcp.Shared.NativeInputPolicy.RequireReadable(path, parameter, false));
+            Check(() => TiaMcp.Shared.NativeInputPolicy.RequireReadable(path, parameter, true));
+            Check(() => TiaMcp.Shared.NativeInputPolicy.OpenRead(path, parameter).Dispose());
         }
 
         [Fact]
@@ -373,10 +373,10 @@ namespace TiaMcp.Engine.Tests
             }
             try
             {
-                TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link, "dir");
-                TiaOpenness.Shared.NativeInputPolicy.RequireLocal(link + Path.DirectorySeparatorChar, "dir");
+                TiaMcp.Shared.NativeInputPolicy.RequireLocal(link, "dir");
+                TiaMcp.Shared.NativeInputPolicy.RequireLocal(link + Path.DirectorySeparatorChar, "dir");
                 File.WriteAllText(Path.Combine(destination, "input.txt"), "fixture");
-                using (var input = TiaOpenness.Shared.NativeInputPolicy.OpenRead(Path.Combine(link, "input.txt"), "filePath"))
+                using (var input = TiaMcp.Shared.NativeInputPolicy.OpenRead(Path.Combine(link, "input.txt"), "filePath"))
                     Assert.Equal(7, input.Length);
                 Assert.False(TiaMcp.Logic.V4.CallerInputFiles.IsInsideOutputRoot(Path.Combine(link, "x"), root));
                 File.WriteAllText(Path.Combine(root, "manifest.json"), """{"plcTypesDir":"link/types"}""");
@@ -474,7 +474,7 @@ namespace TiaMcp.Engine.Tests
                 var refusal = Assert.IsType<AdapterPreconditionException>(error);
                 Assert.False(refusal.IsArgument);
                 Assert.Equal("importPath", refusal.ParamName);
-                Assert.Equal(TiaOpenness.Shared.HostFailureKind.Precondition, TiaOpenness.Shared.HostFailurePolicy.Classify(refusal, true, false));
+                Assert.Equal(TiaMcp.Shared.HostFailureKind.Precondition, TiaMcp.Shared.HostFailurePolicy.Classify(refusal, true, false));
             }
         }
     }

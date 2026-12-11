@@ -11,8 +11,8 @@ using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LadCompositeRegressionTests
 {

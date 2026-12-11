@@ -64,15 +64,15 @@ namespace TiaMcp.Adapters
                 RequireTargetOffline(fresh);
             };
             return new PlcDocumentImportContext {Request=r,Scan=()=>PlcDocumentImportPolicy.Scan(r),Open=path=> {
-                var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));PlcDocumentImportPolicy.SafePath(file);
-                return TiaOpenness.Shared.NativeInputPolicy.OpenRead(path,"importPath");
+                var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));PlcDocumentImportPolicy.SafePath(file);
+                return TiaMcp.Shared.NativeInputPolicy.OpenRead(path,"importPath");
             },Inventory=Inventory,Exists=name=>Documents.Blocks(BatchGroup(BlockGroups(Documents.BlockGroup(ReadSelection(softwarePath).Value)),
                 groupPath)).Any(block=>string.Equals(Documents.Name(block),name,StringComparison.OrdinalIgnoreCase)),Collision=name=>names.Any(n=>
                 string.Equals(n,name,StringComparison.OrdinalIgnoreCase)),Recheck=recheck,Import=()=> {
                 // Exactly one typed native call. Exact V20/V21 SDK XML: None = "Throw if exists".
                 // It does NOT promise atomicity, normalization, rollback or race-free preflight.
                 var native=Documents
-                    .Import(Documents.Blocks(target),new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(importPath))),
+                    .Import(Documents.Blocks(target),new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(importPath))),
                         fileNameWithoutExtension,ImportDocumentOptions.None);
                 if(native==null) return null!;
                 var outcome=new PlcDocumentImportNative();

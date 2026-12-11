@@ -1,9 +1,9 @@
 using System.Text;
 using System.Text.Json.Nodes;
 using TiaMcp.Core.Security;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ActorTests
 {

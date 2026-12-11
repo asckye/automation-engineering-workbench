@@ -9,9 +9,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Core.Tests;
 

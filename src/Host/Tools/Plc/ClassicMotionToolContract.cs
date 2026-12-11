@@ -10,9 +10,9 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens.Services;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     // F3 adapter for this group's RunHmiStepTool results. Structural admission

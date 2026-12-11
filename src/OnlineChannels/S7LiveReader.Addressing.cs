@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Sharp7;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     public static partial class S7LiveReader
     {

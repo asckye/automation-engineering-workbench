@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4.Inputs;
 using Examples = TiaMcpServer.ModelContextProtocol.ToolExamples;
-using Preflight = TiaMcpServer.ModelContextProtocol.PreflightLogic;
+using Preflight = TiaMcp.Logic.ModelContextProtocol.PreflightLogic;
 using Xunit;
 
 [Collection(BundleSelectionCollection.Name)]
@@ -15,7 +15,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
     public static IEnumerable<object[]> LargeSchemas => from version in Releases
         let release = (string)version[0]
         from name in new[] { "CompareUnifiedGraphicSelections", "BuildAndImportPlcArtifact" }
-        where TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, release)
+        where TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, release)
         select new object[] { release, name };
 
     [Theory, MemberData(nameof(Releases))]
@@ -95,7 +95,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
     {
         using var fixture = new DiscoveryFixture(release);
         var schema = fixture.Tools.Single(tool => tool.ProtocolTool.Name == name).ProtocolTool.InputSchema;
-        var usage = TiaOpenness.Shared.ToolUsageCatalog.Describe(name, release, "plc-foundation", "", JsonNode.Parse(schema.GetRawText())!.AsObject(),
+        var usage = TiaMcp.Logic.ToolUsageCatalog.Describe(name, release, "plc-foundation", "", JsonNode.Parse(schema.GetRawText())!.AsObject(),
             operation: operation, callProblem: _ => "This example's arguments were refused.");
         Assert.Equal(refused ? "unavailable" : "parameterized-call-example", (string?)usage["example"]?["kind"]);
         Assert.False(string.IsNullOrWhiteSpace((string?)usage["example"]?["releaseProblem"]));
@@ -109,7 +109,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
         using var fixture = new DiscoveryFixture(release);
         var usage = await fixture.Call("GetToolUsage", new { toolName = "ExchangeTestSuiteCase", operation = "importTestSets" });
         var args = usage["data"]!["example"]!["request"]!["params"]!["arguments"]!;
-        var plan = TiaMcpServer.Siemens.TestSuiteLogic.ValidateExchangeRequest((string)args["category"]!, (string)args["action"]!,
+        var plan = TiaMcp.Logic.Siemens.TestSuiteLogic.ValidateExchangeRequest((string)args["category"]!, (string)args["action"]!,
             (string)args["name"]!, (string)args["filePath"]!, (string?)args["importOptions"] ?? "None", (string?)args["loadOptions"] ?? "",
             (string)args["kind"]!, (bool)args["dryRun"]!);
         Assert.Equal("testSet", plan.Kind);
@@ -222,7 +222,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
         let release = (string)version[0]
         from example in new[] { ("ManageOnlineDriveFunctions", "performRamToRomCopy", "expectedPlanHash"),
             ("ManageSivarcScreenLayout", "import", "allowRemoveScreenItems") }
-        where TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(example.Item1, release)
+        where TiaMcp.Logic.ToolUsageCatalog.IsRegistered(example.Item1, release)
         select new object[] { release, example.Item1, example.Item2, example.Item3 };
 
     [Theory, MemberData(nameof(ApplyExamples))]
@@ -343,7 +343,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
     {
         using var fixture = new DiscoveryFixture(release);
         const string name = "ManageMachineDescription";
-        var maintained = TiaOpenness.Shared.ToolUsageCatalog.ServedCall(name, release)!;
+        var maintained = TiaMcp.Logic.ToolUsageCatalog.ServedCall(name, release)!;
         var schema = new InputSchema(fixture.Tools.Single(t => t.ProtocolTool.Name == name).ProtocolTool.InputSchema);
         foreach (var operation in maintained["operations"]!.AsObject())
         {
@@ -373,7 +373,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
     [Theory, MemberData(nameof(Releases))]
     public void Maintained_data_corrects_the_reported_bindings(string release)
     {
-        JsonObject Args(string name) => TiaOpenness.Shared.ToolUsageCatalog.ServedCall(name, release)!["arguments"]!.AsObject();
+        JsonObject Args(string name) => TiaMcp.Logic.ToolUsageCatalog.ServedCall(name, release)!["arguments"]!.AsObject();
         Assert.EndsWith("SystemDiagnostics.dat", (string?)Args("ExchangeSystemDiagnosticsSettings")["filePath"]);
         Assert.Equal(@"C:\Examples\exports", (string?)Args("ExportPlcType")["exportDirectory"]);
         foreach (string name in new[] { "UploadStationFromPlc", "ScanAccessibleDevices" })

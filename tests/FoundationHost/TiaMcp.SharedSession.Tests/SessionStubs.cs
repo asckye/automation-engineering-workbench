@@ -1,4 +1,5 @@
 // Managed fixtures for the kept lifecycle policies; no Openness assembly is loaded.
+
 namespace Siemens.Engineering
 {
     public sealed class TiaPortal { public int Disposes; }
@@ -22,7 +23,7 @@ namespace TiaMcpServer.ModelContextProtocol
             public void Dispose() => current=Parent;
         } }
 }
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class Engineering { internal static int TiaMajorVersion = 21; }
     internal sealed class PortalProcessLease { internal int Disposes; }
@@ -31,4 +32,4 @@ namespace TiaMcpServer.Siemens
 
 namespace TiaMcp.Versioning { internal static class TiaVersionCatalog { internal static void Get(string release) { } } }
 namespace TiaMcp.Adapters { internal sealed class PlcDisconnectResult { internal int? ProcessId { get; set; } internal bool Detached { get; set; } internal string? Strategy { get; set; } internal string? LaunchMode { get; set; } } internal static class PlcFoundationPolicy { internal static void RequireName(string name) { } } }
-namespace TiaOpenness.Shared { internal static class SessionBehavior { internal const string Recovery="Session reset required."; } }
+namespace TiaMcp.Shared { internal static class SessionBehavior { internal const string Recovery="Session reset required."; } }

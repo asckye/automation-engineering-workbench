@@ -5,6 +5,7 @@ using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcp.Adapters.Native.Vci;
 

@@ -47,7 +47,7 @@ namespace TiaMcp.Adapters
 #if !PLC_CAX_TRANSFER_RESULT
                 log = HardwareAmlPolicy.Plan(filePath + "." + Guid.NewGuid().ToString("N") + ".log", "exportPath");
 #endif
-                target = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath));
+                target = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));
             }
             catch (Exception ex)
             {

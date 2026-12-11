@@ -158,9 +158,9 @@ namespace TiaMcp.Adapters.Reflection
                             }
                             var target = Nullable.GetUnderlyingType(type) ?? type;
                             converted[i] = target == typeof(System.IO.DirectoryInfo) && value is string directory
-                                ? new System.IO.DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directory))
+                                ? new System.IO.DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directory))
                                 : target == typeof(System.IO.FileInfo) && value is string file
-                                    ? new System.IO.FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(file))
+                                    ? new System.IO.FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(file))
                                     : target == typeof(SecureString) && value is string secret ? Secure(secret)
                                         : CoerceReflectionValue(value, target);
                             if (!target.IsInstanceOfType(converted[i])) throw new ArgumentException("Argument cannot bind " + target.FullName);

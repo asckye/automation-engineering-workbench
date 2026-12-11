@@ -9,7 +9,6 @@ using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using Xunit;
 using Boundary = TiaMcp.FoundationHost.CanonicalParameterTool;
 using Context = TiaMcp.FoundationHost.EngineHostConfiguration;

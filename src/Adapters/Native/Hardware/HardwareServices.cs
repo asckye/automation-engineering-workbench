@@ -378,7 +378,7 @@ namespace TiaMcp.Adapters
                         if (action != "export" && action != "import")
                             throw new NotSupportedException("Telecontrol data point objects (TelecontrolDataPoint*) exist in the V21 PublicAPI only; V20 " +
                             "offers export / import.");
-                        var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); meta["filePath"] = file.FullName;
+                        var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); meta["filePath"] = file.FullName;
                         if (action == "export" && file.Exists) throw new IOException("Export refuses to overwrite an existing file.");
                         if (action == "import" && !file.Exists) throw new FileNotFoundException("Data point file not found.", file.FullName);
                         if (!write) return action + " preview; nothing " + (action == "export" ? "written" : "imported") + ".";
@@ -401,7 +401,7 @@ namespace TiaMcp.Adapters
                         }
                         if (action == "export" || action == "import")
                         {
-                            var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); meta["filePath"] = file.FullName;
+                            var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); meta["filePath"] = file.FullName;
                             if (action == "export" && file.Exists) throw new IOException("Export refuses to overwrite an existing file.");
                             if (action == "import" && !file.Exists) throw new FileNotFoundException("Data point file not found.", file.FullName);
                             if (!write) return action + " preview; nothing " + (action == "export" ? "written" : "imported") + ".";
@@ -549,7 +549,7 @@ namespace TiaMcp.Adapters
                     }
                     meta["apiCallSuccess"] = true; meta["dataComplete"] = true; return "ModuleInformationProvider." + action + " answered; no modification.";
                 }
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath));
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath));
                 meta["filePath"] = file.FullName;
                 meta["mayHaveWrittenFiles"] = false;
                 if (file.Exists)

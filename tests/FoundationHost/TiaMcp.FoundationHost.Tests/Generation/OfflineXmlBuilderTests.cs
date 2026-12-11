@@ -53,7 +53,7 @@ internal static class OfflineXmlBuilderTests
             foreach(var version in new[]{"14sp1","15.1","16","17","18","19","20","V21","21 ","","22"})
             {
                 var bad=new Dictionary<string,JsonElement>(args) { ["outputReleaseKey"]=JsonSerializer.SerializeToElement(version) };
-                if (spec.Name=="BuildPlcUdt" && TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys.Contains(version))
+                if (spec.Name=="BuildPlcUdt" && TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ReleaseKeys.Contains(version))
                 {
                     var generated = await tool.InvokeAsync(Request(bad));
                     var generatedPayload = JsonNode.Parse(((TextContentBlock)generated.Content.Single()).Text)!;

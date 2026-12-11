@@ -55,7 +55,7 @@ internal static class FoundationPassiveDiagnostics
             ["tiaVersionInUse"] = release.MajorVersion, ["tiaVersionDetected"] = installed ? release.MajorVersion : null,
             ["opennessGroupOk"] = groupOk, ["tiaInstallPath"] = installed ? installPath : null,
             ["installSource"] = installation.Source,
-            ["serverVersion"] = TiaMcpServer.ModelContextProtocol.UpdateLogic.InstalledVersion(
+            ["serverVersion"] = TiaMcp.Logic.ModelContextProtocol.UpdateLogic.InstalledVersion(
                 typeof(FoundationPassiveDiagnostics).Assembly.GetName().Version?.ToString(3) ?? "0.0.0",
                 System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(
                     typeof(FoundationPassiveDiagnostics).Assembly)?.InformationalVersion),

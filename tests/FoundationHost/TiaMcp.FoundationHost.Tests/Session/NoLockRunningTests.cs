@@ -709,13 +709,13 @@ public sealed class NoLockRunningTests
             "Tests require an isolated TIA_MCP_DATA_DIRECTORY: " + settingsPath);
         var log = new TiaMcp.Core.Protocol.Audit.AuditLog(Path.Combine(scope.DirectoryPath, "audit"));
         using var audit = TiaMcp.Core.Protocol.Audit.AuditInvocation.UseLog(log);
-        using var pipe = TiaOpenness.Shared.ApprovalPipe.CreateServer(TiaOpenness.Shared.ApprovalPipe.CurrentName,
-            TiaOpenness.Shared.ApprovalPipe.CurrentSid, true);
+        using var pipe = TiaMcp.Shared.ApprovalPipe.CreateServer(TiaMcp.Shared.ApprovalPipe.CurrentName,
+            TiaMcp.Shared.ApprovalPipe.CurrentSid, true);
         using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
-        async Task<TiaOpenness.Shared.PendingApproval> Receive()
+        async Task<TiaMcp.Shared.PendingApproval> Receive()
         {
             await pipe.WaitForConnectionAsync(deadline.Token);
-            return await TiaOpenness.Shared.ApprovalFrames.Read<TiaOpenness.Shared.PendingApproval>(pipe, deadline.Token);
+            return await TiaMcp.Shared.ApprovalFrames.Read<TiaMcp.Shared.PendingApproval>(pipe, deadline.Token);
         }
         var completion = Receive();
         using var traceText = new StringWriter();
@@ -896,7 +896,7 @@ public sealed class NoLockRunningTests
                 () => new(approved, 1), approvalWait: approved ? (pending, _, _) => {
                     Approvals++;
                     ProductionWorkerBudgets.Live(Worker)["default"] = TimeSpan.FromMilliseconds(20);
-                    return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, null));
+                    return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, null));
                 } : null, readinessForTest: () => {
                     if (gated)
                         using (new ProductionWorkerBudgets(Worker))

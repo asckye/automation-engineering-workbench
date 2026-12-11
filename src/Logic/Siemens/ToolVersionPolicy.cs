@@ -4,7 +4,7 @@ using System.Linq;
 using TiaMcp.Versioning;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Admission is deliberately different from native acceptance. Existing V20/V21
     // implementations retain their own object, license, firmware and write guards.

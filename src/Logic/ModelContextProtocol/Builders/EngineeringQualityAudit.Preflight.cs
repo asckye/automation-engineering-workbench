@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using System.Xml.Schema;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static partial class EngineeringQualityAudit
     {

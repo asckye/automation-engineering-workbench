@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class EngineeringPath
     {

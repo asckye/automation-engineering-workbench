@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TiaOpenness.Gui.Localization;
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     public sealed class ClientConfigurationChange
     {

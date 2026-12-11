@@ -9,6 +9,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 namespace TiaMcp.Adapters.Native.Session;
 #if PROJECT_MULTIUSER
 internal sealed class ProjectMultiuserAdapter

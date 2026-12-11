@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -23,7 +24,7 @@ namespace TiaMcpServer.ModelContextProtocol
         // Inline discovery and GetToolUsage read the same version-aware data.
         private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Example[]> ReleaseRows = new();
         private static Example[] Rows(string release) => ReleaseRows.GetOrAdd(release, key =>
-            TiaOpenness.Shared.ToolUsageCatalog.InlineCalls(key, engineSource: true)
+            TiaMcp.Logic.ToolUsageCatalog.InlineCalls(key, engineSource: true)
                 .Select(r => new Example((string)r!["tool"]!, r["arguments"]!.ToJsonString(PlainJson), (string)r["note"]!)).ToArray());
 
         public static IReadOnlyList<Example> All => Rows(McpServer.ReleaseKey);
@@ -44,7 +45,7 @@ namespace TiaMcpServer.ModelContextProtocol
         /// <summary>The curated example, or one derived from the signature so that every tool has a worked call.</summary>
         public static Example FindOrDerive(string tool, IReadOnlyList<PreflightLogic.ParameterSpec> specs, string release)
         {
-            var call = TiaOpenness.Shared.ToolUsageCatalog.ServedCall(tool, release);
+            var call = TiaMcp.Logic.ToolUsageCatalog.ServedCall(tool, release);
             return call == null ? Find(tool, release) ?? Derive(tool, specs)
                 : new Example(tool, call["arguments"]!.ToJsonString(PlainJson), "Read GetToolUsage for target bindings and validation evidence");
         }
@@ -77,7 +78,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     if (candidate.Canonical != alias.Canonical) args.Remove(candidate.Canonical);
                 args.Remove(alias.Legacy);
             }
-            TiaOpenness.Shared.ToolUsageCatalog.BindExampleOutputs(tool, McpServer.ReleaseKey, args, specs.Select(spec => spec.Name));
+            TiaMcp.Logic.ToolUsageCatalog.BindExampleOutputs(tool, McpServer.ReleaseKey, args, specs.Select(spec => spec.Name));
             return new Example(tool, args.ToJsonString(PlainJson), DerivedNote);
         }
 

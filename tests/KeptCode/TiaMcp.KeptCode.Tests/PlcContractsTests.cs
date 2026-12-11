@@ -7,7 +7,6 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests

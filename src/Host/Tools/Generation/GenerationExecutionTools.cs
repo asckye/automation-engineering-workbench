@@ -17,7 +17,7 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

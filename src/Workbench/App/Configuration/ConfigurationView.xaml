@@ -1,4 +1,4 @@
-<UserControl x:Class="TiaMcpConfigurator.ConfigurationView"
+<UserControl x:Class="TiaOpenness.Gui.Configuration.ConfigurationView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:TiaOpenness.Gui.ViewModels"
     xmlns:l="clr-namespace:TiaOpenness.Gui.Localization" xmlns:ux="clr-namespace:TiaOpenness.Gui.Controls"

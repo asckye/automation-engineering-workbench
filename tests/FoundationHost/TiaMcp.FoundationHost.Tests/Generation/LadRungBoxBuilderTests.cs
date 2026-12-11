@@ -6,8 +6,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
 using TiaMcp.Engine.Tests.Shared;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class LadRungBoxBuilderTests
 {

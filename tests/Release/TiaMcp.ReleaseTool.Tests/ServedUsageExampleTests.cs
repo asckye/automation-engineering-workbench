@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.BuildCommon;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
 
 namespace TiaMcp.ReleaseTool.Tests;
 

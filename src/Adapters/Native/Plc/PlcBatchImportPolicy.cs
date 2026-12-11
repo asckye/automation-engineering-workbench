@@ -74,7 +74,7 @@ namespace TiaMcp.Adapters
         {
             if(!Path.IsPathRooted(request.Directory))
                 throw new AdapterPreconditionException("Input directory must be absolute and existing.",request.InputParameter);
-            var root=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(request.Directory)); if(!root.Exists)
+            var root=new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(request.Directory)); if(!root.Exists)
                 throw new AdapterPreconditionException("Input directory does not exist.",request.InputParameter); SafePath(root,request.InputParameter);
             Regex regex;
             try { regex=new Regex(request.Regex,RegexOptions.IgnoreCase|RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(100)); }
@@ -101,7 +101,7 @@ namespace TiaMcp.Adapters
         {
             var unsupported=PlcImportOptionPolicy.Unsupported(request.Release,"block",request.SwImportOptions,request.ImportOptions,request.UnitName);
             if(unsupported!=null) throw new AdapterPreconditionException(unsupported,PlcImportOptionPolicy.UnsupportedCondition,null);
-            TiaOpenness.Shared.NativeExportPolicy.RequireBatchOptions(request.CompileAfter,request.StopOnImportFailure,request.TechnologyGroup);
+            TiaMcp.Shared.NativeExportPolicy.RequireBatchOptions(request.CompileAfter,request.StopOnImportFailure,request.TechnologyGroup);
             if(request.MaxItems<1 || request.MaxItems>256) throw new AdapterPreconditionException("maxItems must be 1..256.","maxItems");
             if(request.Regex.Length>1024) throw new AdapterPreconditionException("Regex exceeds bounded length.","regexName");
             if(!ReleaseKeys.Contains(request.Release)) throw new AdapterPreconditionException("Unknown exact release.","releaseKey");
@@ -241,10 +241,10 @@ namespace TiaMcp.Adapters
         {
             ValidateOptions(request);
             var inventory = BoundedInventory(existing);
-            var files=TiaOpenness.Shared.NativeInputPolicy.Read(request.InputParameter,()=>Scan(request)); if(files.Length==0)
+            var files=TiaMcp.Shared.NativeInputPolicy.Read(request.InputParameter,()=>Scan(request)); if(files.Length==0)
                 throw new AdapterPreconditionException("No file in dir matches regexName; it is matched against file names including the .xml extension.",
                         request.InputParameter);
-            var root=TiaOpenness.Shared.NativeInputPolicy.FullPath(request.Directory).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path
+            var root=TiaMcp.Shared.NativeInputPolicy.FullPath(request.Directory).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path
                 .DirectorySeparatorChar;
             var byRelative=files.ToDictionary(x=>x.Substring(root.Length).Replace('\\','/'),x=>x,StringComparer.Ordinal);
             string[] order=request.Order.Length==0 ? byRelative.Keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray() : request.Order.ToArray();
@@ -258,14 +258,14 @@ namespace TiaMcp.Adapters
                         UnitName=request.UnitName,SwImportOptions=request.SwImportOptions,ImportOptions=request.ImportOptions
                 };
                 var items=new List<PlcBatchImportItem>();long total=0;
-                TiaOpenness.Shared.NativeInputPolicy.Read(request.InputParameter,()=>
+                TiaMcp.Shared.NativeInputPolicy.Read(request.InputParameter,()=>
                 {
                 foreach(var path in order)
                 {
-                    var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(byRelative[path]));SafePath(file,request.InputParameter);
+                    var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(byRelative[path]));SafePath(file,request.InputParameter);
                     if(file.Length<=0 || file.Length>MaximumFileBytes)
                         throw new AdapterPreconditionException("Input must be a nonempty bounded regular XML file.",request.InputParameter);
-                    var stream=TiaOpenness.Shared.NativeInputPolicy.OpenRead(file.FullName,request.InputParameter);locks.Add(stream);
+                    var stream=TiaMcp.Shared.NativeInputPolicy.OpenRead(file.FullName,request.InputParameter);locks.Add(stream);
                     var expectedLength=stream.Length;
                     if(expectedLength>MaximumFileBytes || (total+=expectedLength)>MaximumTotalBytes)
                         throw new AdapterPreconditionException("Input file or aggregate byte limit exceeded.",request.InputParameter);
@@ -300,7 +300,7 @@ namespace TiaMcp.Adapters
                                 || collisions[0].GroupPath!=planned.GroupPath))
                         throw new AdapterPreconditionException("Existing or cross-group/kind/case collision: "+planned.Name,request.InputParameter);
                     var replaced=collisions.SingleOrDefault();
-                    if(request.Overwrite && replaced!=null && inspectBlocker!=null) replaced.BackupBlocker=TiaOpenness.Shared.NativeExportPolicy
+                    if(request.Overwrite && replaced!=null && inspectBlocker!=null) replaced.BackupBlocker=TiaMcp.Shared.NativeExportPolicy
                         .InspectBlocker(()=>inspectBlocker(replaced));
                     if(inventory.Where(x=>x!=replaced).Concat(items.Select(x=>x.Planned)).Any(x => SameNumber(planned, x)))
                         throw new AdapterPreconditionException("Fixed number collision within block-kind namespace.",request.InputParameter);
@@ -354,7 +354,7 @@ namespace TiaMcp.Adapters
                 if(items.Any(x=>x.Action=="replace")) recoveryPrecheck?.Invoke();
                 if(request.DryRun) return result;
                 // All original files remain read locked through every native call. Re-scan prevents added/deleted selections before first mutation.
-                if(!files.SequenceEqual(TiaOpenness.Shared.NativeInputPolicy.Read(request.InputParameter,()=>Scan(request)),StringComparer.Ordinal))
+                if(!files.SequenceEqual(TiaMcp.Shared.NativeInputPolicy.Read(request.InputParameter,()=>Scan(request)),StringComparer.Ordinal))
                     throw new AdapterPreconditionException("Input selection changed during planning.",request.InputParameter);
                 var replacements=items.Where(x=>x.Action=="replace").ToArray();
                 var recoveryLocks=new List<FileStream>();
@@ -430,7 +430,7 @@ namespace TiaMcp.Adapters
                         {
                             recheck();
                             targetChecked=true;
-                            var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(byRelative[item.RelativePath]));
+                            var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(byRelative[item.RelativePath]));
                             var actual=import(file, item.Planned, () => { item.Attempted = true; markIssued(); });
                             returned=true;
                             item.ReturnedObjects=actual ?? new PlcBatchImportObject[0];

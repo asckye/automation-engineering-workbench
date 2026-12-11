@@ -16,7 +16,7 @@ internal static class SessionToolChecks
             {
                 bool ported = method.DeclaringType == portedType;
                 var name = method.GetCustomAttribute<McpServerToolAttribute>()!.Name!;
-                check(((System.Collections.Generic.IReadOnlyDictionary<string, string>)Program.FindServerType(server, "TiaMcpServer.ModelContextProtocol.ToolExecution").GetField("Table", all)!.GetValue(null)!)[name] == (ported ? "foundation" : "worker"), name + " retains its execution owner");
+                check(((System.Collections.Generic.IReadOnlyDictionary<string, string>)Program.FindServerType(server, "TiaMcp.Logic.ModelContextProtocol.ToolExecution").GetField("Table", all)!.GetValue(null)!)[name] == (ported ? "foundation" : "worker"), name + " retains its execution owner");
             }
         }
     }

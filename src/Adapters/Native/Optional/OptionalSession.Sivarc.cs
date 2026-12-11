@@ -22,9 +22,8 @@ using Siemens.Engineering.Library.Types;
 using Siemens.Engineering.SiVArc;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using CreateOptions = Siemens.Engineering.SiVArc.CreateOptions;
+using Policy = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 
 namespace TiaMcp.Adapters.Native.Optional
 {
@@ -137,7 +136,7 @@ namespace TiaMcp.Adapters.Native.Optional
         internal static Exception SivarcShape(object x) =>
             new NotSupportedException("Unexpected SiVArc object " + x.GetType().FullName + " at this tree position.");
         internal static SivarcFamily Family(string category) {
-            Logic.AnchorProperty(category); return SivarcFamilyCache.Values.Single(f => f.Category == category); }
+            Policy.AnchorProperty(category); return SivarcFamilyCache.Values.Single(f => f.Category == category); }
 
         internal Sivarc RequireSivarc()
             => CurrentProject!.GetService<Sivarc>()

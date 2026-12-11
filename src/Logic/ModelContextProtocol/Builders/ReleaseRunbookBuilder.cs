@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// 发布运行手册构建器。

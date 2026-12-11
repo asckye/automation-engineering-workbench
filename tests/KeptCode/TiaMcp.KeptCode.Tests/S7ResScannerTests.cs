@@ -21,7 +21,7 @@ namespace TiaMcp.Engine.Tests
                 "  - id: MLC_Title",
                 "    en-US: 'Stop'",
             };
-            var ids = TiaMcpServer.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(missing);
+            var ids = TiaMcp.Logic.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(missing);
             Check(ids.Contains("MLC_Comment"), "缺 en-US 的条目要被点名（MLC_Comment）");
             Check(!ids.Contains("MLC_Title"), "有 en-US 的条目不许被误报（MLC_Title）");
 
@@ -35,11 +35,11 @@ namespace TiaMcp.Engine.Tests
                 "  - id: MLC_Title",
                 "    en-US: 'Stop'",
             };
-            Check(TiaMcpServer.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(complete).Count == 0,
+            Check(TiaMcp.Logic.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(complete).Count == 0,
                 "[反向哨兵] 全都有 en-US 时不许报缺失");
 
             // [哨兵] 空输入不许崩：预检坏掉本身就该看得见，但不该把调用方一起带走。
-            Check(TiaMcpServer.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(new List<string>()).Count == 0,
+            Check(TiaMcp.Logic.ModelContextProtocol.S7ResScanner.GetMissingEnUsIdsFromLines(new List<string>()).Count == 0,
                 "[哨兵] 空输入返回空列表且不抛");
         }
     }

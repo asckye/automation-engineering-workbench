@@ -20,7 +20,7 @@ public sealed class PlcTestLibraryCatalogTests
             Assert.Contains("full", CatalogJson.Strings(row["profiles"]));
             Assert.DoesNotContain("lite", CatalogJson.Strings(row["profiles"]));
             Assert.Equal("FILE", new CatalogData(root).HostOnly["ManagePlcTestLibrary"]);
-            Assert.Equal("host", TiaMcpServer.ModelContextProtocol.ToolExecution.Table["ManagePlcTestLibrary"]);
+            Assert.Equal("host", TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table["ManagePlcTestLibrary"]);
         }
         var calls = CatalogJson.Read(root, "content/reference/tool-examples/calls.json");
         ToolUsageGenerator.ValidateFoundation(root, calls, new JsonArray());

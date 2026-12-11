@@ -1,7 +1,7 @@
 using EnvelopeMutation = TiaMcp.Logic.V4.EnvelopeMutation;
 using System.Text.Json.Nodes;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal static class ApprovalResult
     {

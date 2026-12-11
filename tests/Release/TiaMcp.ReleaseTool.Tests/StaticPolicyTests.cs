@@ -281,6 +281,56 @@ public sealed class StaticPolicyTests
         Assert.Single(AdapterBoundary.Check(tree.Root));
     }
 
+    // ARCH-6B-1a: src/Logic sources linked into the adapter declare TiaMcp.Logic.* namespaces; only those namespaces may appear in adapter sources.
+    private static StaticTree LinkedLogicTree()
+    {
+        var tree = new StaticTree();
+        tree.Write("src/Logic/Siemens/Policy.cs", "namespace TiaMcp.Logic.Siemens { internal static class Policy { } }");
+        tree.Write("src/Logic/V4/Envelope.cs", "namespace TiaMcp.Logic.V4 { internal static class Envelope { } }");
+        tree.Write("src/Adapters/Adapter.csproj", "<Project><PropertyGroup><SourceRoot>$(MSBuildThisFileDirectory)../</SourceRoot></PropertyGroup>" +
+            "<ItemGroup><AdapterSource Include=\"$(SourceRoot)Logic/Siemens/Policy.cs\" /></ItemGroup></Project>");
+        return tree;
+    }
+
+    [Fact]
+    public void AdapterBoundaryAllowsTheNamespaceOfALinkedLogicSource()
+    {
+        using var tree = LinkedLogicTree();
+        tree.Write("src/Adapters/Native.cs",
+            "using TiaMcp.Logic.Siemens;\nnamespace TiaMcp.Adapters { class N { object p = typeof(TiaMcp.Logic.Siemens.Policy); } }");
+        Assert.Empty(AdapterBoundary.Check(tree.Root));
+    }
+
+    [Fact]
+    public void AdapterBoundaryRefusesALogicNamespaceThatNoLinkedSourceDeclares()
+    {
+        using var tree = LinkedLogicTree();
+        tree.Write("src/Adapters/Native.cs", "namespace TiaMcp.Adapters { class N { object p = typeof(TiaMcp.Logic.V4.Envelope); } }");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+        tree.Write("src/Adapters/Native.cs", "using TiaMcp.Logic.Unknown;");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+        tree.Write("src/Adapters/Native.cs", "using TiaMcp.Logic;");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+    }
+
+    [Fact]
+    public void AdapterBoundaryStillRefusesAProjectReferenceToLogicNextToALinkedSource()
+    {
+        using var tree = LinkedLogicTree();
+        tree.Write("src/Logic/TiaMcp.Logic.csproj", "<Project />");
+        tree.Write("src/Adapters.Contracts/Contracts.csproj",
+            "<Project><ItemGroup><ProjectReference Include=\"../Logic/TiaMcp.Logic.csproj\" /></ItemGroup></Project>");
+        Assert.Contains(AdapterBoundary.Check(tree.Root), error => error.Contains("forbidden ProjectReference", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AdapterBoundaryStillRefusesJsonLibrariesNextToALinkedLogicNamespace()
+    {
+        using var tree = LinkedLogicTree();
+        tree.Write("src/Adapters/Native.cs", "using Newtonsoft.Json;\nusing TiaMcp.Logic.Siemens;");
+        Assert.Single(AdapterBoundary.Check(tree.Root));
+    }
+
     [Fact]
     public void AdapterBoundaryScansTheCoreSecurityLibrary()
     {

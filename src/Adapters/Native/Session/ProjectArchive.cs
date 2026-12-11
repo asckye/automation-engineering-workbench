@@ -6,6 +6,7 @@ using TiaMcp.Adapters.Native.Hmi;
 
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcp.Adapters.Native.Session
 {

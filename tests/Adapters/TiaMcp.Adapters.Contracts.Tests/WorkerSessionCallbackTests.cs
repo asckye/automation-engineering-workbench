@@ -245,7 +245,7 @@ public sealed class WorkerSessionCallbackTests
         int pid = Environment.ProcessId;
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         long ticks = process.StartTime.ToUniversalTime().Ticks;
-        var identity = new TiaMcpServer.Siemens.ProjectBindingIdentity(major, pid, ticks, "C:/fixture/P.ap" + release, "ActualName");
+        var identity = new TiaMcp.Logic.Siemens.ProjectBindingIdentity(major, pid, ticks, "C:/fixture/P.ap" + release, "ActualName");
         string path = field == "path" ? "C:/fixture/other.ap" + release : identity.ProjectPath;
         string name = field == "name" ? "FileNameIsNotTheActualName" : identity.ProjectName;
         var error = Assert.Throws<InvalidOperationException>(() => TiaMcp.Adapters.Session.SessionCallbackPrimitives.Verify(

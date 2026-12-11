@@ -77,7 +77,7 @@ public sealed class MutationEvidenceTests
         Assert.Equal(!changed, MutationEvidence.ProvesNoMutation(reply.Meta));
     }
 
-    private sealed class Block(bool changed) : Siemens.Engineering.IEngineeringObject
+    private sealed class Block(bool changed) : global::Siemens.Engineering.IEngineeringObject
     {
         internal int Attempts, Reads;
         public object GetAttribute(string name) { Reads++; return (ushort)(changed && Attempts > 0 ? 9 : 7); }

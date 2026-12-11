@@ -18,7 +18,7 @@ namespace TiaMcp.Adapters
                     "export-plan",false);
 #if PLC_DOCUMENT_EXPORT
             var selected=ReadSelection(softwarePath);
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var path=PlcExchangePolicy.ObjectPath(groupPath,true);
             groupPath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath(groupPath);

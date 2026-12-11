@@ -16,10 +16,11 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -511,7 +512,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             try
             {
-                var extension = TiaOpenness.Shared.ToolUsageCatalog.LibraryExtension(HardwareContract.ReleaseKey);
+                var extension = TiaMcp.Logic.ToolUsageCatalog.LibraryExtension(HardwareContract.ReleaseKey);
                 var path = libraryPath.Trim().Trim('"');
                 if (Directory.Exists(path))
                 {

@@ -93,7 +93,7 @@ namespace TiaMcp.Adapters
                 }
                 if (!meta.TryGetValue("nativeMessage", out var nativeMessage) || nativeMessage == null)
                     meta["nativeMessage"] = ArgumentRefusal.Message(ex.GetBaseException());
-                if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) meta["connectionUnavailable"] = true;
+                if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) meta["connectionUnavailable"] = true;
                 MutationEvidence.RecordStepFailure(ex, meta);
                 reply.OutcomeUnknown = writing && !MutationEvidence.ProvesNoMutation(meta)
                     && (meta.TryGetValue("connectionUnavailable", out var lost) && lost is true

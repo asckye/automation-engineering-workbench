@@ -9,7 +9,6 @@ using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.ModelContextProtocol;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTests;
 using TypeImportFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.ScopedImportOutcomeTests;
@@ -17,6 +16,7 @@ using NativeException = adaptertests::Siemens.Engineering.EngineeringException;
 using Foundation = TiaMcp.FoundationHost;
 using TestPaths = TiaMcp.Engine.Tests.Shared.TestPaths;
 using Xunit;
+using TiaMcp.PlcWorker.ModelContextProtocol;
 
 public sealed class VerifiedImportOutcomeTests
 {
@@ -78,7 +78,7 @@ public sealed class VerifiedImportOutcomeTests
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string lad = File.ReadAllText(BundleLayout.ResolvePath(root, "plugin/skill/lad-cookbook/MCPVerify_FB_LAD_v3.s7dcl"));
         string decoys = "// SCL TextualInterface FUNCTION Bad\n(* FUNCTION_BLOCK Bad *)\n";
-        var result = TiaMcpServer.Siemens.EngineeringAuditLogic.DocumentPreflight(decoys + lad + "\n'ORGANIZATION_BLOCK Bad'", major, 4);
+        var result = TiaMcp.Logic.Siemens.EngineeringAuditLogic.DocumentPreflight(decoys + lad + "\n'ORGANIZATION_BLOCK Bad'", major, 4);
         var declaration = Assert.Single(result["declarations"]!.AsArray())!;
         Assert.Equal("FUNCTION_BLOCK", (string?)declaration["kind"]);
         Assert.Equal("MCPVerify_FB_LAD_v3", (string?)declaration["name"]);

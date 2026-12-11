@@ -14,7 +14,8 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -68,7 +69,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static string VersionToolProblem(string release, string name)
             => SessionCatalog() is { } catalog && catalog.Find(name, includeUnavailable: true) == null ? "Tool is not registered in this release."
-                : Siemens.ToolVersionPolicy.ToolProblem(release, name);
+                : TiaMcp.Logic.Siemens.ToolVersionPolicy.ToolProblem(release, name);
 
         // Registration is a per-session catalog fact. Building a registry happens before any MCP session
         // exists; only calls inside a session can be refused as unregistered.
@@ -81,7 +82,7 @@ namespace TiaMcpServer.ModelContextProtocol
         internal static string VersionCallProblem(string name, Func<string, string?> argument)
         {
             if (VersionToolProblem(name) is { Length: > 0 } problem) return problem;
-            return Siemens.ToolVersionPolicy.CallProblem(ReleaseKey, name, argument);
+            return TiaMcp.Logic.Siemens.ToolVersionPolicy.CallProblem(ReleaseKey, name, argument);
         }
 
         private static string DuplicateArgumentProblem(JsonObject arguments)
@@ -253,13 +254,13 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static CallToolResult TargetFailure(string tool, Exception error, bool issued, string? arguments = null)
         {
-            error = TiaOpenness.Shared.HostFailurePolicy.Unwrap(error);
+            error = TiaMcp.Shared.HostFailurePolicy.Unwrap(error);
             if (error is AuditStartException)
                 return V4Reject(tool, new Error(error.Message, new ResourceUnavailableDetails("audit-log")));
             if (!issued && error is TiaMcp.Adapters.Contracts.AdapterPreconditionException { Condition: SeedReferenceLayout.Condition } layout)
                 return V4Reject(tool, new Error(layout.Message, new PreconditionFailedDetails(layout.Condition, null, layout.ParamName)));
 #if TIA_ENGINE_HOST
-            if (TiaOpenness.Shared.HostFailurePolicy.Precondition(error) is { Condition: "worker-call-running" } running)
+            if (TiaMcp.Shared.HostFailurePolicy.Precondition(error) is { Condition: "worker-call-running" } running)
                 return V4Reject(tool, new Error(running.Message,
                     new PreconditionFailedDetails(running.Condition, null, running.ParamName)));
 #endif
@@ -287,20 +288,20 @@ namespace TiaMcpServer.ModelContextProtocol
             bool readOnly = ApprovalPreviewDepth.Value > 0 || preview
                 || operation is "READ" or "OFFLINE" || operation == "SESSION"
                 && (classification?.BatchRead ?? fallback?.BatchRead) == true;
-            var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(error, issued, readOnly,
+            var kind = TiaMcp.Shared.HostFailurePolicy.Classify(error, issued, readOnly,
                 reportedCode: error is global::ModelContextProtocol.McpException mcp && mcp.ErrorCode == global::ModelContextProtocol.McpErrorCode
                     .InvalidParams ? -32602 : (int?)null,
                 nativeRead: InvocationJournal.NativeCallIssued);
-            bool scriptUnknown = tool == "SetUnifiedGlobalScript" && kind == TiaOpenness.Shared.HostFailureKind.Unknown;
+            bool scriptUnknown = tool == "SetUnifiedGlobalScript" && kind == TiaMcp.Shared.HostFailureKind.Unknown;
             var evidence = scriptUnknown ? HostBehavior.WorkerReplyEvidence(tool, error)! : HostBehavior.FailureEvidence(error.GetType().Name, error.Message);
             var data = new JsonObject { ["evidence"] = JsonSerializer.SerializeToNode(evidence) };
             if (!scriptUnknown)
                 foreach (var retained in HostBehavior.RetainedRecoveryEvidence(error)) data[retained.Key] = retained.Value?.DeepClone();
-            string? parameter = TiaOpenness.Shared.HostFailurePolicy.Parameter(error);
+            string? parameter = TiaMcp.Shared.HostFailurePolicy.Parameter(error);
             string? message = HostBehavior.AdmissionDiagnostic(error);
-            bool readCancelled = issued && readOnly && kind == TiaOpenness.Shared.HostFailureKind.Cancelled;
+            bool readCancelled = issued && readOnly && kind == TiaMcp.Shared.HostFailureKind.Cancelled;
             string? planCondition = HostBehavior.IsBatchImport(tool) && parameter == "expectedPlanHash"
-                ? TiaOpenness.Shared.HostFailurePolicy.Precondition(error)?.Condition : null;
+                ? TiaMcp.Shared.HostFailurePolicy.Precondition(error)?.Condition : null;
             return V4Result(tool, data, HostBehavior.FailureError(kind, parameter, evidence, message, stage: issued ? "tool-call" : "tool-queue",
                     condition: planCondition),
                 readCancelled ? Outcome.ReadFailed : HostBehavior.OutcomeOf(kind), readCancelled ? Execution.ReadOnly : HostBehavior.ExecutionOf(kind),
@@ -372,7 +373,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         internal static CallToolResult RunOnlineNetworkCheck(string tool, string target, Func<CallToolResult> call)
         {
-            var network = TiaMcpServer.Siemens.DownloadTargetPolicy.NetworkSnapshot(target);
+            var network = TiaMcp.Logic.Siemens.DownloadTargetPolicy.NetworkSnapshot(target);
             var result = call();
             if (ResultBody(result) is not JsonObject body) return result;
             if (body["data"] is not JsonObject data) body["data"] = data = new JsonObject();
@@ -402,13 +403,13 @@ namespace TiaMcpServer.ModelContextProtocol
             ReadSessionState(ref connected, ref project);
             var identity = new JsonObject { ["connected"] = connected, ["project"] = project };
 #endif
-            var plan = new JsonObject { ["plannedChanges"] = TiaOpenness.Shared.CallJournalPayload.RedactArguments(normalized),
+            var plan = new JsonObject { ["plannedChanges"] = TiaMcp.Shared.CallJournalPayload.RedactArguments(normalized),
                 ["planHash"] = PendingApproval
                     .Hash(PendingApproval
                         .Canonical(JsonSerializer.SerializeToNode(new {
                             releaseKey = ReleaseKey, tool,
-                            arguments = TiaOpenness.Shared.CallJournalPayload.ProtectPlanArguments(JsonNode.Parse(PendingApproval.Canonical(normalized))),
-                            hostLifetime = TiaOpenness.Shared.CallJournalPayload.PlanHostLifetime, inputFiles = inputs, targetIdentity = identity }))),
+                            arguments = TiaMcp.Shared.CallJournalPayload.ProtectPlanArguments(JsonNode.Parse(PendingApproval.Canonical(normalized))),
+                            hostLifetime = TiaMcp.Shared.CallJournalPayload.PlanHostLifetime, inputFiles = inputs, targetIdentity = identity }))),
                 ["targetIdentity"] = identity, ["targetVerified"] = false, ["scope"] =
                     "Normalized arguments, input file contents and cached target identity; the target is not verified. Native validation/readback occurs " +
                         "during execution."

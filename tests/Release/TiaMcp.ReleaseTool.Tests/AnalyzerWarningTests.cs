@@ -523,4 +523,188 @@ public sealed class AnalyzerWarningTests
         Assert.Equal(new[] { "scripts/a.cs", "scripts/b.cs" }, groups[0]);
         Assert.All(groups.Skip(1), group => Assert.Single(group));
     }
+
+    // -Remap: one report directory holding a CA2201 warning on "new System.Exception" in each given (path, source).
+    private static string RemapReports(StaticTree tree, string suffix, params (string Path, string Source)[] files)
+    {
+        Directory.CreateDirectory(Path.Combine(tree.Root, "reports"));
+        foreach (var stale in Directory.GetFiles(Path.Combine(tree.Root, "reports"))) File.Delete(stale);
+        var results = new List<object>(); var inputs = "context|" + Path.Combine(tree.Root, "C.csproj") + "|net10.0|NET\n";
+        foreach (var (relative, source) in files)
+        {
+            var full = tree.Write(relative, source);
+            for (var start = source.IndexOf("new System.Exception", StringComparison.Ordinal); start >= 0;
+                start = source.IndexOf("new System.Exception", start + 1, StringComparison.Ordinal))
+            {
+                var line = source[..start].Count(c => c == '\n') + 1; var column = start - source.LastIndexOf('\n', start);
+                results.Add(new { ruleId = "CA2201", level = "warning", message = new { text = "Fixture warning" },
+                    locations = new[] { new { physicalLocation = new { artifactLocation = new { uri = new Uri(full).AbsoluteUri },
+                        region = new { startLine = line, startColumn = column, endLine = line, endColumn = column + "new System.Exception".Length } } } } });
+            }
+            inputs += full + "|" + FileHash.Sha256(full) + "\n";
+        }
+        tree.Write("reports/" + suffix + ".sarif", JsonSerializer.Serialize(new { version = "2.1.0", runs = new[] { new { results } } }));
+        tree.Write("reports/" + suffix + ".inputs", inputs);
+        return Path.Combine(tree.Root, "reports");
+    }
+
+    private static (Func<string[], int> Run, string Baseline) RemapFixture(StaticTree tree, string reports)
+    {
+        var entries = AnalyzerWarnings.Collect(tree.Root, reports).Entries.Select(entry => entry with { Reason = "test-fixture" }).ToArray();
+        var json = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
+        var baseline = tree.Write("baseline.json", JsonSerializer.Serialize(new AnalyzerWarningBaseline(1, entries), json));
+        return (args => StaticCheckVectorTests.RunCommand("check-analyzer-warnings",
+            ["-Root", tree.Root, "-DiagnosticsDirectory", reports, "-Baseline", baseline, .. args]).ExitCode, baseline);
+    }
+
+    private static AnalyzerWarning[] Entries(string baseline) => JsonSerializer.Deserialize<AnalyzerWarningBaseline>(File.ReadAllText(baseline),
+        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!.Entries;
+
+    private const string OldNamespace = "namespace Old.Home\n{\n    internal class C { void M() { throw new System.Exception(\"fixture\"); } }\n}\n";
+    private const string NewNamespace =
+        "namespace New.Home.Root\n{\n    internal class C\n    {\n        void M() { throw new System.Exception(\"fixture\"); }\n    }\n}\n";
+
+    [Fact]
+    public void RemapFollowsAPathRenameAndKeepsTheReview()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/Old/C.cs", Source)));
+        var before = Entries(baseline).Single();
+        File.Delete(Path.Combine(tree.Root, "src/Old/C.cs"));
+        RemapReports(tree, "a", ("src/New/C.cs", "\n" + Source));
+        Assert.Equal(1, run(["-Check", "-Complete"]));
+        var map = tree.Write("map.json", "{\"paths\":[{\"from\":\"src/Old/\",\"to\":\"src/New/\"}]}");
+        Assert.Equal(0, run(["-Remap", map]));
+        var after = Entries(baseline).Single();
+        Assert.Equal(("src/New/C.cs", before.Line + 1, before.Member, "test-fixture"), (after.Path, after.Line, after.Member, after.Reason));
+        Assert.NotEqual(before.Fingerprint, after.Fingerprint);
+        Assert.Equal(0, run(["-Check", "-Complete"]));
+    }
+
+    [Fact]
+    public void RemapFollowsANamespaceRenameInMemberNames()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/C.cs", OldNamespace)));
+        Assert.StartsWith("Old . Home/C/M", Entries(baseline).Single().Member);
+        RemapReports(tree, "a", ("src/C.cs", NewNamespace));
+        Assert.Equal(1, run(["-Check", "-Complete"]));
+        var map = tree.Write("map.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home.Root\",\"path\":\"src/\"}]}");
+        Assert.Equal(0, run(["-Remap", map]));
+        Assert.StartsWith("New . Home . Root/C/M", Entries(baseline).Single().Member);
+        Assert.Equal(0, run(["-Check", "-Complete"]));
+    }
+
+    [Fact]
+    public void RemapRefusesAnEntryWithoutExactlyOneObservedWarning()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/C.cs", OldNamespace)));
+        var bytes = File.ReadAllBytes(baseline);
+        RemapReports(tree, "a", ("src/C.cs", NewNamespace));
+        var wrong = tree.Write("wrong.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home\"}]}");
+        Assert.Equal(1, run(["-Remap", wrong]));
+        Assert.Equal(bytes, File.ReadAllBytes(baseline));
+        // Two observed warnings for one reviewed entry are ambiguous as well.
+        RemapReports(tree, "a", ("src/C.cs", NewNamespace.Replace("void M() {", "void M() { if (true) throw new System.Exception(\"fixture\");")));
+        var right = tree.Write("right.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home.Root\"}]}");
+        Assert.Equal(1, run(["-Remap", right]));
+        Assert.Equal(bytes, File.ReadAllBytes(baseline));
+    }
+
+    [Fact]
+    public void RemapRefusesARenameThatMergesTwoEntries()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/A/C.cs", Source), ("src/B/C.cs", Source)));
+        var bytes = File.ReadAllBytes(baseline);
+        RemapReports(tree, "a", ("src/C/C.cs", Source + Source.Replace("class C", "class D")));
+        var map = tree.Write("map.json", "{\"paths\":[{\"from\":\"src/A/\",\"to\":\"src/C/\"},{\"from\":\"src/B/\",\"to\":\"src/C/\"}]}");
+        Assert.Equal(1, run(["-Remap", map]));
+        Assert.Equal(bytes, File.ReadAllBytes(baseline));
+    }
+
+    [Fact]
+    public void RemapKeepsTheEntryCountAndExcludesOtherModes()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/Old/A.cs", OldNamespace), ("src/Old/B.cs", Source)));
+        Assert.Equal(2, Entries(baseline).Length);
+        foreach (var name in new[] { "src/Old/A.cs", "src/Old/B.cs" }) File.Delete(Path.Combine(tree.Root, name));
+        RemapReports(tree, "a", ("src/New/A.cs", NewNamespace), ("src/New/B.cs", Source));
+        var map = tree.Write("map.json",
+            "{\"paths\":[{\"from\":\"src/Old/\",\"to\":\"src/New/\"}],\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home.Root\"}]}");
+        var bytes = File.ReadAllBytes(baseline);
+        foreach (var mode in new[] { "-Check", "-UpdateBaseline", "-Initialize", "-AllowGrowth" }) Assert.Equal(64, run(["-Remap", map, mode]));
+        Assert.Equal(64, run(["-Remap", map, "-Capture", Path.Combine(tree.Root, "capture.json")]));
+        Assert.Equal(bytes, File.ReadAllBytes(baseline));
+        Assert.Equal(0, run(["-Remap", map]));
+        Assert.Equal(new[] { "src/New/A.cs", "src/New/B.cs" }, Entries(baseline).Select(entry => entry.Path).Order());
+        Assert.All(Entries(baseline), entry => Assert.Equal("test-fixture", entry.Reason));
+        Assert.Equal(0, run(["-Check", "-Complete"]));
+    }
+
+    [Fact]
+    public void RemapKeepsUncompiledEntriesOnlyWhenTheMapLeavesThemUnchanged()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/A/C.cs", Source), ("src/B/C.cs", OldNamespace)));
+        var bytes = File.ReadAllBytes(baseline);
+        RemapReports(tree, "a", ("src/A/C.cs", "\n" + Source));
+        var touchesB = tree.Write("b.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home.Root\"}]}");
+        Assert.Equal(1, run(["-Remap", touchesB]));
+        Assert.Equal(bytes, File.ReadAllBytes(baseline));
+        var other = tree.Write("other.json", "{\"names\":[{\"from\":\"Unused.Name\",\"to\":\"Other.Name\"}]}");
+        Assert.Equal(0, run(["-Remap", other]));
+        var entries = Entries(baseline);
+        Assert.Equal(2, entries.Length);
+        Assert.Equal(2, entries.Single(entry => entry.Path == "src/A/C.cs").Line);
+        Assert.Equal(3, entries.Single(entry => entry.Path == "src/B/C.cs").Line);
+    }
+
+    [Fact]
+    public void RemapWritesMemberTokensForASingleSegmentNamespace()
+    {
+        using var tree = new StaticTree();
+        var (run, baseline) = RemapFixture(tree, RemapReports(tree, "a", ("src/C.cs", OldNamespace.Replace("Old.Home", "Legacy"))));
+        Assert.StartsWith("Legacy/C/M", Entries(baseline).Single().Member);
+        RemapReports(tree, "a", ("src/C.cs", NewNamespace));
+        var map = tree.Write("map.json", "{\"names\":[{\"from\":\"Legacy\",\"to\":\"New.Home.Root\"}]}");
+        Assert.Equal(0, run(["-Remap", map]));
+        Assert.StartsWith("New . Home . Root/C/M", Entries(baseline).Single().Member);
+        Assert.Equal(0, run(["-Check", "-Complete"]));
+    }
+
+    [Fact]
+    public void RemapKeepRowLeavesAKeptNameInsideARenamedPrefix()
+    {
+        using var tree = new StaticTree();
+        var map = AnalyzerWarnings.ReadRemap(tree.Write("map.json",
+            "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home.Root\"},{\"from\":\"Old.Home.Kept\",\"to\":\"Old.Home.Kept\"}]}"));
+        Assert.Equal("Old . Home . Kept/M( )", AnalyzerWarnings.RemapNames(map, "src/C.cs", "Old . Home . Kept/M( )", tokens: true));
+        Assert.Equal("New . Home . Root . C/M( )", AnalyzerWarnings.RemapNames(map, "src/C.cs", "Old . Home . C/M( )", tokens: true));
+        Assert.Equal("'Old.Home.Kept.M()' and 'New.Home.Root.C'",
+            AnalyzerWarnings.RemapNames(map, "src/C.cs", "'Old.Home.Kept.M()' and 'Old.Home.C'", tokens: false));
+    }
+
+    [Fact]
+    public void RemapNameScopeEndsAtAPathSegmentBoundary()
+    {
+        using var tree = new StaticTree();
+        var map = AnalyzerWarnings.ReadRemap(tree.Write("map.json", "{\"names\":[{\"from\":\"Old.Home\",\"to\":\"New.Home\",\"path\":\"src/Logic\"}]}"));
+        Assert.Equal("New . Home/C", AnalyzerWarnings.RemapNames(map, "src/Logic/C.cs", "Old . Home/C", tokens: true));
+        Assert.Equal("Old . Home/C", AnalyzerWarnings.RemapNames(map, "src/LogicX/C.cs", "Old . Home/C", tokens: true));
+    }
+
+    [Fact]
+    public void RemapRefusesAnEntryWithoutContextsInsteadOfThrowing()
+    {
+        using var tree = new StaticTree(); tree.Write("src/C.cs", Source);
+        var entry = Warning(tree) with { Reason = "test-fixture" };
+        Assert.Null(entry.Contexts);
+        var map = AnalyzerWarnings.ReadRemap(tree.Write("map.json", "{\"paths\":[{\"from\":\"src/\",\"to\":\"lib/\"}]}"));
+        var (entries, _, errors) = AnalyzerWarnings.Remap(map, [entry], Collection(entry));
+        Assert.Contains(errors, error => error.StartsWith("NO-CONTEXT ", StringComparison.Ordinal));
+        Assert.Empty(entries);
+    }
 }

@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     // Weak session keys release history when a host session ends. Only display-safe fields are retained.
     internal static class ApprovalStatusBoard

@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters.Native.Vci
             bool issued = false;
             try
             {
-                var dir = VciWorkspaceLayout.CreationDirectory(workspaceName, folderPath, TiaOpenness.Shared.NativeInputPolicy.FullPath);
+                var dir = VciWorkspaceLayout.CreationDirectory(workspaceName, folderPath, TiaMcp.Shared.NativeInputPolicy.FullPath);
                 var vci = RequireVci();
                 string[] Names() => AllWorkspaces(vci).Select(PortVci.Name).OrderBy(name => name, StringComparer.Ordinal).ToArray();
                 var before = Names();

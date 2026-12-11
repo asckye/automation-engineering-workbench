@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Descriptions for recurring parameters such as softwarePath, devicePathJson, dryRun, offset,
     // limit and confirmDelete. A parameter without a description is invisible to the schema hints, the preflight and

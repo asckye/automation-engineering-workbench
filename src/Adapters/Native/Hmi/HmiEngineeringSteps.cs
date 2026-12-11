@@ -37,7 +37,7 @@ namespace TiaMcp.Adapters
             bool writing = true)
         {
             var reply = new HardwareAddressingReply();
-            var meta = LegacyResponseMetadata.Step(TiaMcpServer.ModelContextProtocol.ResponseClock.Now, tool);
+            var meta = LegacyResponseMetadata.Step(TiaMcp.Logic.ModelContextProtocol.ResponseClock.Now, tool);
             reply.Meta = meta;
             bool returnedFailure = false;
             try

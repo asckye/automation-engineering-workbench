@@ -12,12 +12,12 @@ using TiaMcp.Core.Security;
 using TiaMcp.Core.Protocol;
 using TiaMcp.Core.Protocol.Locations;
 #if TIA_APPROVAL_PRIVATE_JOURNAL
-using ApprovalDisplayPayload = TiaOpenness.Shared.ApprovalJournalPayload;
+using ApprovalDisplayPayload = TiaMcp.Shared.ApprovalJournalPayload;
 #else
-using ApprovalDisplayPayload = TiaOpenness.Shared.CallJournalPayload;
+using ApprovalDisplayPayload = TiaMcp.Shared.CallJournalPayload;
 #endif
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
     internal sealed class PendingApproval
@@ -162,7 +162,7 @@ namespace TiaOpenness.Shared
         // This is host policy, independent of MCP destructiveHint (which also covers ordinary overwrites).
         internal static string ClassifyRisk(string tool, JsonObject arguments)
         {
-            var operation = TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation;
+            var operation = TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation;
             return operation == "ONLINE-WRITE" || Deletes(tool, arguments)
                 ? "destructive" : "write";
         }
@@ -228,11 +228,11 @@ namespace TiaOpenness.Shared
             }
 #if TIA_GENERATION_PLANNER
             // Download and upload prompts are answered during the native call; the approver sees every answer the call will give.
-            if (TiaMcpServer.Siemens.DownloadPromptPolicy.ApprovalPlan(tool, original) is JsonObject plan) compact["promptAnswerPlan"] = plan;
+            if (TiaMcp.Logic.Siemens.DownloadPromptPolicy.ApprovalPlan(tool, original) is JsonObject plan) compact["promptAnswerPlan"] = plan;
 #endif
             if (tool == "DownloadPlc")
                 compact["onlineTarget"] = new JsonObject {
-                    ["kind"] = TiaMcpServer.Siemens.DownloadTargetPolicy.OnlineTargetKind((string?)args["targetIpAddress"], (string?)args["pgPcInterface"]),
+                    ["kind"] = TiaMcp.Logic.Siemens.DownloadTargetPolicy.OnlineTargetKind((string?)args["targetIpAddress"], (string?)args["pgPcInterface"]),
                     ["targetIpAddress"] = args["targetIpAddress"]?.DeepClone(),
                     ["pgPcInterface"] = string.IsNullOrWhiteSpace((string?)args["pgPcInterface"]) ? "automatic" : (string?)args["pgPcInterface"],
                     ["rhTarget"] = args["rhTarget"]?.DeepClone() ?? JsonValue.Create("") };

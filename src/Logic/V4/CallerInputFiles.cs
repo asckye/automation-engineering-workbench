@@ -9,9 +9,9 @@ using System.Text.RegularExpressions;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
 using TiaMcp.Logic.Exchange;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Logic.V4
 {

@@ -306,7 +306,7 @@ internal static class ToolUsageGenerator
             var steps = sequence["steps"]!.AsArray();
             int last = steps.Count - 1;
             while (last >= 0 && Text(steps[last]!["tool"]) == "ShowObjectInEditor"
-                && TiaMcpServer.ModelContextProtocol.ToolMetadata.Find("ShowObjectInEditor")?.Operation == "UI") last--;
+                && TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Find("ShowObjectInEditor")?.Operation == "UI") last--;
             Require(last >= 0, "Round-trip requires a non-UI readback or compile step");
             return steps[last]!;
         }

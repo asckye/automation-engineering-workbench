@@ -113,10 +113,10 @@ public sealed class NativeRefusalProbeTests
 
     public static HardwareAddressingReply SynchronizeSelection(bool preview, string selection)
     {
-        var folder = new Siemens.Engineering.Library.Types.LibraryTypeFolder();
-        var nested = new Siemens.Engineering.Library.Types.LibraryTypeUserFolder();
+        var folder = new global::Siemens.Engineering.Library.Types.LibraryTypeFolder();
+        var nested = new global::Siemens.Engineering.Library.Types.LibraryTypeUserFolder();
         folder.Folders.Add(nested);
-        var type = new Siemens.Engineering.Library.Types.LibraryType();
+        var type = new global::Siemens.Engineering.Library.Types.LibraryType();
         if (selection == "nested") nested.Types.Add(type);
         return MutationEvidenceTests.RunStep("15.1", "SynchronizeLibrary", meta => {
             LibraryOperations.RequireSelectedTypes(selection == "direct" ? [type] : [folder]);
@@ -137,7 +137,7 @@ public sealed class NativeRefusalProbeTests
         Assert.Equal(true, SynchronizeSelection(preview, "nested").Meta["operationSuccess"]);
     }
 
-    private sealed class AttributeTarget : Siemens.Engineering.IEngineeringObject
+    private sealed class AttributeTarget : global::Siemens.Engineering.IEngineeringObject
     {
         internal Action? Set;
         internal Func<string, object> Read = name => name;

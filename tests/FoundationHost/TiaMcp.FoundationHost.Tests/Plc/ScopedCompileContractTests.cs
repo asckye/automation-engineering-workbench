@@ -9,10 +9,10 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ScopedCompileContractTests
 {

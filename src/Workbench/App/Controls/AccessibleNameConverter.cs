@@ -3,11 +3,11 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Data;
-using TiaMcpConfigurator;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Services;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Controls;
 

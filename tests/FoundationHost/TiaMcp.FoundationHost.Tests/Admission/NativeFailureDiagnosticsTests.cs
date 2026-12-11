@@ -100,7 +100,7 @@ public sealed class NativeFailureDiagnosticsTests
         {
             bool diagnostic = (bool)credential.Invoke(null, new object[] { name })!;
             var row = new JsonObject { [name] = "fixture-value" };
-            var journal = TiaOpenness.Shared.CallJournalPayload.Sanitize(row.ToJsonString());
+            var journal = TiaMcp.Shared.CallJournalPayload.Sanitize(row.ToJsonString());
             Assert.Equal(diagnostic, !journal.Contains("fixture-value", StringComparison.Ordinal));
         }
     }

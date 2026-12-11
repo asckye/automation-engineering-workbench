@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     [AttributeUsage(AttributeTargets.Method)]
     public sealed class ToolClassificationAttribute : Attribute

@@ -230,13 +230,13 @@ internal static class ApiMetadataTests
                     var version=match.Success?match.Groups[1].Value:"1";
                     var ns="http://www.siemens.com/automation/Openness/SW/"+(kind.Item2=="Interface"?"Interface/":"NetworkSource/"+kind.Item2+"/")+"v"+version;
                     File.WriteAllText(source,"<Document><"+kind.Item3+" xmlns='"+ns+"'>"+kind.Item4+"</"+kind.Item3+"></Document>");
-                    var result=global::TiaMcpServer.ModelContextProtocol.PlcSchemaValidation.Validate(source,schemas);
+                    var result=global::TiaMcp.Logic.ModelContextProtocol.PlcSchemaValidation.Validate(source,schemas);
                     bool supported=key!="14sp1" || kind.Item2=="Interface";
                     check(result["validatedFragments"]!.AsArray().Count==(supported?1:0),key+" exact official fragment match "+Path.GetFileName(schema));
                     check(result["skippedFragments"]!.AsArray().Count==(supported?0:1),key+" missing/unsuffixed schemas remain explicit skips "+kind.Item3);
                     check((bool)result["fragmentSchemasPassed"]! == (supported && kind.Item2!="Graph"),key+" official XSD validates minimal fragments and rejects incomplete Graph "+kind.Item3);
                     File.WriteAllText(source,"<Document><"+kind.Item3+" xmlns='"+ns+"'><Unexpected/></"+kind.Item3+"></Document>");
-                    var invalid=global::TiaMcpServer.ModelContextProtocol.PlcSchemaValidation.Validate(source,schemas);
+                    var invalid=global::TiaMcp.Logic.ModelContextProtocol.PlcSchemaValidation.Validate(source,schemas);
                     check(!(bool)invalid["fragmentSchemasPassed"]! && (!supported || (int)invalid["errorCount"]!>0),key+" official XSD rejects malformed "+kind.Item3);
                 }
             }
@@ -281,28 +281,28 @@ internal static class ApiMetadataTests
         {
             var values=enums["DataBlockReinitializationSelections"];
             check(values.OrderBy(v=>v,StringComparer.Ordinal).SequenceEqual(new[]{"NoAction","StopPlcAndReinitialize"}),key+" DataBlockReinitializationSelections is exactly NoAction/StopPlcAndReinitialize");
-            var keep=new global::TiaMcpServer.Siemens.DownloadPromptPolicy().Decide("DataBlockReinitialization",values,false,false);
-            var reset=new global::TiaMcpServer.Siemens.DownloadPromptPolicy{KeepActualValues=false}.Decide("DataBlockReinitialization",values,false,false);
+            var keep=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy().Decide("DataBlockReinitialization",values,false,false);
+            var reset=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy{KeepActualValues=false}.Decide("DataBlockReinitialization",values,false,false);
             check(keep.Value=="NoAction" && reset.Value=="StopPlcAndReinitialize",key+" DataBlockReinitialization is answered with this release's own enum names");
         }
         check(enums.ContainsKey("DataBlockReinitializationOrKeepActualValuesSelections")==(key=="21"),key+" DataBlockReinitializationOrKeepActualValues prompt exists exactly on V21");
         if(enums.TryGetValue("DataBlockReinitializationOrKeepActualValuesSelections",out var orKeep))
         {
-            var reset=new global::TiaMcpServer.Siemens.DownloadPromptPolicy{KeepActualValues=false}.Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
-            var noStop=new global::TiaMcpServer.Siemens.DownloadPromptPolicy{KeepActualValues=false,StopBeforeDownload=false}.Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
-            var keep=new global::TiaMcpServer.Siemens.DownloadPromptPolicy().Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
+            var reset=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy{KeepActualValues=false}.Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
+            var noStop=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy{KeepActualValues=false,StopBeforeDownload=false}.Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
+            var keep=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy().Decide("DataBlockReinitializationOrKeepActualValues",orKeep,false,false);
             check(keep.Value=="KeepActualValues" && reset.Value=="StopPlcAndReinitialize" && noStop.Value=="NoAction",key+" DataBlockReinitializationOrKeepActualValues follows the STOP rule with this release's own enum names");
         }
-        foreach(var prompt in global::TiaMcpServer.Siemens.DownloadPromptPolicy.OptInPrompts)
+        foreach(var prompt in global::TiaMcp.Logic.Siemens.DownloadPromptPolicy.OptInPrompts)
         {
             if(!enums.TryGetValue(prompt+"Selections",out var values))
             {
                 check(key=="14sp1" || prompt=="SafetyProgram" && key is "15.1" or "16" or "17" or "18" || prompt=="ActiveTestCanPreventDownload" && key=="15.1",key+" "+prompt+" is absent only where the SDK lacks it");
                 continue;
             }
-            var allowed=new global::TiaMcpServer.Siemens.DownloadPromptPolicy{AllowSafetyProgramDownload=true,AllowHardwareDifferences=true,AllowActiveTestCancel=true,AllowExpandedDownload=true,AllowIdentificationDataLoad=true}.Decide(prompt,values,false,false);
-            var refused=new global::TiaMcpServer.Siemens.DownloadPromptPolicy().Decide(prompt,values,false,false);
-            check(allowed.Kind==global::TiaMcpServer.Siemens.DownloadPromptPolicy.AnswerKind.Selection && refused.Kind==global::TiaMcpServer.Siemens.DownloadPromptPolicy.AnswerKind.Refused
+            var allowed=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy{AllowSafetyProgramDownload=true,AllowHardwareDifferences=true,AllowActiveTestCancel=true,AllowExpandedDownload=true,AllowIdentificationDataLoad=true}.Decide(prompt,values,false,false);
+            var refused=new global::TiaMcp.Logic.Siemens.DownloadPromptPolicy().Decide(prompt,values,false,false);
+            check(allowed.Kind==global::TiaMcp.Logic.Siemens.DownloadPromptPolicy.AnswerKind.Selection && refused.Kind==global::TiaMcp.Logic.Siemens.DownloadPromptPolicy.AnswerKind.Refused
                 && (prompt=="SafetyProgram" ? refused.Value==null : refused.Value!=null),key+" "+prompt+" allow and refuse selections exist in this release's enum");
         }
         var known=new[]{"ObjectsIdentical","FolderContentsIdentical","CompareIrrelevant","ObjectsDifferent","LeftMissing","RightMissing","FolderContentsDifferent","FolderContainsDifferencesOwnStateDifferent","FolderContentEqualOwnStateDifferent"};

@@ -9,9 +9,9 @@ using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Host = TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic;
 
 public sealed class FoundationV4InnerResultTests : IDisposable
 {

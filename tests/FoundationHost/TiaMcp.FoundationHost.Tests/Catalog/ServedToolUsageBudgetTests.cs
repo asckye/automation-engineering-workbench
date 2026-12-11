@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Logic;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class ServedToolUsageBudgetTests
@@ -84,7 +84,7 @@ public sealed class ServedToolUsageBudgetTests
             ["examples"] = new JsonArray(new JsonObject { ["id"] = "one", ["body"] = "details" }),
             ["outputSchema"] = new JsonObject { ["description"] = new string('x', 40000) }
         };
-        TiaOpenness.Shared.ToolUsageCatalog.CompactExampleIndex(usage);
+        TiaMcp.Logic.ToolUsageCatalog.CompactExampleIndex(usage);
         Assert.Same(input, usage["inputSchema"]);
         Assert.Equal("""[{"id":"one"}]""", usage["examples"]!.ToJsonString());
         Assert.False(usage.ContainsKey("outputSchema"));

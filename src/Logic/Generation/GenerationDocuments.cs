@@ -64,7 +64,7 @@ namespace TiaMcp.Logic.Generation
         {
             var plan = JsonNode.Parse(value.GetRawText())!.AsObject();
             foreach (var step in plan["steps"]!.AsArray())
-                step!["arguments"] = TiaOpenness.Shared.ApprovalJournalPayload.RedactArguments(step["arguments"]);
+                step!["arguments"] = TiaMcp.Shared.ApprovalJournalPayload.RedactArguments(step["arguments"]);
             return JsonSerializer.SerializeToElement(plan);
         }
 

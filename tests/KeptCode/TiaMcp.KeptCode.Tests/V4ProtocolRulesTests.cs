@@ -11,6 +11,7 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -142,7 +143,7 @@ namespace TiaMcp.Engine.Tests
         {
             var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
             var diagnostic = typeof(NativeFailureDiagnostics).GetMethod("Credential", flags)!;
-            var journal = typeof(TiaOpenness.Shared.CallJournalPayload).GetMethod("Sensitive", flags)!;
+            var journal = typeof(TiaMcp.Shared.CallJournalPayload).GetMethod("Sensitive", flags)!;
             Assert.Equal(expected, (bool)diagnostic.Invoke(null, new object[] { name })!);
             Assert.Equal(expected, (bool)journal.Invoke(null, new object[] { name })!);
         }

@@ -2,9 +2,9 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using TiaOpenness.Shared;
+using TiaMcp.Shared;
 
-namespace TiaMcpServer.Cli
+namespace TiaMcp.FoundationHost.Cli
 {
     internal static class InstallPlcToolsCommand
     {

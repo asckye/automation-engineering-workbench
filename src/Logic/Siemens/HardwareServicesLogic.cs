@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation/catalog helpers for the HardwareServices family. No Siemens.Engineering dependency.
     internal static class HardwareServicesLogic

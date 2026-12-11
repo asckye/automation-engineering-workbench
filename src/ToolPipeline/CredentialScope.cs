@@ -10,9 +10,9 @@ using ModelContextProtocol.Protocol;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
-using Matcher = TiaOpenness.Shared.CallJournalPayload.CredentialMatcher;
+using Matcher = TiaMcp.Shared.CallJournalPayload.CredentialMatcher;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol;
 
@@ -91,11 +91,11 @@ internal sealed class CredentialScope : IDisposable
         try
         {
             if (tool == "ManageDeviceUsers" && action is "create" or "setPassword")
-                Siemens.HardwareNetworkLogic.RequirePassword(value, "password");
+                TiaMcp.Logic.Siemens.HardwareNetworkLogic.RequirePassword(value, "password");
             else if (tool == "ManagePlcSafety")
                 SafetyPolicy.ValidatePassword(action, value);
             else if (tool == "ManagePlcBlockProtection" && action is "protect" or "unprotect")
-                Siemens.PlcBlockServicesLogic.RequireProtectionPassword(value);
+                TiaMcp.Logic.Siemens.PlcBlockServicesLogic.RequireProtectionPassword(value);
             HostBehavior.ValidatePasswordAction(tool, action, pointer.Substring(1), value);
             return true;
         }

@@ -30,7 +30,7 @@ public sealed partial class VersionCatalogWiring
             wiring, StringComparison.Ordinal);
         Assert.Contains("WrapWithVersionPolicy(Dispatch.OpennessReadinessGuard.Wrap(guarded),", wiring, StringComparison.Ordinal);
         Assert.Contains("WrapWithAuditCalls(WrapWithVersionPolicy(Dispatch.OpennessReadinessGuard.Wrap(guarded),", wiring, StringComparison.Ordinal);
-        Assert.Contains("name => Siemens.ToolVersionPolicy.ToolProblem(ReleaseKey, name), ReleaseKey))", wiring, StringComparison.Ordinal);
+        Assert.Contains("name => TiaMcp.Logic.Siemens.ToolVersionPolicy.ToolProblem(ReleaseKey, name), ReleaseKey))", wiring, StringComparison.Ordinal);
         var wrapper = Sources.Member("InvokeAsync", owner: "VersionPolicyTool");
         Assert.True(Find(wrapper, "V4Admission") < Find(wrapper, "return inner.InvokeAsync"));
         Assert.DoesNotContain("VersionCallProblem", wrapper, StringComparison.Ordinal);

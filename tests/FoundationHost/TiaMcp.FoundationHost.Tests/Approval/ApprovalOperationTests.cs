@@ -9,11 +9,11 @@ using ModelContextProtocol.Server;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using McpServer = TiaMcpServer.ModelContextProtocol.McpServer;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ApprovalOperationTests
 {
@@ -77,11 +77,11 @@ public sealed class ApprovalOperationTests
         {
             switch (name)
             {
-                case "ManagePlcBlockProtection": TiaMcpServer.Siemens.PlcBlockServicesLogic.ValidateProtectionRequest(action, value, false, true); break;
+                case "ManagePlcBlockProtection": TiaMcp.Logic.Siemens.PlcBlockServicesLogic.ValidateProtectionRequest(action, value, false, true); break;
                 case "ManagePlcSafety": SafetyPolicy.ValidatePassword(action, value); break;
-                case "ManageCfcChartProtection": TiaMcpServer.Siemens.CfcLogic.ValidateProtectionRequest(action, "Chart", value, "", true); break;
+                case "ManageCfcChartProtection": TiaMcp.Logic.Siemens.CfcLogic.ValidateProtectionRequest(action, "Chart", value, "", true); break;
                 case "ManagePlcBlockWriteProtection":
-                    TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest(action, field == "password" ? value : "current",
+                    TiaMcp.Logic.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest(action, field == "password" ? value : "current",
                         field == "newPassword" ? value : "next", false, true); break;
                 case "ManageProjectUserManagement":
                     TiaMcpServer.Siemens.ProjectSecurityLogic.ValidateUserManagement(action, "user", value, "", "", "", "[]"); break;
@@ -122,7 +122,7 @@ public sealed class ApprovalOperationTests
     public void Read_with_only_a_new_block_password_retains_the_read_refusal()
     {
         var refusal = Assert.Throws<ArgumentException>(() =>
-            TiaMcpServer.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest("read", "", "fixture", false, true));
+            TiaMcp.Logic.Siemens.SoftwareUnitDeepLogic.ValidateWriteProtectionRequest("read", "", "fixture", false, true));
         Assert.Equal("newPassword", refusal.ParamName);
         Assert.Equal("read takes no password.", TiaMcp.Adapters.Contracts.ArgumentRefusal.Message(refusal));
     }

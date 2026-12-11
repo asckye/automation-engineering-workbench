@@ -3,9 +3,9 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.Shared;
 
 namespace TiaMcp.PlcWorker
 {

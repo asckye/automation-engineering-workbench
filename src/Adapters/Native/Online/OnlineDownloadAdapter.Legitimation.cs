@@ -12,7 +12,6 @@ using System.Threading;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using TiaMcp.Adapters.Native.Plc;
-using TiaMcpServer.Siemens;
 using Siemens.Engineering;
 using Siemens.Engineering.Compiler;
 using Siemens.Engineering.Connection;
@@ -24,6 +23,7 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
+using TiaMcp.Logic.Siemens;
 #if ONLINE_DOWNLOAD
 using Siemens.Engineering.Download;
 using Siemens.Engineering.Download.Configurations;

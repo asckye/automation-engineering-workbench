@@ -15,8 +15,6 @@ using System.Threading.Tasks;
 using System.Xml.Linq;
 using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Siemens;
-using TiaMcpServer.Siemens.Services;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

@@ -97,7 +97,7 @@ namespace TiaMcpServer.Siemens
                     sb.Append(a);
                     continue;
                 }
-                sb.Append(TiaOpenness.Shared.ProcessArguments.Quote(a));
+                sb.Append(TiaMcp.Shared.ProcessArguments.Quote(a));
             }
             return sb.ToString();
         }

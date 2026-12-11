@@ -4,10 +4,10 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcpServer.Runtime;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol;
+using TiaMcp.OnlineChannels.Runtime;
+using TiaMcp.Shared;
 
 public sealed class RuntimeOnlineTargetAdmissionTests
 {

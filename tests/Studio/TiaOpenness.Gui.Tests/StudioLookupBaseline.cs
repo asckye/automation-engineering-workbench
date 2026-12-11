@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TiaMcp.Versioning;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Localization;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Tests;
 

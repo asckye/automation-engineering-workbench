@@ -127,7 +127,8 @@ public partial class MainWindow
         if (_sessionPopover != null) { CloseSessionPopover(); return; }
         if (ShellModalOpen) return;
         var popover = new SessionPopover(_model, OpenMcpFromSession, () => CloseSessionPopover(),
-            release => _preview == null ? TiaMcpConfigurator.ConfigCore.DetectTia(release).Key != null : _preview.Detected && _preview.ReleaseKey == release);
+            release => _preview == null ? TiaOpenness.Gui.Configuration.ConfigCore.DetectTia(release).Key != null
+                : _preview.Detected && _preview.ReleaseKey == release);
         popover.Details = OperationsContent.Sessions;
         _sessionPopover = popover;
         SetServiceHelp(popover.SwitchVersion, AutomationProperties.GetHelpText(RailMcp));

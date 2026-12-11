@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Runtime;
+using TiaMcp.Shared.Runtime;
 
 namespace TiaMcpServer
 {

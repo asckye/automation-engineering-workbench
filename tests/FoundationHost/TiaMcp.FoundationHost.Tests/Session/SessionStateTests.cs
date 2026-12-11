@@ -286,7 +286,7 @@ public sealed class SessionStateTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("19", worker: worker, approvalWait: (pending, loaded, _) => {
             Assert.True(loaded.Enabled);
             cards.Add(pending.Tool);
-            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, "denied"));
+            return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, "denied"));
         });
         var reply = (await fixture.Call(name, new { plc = "PLC_1", table = "T", name = "Ready", dataType = "Bool",
             address = "%M0.0", dryRun = false, confirm = true, expectedProjectFile = project })).StructuredContent!;

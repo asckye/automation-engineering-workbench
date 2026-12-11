@@ -9,7 +9,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// 离线检查 PLC XML Builder 所需的金样本是否齐全、可解析、结构可用。
@@ -240,7 +240,7 @@ namespace TiaMcpServer.ModelContextProtocol
         }
 
         private static string Sha256(string path)
-            => Siemens.ArgumentRules.HashFile(path, FileShare.Read);
+            => TiaMcp.Logic.Siemens.ArgumentRules.HashFile(path, FileShare.Read);
 
         private sealed class FixtureRule
         {

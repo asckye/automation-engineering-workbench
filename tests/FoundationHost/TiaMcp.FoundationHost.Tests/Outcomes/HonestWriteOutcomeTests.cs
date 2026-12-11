@@ -296,7 +296,7 @@ public sealed class HonestWriteOutcomeTests
     public void Exchange_OpennessError_write_uses_dispatch_and_mutation_evidence(bool sent, bool knownNoMutation, string code, string execution)
     {
         using var scope = EngineHostParity.EnterScope();
-        var failure = new TiaMcpServer.Siemens.PortalException(TiaMcpServer.Siemens.PortalErrorCode.OpennessError, "Text import failed.");
+        var failure = new TiaMcpServer.Siemens.PortalException(TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.OpennessError, "Text import failed.");
         failure.Data["foundationRequestSent"] = sent;
         if (knownNoMutation) failure.Data["foundationKnownNoMutation"] = true;
         var body = Body(Host.PlcExchangeContract.Run("ImportProjectTexts", () => throw failure, true, true));
@@ -308,7 +308,7 @@ public sealed class HonestWriteOutcomeTests
     public void Exchange_portal_release_gap_keeps_its_original_message()
     {
         using var scope = EngineHostParity.EnterScope();
-        var failure = new TiaMcpServer.Siemens.PortalException(TiaMcpServer.Siemens.PortalErrorCode.NotSupportedOnVersion, "Native diagnostic.");
+        var failure = new TiaMcpServer.Siemens.PortalException(TiaMcp.Adapters.Contracts.Siemens.PortalErrorCode.NotSupportedOnVersion, "Native diagnostic.");
         var body = Body(Host.PlcExchangeContract.Run("ImportProjectTexts", () => throw failure, true, true));
         Assert.Equal("UNSUPPORTED_CAPABILITY", (string?)body["error"]?["code"]);
         Assert.Equal($"ImportProjectTexts is unavailable on TIA V{Host.McpServer.ReleaseKey}.", (string?)body["error"]?["message"]);

@@ -34,7 +34,7 @@ public sealed class VerifiedRefusalTests
             using var reader = new StreamReader(stream!);
             string xml = reader.ReadToEnd();
             var meta = new System.Text.Json.Nodes.JsonObject();
-            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/MCP_RC_DB2", root, true, "",
+            TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/MCP_RC_DB2", root, true, "",
                 path => File.WriteAllText(path, xml), _ => throw new InvalidOperationException("Preview attempted an import."), () => { }, meta);
             Assert.Equal("preview", (string?)meta["phase"]);
             Assert.True(File.Exists((string)meta["plannedPath"]!));
@@ -55,7 +55,7 @@ public sealed class VerifiedRefusalTests
             var meta = new System.Text.Json.Nodes.JsonObject();
             var calls = new List<string>();
             var error = Assert.Throws<AdapterPreconditionException>(() =>
-                TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(reader.ReadToEnd(), "PLC/MCP_RC_DB2", root, false, "fixture",
+                TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport.Execute(reader.ReadToEnd(), "PLC/MCP_RC_DB2", root, false, "fixture",
                     _ => calls.Add("export"), _ => calls.Add("import"), () => calls.Add("bind"), meta));
             Assert.Equal("INVALID_ARGUMENT", MutationEvidence.FailureCode(error));
             Assert.True(error.IsArgument);
@@ -79,7 +79,7 @@ public sealed class VerifiedRefusalTests
         using var stream = typeof(VerifiedRefusalTests).Assembly.GetManifestResourceStream("VerifiedImport.17-T4.xml");
         using var reader = new StreamReader(stream!);
         var error = Assert.Throws<AdapterPreconditionException>(() =>
-            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(reader.ReadToEnd(), "PLC/MCP_RC_DB2", raw, true, "",
+            TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport.Execute(reader.ReadToEnd(), "PLC/MCP_RC_DB2", raw, true, "",
                 _ => throw new InvalidOperationException("Unexpected export"), _ => throw new InvalidOperationException("Unexpected import"),
                 () => { }, new System.Text.Json.Nodes.JsonObject()));
         Assert.Contains($"'{root}'", error.Message);

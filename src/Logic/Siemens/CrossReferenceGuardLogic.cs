@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     /// <summary>
     /// Decides whether a CrossReferenceService query may run at all. Pure logic, no Openness types.

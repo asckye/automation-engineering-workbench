@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.PlcWorker.ModelContextProtocol
 {
     internal static class CompilerDiagnostics
     {

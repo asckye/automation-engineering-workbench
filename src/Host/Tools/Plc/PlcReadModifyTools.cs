@@ -15,6 +15,7 @@ using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Logic.ModelContextProtocol;
 namespace TiaMcpServer.ModelContextProtocol
 {
     [McpServerToolType]

@@ -28,7 +28,7 @@ namespace TiaMcp.Adapters.Hardware
                 }
                 catch (Exception ex) {
                     failures.Add(new Dictionary<string, object?> { ["property"] = p.Name, ["error"] = ex.GetBaseException().Message });
-                    if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
+                    if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
                 }
             }
             return new Dictionary<string, object?> { ["type"] = target.GetType().FullName, ["scope"] = "public scalar properties only",

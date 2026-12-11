@@ -55,10 +55,10 @@ namespace TiaMcp.Adapters
         }
         internal static DirectoryInfo Destination(string exportPath)
         {
-            string path=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(exportPath);
+            string path=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(exportPath);
             if(!Path.IsPathRooted(path) || Path.GetFullPath(path)!=path || path.Length>240) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Canonical absolute bounded output directory required.", nameof(exportPath));
-            var directory=new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path)); Name(directory.Name, nameof(exportPath));
+            var directory=new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path)); Name(directory.Name, nameof(exportPath));
             if(directory.Parent==null || !directory.Parent.Exists) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Existing output parent required; preview creates nothing.", nameof(exportPath));
             try
@@ -112,7 +112,7 @@ namespace TiaMcp.Adapters
             if(string.IsNullOrWhiteSpace(project) || string.IsNullOrWhiteSpace(software) || PlcExchangePolicy.ObjectPath(block)!=block) throw new TiaMcp
                 .Adapters.Contracts.AdapterPreconditionException("Exact project/software/canonical block identity required.");
             RequireLanguage(release, language);
-            output=TiaOpenness.Shared.NativeInputPolicy.NormalizeSeparators(output);
+            output=TiaMcp.Shared.NativeInputPolicy.NormalizeSeparators(output);
             var destination=Destination(output); var name=Uri.UnescapeDataString(block.Split('/').Last()); Name(name);
             var files=new[]{name+".s7dcl",name+".s7res"};
             var result=new PlcDocumentExportResult {
@@ -123,13 +123,13 @@ namespace TiaMcp.Adapters
             if(dryRun) return result;
             if(expectedHash!=result.PlanHash) throw new TiaMcp.Adapters.Contracts
                 .AdapterPreconditionException("Execution requires exact fresh preview plan hash.");
-            TiaOpenness.Shared.NativeExportPolicy.RequireApply(result.Status);
+            TiaMcp.Shared.NativeExportPolicy.RequireApply(result.Status);
             // The production boundary is Windows-only; test injection exercises file policy without Siemens.
             if(move==null && Environment.OSVersion.Platform!=PlatformID.Win32NT)
                 throw new PlatformNotSupportedException("Document pair publication requires the Windows worker.");
             requireOffline(); Destination(output);
             var stage=
-                new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                     .FullPath(Path.Combine(destination.Parent!.FullName,".tia-documents-"+Guid.NewGuid().ToString("N"))));
             result.Executed=true; bool exportReturned=false;
             try
@@ -167,7 +167,7 @@ namespace TiaMcp.Adapters
                 throw new IOException("Unexpected extra or missing staged documents.");
             foreach(var path in paths)
             {
-                var file=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(path));
+                var file=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(path));
                 if(!file.Exists || file.Length<=0 || file.Length>MaxFileBytes || (file.Attributes & (FileAttributes.Directory|FileAttributes.ReparsePoint))!=0)
                     throw new IOException("Document must be a bounded nonempty regular file.");
             }

@@ -24,7 +24,7 @@ namespace TiaMcp.Adapters
         {
             var selected=ReadSelection(softwarePath);
             var unit=PlcUnitScope.Optional(selected.Value,unitName);
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var path=PlcExchangePolicy.ObjectPath(groupPath,true,"groupPath");
             groupPath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath(groupPath);
@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters
             Contracts.Paging.PlcTypeExportPage.Validate(offset, limit, dryRun);
             var selected=ReadSelection(softwarePath);
             var unit=PlcUnitScope.Optional(selected.Value,unitName);
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var path=PlcExchangePolicy.ObjectPath(groupPath,true,"groupPath");
             groupPath = TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath(groupPath);
@@ -73,7 +73,7 @@ namespace TiaMcp.Adapters
         {
             var selected=ReadSelection(softwarePath);
             var unit=PlcUnitScope.Optional(selected.Value,unitName);
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,selected.ExactPath,true);
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var path=PlcExchangePolicy.ObjectPath(groupPath,true,"groupPath");
             groupPath=ObjectPathEncoding.NormalizePath(groupPath);

@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             Directory.CreateDirectory(directory);
             var capture = NativeExportCapture
                 .Read(module, "/Scripts/" + MigrationRead.Segment(moduleName), false,
-                    new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(directory)));
+                    new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(directory)));
             meta[phase] = capture.Status();
             if (!capture.ApiCallSuccess || !capture.NativeSuccess || !capture.InspectionComplete)
             {
@@ -164,7 +164,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                     if (!absenceVerified)
                         throw new NotSupportedException("Native script module create has no verified inverse; delete manually in TIA.");
                 });
-            var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(candidate));
+            var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(candidate));
             bool returned = (bool)import.Invoke(scripts, new object[] { directory, importName })!;
             meta["apiCallSuccess"] = true; meta["importReturned"] = returned;
             if (!returned)
@@ -270,7 +270,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             EngineeringWriteJournal.Record(softwarePath + "/Scripts/" + moduleName + ": restore the complete module from " + backup
                 + " after comparing retained before/after files; automatic native import reversal is unverified",
                 () => throw new NotSupportedException("Native module import has no verified inverse."));
-            bool returned = (bool)import.Invoke(scripts, new object[] { new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(candidate)) })!;
+            bool returned = (bool)import.Invoke(scripts, new object[] { new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(candidate)) })!;
             meta["apiCallSuccess"] = true; meta["importReturned"] = returned;
             if (!returned)
             {

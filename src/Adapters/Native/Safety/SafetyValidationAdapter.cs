@@ -13,9 +13,8 @@ using NativeFileOutput = TiaMcp.Adapters.Native.Safety.SafetyFileOutput;
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.Library.MasterCopies;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Safety.SafetyValidationPrimitives;
 using Siemens.Engineering.SafetyValidation;
+using Policy = TiaMcp.Adapters.Native.Safety.SafetyValidationPrimitives;
 
 namespace TiaMcp.Adapters.Native.Safety
 {
@@ -464,14 +463,14 @@ namespace TiaMcp.Adapters.Native.Safety
                     return "Condition validity checked (TestValidity.CheckValidity); nothing changed. 2.7.42 real project: this call took TIA Portal V21 " +
                         "down once, right after an update that TIA had refused half-way - check the function-level validity first.";
                 }
-                if (action == "update" && r.Properties["signalUsage"] == null) Logic.ValidateConditionValues(existing!.SignalUsage.ToString(), r.Properties);
+                if (action == "update" && r.Properties["signalUsage"] == null) Policy.ValidateConditionValues(existing!.SignalUsage.ToString(), r.Properties);
                 DeviceItem? device = action == "create" ? ExactEvaluationDevice(test.AvailableDevices(), deviceName, "deviceName") : null;
                 if (device != null) meta["device"] = DeviceItemRef(device);
                 if (dryRun) return "Condition " + action + " preview; nothing changed.";
                 meta["mayHaveChanged"] = true;
                 object ConditionValueOf(string key, object? current)
                 {
-                    var parsed = Logic.ParseConditionValue(r.Properties[key], key);
+                    var parsed = Policy.ParseConditionValue(r.Properties[key], key);
                     if (parsed.EnumName != null) return Enum.Parse(typeof(ConditionValue), parsed.EnumName);
                     return current is ConditionValue ? Enum.Parse(typeof(ConditionValue), parsed.Flag == true ? "TRUE" : "FALSE") : parsed.Flag!.Value;
                 }

@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -242,7 +243,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 journal.Complete(() => System.Text.Json.JsonSerializer.Serialize(result, global::ModelContextProtocol.McpJsonUtilities.DefaultOptions));
                 return result;
             }
-            TiaOpenness.Shared.PendingApproval? reviewed = null;
+            TiaMcp.Shared.PendingApproval? reviewed = null;
             var precheck = await McpServer.PrecheckBeforeApproval(ProtocolTool.Name, arguments, async previewArguments =>
             {
                 var previewLane = await Dispatch.ToolDispatchLanes.Acquire(ProtocolTool.Name, cancellationToken).ConfigureAwait(false);

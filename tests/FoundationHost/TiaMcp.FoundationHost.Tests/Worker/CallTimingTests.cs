@@ -7,12 +7,12 @@ using TiaMcp.Engine.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
 using Engine = TiaMcp.FoundationHost;
 using Session = TiaMcp.FoundationHost.HostSession;
 using ResponseGuard = TiaMcpServer.ModelContextProtocol.ResponseGuardTool;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CallTimingTests

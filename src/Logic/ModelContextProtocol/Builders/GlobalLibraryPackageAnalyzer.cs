@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class GlobalLibraryPackageAnalyzer
     {
@@ -174,7 +174,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             try
             {
-                return (true, Siemens.ArgumentRules.HashFile(file, FileShare.ReadWrite | FileShare.Delete), null);
+                return (true, TiaMcp.Logic.Siemens.ArgumentRules.HashFile(file, FileShare.ReadWrite | FileShare.Delete), null);
             }
             catch (Exception ex)
             {

@@ -13,7 +13,7 @@ using TiaGitAddIn.Services;
 using TiaGitAddIn.Services.Comparison;
 using TiaGitAddIn.Services.SimaticMl;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>HTML adapter for the MIT TiaGitAddIn.Core parser/comparer/layout; no TIA or browser automation.</summary>
     public static class PlcVisualComparison

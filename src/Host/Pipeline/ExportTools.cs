@@ -16,10 +16,12 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcpServer.Siemens;
 using static TiaMcpServer.ModelContextProtocol.McpServer;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.Logic.ModelContextProtocol;
 #if TIA_ENGINE_HOST
 using ResponseExports = TiaMcp.FoundationHost.SessionExportStore;
 #else
-using ResponseExports = TiaMcpServer.ModelContextProtocol.ExportStore;
+using ResponseExports = TiaMcp.Logic.ModelContextProtocol.ExportStore;
 #endif
 
 namespace TiaMcpServer.ModelContextProtocol
@@ -343,10 +345,10 @@ namespace TiaMcpServer.ModelContextProtocol
                 Outcome.Partial, Execution.Partial, Completeness.Partial, current: current, writes: write);
             var admission = exception as TiaMcp.Adapters.Contracts.AdapterPreconditionException;
             if (tool is "ImportPlcBlockDocuments" or "ImportPlcBlocksDocuments")
-                admission ??= TiaOpenness.Shared.HostFailurePolicy.Precondition(exception);
+                admission ??= TiaMcp.Shared.HostFailurePolicy.Precondition(exception);
             if (admission != null)
             {
-                var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(admission, false, !write);
+                var kind = TiaMcp.Shared.HostFailurePolicy.Classify(admission, false, !write);
                 return Reject(tool, HostBehavior.FailureError(kind, admission.ParamName, Evidence(data),
                     HostBehavior.AdmissionDiagnostic(admission), condition: admission.Condition,
                     resolveMissingTarget: field => McpServer.MissingTargetDetails(tool, field)), data, current, write);
@@ -370,19 +372,19 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (cause is FileNotFoundException || cause is DirectoryNotFoundException) error =
                     new Error("The input file or directory was not found.", MissingTargetDetails(tool, evidence: data));
             }
-            if (!write && TiaOpenness.Shared.HostFailurePolicy.WorkerReadTimeout(exception))
+            if (!write && TiaMcp.Shared.HostFailurePolicy.WorkerReadTimeout(exception))
                 return Result(tool, data, new Error("The worker read timed out; retry when it has finished.", new TimeoutDetails("worker-read")),
                     Outcome.ReadFailed, Execution.ReadOnly, Completeness.Unknown, current: current, writes: false);
-            if (write && TiaOpenness.Shared.HostFailurePolicy.WorkerOutcomeUnknown(exception))
+            if (write && TiaMcp.Shared.HostFailurePolicy.WorkerOutcomeUnknown(exception))
                 return Result(tool, data, new Error("The worker reply was lost; inspect state before another write.",
                     new OutcomeUnknownDetails("native-exchange", Evidence(data))), Outcome.Unknown, Execution.Unknown,
                     Completeness.Unknown, current: current, writes: write);
             if (error != null) return Reject(tool, error, data, current, write);
             if (write)
             {
-                var kind = TiaOpenness.Shared.HostFailurePolicy.Classify(exception,
-                    dispatched: TiaOpenness.Shared.HostFailurePolicy.WorkerMark(exception, "foundationRequestSent", true), readOnly: false);
-                if (kind == TiaOpenness.Shared.HostFailureKind.Unknown)
+                var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception,
+                    dispatched: TiaMcp.Shared.HostFailurePolicy.WorkerMark(exception, "foundationRequestSent", true), readOnly: false);
+                if (kind == TiaMcp.Shared.HostFailureKind.Unknown)
                 {
                     data["executionEvidence"]!["stage"] = "native-exchange";
                     return Result(tool, data, new Error("The worker could not confirm the write. Inspect the target before retrying.",

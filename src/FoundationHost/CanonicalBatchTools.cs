@@ -1,6 +1,6 @@
 using InvocationHost = TiaMcpServer.ModelContextProtocol.McpServer;
 using AuditCallTool = TiaMcpServer.ModelContextProtocol.AuditCallTool;
-using BatchPlanStore = TiaMcpServer.ModelContextProtocol.BatchPlanStore;
+using BatchPlanStore = TiaMcp.Logic.ModelContextProtocol.BatchPlanStore;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -13,8 +13,8 @@ using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaOpenness.Shared;
 using TiaMcp.Adapters.Contracts;
+using TiaMcp.Shared;
 
 namespace TiaMcp.FoundationHost;
 

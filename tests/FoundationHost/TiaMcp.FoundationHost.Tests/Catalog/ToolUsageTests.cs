@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
+using TiaMcp.Logic;
 
 internal static class ToolUsageTests
 {

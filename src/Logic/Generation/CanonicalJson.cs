@@ -48,7 +48,7 @@ namespace TiaMcp.Logic.Generation
         public static string Hash(JsonElement value) => "sha256:" + HashBytes(Encode(value));
 
         public static JsonElement RedactArguments(JsonElement value) => JsonSerializer.SerializeToElement(
-            TiaOpenness.Shared.ApprovalJournalPayload.RedactArguments(System.Text.Json.Nodes.JsonNode.Parse(value.GetRawText())));
+            TiaMcp.Shared.ApprovalJournalPayload.RedactArguments(System.Text.Json.Nodes.JsonNode.Parse(value.GetRawText())));
 
         public static string ArgumentHash(JsonElement value) => Hash(RedactArguments(value));
 

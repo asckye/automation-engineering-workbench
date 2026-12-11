@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// 工具分类的唯一事实来源。分类由 ToolMetadata 显式声明；Description 展示前缀为 "[层][域][操作]" 开头：

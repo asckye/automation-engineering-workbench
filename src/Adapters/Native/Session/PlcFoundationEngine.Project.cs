@@ -14,7 +14,6 @@ using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
-using TiaMcpServer.Siemens;
 using TiaMcp.Adapters.Contracts;
 #if PROJECT_BASE
 using EngineeringProject = Siemens.Engineering.ProjectBase;
@@ -41,7 +40,7 @@ namespace TiaMcp.Adapters
             lifecycle.RequireUnbound("OpenProject");
             bool session=PlcLifecyclePolicy.IsSessionFile(ReleaseKey,path);
             PlcLifecyclePolicy.RequireLocalSessionExecution(session,dryRun);
-            var input = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
+            var input = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
             if (!input.Exists) throw new AdapterPreconditionException("Project file does not exist.", "path", true, new FileNotFoundException());
             if (p.Projects.Any(x => string.Equals(x.Path.FullName, input.FullName, StringComparison.OrdinalIgnoreCase)))
                 throw new AdapterPreconditionException("Project is already open; bind it explicitly instead.","path");
@@ -78,7 +77,7 @@ namespace TiaMcp.Adapters
             var p = Portal();
             PlcFoundationPolicy.RequireName(projectName);
             lifecycle.RequireUnbound("CreateProject");
-            var parent = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(directoryPath)));
+            var parent = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(directoryPath)));
             if (!parent.Exists || Directory.Exists(Path.Combine(parent.FullName, projectName)) || File.Exists(Path.Combine(parent.FullName, projectName)))
                 throw new AdapterPreconditionException("Use an existing parent directory and a new project name.",!parent.Exists ? "directoryPath"
                         : "projectName");

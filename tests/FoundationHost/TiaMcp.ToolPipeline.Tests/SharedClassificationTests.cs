@@ -5,6 +5,7 @@ using TiaMcp.FoundationHost;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Foundation = TiaMcp.FoundationHost;
+using TiaMcp.Logic.ModelContextProtocol;
 
 // A shared host implementation takes its tool's reviewed classification (ToolMetadata), as a declaration does.
 // Batch admission and the outcome of a failure depend on it; before P8-04k3b the host synthesized

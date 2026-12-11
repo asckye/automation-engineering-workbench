@@ -29,9 +29,9 @@ namespace TiaMcp.Adapters
                 throw new PlatformNotSupportedException("Safe XML export publication requires the Windows worker.");
             var output=PlcFoundationPolicy.XmlOutput(destination.FullName);
             var stage=
-                new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy
+                new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy
                     .FullPath(Path.Combine(output.Directory!.FullName,".tia-export-"+Guid.NewGuid().ToString("N"))));
-            var staged=new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.Combine(stage.FullName,"export.xml")));
+            var staged=new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.Combine(stage.FullName,"export.xml")));
             string phase="create-stage"; string? hash=null;
             string recoveryFile=staged.FullName; FileInfo? retainedNative=null;
             try

@@ -1,8 +1,6 @@
 using System.Threading;
 using Siemens.Engineering;
 using TiaMcp.Adapters;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 using Xunit;
 
 public sealed class SharedLifecycleTests

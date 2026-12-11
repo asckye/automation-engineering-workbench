@@ -21,6 +21,7 @@ using System.ComponentModel;
 using ModelContextProtocol.Server;
 using VciResult = TiaMcp.Adapters.Contracts.VersionControlResult;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -57,7 +58,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 {
                     ErrorDetails details = portal.Code == PortalErrorCode.NotFound ? new NotFoundDetails(null)
                         : portal.Code == PortalErrorCode.InvalidParams
-                            ? McpServer.ArgumentDetails(tool, TiaOpenness.Shared.HostFailurePolicy.Parameter(portal))
+                            ? McpServer.ArgumentDetails(tool, TiaMcp.Shared.HostFailurePolicy.Parameter(portal))
                         : portal.Code == PortalErrorCode.NotSupportedOnVersion ? new UnsupportedCapabilityDetails(HardwareContract.ReleaseKey, tool, null)
                         : new PreconditionFailedDetails("engineering-session", null);
                     return Result(tool, null, new Error("The engineering prerequisites were not satisfied.", details), Outcome.RejectedBeforeOperation,
@@ -220,7 +221,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     ["workspace"] = evidence["workspaceName"]?.DeepClone(), ["root"] = evidence["rootPath"]?.DeepClone(),
                     ["files"] = evidence["plannedFiles"]?.DeepClone(), ["items"] = data["items"]?.DeepClone() };
                 if (proofRows?.Length > 0) plan["verifyBeforeExport"] = new JsonArray(proofRows.Select(r => r.DeepClone()).ToArray());
-                data["planHash"] = TiaOpenness.Shared.PendingApproval.Hash(TiaOpenness.Shared.PendingApproval.Canonical(plan));
+                data["planHash"] = TiaMcp.Shared.PendingApproval.Hash(TiaMcp.Shared.PendingApproval.Canonical(plan));
             }
             if (NativeResultState.TryUnsuccessful(evidence, writes, out var nativeOutcome, out var nativeError, tool)) {
                 outcome = nativeOutcome; error = nativeError; completeness = outcome == Outcome.Unknown ? Completeness.Unknown : outcome == Outcome.Partial

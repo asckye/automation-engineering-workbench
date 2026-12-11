@@ -5,9 +5,10 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 public sealed partial class PipelineTests
 {

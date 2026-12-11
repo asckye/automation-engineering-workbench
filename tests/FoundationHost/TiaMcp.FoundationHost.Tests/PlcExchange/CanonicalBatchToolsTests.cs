@@ -6,8 +6,8 @@ using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class CanonicalBatchToolsTests
 {

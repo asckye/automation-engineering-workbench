@@ -18,7 +18,7 @@ internal sealed record AnalyzerWarningBaseline(int Format, AnalyzerWarning[] Ent
 internal sealed record AnalyzerWarningCollection(AnalyzerWarning[] Entries, HashSet<string> Sources,
     Dictionary<string, HashSet<string>>? Coverage = null, Dictionary<string, HashSet<string>>? Profiles = null);
 
-internal static class AnalyzerWarnings
+internal static partial class AnalyzerWarnings
 {
     internal const string BaselinePath = "eng/release/baselines/analyzer-warnings-baseline.json";
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true, NewLine = "\n" };
@@ -133,8 +133,7 @@ internal static class AnalyzerWarnings
         };
         var member = string.Join("/", node.AncestorsAndSelf().Reverse().Select(Name).Where(name => name != null));
         var anchor = string.Join(" ", SyntaxFactory.ParseTokens(source[start..end]).Select(token => token.Text));
-        var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-            JsonSerializer.Serialize(new[] { rule, path, member, anchor, message })))).ToLowerInvariant();
+        var fingerprint = Fingerprint(rule, path, member, anchor, message);
         return new(rule, path, line, column, endLine, endColumn, message, member, anchor, fingerprint);
     }
 
@@ -345,9 +344,8 @@ internal static class AnalyzerWarnings
         {
             if (RepositoryPath(root, entry.Path) != entry.Path || string.IsNullOrWhiteSpace(entry.Reason))
                 throw new ReleaseException("Unreviewed or non-relative analyzer baseline entry: " + entry.Path);
-            var expected = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(
-                new[] { entry.Rule, entry.Path, entry.Member, entry.Anchor, entry.Message })))).ToLowerInvariant();
-            if (expected != entry.Fingerprint) throw new ReleaseException("Invalid analyzer baseline fingerprint: " + entry.Path);
+            if (Fingerprint(entry.Rule, entry.Path, entry.Member, entry.Anchor, entry.Message) != entry.Fingerprint)
+                throw new ReleaseException("Invalid analyzer baseline fingerprint: " + entry.Path);
             if (complete && ReleaseRules.Expected(current, entry) &&
                 File.Exists(Path.Combine(root, entry.Path)) && !current.Sources.Contains(entry.Path))
                 errors.Add("Analyzer baseline source was not built: " + entry.Path);
@@ -379,9 +377,10 @@ internal static class AnalyzerWarnings
     {
         try
         {
-            var modes = new[] { "Check", "UpdateBaseline", "Initialize", "InitializeRules" }.Count(options.Has);
+            var remap = options.Get("Remap");
+            var modes = new[] { "Check", "UpdateBaseline", "Initialize", "InitializeRules" }.Count(options.Has) + (remap != null ? 1 : 0);
             if (modes > 1 || options.Get("Capture") != null && modes != 0)
-                throw new ReleaseException("Analyzer check, capture, initialization and update modes are mutually exclusive", 64);
+                throw new ReleaseException("Analyzer check, capture, initialization, update and remap modes are mutually exclusive", 64);
             var updatePaths = options.All("UpdatePath").Select(path => RepositoryPath(root, path)).ToHashSet(StringComparer.Ordinal);
             if (updatePaths.Count != 0 && !options.Has("UpdateBaseline"))
                 throw new ReleaseException("-UpdatePath requires -UpdateBaseline -Complete", 64);
@@ -415,6 +414,7 @@ internal static class AnalyzerWarnings
             }
             var baselineDocument = ReadDocument(path);
             var baseline = baselineDocument.Entries;
+            if (remap != null) return RunRemap(root, path, baselineDocument, current, remap);
             if (options.Get("InitializeRules") is { } ruleList)
             {
                 var review = options.Get("ReviewData") ?? throw new ReleaseException("-InitializeRules requires -ReviewData", 64);

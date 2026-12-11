@@ -89,10 +89,10 @@ public sealed class WriteStagesContractTests
         {
             var preview = new JsonObject();
             void Export(string path) => File.WriteAllText(path, xml);
-            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, true, "",
+            TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, true, "",
                 Export, _ => { }, () => { }, preview, () => { });
             var evidence = new JsonObject();
-            TiaMcpServer.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, false, (string)preview["token"]!,
+            TiaMcp.PlcWorker.ModelContextProtocol.PlcVerifiedImport.Execute(xml, "PLC/FC_A", directory.FullName, false, (string)preview["token"]!,
                 Export, _ => { }, () => { }, evidence, () => { evidence["compileState"] = "Success"; evidence["compileErrorCount"] = 0; });
             var body = Host.PlcToolContract.Map(name, new Host.ResponseMessage { Meta = evidence }, true, true).StructuredContent!.AsObject();
             Assert.Equal("succeeded", (string?)body["meta"]!["outcome"]);

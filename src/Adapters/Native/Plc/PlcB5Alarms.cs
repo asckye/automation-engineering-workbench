@@ -18,13 +18,13 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
 using EngineeringGroupOperations = TiaMcp.Adapters.Native.Plc.PlcGroupOperations;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Plc.PlcB5Scalar;
 using NativeResultState = TiaMcp.Adapters.Native.Plc.PlcB5Result;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 #if PLC_ALARM_TEXTS
 using Siemens.Engineering.SW.Alarm;
 #endif
@@ -90,7 +90,7 @@ namespace TiaMcp.Adapters.Native.Plc
                             Meta = ResponseMeta.Unstamped(false, ("v4Rejection", "INVALID_ARGUMENT"), ("mayHaveChanged", false))
                     };
                 Directory.CreateDirectory(Path.GetDirectoryName(exportPath) ?? ".");
-                AlarmClassExportImportResult result = provider.Export(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath)));
+                AlarmClassExportImportResult result = provider.Export(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)));
                 var state = result?.State.ToString() ?? "Unknown";
                 var errCount = result?.ErrorCount ?? 0;
                 bool ok = TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(TiaMcp.Adapters.Contracts.NativeResultStates.AlarmClasses, state);
@@ -135,7 +135,7 @@ namespace TiaMcp.Adapters.Native.Plc
                         .Unstamped(false, ("v4Rejection", "UNSUPPORTED_CAPABILITY"), ("mayHaveChanged", false))
                 };
                 Directory.CreateDirectory(Path.GetDirectoryName(exportPath) ?? ".");
-                TextListXlsxResult result = provider.ExportToXlsx(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath)));
+                TextListXlsxResult result = provider.ExportToXlsx(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)));
                 var state = result?.State.ToString() ?? "Unknown";
                 bool ok = result != null && TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(result.State);
                 return new PlcB5Reply
@@ -195,7 +195,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 if (includeAlarmClass) option |= PlcAlarmTextXlsxExportOption.IncludeAlarmClass;
                 var languages = EngineeringGroupOperations.Items(_session.CurrentProject!.LanguageSettings.ActiveLanguages).Cast<Language>().ToList();
                 PlcAlarmTextXlsxResult result = provider
-                    .ExportInstanceTextsToXlsx(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath)), languages, option);
+                    .ExportInstanceTextsToXlsx(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)), languages, option);
                 var state = result?.State.ToString() ?? "Unknown";
                 bool ok = result != null && TiaMcp.Adapters.Contracts.NativeResultStates.Succeeded(result.State);
                 return new PlcB5Reply
@@ -305,7 +305,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public PlcB5Reply ImportPlcAlarmInstanceTexts(string softwarePath, string filePath, string culturesJson, bool dryRun = true)
             => RunTool("ImportPlcAlarmInstanceTexts", meta => {
                 meta["mayHaveChanged"] = false;
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); if (!Path.IsPathRooted(filePath) || !file.Exists)
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); if (!Path.IsPathRooted(filePath) || !file.Exists)
                     throw new FileNotFoundException("Absolute existing xlsx file required.");
                 var cultures = CultureNames(culturesJson);
                 using var access = dryRun ? null : _session.AcquireHmiEditAccess();

@@ -101,7 +101,7 @@ namespace TiaMcp.Adapters
                 PlcNativeImportOptions.Validate(ReleaseKey, "block", request.SwImportOptions, request.ImportOptions, request.UnitName);
                 var selected=ReadSelection(request.Software);
                 var unit=PlcUnitScope.Optional(selected.Value,request.UnitName);
-                TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(request.Software,selected.ExactPath,true);
+                TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(request.Software,selected.ExactPath,true);
                 request.Software = selected.ExactPath;
                 PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
                 request.Project=Project().Path.FullName;request.ProcessId=lifecycle.ProcessId ?? throw new TiaMcp.Adapters.Contracts
@@ -175,11 +175,11 @@ namespace TiaMcp.Adapters
                 }
                 string Blocker(PlcBatchImportObject target)
                 {
-                    if(target.Kind=="UDT") return TiaOpenness.Shared.NativeExportPolicy
+                    if(target.Kind=="UDT") return TiaMcp.Shared.NativeExportPolicy
                         .ExportBlocker(PlcNative.Types(types!).Single(t=>PlcNative.Name(t)==target.Name).IsConsistent);
                     if(target.Kind=="TagTable") return "";
                     var block=PlcNative.Blocks(blocks).Single(b=>PlcNative.Name(b)==target.Name);
-                    return TiaOpenness.Shared.NativeExportPolicy.ExportBlocker(block.IsConsistent,block.IsKnowHowProtected);
+                    return TiaMcp.Shared.NativeExportPolicy.ExportBlocker(block.IsConsistent,block.IsKnowHowProtected);
                 }
                 void Backup(PlcBatchImportObject target,FileInfo file)
                 {

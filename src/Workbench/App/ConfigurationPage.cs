@@ -7,9 +7,9 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using TiaMcpConfigurator;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.ViewModels;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui;
 

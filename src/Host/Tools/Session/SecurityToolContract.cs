@@ -9,7 +9,6 @@ using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens.Services;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 namespace TiaMcpServer.ModelContextProtocol
 {

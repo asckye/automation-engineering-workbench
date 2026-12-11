@@ -23,9 +23,8 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
+using Policy = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
 using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
@@ -44,7 +43,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 ?? throw StepFailureStatus.UnsupportedByTarget("DriveObjectContainer unavailable on device item '" + item.Name
                     + "' (not a Startdrive drive object host, or Startdrive not installed).");
         internal static ushort? SafeDriveObjectNumber(DriveObject drive) { try { return drive.DriveObjectNumber; } catch { /* swallow(probe-optional): G120C may not expose DriveObjectNumber; the selector also supports composition index. */ return null; } }
-        internal static DriveObject ExactDriveObject(DriveObjectContainer container, Logic.DriveSelector selector)
+        internal static DriveObject ExactDriveObject(DriveObjectContainer container, Policy.DriveSelector selector)
         {
             DriveObjectComposition objects = container.DriveObjects;
             if (selector.ByNumber)
@@ -61,7 +60,7 @@ namespace TiaMcp.Adapters.Native.Optional
         }
         internal DriveObject ExactDriveObject(string devicePathJson, string itemPathJson, ushort driveObjectNumber, int driveObjectIndex)
             =>
-                ExactDriveObject(ExactDriveContainer(ExactDriveItem(devicePathJson, itemPathJson)), Logic
+                ExactDriveObject(ExactDriveContainer(ExactDriveItem(devicePathJson, itemPathJson)), Policy
                     .ParseDriveSelector(driveObjectNumber, driveObjectIndex));
     }
 }

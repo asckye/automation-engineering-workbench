@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Execution ownership is separate from readiness and the existing dispatch lanes.
     // Every production tool is reviewed here; no prefix or prose infers ownership.

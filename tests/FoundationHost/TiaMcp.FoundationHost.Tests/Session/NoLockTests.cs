@@ -334,7 +334,7 @@ public sealed class NoLockTests
         var save = new FoundationV4Tool(new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "SaveProject"), worker),
             release, () => new(true, 1), (pending, _, _) => {
                 approvals++;
-                return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, null));
+                return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, null));
             });
         var result = Body(await save.InvokeAsync(Request("SaveProject", WriteArgs(worker))));
         Assert.True((bool?)result["ok"], result.ToJsonString());

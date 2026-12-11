@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Pure validation/catalog helpers for the deep library family (ILibrary update check / synchronization / harmonize /
     // clean-up, type and version details, detailed object comparison, global library infos and archiving). No Siemens dependency.

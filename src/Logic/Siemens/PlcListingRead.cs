@@ -1,8 +1,10 @@
 using System;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // A failed optional attribute is not a failed software lookup. Never retry IPC failures.
     internal sealed class PlcListingRead

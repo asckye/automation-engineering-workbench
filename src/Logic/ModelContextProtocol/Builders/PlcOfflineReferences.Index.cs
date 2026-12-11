@@ -8,7 +8,7 @@ using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.Exchange;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static partial class PlcOfflineReferences
     {

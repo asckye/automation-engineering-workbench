@@ -57,7 +57,7 @@ public sealed partial class ProjectPageInteractionTests
         string file = Path.Combine(McpOperatorFixture.RepositoryRoot, "content", "templates", "mcp-full-e2e-verify", "plc", "blocks", "MCPVerify_FC_LAD.xml");
         var block = XDocument.Load(file);
         var parts = block.Descendants().First(e => e.Name.LocalName == "Parts");
-        for (int index = 0; index <= TiaMcpServer.ModelContextProtocol.PlcProgramRenderer.MaxElements; index++)
+        for (int index = 0; index <= TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer.MaxElements; index++)
             parts.Add(new XElement(parts.Name.Namespace + "Part", new XAttribute("Name", "Contact"), new XAttribute("UId", index + 1000)));
         var networks = ProjectLadderNetwork.FromXml(block.ToString());
         Assert.True(networks[0].DiagramUnavailable);

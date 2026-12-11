@@ -23,12 +23,12 @@ public sealed class ConfigurationPageChecks
     public void Bundle(CheckRow row) => row.Verify();
 
     public static IEnumerable<object[]> Rows() => CheckSuite.Run("configuration page",
-        (check, skip) => OnSta(() => TiaMcpConfigurator.Tests.Run(check, skip,
+        (check, skip) => OnSta(() => TiaOpenness.Gui.Configuration.Tests.Run(check, skip,
             // A fresh folder per run, so "both modes render" sees only this run's captures.
             Path.Combine(Output("test-output"), "run-" + Guid.NewGuid().ToString("N")))));
 
     public static IEnumerable<object[]> BundleRows() => CheckSuite.Run("bundle configuration",
-        check => OnSta(() => TiaMcpConfigurator.Tests.RunBundle(check,
+        check => OnSta(() => TiaOpenness.Gui.Configuration.Tests.RunBundle(check,
             // A fresh folder per run: the bundle checks create runtime stubs that a reused folder would already contain.
             Path.Combine(Output("bundle-test-output"), "run-" + Guid.NewGuid().ToString("N")))));
 

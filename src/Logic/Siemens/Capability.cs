@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     /// <summary>
     /// Features whose availability depends on the connected TIA Portal major version.

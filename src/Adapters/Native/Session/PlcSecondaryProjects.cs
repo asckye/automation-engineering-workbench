@@ -81,7 +81,7 @@ namespace TiaMcp.Adapters
             RequireSecondaryClosed("OpenProject");
             if (PlcLifecyclePolicy.IsSessionFile(ReleaseKey, path))
                 throw new AdapterPreconditionException("Secondary open requires this release's .ap project file; local sessions are not supported.", "path");
-            var input = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
+            var input = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(Path.GetFullPath(path)));
             if (!input.Exists) throw new AdapterPreconditionException("Project file does not exist.", "path", true, new FileNotFoundException());
             var connection = Portal();
             if (connection.Projects.Any(p => string.Equals(p.Path.FullName, input.FullName, StringComparison.OrdinalIgnoreCase)))

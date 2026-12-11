@@ -50,7 +50,7 @@ namespace TiaMcp.Adapters.Contracts
                 new XDeclaration("1.0", "utf-8", null),
                 new XElement("Document",
                     new XElement("Engineering",
-                            new XAttribute("version", TiaMcpServer.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(releaseKey).EngineeringVersion)),
+                            new XAttribute("version", TiaMcp.Logic.ModelContextProtocol.PlcDeclarationXmlFormat.ForRelease(releaseKey).EngineeringVersion)),
                     new XElement(TableElement, new XAttribute("ID", "0"),
                         new XElement("AttributeList", new XElement("Name", tableName)),
                         new XElement("ObjectList"))));

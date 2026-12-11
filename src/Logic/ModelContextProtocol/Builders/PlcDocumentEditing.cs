@@ -9,7 +9,7 @@ using System.Xml;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // Independent implementation using Siemens SimaticML. No third-party product code.
     public static class PlcDocumentEditing

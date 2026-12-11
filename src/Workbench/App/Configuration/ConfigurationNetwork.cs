@@ -12,7 +12,7 @@ using TiaMcp.Core.Security;
 using TiaOpenness.Gui.ViewModels;
 using TiaOpenness.Gui.Localization;
 
-namespace TiaMcpConfigurator;
+namespace TiaOpenness.Gui.Configuration;
 
 internal sealed record AdapterAddress(string Name, string Description, NetworkInterfaceType Type, OperationalStatus Status, IPAddress Address)
 {

@@ -57,7 +57,7 @@ public sealed class HardwareFeatureReadTests
     public void Failed_feature_probe_keeps_presence_unknown_and_marks_data_incomplete(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
-        fixture.Cpu.ServiceFailures[typeof(Siemens.Engineering.HW.Features.NetworkInterface)] =
+        fixture.Cpu.ServiceFailures[typeof(global::Siemens.Engineering.HW.Features.NetworkInterface)] =
             new InvalidOperationException("Service probe failed.");
         var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
         var row = Rows(reply).Single(row => Equals(row["feature"], "NetworkInterface"));
@@ -71,8 +71,8 @@ public sealed class HardwareFeatureReadTests
     public void Failed_feature_value_read_marks_data_incomplete(string release)
     {
         var fixture = HardwareWriteFailureTests.NativeFixture(release);
-        fixture.Cpu.Services[typeof(Siemens.Engineering.HW.Features.NetworkInterface)] =
-            new Siemens.Engineering.HW.Features.NetworkInterface { FailScalarRead = true };
+        fixture.Cpu.Services[typeof(global::Siemens.Engineering.HW.Features.NetworkInterface)] =
+            new global::Siemens.Engineering.HW.Features.NetworkInterface { FailScalarRead = true };
         var reply = fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" });
         var row = Rows(reply).Single(row => Equals(row["feature"], "NetworkInterface"));
         Assert.Equal(true, row["present"]);
@@ -106,14 +106,14 @@ public sealed class HardwareFeatureReadTests
     public void V14_advertisement_and_instance_probe_are_reported_independently()
     {
         var fixture = HardwareWriteFailureTests.NativeFixture("14sp1");
-        var type = typeof(Siemens.Engineering.HW.Features.NetworkInterface);
-        fixture.Cpu.AdvertisedServices.Add(new Siemens.Engineering.EngineeringServiceInfo { Type = type });
+        var type = typeof(global::Siemens.Engineering.HW.Features.NetworkInterface);
+        fixture.Cpu.AdvertisedServices.Add(new global::Siemens.Engineering.EngineeringServiceInfo { Type = type });
         Dictionary<string, object?> Probe() => Rows(fixture.Engine.HardwareDevice.HardwareReadHardwareFeatures(new[] { "PLC" }, new[] { "CPU" }))
             .Single(row => Equals(row["type"], type.FullName));
         var advertised = Probe();
         Assert.Equal(true, advertised["advertised"]);
         Assert.Equal(false, advertised["present"]);
-        fixture.Cpu.Services[type] = new Siemens.Engineering.HW.Features.NetworkInterface();
+        fixture.Cpu.Services[type] = new global::Siemens.Engineering.HW.Features.NetworkInterface();
         var available = Probe();
         Assert.Equal(true, available["advertised"]);
         Assert.Equal(true, available["present"]);
@@ -126,7 +126,8 @@ public sealed class HardwareFeatureReadTests
         var method = typeof(HardwareNetworkOperations).GetMethod("HardwareRequireHardwareService",
             System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
         var invocation = Assert.Throws<System.Reflection.TargetInvocationException>(() =>
-            method.MakeGenericMethod(typeof(Siemens.Engineering.HW.Features.NetworkInterface)).Invoke(null, new object[] { fixture.Cpu, "itemPathJson" }));
+            method.MakeGenericMethod(typeof(global::Siemens.Engineering.HW.Features.NetworkInterface)).Invoke(null, new object[] { fixture.Cpu,
+                "itemPathJson" }));
         var error = Assert.IsType<NotSupportedException>(invocation.InnerException);
         Assert.Equal("target", error.Data["unsupportedBy"]);
         Assert.Contains("itemPath", error.Message, StringComparison.Ordinal);

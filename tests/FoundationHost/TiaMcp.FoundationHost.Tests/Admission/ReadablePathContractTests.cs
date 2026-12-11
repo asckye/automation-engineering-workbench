@@ -27,10 +27,10 @@ public sealed class ReadablePathContractTests
     public void Software_identity_checks_refuse_null_and_raw_backslashes(string? input)
     {
         const string path = "devices/站%5C一/PLC";
-        var error = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(input!, path, true));
+        var error = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(input!, path, true));
         Assert.Equal("softwarePath", error.ParamName);
-        Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeExportPolicy.ResolvedIdentityMatches(input!, input!));
-        TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(path, path, true);
+        Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeExportPolicy.ResolvedIdentityMatches(input!, input!));
+        TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(path, path, true);
     }
 
     [Theory]
@@ -47,12 +47,12 @@ public sealed class ReadablePathContractTests
     {
         const string readable = "devices/中文 站/PLC";
         const string saved = "devices/%E4%B8%AD%E6%96%87%20%E7%AB%99/PLC";
-        TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(saved, readable, true);
-        Assert.True(TiaOpenness.Shared.NativeExportPolicy.ResolvedIdentityMatches(saved, readable));
+        TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(saved, readable, true);
+        Assert.True(TiaMcp.Shared.NativeExportPolicy.ResolvedIdentityMatches(saved, readable));
         Assert.True(ExternalSourcePlanContract.SameSoftware(readable, saved));
-        var alias = Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath("PLC", readable, true));
+        var alias = Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath("PLC", readable, true));
         Assert.Contains(readable, alias.Message);
-        Assert.Throws<AdapterPreconditionException>(() => TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath("devices/Other/PLC", readable, true));
+        Assert.Throws<AdapterPreconditionException>(() => TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath("devices/Other/PLC", readable, true));
     }
 
     [Theory]

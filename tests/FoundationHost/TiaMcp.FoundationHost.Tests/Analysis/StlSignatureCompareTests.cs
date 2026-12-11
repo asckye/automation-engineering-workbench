@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using static StlSourceAnalysisTests;
+using TiaMcp.Logic.ModelContextProtocol;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class StlSignatureCompareTests

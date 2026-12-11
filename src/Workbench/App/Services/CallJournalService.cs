@@ -5,10 +5,10 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaMcpConfigurator;
 using TiaOpenness.Core;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Localization;
+using TiaOpenness.Gui.Configuration;
 
 namespace TiaOpenness.Gui.Services;
 

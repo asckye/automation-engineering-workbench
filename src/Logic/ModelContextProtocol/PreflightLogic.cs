@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // The pure part of PreviewToolCall. Given a tool's parameter specs (name, kind, required, default,
     // description) and the arguments an AI caller intends to send, it says what CallTool / the SDK binder would

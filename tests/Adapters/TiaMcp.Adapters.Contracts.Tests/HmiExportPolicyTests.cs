@@ -151,7 +151,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
             public bool OneArgumentCalled { get; private set; }
             public string? Option { get; private set; }
             public void Export(FileInfo file) { OneArgumentCalled = true; File.WriteAllText(file.FullName, "one-argument"); }
-            public void Export(FileInfo file, Siemens.Engineering.ExportOptions options)
+            public void Export(FileInfo file, global::Siemens.Engineering.ExportOptions options)
             {
                 Option = options.ToString();
                 File.WriteAllText(file.FullName, Option);

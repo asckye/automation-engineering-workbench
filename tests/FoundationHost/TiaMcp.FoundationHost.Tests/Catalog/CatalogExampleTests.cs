@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using TiaOpenness.Shared;
 using Xunit;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using InvocationJournal = TiaMcpServer.ModelContextProtocol.InvocationJournal;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogExampleTests(Xunit.Abstractions.ITestOutputHelper output)

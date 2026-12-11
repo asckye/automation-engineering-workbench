@@ -66,11 +66,11 @@ namespace TiaMcp.PlcWorker
                 return Serialize(fields);
             }
             string evidence = EvidenceCore(cause);
-            var condition = TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)?.Condition;
+            var condition = TiaMcp.Shared.HostFailurePolicy.Precondition(cause)?.Condition;
             var deviceError = cause.GetBaseException() as PlcSoftwareException;
-            bool ambiguousDevice = deviceError != null && !TiaOpenness.Shared.HostFailurePolicy.PriorMutation(cause)
-                && TiaOpenness.Shared.HostFailurePolicy.UnchangedDeviceAmbiguity(deviceError, readOnly: false);
-            bool unchanged = TiaOpenness.Shared.HostFailurePolicy.KnownNoMutation(cause);
+            bool ambiguousDevice = deviceError != null && !TiaMcp.Shared.HostFailurePolicy.PriorMutation(cause)
+                && TiaMcp.Shared.HostFailurePolicy.UnchangedDeviceAmbiguity(deviceError, readOnly: false);
+            bool unchanged = TiaMcp.Shared.HostFailurePolicy.KnownNoMutation(cause);
             string? nativeReason = cause.Data["nativeMessage"] as string;
             bool target = cause.GetBaseException().Data["unsupportedBy"] as string == "target";
             if (condition == null && !ambiguousDevice && !unchanged && nativeReason == null && !target) return evidence;
@@ -80,8 +80,8 @@ namespace TiaMcp.PlcWorker
             {
                 node["mayHaveChanged"] = false;
                 node["phase"] = cause.Data["phase"] as string;
-                node["nativeMessage"] = ArgumentRefusal.Message(TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)
-                    ?? TiaOpenness.Shared.HostFailurePolicy.Unwrap(cause));
+                node["nativeMessage"] = ArgumentRefusal.Message(TiaMcp.Shared.HostFailurePolicy.Precondition(cause)
+                    ?? TiaMcp.Shared.HostFailurePolicy.Unwrap(cause));
             }
             if (nativeReason != null)
             {
@@ -102,10 +102,10 @@ namespace TiaMcp.PlcWorker
         }
 
         private static string EvidenceCore(Exception cause) => Serialize(new {
-            exceptionType = (TiaOpenness.Shared.HostFailurePolicy.Precondition(cause) ?? TiaOpenness.Shared.HostFailurePolicy.Unwrap(cause)).GetType().Name,
-            hResult = TiaOpenness.Shared.HostFailurePolicy.Unwrap(cause).HResult,
-            parameter = TiaOpenness.Shared.HostFailurePolicy.Parameter(cause),
-            isArgument = TiaOpenness.Shared.HostFailurePolicy.Precondition(cause)?.IsArgument,
+            exceptionType = (TiaMcp.Shared.HostFailurePolicy.Precondition(cause) ?? TiaMcp.Shared.HostFailurePolicy.Unwrap(cause)).GetType().Name,
+            hResult = TiaMcp.Shared.HostFailurePolicy.Unwrap(cause).HResult,
+            parameter = TiaMcp.Shared.HostFailurePolicy.Parameter(cause),
+            isArgument = TiaMcp.Shared.HostFailurePolicy.Precondition(cause)?.IsArgument,
             inputFile=cause.Data["inputFile"],inputSha256=cause.Data["inputSha256"],outputFile=cause.Data["outputFile"],
             stagedFile=cause.Data["stagedFile"],recoveryDirectory=cause.Data["recoveryDirectory"],recoveryFiles=cause.Data["recoveryFiles"],exportPhase=cause
                 .Data["exportPhase"],

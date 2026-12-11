@@ -137,7 +137,7 @@ public sealed class DeviceReadbackEvidenceTests
         Assert.Equal(true, error.Data["mayHaveChanged"]);
     }
 
-    private sealed class AttributeTarget : Siemens.Engineering.IEngineeringObject
+    private sealed class AttributeTarget : global::Siemens.Engineering.IEngineeringObject
     {
         public object GetAttribute(string name) => "original";
         public void SetAttribute(string name, object? value) => throw new InvalidOperationException("Attribute refused.");

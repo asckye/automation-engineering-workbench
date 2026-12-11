@@ -2,13 +2,13 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
 using Xunit.Sdk;
 using Host = TiaMcpServer.ModelContextProtocol.McpServer;
 using Safety = CatalogApprovalSafetyTests;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class CatalogSafetySelfTests

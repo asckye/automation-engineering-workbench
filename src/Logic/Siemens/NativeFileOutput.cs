@@ -3,7 +3,7 @@ using TiaMcp.Adapters.Contracts;
 using System.IO;
 using System.Text.Json.Nodes;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     internal static class NativeFileOutput
     {

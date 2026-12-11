@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaOpenness.Shared
+namespace TiaMcp.Shared
 {
     internal enum HostFailureKind { Argument, Precondition, Cancelled, InternalError, ReadFailed, Unknown }
 

@@ -198,10 +198,10 @@ public sealed class VmDefectRegressionTests
     [Fact]
     public void Authored_admission_is_preserved_instead_of_exposing_an_internal_file_failure()
     {
-        var refusal = new InvalidOperationException(TiaOpenness.Shared.SessionBehavior.LeaseReserved,
+        var refusal = new InvalidOperationException(TiaMcp.Shared.SessionBehavior.LeaseReserved,
             new IOException("Internal private lease file failure"));
         Assert.Same(refusal, WorkerFailurePolicy.DiagnosticCause(refusal));
-        Assert.Equal(TiaOpenness.Shared.SessionBehavior.LeaseReserved, WorkerFailurePolicy.DiagnosticCause(refusal).Message);
+        Assert.Equal(TiaMcp.Shared.SessionBehavior.LeaseReserved, WorkerFailurePolicy.DiagnosticCause(refusal).Message);
         Assert.Equal(nameof(InvalidOperationException), (string?)JsonNode.Parse(WorkerJson.Evidence(refusal))?["exceptionType"]);
     }
 

@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     // Manual Siemens.Engineering.dll resolve
     public class Engineering
@@ -199,7 +199,7 @@ namespace TiaMcpServer.Siemens
               {
                 foreach (var section in new[] { "TIA_Opns", "Global" })
                 {
-                    var regPath = TiaOpenness.Shared.OpennessEnvironment.InstalledPath(view, TiaMajorVersion, section);
+                    var regPath = TiaMcp.Shared.OpennessEnvironment.InstalledPath(view, TiaMajorVersion, section);
                     if (!string.IsNullOrWhiteSpace(regPath) && Directory.Exists(regPath)) return regPath;
                 }
               }

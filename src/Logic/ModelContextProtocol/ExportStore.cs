@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     // ───────────────────────────────────────────────────────────────────────────
     //  大响应寄存 —— 判定与切片逻辑，零依赖，可单测。接线层在 McpServer.Exports.cs。

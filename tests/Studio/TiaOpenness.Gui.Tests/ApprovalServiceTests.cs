@@ -6,10 +6,10 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using TiaOpenness.Gui.Services;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaOpenness.Gui.Tests;
 

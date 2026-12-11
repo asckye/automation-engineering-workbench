@@ -74,7 +74,7 @@ namespace Siemens.Engineering.Online
     public enum OnlineState { Offline, Online, Unknown }
     public sealed class OnlineProvider { public OnlineState State { get; set; } }
 }
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     public static class ResponseClock { public static DateTime Now => new(2026, 10, 14, 12, 0, 0); }
 }

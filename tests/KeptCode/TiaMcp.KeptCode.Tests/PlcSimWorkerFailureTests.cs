@@ -1,8 +1,8 @@
 using System;
 using System.Text.Json.Nodes;
 using TiaMcp.PlcWorker.Runtime;
-using TiaMcpServer.Runtime;
 using Xunit;
+using TiaMcp.OnlineChannels.Runtime;
 
 namespace TiaMcp.Engine.Tests;
 

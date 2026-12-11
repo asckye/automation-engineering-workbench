@@ -16,7 +16,7 @@ namespace TiaMcp.Adapters
                     CreateDocumentImportContext(new PlcDocumentImportRequest {
                         Release=ReleaseKey,Software=softwarePath,Group=groupPath,Directory=importPath,Name=name,Overwrite=overwrite}))
                 .ToArray();
-            TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,contexts[0].Request.Software,true);
+            TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath(softwarePath,contexts[0].Request.Software,true);
             var result=PlcBatchDocumentImportPolicy.Run(contexts,dryRun,expectedPlanHash,confirm,expectedProjectFile);
             return result;
         }

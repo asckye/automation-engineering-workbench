@@ -3,10 +3,10 @@ using TiaMcp.Logic.V4;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Domain;
 using ModelContextProtocol.Protocol;
-using TiaMcpServer.Siemens;
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using TiaMcpServer.Siemens.Services;
+using TiaMcp.Logic.Siemens;
 namespace TiaMcpServer.ModelContextProtocol
 {
     // Typed Teamcenter Gateway option package (identical on V20 / V21). The engine keeps one active

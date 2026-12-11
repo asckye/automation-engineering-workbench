@@ -79,7 +79,7 @@ namespace TiaMcp.Adapters
                     LibraryPolicy.RequireOneOf(archiveMode, LibraryPolicy.ArchivationModes, "archiveMode"); LibraryPolicy.ValidateArchiveName(archiveName);
                     var target = ExactOpenUserGlobalLibrary(libraries, libraryName, action);
                     if (!Path.IsPathRooted(destinationDirectory)) throw new ArgumentException("Absolute destinationDirectory required.");
-                    var archiveDirectory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(destinationDirectory));
+                    var archiveDirectory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(destinationDirectory));
                     meta["library"] = HardwareScalarEvidence.Read(target); meta["archiveMode"] = archiveMode; meta["archiveName"] = archiveName;
                     meta["destinationDirectory"] = archiveDirectory.FullName;
                     if (target.IsModified)
@@ -103,12 +103,12 @@ namespace TiaMcp.Adapters
                         throw new PlcSoftwareException("AlreadyExists", "Library with this name already open.");
                 } else library = ExactOpenUserGlobalLibrary(libraries, libraryName, action);
                 if (action == "open" || action == "retrieve") {
-                    file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists)
+                    file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(filePath)); if (!file.Exists)
                         throw new FileNotFoundException("Library file not found.");
                 }
                 if (action == "create" || action == "retrieve" || action == "saveAs") {
                     if (!Path.IsPathRooted(destinationDirectory)) throw new ArgumentException("Absolute new destination directory required.");
-                    directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(destinationDirectory));
+                    directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(destinationDirectory));
                     if (directory.Exists || File.Exists(directory.FullName)) throw new IOException("Destination already exists; overwrite/merge refused.");
                 }
                 LibraryPolicy.ValidateUpgrade(action, upgrade, mode == OpenMode.ReadWrite);
@@ -349,7 +349,7 @@ namespace TiaMcp.Adapters
         private static object? TryOpenGlobalLibrary(object globalLibraries, string libraryFile, out string? error)
         {
             error = null;
-            var fi = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(libraryFile));
+            var fi = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(libraryFile));
             try
             {
                 var methods = globalLibraries.GetType()

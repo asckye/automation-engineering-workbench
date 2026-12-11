@@ -1,5 +1,3 @@
-using TiaOpenness.Shared;
-using TiaMcpServer.Siemens;
 using TiaMcp.Logic.V4.Domain;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
@@ -14,6 +12,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -45,9 +44,9 @@ namespace TiaMcpServer.ModelContextProtocol
             }
             catch (Exception error) /* swallow(privacy): escaped writes have no confirmed outcome; diagnostics stay in the existing log */
             {
-                if (TiaOpenness.Shared.HostFailurePolicy.Precondition(error) is TiaMcp.Adapters.Contracts.AdapterPreconditionException refusal)
+                if (TiaMcp.Shared.HostFailurePolicy.Precondition(error) is TiaMcp.Adapters.Contracts.AdapterPreconditionException refusal)
                     return Result(tool, null,
-                        HostBehavior.FailureError(refusal.IsArgument ? TiaOpenness.Shared.HostFailureKind.Argument : TiaOpenness.Shared.HostFailureKind.
+                        HostBehavior.FailureError(refusal.IsArgument ? TiaMcp.Shared.HostFailureKind.Argument : TiaMcp.Shared.HostFailureKind.
                         Precondition,
                         refusal.ParamName, HostBehavior.FailureEvidence(refusal.GetType().Name), HostBehavior.SafeDiagnostic(refusal.Message),
                             condition: refusal.Condition, resolveMissingTarget: field => McpServer.MissingTargetDetails(tool, field)),

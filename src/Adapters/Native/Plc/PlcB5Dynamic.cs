@@ -57,7 +57,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
                 catch (Exception ex) {
                     failures.Add(new PlcB5Object { ["attribute"] = name, ["error"] = ex.GetBaseException().Message });
-                    if (TiaMcpServer.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
+                    if (TiaMcp.Logic.ModelContextProtocol.PortalFailureClassifier.IsPortalProcessLost(ex)) throw;
                 }
             }
             return new PlcB5Object { ["type"] = target.GetType().FullName, ["scope"] = "IEngineeringObject.GetAttributeInfos/GetAttribute scalar values only",

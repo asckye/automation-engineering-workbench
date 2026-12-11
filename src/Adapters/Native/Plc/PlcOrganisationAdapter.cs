@@ -12,7 +12,6 @@ using Siemens.Engineering.SW.Tags;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Engineering;
-using TiaMcpServer.ModelContextProtocol;
 
 
 namespace TiaMcp.Adapters.Native.Plc

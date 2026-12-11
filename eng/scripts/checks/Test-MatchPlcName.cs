@@ -25,14 +25,14 @@ if (!sourceOnly)
 var sourceFile = Path.Combine(root, "src", "Logic", "Siemens", "Guard.cs");
 var sourceText = await File.ReadAllTextAsync(sourceFile);
 var methodSource = ExtractMember(sourceText, "MatchPlcName");
-var fixtureText = "using System; using System.Collections.Generic; using System.Linq; namespace TiaMcpServer.Siemens { internal static class Guard {\n" + methodSource + "\n} }";
+var fixtureText = "using System; using System.Collections.Generic; using System.Linq; namespace TiaMcp.Logic.Siemens { internal static class Guard {\n" + methodSource + "\n} }";
 var temporary = NewTempDirectory("tia-match-plc-name-");
 try
 {
     var assemblyPath = Path.Combine(temporary, "Fixture.dll");
     await CompileFixture(fixtureText, assemblyPath, Array.Empty<string>(), dotnet);
     var assembly = Assembly.Load(await File.ReadAllBytesAsync(assemblyPath));
-    var type = assembly.GetType("TiaMcpServer.Siemens.Guard", true)!;
+    var type = assembly.GetType("TiaMcp.Logic.Siemens.Guard", true)!;
     var match = type.GetMethod("MatchPlcName", BindingFlags.Public | BindingFlags.Static) ?? throw new MissingMethodException("MatchPlcName");
     var passed = 0;
     var failed = 0;

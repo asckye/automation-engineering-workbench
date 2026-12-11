@@ -41,7 +41,7 @@ public sealed class WorkerFamilyCallbackTests
         Assert.Same(engine.FamilyObject, engine.Libraries.RenderEngineeringValue!(engine.FamilyObject));
         Assert.Same(engine.FamilyObject, engine.EngineeringServices.RenderEngineeringReflectionValue!(engine.FamilyObject));
         Assert.Equal("option:package", engine.Libraries.EngineeringLibraryOptionKind!("package"));
-        Assert.Equal("Folder/Subfolder", engine.PlcExchange.EngineeringBlockGroupPath!(new Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
+        Assert.Equal("Folder/Subfolder", engine.PlcExchange.EngineeringBlockGroupPath!(new global::Siemens.Engineering.SW.Blocks.PlcBlockGroup()));
         Assert.Equal("exact/path", engine.PlcOrganisation.PlcB5ResolvedPath!(engine.FamilyObject));
         Assert.Equal("", engine.PlcOrganisation.PlcB5ResolvedPath!(null));
         Assert.Equal("preflight:document", engine.PlcOrganisation.PlcB5DocumentPreflight!("document"));
@@ -88,7 +88,7 @@ public sealed class WorkerFamilyCallbackTests
         var unknown = engine.DomainsForTest.Steps.EngineeringServicesStep!("Write", true, meta =>
         { meta["mayHaveChanged"] = true; meta["writeOutcomeUnknown"] = true; return "unknown"; });
         Assert.True(unknown.OutcomeUnknown);
-        var native = engine.DomainsForTest.Steps.EngineeringStep!("Native", _ => throw new Siemens.Engineering.EngineeringException("native error"));
+        var native = engine.DomainsForTest.Steps.EngineeringStep!("Native", _ => throw new global::Siemens.Engineering.EngineeringException("native error"));
         Assert.Equal("native message", ((Dictionary<string, object?>)native.Meta["messageData"]!)["text"]);
         Assert.False((bool)native.Meta["apiCallSuccess"]!);
         Assert.Equal(3, engine.ExportFailures);

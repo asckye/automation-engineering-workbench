@@ -1,4 +1,3 @@
-using TiaMcpServer.Siemens.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
@@ -17,7 +16,6 @@ using TiaMcp.Core.Protocol.V4;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Xml.Linq;
-using TiaMcpServer.Siemens;
 using SensitiveNames = TiaMcp.Core.Security.SensitiveNames;
 
 
@@ -35,9 +33,9 @@ namespace TiaMcpServer.ModelContextProtocol
                 while (cause.InnerException != null) cause = cause.InnerException;
                 var evidence = new JsonObject { ["exceptionType"] = cause.GetType().Name };
                 var rejection = HostBehavior.KnownMissingTarget(ex)
-                    ? Rejection(tool, "NotFound", cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(ex))
+                    ? Rejection(tool, "NotFound", cause.Message, parameter: TiaMcp.Shared.HostFailurePolicy.Parameter(ex))
                     : (!writes || HostBehavior.ProvenRefusal(ex)) && HostBehavior.HmiRefusalStatus(cause) is string status
-                        ? Rejection(tool, status, cause.Message, parameter: TiaOpenness.Shared.HostFailurePolicy.Parameter(cause))
+                        ? Rejection(tool, status, cause.Message, parameter: TiaMcp.Shared.HostFailurePolicy.Parameter(cause))
                     : HostBehavior.KnownAdapterRefusal(ex);
                 var outcome = rejection != null ? Outcome.RejectedBeforeOperation : writes ? Outcome.Unknown : Outcome.ReadFailed;
                 if (cause is TiaMcp.Adapters.Contracts.AdapterPreconditionException && rejection?.Details is PreconditionFailedDetails)

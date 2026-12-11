@@ -1,14 +1,14 @@
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
-using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
 using Xunit;
 using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.Shared;
 
 public sealed class FoundationProcessLeaseTests
 {

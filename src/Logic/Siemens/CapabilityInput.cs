@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using TiaMcp.Adapters.Contracts;
 
-namespace TiaOpenness.Shared;
+namespace TiaMcp.Logic;
 
 public static class CapabilityInput
 {

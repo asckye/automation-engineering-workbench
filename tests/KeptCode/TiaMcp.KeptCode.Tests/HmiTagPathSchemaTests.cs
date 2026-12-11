@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

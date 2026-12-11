@@ -1,4 +1,3 @@
-using TiaMcpServer;
 // Response boundary stand-ins. The catalog and bridge use the real MCP SDK attributes.
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Protocol;

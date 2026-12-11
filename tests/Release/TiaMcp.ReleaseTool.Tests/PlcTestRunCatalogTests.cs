@@ -23,6 +23,6 @@ public sealed class PlcTestRunCatalogTests
             Assert.True((bool?)row["arguments"]?["dryRun"]);
         }
         Assert.Equal("ONLINE-WRITE", new CatalogData(root).HostOnly["RunPlcTestLibrary"]);
-        Assert.Equal("host", TiaMcpServer.ModelContextProtocol.ToolExecution.Table["RunPlcTestLibrary"]);
+        Assert.Equal("host", TiaMcp.Logic.ModelContextProtocol.ToolExecution.Table["RunPlcTestLibrary"]);
     }
 }

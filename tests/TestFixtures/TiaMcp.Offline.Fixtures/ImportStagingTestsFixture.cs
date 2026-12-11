@@ -6,9 +6,9 @@ using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using TiaOpenness.Shared;
 using TiaMcp.Logic.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests
 {

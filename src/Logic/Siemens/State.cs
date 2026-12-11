@@ -1,4 +1,4 @@
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     public class State
     {

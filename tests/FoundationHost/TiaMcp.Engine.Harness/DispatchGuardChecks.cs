@@ -61,7 +61,7 @@ internal static partial class Program
 
     private static async Task<string> LocalProcessInput(string? input, string? executable = null)
     {
-        var type = FindServerType(Server, "TiaOpenness.Shared.LocalProcess");
+        var type = FindServerType(Server, "TiaMcp.Shared.LocalProcess");
         var task = (Task)type.GetMethod("Run")!.Invoke(null, new object?[] {
             executable ?? Assembly.GetExecutingAssembly().Location, new[] { "stdin-hex-fixture" },
             Environment.CurrentDirectory, input, 5, 1024 * 1024, null })!;

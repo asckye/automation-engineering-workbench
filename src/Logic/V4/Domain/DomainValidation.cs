@@ -7,11 +7,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.XPath;
-using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Runtime;
-using TiaMcpServer.Siemens;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Runtime;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.Logic.V4.Domain
 {

@@ -280,7 +280,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var environment = new FeaturePageFixtures.Environment();
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", true, false, false, "", "", []);
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture", "127.0.0.1", true, false, false, "", "", []);
             var window = new MainWindow(ProjectPageTestSupport.Model(), false, FeaturePageFixtures.Approvals(), new FeaturePageFixtures.Diagnostics(), preview);
             try
             {
@@ -388,7 +388,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
             service.Receive(FeaturePageFixtures.Request("shell-second"));
             var journal = new FeaturePageFixtures.Journal();
             var audit = new FeaturePageFixtures.Audit();
-            var preview = new TiaMcpConfigurator.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1", true, false, false, "", "",
+            var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("21", @"C:\fixture\Portal V21", "127.0.0.1", true, false, false, "", "",
                 [new("fixture", "Codex", @"C:\fixture\config.toml", "Offline fixture") { Detected = true }]);
             var environment = new FeaturePageFixtures.Environment();
             var observedIssues = environment.Groups;

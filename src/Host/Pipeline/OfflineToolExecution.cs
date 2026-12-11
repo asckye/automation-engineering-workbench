@@ -5,7 +5,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Logic.Siemens;
+using TiaMcp.Shared;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -164,7 +166,7 @@ namespace TiaMcpServer.ModelContextProtocol
                     {
                         ResponseMeta.Failed(meta);
                         meta["status"] = "InvalidParams";
-                        meta["parameter"] = TiaOpenness.Shared.HostFailurePolicy.Parameter(cause) ?? "arguments";
+                        meta["parameter"] = TiaMcp.Shared.HostFailurePolicy.Parameter(cause) ?? "arguments";
                         var reason = TiaMcp.Logic.V4.HostBehavior.SafeDiagnostic(cause.Message) ?? "Document input could not be validated.";
                         meta["nativeMessage"] = reason;
                         return new ResponseMessage { Message = toolName + " refused the document: " + reason, Meta = meta };
@@ -182,7 +184,7 @@ namespace TiaMcpServer.ModelContextProtocol
                 meta["nativeMessage"] = TiaMcp.Logic.V4.HostBehavior.SafeDiagnostic(reason.GetString());
             meta["error"] = cause.ToString();
             if (cause is ArgumentException || cause is JsonException)
-                meta["parameter"] = TiaOpenness.Shared.HostFailurePolicy.Parameter(cause) ?? "arguments";
+                meta["parameter"] = TiaMcp.Shared.HostFailurePolicy.Parameter(cause) ?? "arguments";
             ResponseMeta.Failed(meta);
             meta["status"] = cause is PortalException pex ? pex.Code.ToString()
                 : cause is ArgumentException || cause is FileNotFoundException || cause is DirectoryNotFoundException || cause is JsonException

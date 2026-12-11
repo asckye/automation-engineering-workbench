@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcpServer.Siemens;
+using TiaMcp.Logic.Siemens;
 
 
 namespace TiaMcpServer.ModelContextProtocol

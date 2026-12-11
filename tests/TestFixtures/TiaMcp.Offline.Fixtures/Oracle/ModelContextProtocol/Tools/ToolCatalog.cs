@@ -12,6 +12,7 @@ using Microsoft.Extensions.AI;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {

@@ -10,8 +10,9 @@ using Siemens.Simatic.S7.Webserver.API.Enums;
 using Siemens.Simatic.S7.Webserver.API.Exceptions;
 using Siemens.Simatic.S7.Webserver.API.Services.IdGenerator;
 using Siemens.Simatic.S7.Webserver.API.Services.RequestHandling;
+using TiaMcp.Logic.Runtime;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     // RUNTIME channel to the SIMATIC S7 Web server API (S7-1500 FW >= 2.9, S7-1200 G2,
     // ET 200SP CPUs, Software Controller, PLCSIM Advanced) through the official MIT client

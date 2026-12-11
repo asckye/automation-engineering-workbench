@@ -123,7 +123,7 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 using var service = new CallJournalService("21", root, root, false);
                 Assert.Equal("http://127.0.0.1:8765/mcp", service.Connection.Address);
                 Assert.Equal("HTTP", service.Connection.Transport);
-                Assert.Equal(TiaMcpConfigurator.ClientProfiles.ConnectionSnippet("127.0.0.1", 8765), service.Connection.ConfigurationJson);
+                Assert.Equal(TiaOpenness.Gui.Configuration.ClientProfiles.ConnectionSnippet("127.0.0.1", 8765), service.Connection.ConfigurationJson);
                 Assert.Contains("--relay", service.Connection.ConfigurationJson); Assert.DoesNotContain("Authorization", service.Connection.ConfigurationJson); Assert.DoesNotContain("private-", service.Connection.ConfigurationJson);
                 File.WriteAllText(Path.Combine(root, "http-v20.json"), "{broken private-key");
                 service.SetRelease("20"); service.Refresh(); Assert.Empty(service.Connection.Address);
@@ -368,7 +368,7 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             {
                 Result = language == AppLanguage.English ? CallResult.Partial : CallResult.Unknown,
                 Outcome = "partial", Execution = "partial", Completeness = "partial", ErrorCode = code,
-                ResultJson = new string('x', 4050) + TiaOpenness.Shared.CallJournalPayload.Truncated, ResultTruncated = true
+                ResultJson = new string('x', 4050) + TiaMcp.Shared.CallJournalPayload.Truncated, ResultTruncated = true
             });
             Assert.Contains(label, call.Summary); Assert.Contains(status, call.Result);
             Assert.Contains(EngineResultText.Error(code), call.Error); Assert.Contains(note, call.PreviewNote);

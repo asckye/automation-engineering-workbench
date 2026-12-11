@@ -23,9 +23,8 @@ using Siemens.Engineering.Library.Types;
 using Siemens.Engineering.SiVArc;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using CreateOptions = Siemens.Engineering.SiVArc.CreateOptions;
+using Policy = TiaMcp.Adapters.Native.Optional.SivarcPolicy;
 using SivarcFamily = TiaMcp.Adapters.Native.Optional.OptionalSession.SivarcFamily;
 
 namespace TiaMcp.Adapters.Native.Optional
@@ -184,7 +183,7 @@ namespace TiaMcp.Adapters.Native.Optional
         {
             object folders = family.Folders(folder), tables = family.Tables(folder);
             var row = new HmiObject {
-                ["name"] = folder.GetType().GetProperty("Name") == null ? Logic.AnchorProperty(family.Category) : SivarcName(folder), ["folderClass"] = folder
+                ["name"] = folder.GetType().GetProperty("Name") == null ? Policy.AnchorProperty(family.Category) : SivarcName(folder), ["folderClass"] = folder
                     .GetType().Name
             };
             row["tables"] = new HmiArray(EngineeringGroupOperations.Items(tables).Select(t => (object)SivarcTableRow(family, t)).ToArray());
@@ -210,13 +209,13 @@ namespace TiaMcp.Adapters.Native.Optional
                 int maxDepth = 4, int offset = 0, int limit = 200)
             => _session.RunHmiStepTool("GetSivarcRuleTree", meta =>
             {
-                Logic.ValidateTreeRequest(category, folderPath, tablePath, maxDepth, offset, limit);
+                Policy.ValidateTreeRequest(category, folderPath, tablePath, maxDepth, offset, limit);
                 var family = _session.GetSivarcFamily(category); var sivarc = _session.RequireSivarc();
-                meta["category"] = category; meta["anchor"] = Logic.AnchorProperty(category);
+                meta["category"] = category; meta["anchor"] = Policy.AnchorProperty(category);
                 if (string.IsNullOrEmpty(tablePath))
                 {
                     meta["folderPath"] = folderPath; meta["tree"] = SivarcFolderRow(family, SivarcFolder(family, sivarc, folderPath), 0, maxDepth);
-                    return "SiVArc " + category + " rule folders and tables read (typed " + Logic.AnchorProperty(category)
+                    return "SiVArc " + category + " rule folders and tables read (typed " + Policy.AnchorProperty(category)
                         + " anchor); give tablePath for one table's groups and rules. No generation.";
                 }
                 var table = SivarcTable(family, sivarc, tablePath);
@@ -235,7 +234,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 string typePath = "", string typeVersion = "", bool confirmDelete = false, bool dryRun = true)
             => _session.RunHmiStepTool("ManageSivarcRuleContainer", meta =>
             {
-                bool write = Logic.ValidateContainerRequest(category, kind, path, action, typePath, typeVersion, confirmDelete, dryRun);
+                bool write = Policy.ValidateContainerRequest(category, kind, path, action, typePath, typeVersion, confirmDelete, dryRun);
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var family = _session.GetSivarcFamily(category); var sivarc = _session.RequireSivarc();
                 var parts = EngineeringGroupOperations.Parts(path); var parentPath = string.Join("/", parts.Take(parts.Length - 1));
@@ -306,7 +305,7 @@ namespace TiaMcp.Adapters.Native.Optional
             });
 
         // ---- tools: rules / groups ------------------------------------------------------------------------------------------------
-        private object ResolveSivarcReference(Logic.Reference reference)
+        private object ResolveSivarcReference(Policy.Reference reference)
         {
             switch (reference.Kind)
             {
@@ -373,7 +372,7 @@ namespace TiaMcp.Adapters.Native.Optional
             string S() => value?.OptionalValue<string>() ?? "";
             bool B() => value?.OptionalValue<bool>() ?? throw new ArgumentException(property + " needs true / false.");
             ConditionOperator Op() => (ConditionOperator)Enum
-                .Parse(typeof(ConditionOperator), Logic.RequireOneOf(S(), Logic.ConditionOperators, "ConditionOperator"));
+                .Parse(typeof(ConditionOperator), Policy.RequireOneOf(S(), Policy.ConditionOperators, "ConditionOperator"));
             switch (rule)
             {
                 case ScreenRule r: switch (property) {
@@ -450,10 +449,10 @@ namespace TiaMcp.Adapters.Native.Optional
                 "Replace", bool confirmDelete = false, bool dryRun = true)
             => _session.RunHmiStepTool("ManageSivarcTableRule", meta =>
             {
-                bool write = Logic
+                bool write = Policy
                     .ValidateRuleRequest(category, tablePath, rulePath, kind, action, propertiesJson, referencesJson, deviceSelectionJson, masterCopyPath,
                         createOption, confirmDelete, dryRun);
-                var deviceNames = Logic.ParseNames(deviceNamesJson, "deviceNamesJson");
+                var deviceNames = Policy.ParseNames(deviceNamesJson, "deviceNamesJson");
                 using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var family = _session.GetSivarcFamily(category); var sivarc = _session.RequireSivarc(); var table = SivarcTable(family, sivarc, tablePath);
                 meta["category"] = category; meta["tablePath"] = tablePath; meta["rulePath"] = rulePath; meta["kind"] = kind; meta["action"] = action;
@@ -472,8 +471,8 @@ namespace TiaMcp.Adapters.Native.Optional
                     meta["before"] = kind == "group" ? SivarcGroupRow(family, existing, 0, 1, false) : SivarcRuleRow(existing, category == "screens");
                     if (deviceNames.Length > 0) meta["deviceColumns"] = SivarcDeviceColumns((IEngineeringObject)existing, deviceNames);
                 }
-                var properties = Logic.ParseObject(propertiesJson, "propertiesJson"); var references = Logic.ParseObject(referencesJson, "referencesJson");
-                var devices = Logic.ParseObject(deviceSelectionJson, "deviceSelectionJson");
+                var properties = Policy.ParseObject(propertiesJson, "propertiesJson"); var references = Policy.ParseObject(referencesJson, "referencesJson");
+                var devices = Policy.ParseObject(deviceSelectionJson, "deviceSelectionJson");
                 if (action == "read") return "SiVArc " + kind + " read (typed " + existing!.GetType().Name + "); no modification.";
                 if (action == "delete")
                 {
@@ -491,7 +490,7 @@ namespace TiaMcp.Adapters.Native.Optional
                 var resolved = new Dictionary<string, object?>(StringComparer.Ordinal); var resolvedRows = new HmiObject();
                 foreach (var pair in references)
                 {
-                    var referenced = pair.Value == null ? null : ResolveSivarcReference(Logic.ParseReference(pair.Value, pair.Key));
+                    var referenced = pair.Value == null ? null : ResolveSivarcReference(Policy.ParseReference(pair.Value, pair.Key));
                     resolved[pair.Key] = referenced; resolvedRows[pair.Key] = SivarcReferenceJson(referenced);
                 }
                 if (resolvedRows.Count > 0) meta["references"] = resolvedRows;

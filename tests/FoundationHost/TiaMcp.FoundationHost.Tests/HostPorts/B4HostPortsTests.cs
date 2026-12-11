@@ -5,10 +5,10 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using Xunit;
 using WatchTools = TiaMcpServer.ModelContextProtocol.PlcWatchTools;
 using WatchService = TiaMcpServer.Siemens.Services.PlcOrganisationPortService;
+using TiaMcp.Shared;
 
 [Collection(BundleSelectionCollection.Name)]
 public sealed class B4HostPortsTests

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>
     /// LAD FC 块 XML 组合器：把一个或多个按目标版本生成的 FlgNet 网络包成完整的 LAD FC 块。

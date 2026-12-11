@@ -20,7 +20,7 @@ namespace TiaMcpServer.ModelContextProtocol
             {
                 var cause = exception;
                 while (cause.InnerException != null) cause = cause.InnerException;
-                string? parameter = cause.Data["parameter"] as string ?? TiaOpenness.Shared.HostFailurePolicy.Parameter(cause);
+                string? parameter = cause.Data["parameter"] as string ?? TiaMcp.Shared.HostFailurePolicy.Parameter(cause);
                 Error? rejection = HostBehavior.KnownMissingTarget(exception)
                     ? Rejection(tool, "NotFound", cause.Message, parameter: parameter)
                     : cause is PortalException portal ? Rejection(tool, portal.Code.ToString(), portal.Message, parameter: parameter)

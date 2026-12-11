@@ -143,15 +143,15 @@ namespace TiaMcp.BehaviorParity
             var data = new JsonObject { ["executed"] = !preview };
             if (scenario.EndsWith("group-missing", StringComparison.Ordinal))
             {
-                System.Collections.Generic.IEnumerable<TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget> Targets()
+                System.Collections.Generic.IEnumerable<TiaMcp.Shared.NativeExportPolicy.RecoveryTarget> Targets()
                 { yield return Fail(); }
-                TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget Fail() => throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Exact destination unavailable", "groupPath", false);
-                TiaOpenness.Shared.NativeExportPolicy.SingleImportRecovery(Targets(), () => throw new Exception("Must not create directory"), "fixture");
+                TiaMcp.Shared.NativeExportPolicy.RecoveryTarget Fail() => throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("Exact destination unavailable", "groupPath", false);
+                TiaMcp.Shared.NativeExportPolicy.SingleImportRecovery(Targets(), () => throw new Exception("Must not create directory"), "fixture");
             }
             if (preview) return data;
-            var target = new TiaOpenness.Shared.NativeExportPolicy.RecoveryTarget { Object = "Group/Uncompiled", Blocker = scenario == "single-inconsistent" ? "inconsistent" : "",
+            var target = new TiaMcp.Shared.NativeExportPolicy.RecoveryTarget { Object = "Group/Uncompiled", Blocker = scenario == "single-inconsistent" ? "inconsistent" : "",
                 Export = _ => throw new System.IO.IOException("Native export refused.") };
-            var saved = TiaOpenness.Shared.NativeExportPolicy.SingleImportRecovery(new[] { target }, () => System.IO.Path.GetFullPath("bin-build/P6-68"), "fixture");
+            var saved = TiaMcp.Shared.NativeExportPolicy.SingleImportRecovery(new[] { target }, () => System.IO.Path.GetFullPath("bin-build/P6-68"), "fixture");
             data["recoveryDirectory"] = saved.Directory; data["recoveryStatus"] = saved.Status; data["recoveryWarning"] = saved.Warning; data["recoverySkipped"] = JsonSerializer.SerializeToNode(saved.Skipped);
             if (scenario == "single-native-warning") data["warnings"] = new JsonArray("Separate native diagnostic");
             return data;
@@ -174,15 +174,15 @@ namespace TiaMcp.BehaviorParity
         public static void ExportAdmission(string scenario)
         {
             if (scenario.StartsWith("inconsistent-", StringComparison.Ordinal))
-                TiaOpenness.Shared.NativeExportPolicy.RequireConsistent(scenario.Contains("types") ? "types" : "blocks", new[] { "group/Uncompiled" }, "groupPath");
-            if (scenario == "batch-alias") TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath("PLC_1", "CPU/PLC_1", true);
+                TiaMcp.Shared.NativeExportPolicy.RequireConsistent(scenario.Contains("types") ? "types" : "blocks", new[] { "group/Uncompiled" }, "groupPath");
+            if (scenario == "batch-alias") TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath("PLC_1", "CPU/PLC_1", true);
             if (scenario == "ordinary-export-alias-slashes")
             {
-                TiaOpenness.Shared.NativeExportPolicy.RequireSoftwarePath("PLC_1", "CPU/PLC_1", false);
+                TiaMcp.Shared.NativeExportPolicy.RequireSoftwarePath("PLC_1", "CPU/PLC_1", false);
                 string path = System.IO.Path.GetFullPath("bin-build/P6-65/export.xml");
-                if (TiaOpenness.Shared.NativeInputPolicy.FullPath(path.Replace('\\', '/')) != path) throw new Exception("Output path differs.");
+                if (TiaMcp.Shared.NativeInputPolicy.FullPath(path.Replace('\\', '/')) != path) throw new Exception("Output path differs.");
             }
-            if (scenario == "typed-export-refusal") TiaOpenness.Shared.NativeExportPolicy.RequireApply("inconsistent");
+            if (scenario == "typed-export-refusal") TiaMcp.Shared.NativeExportPolicy.RequireApply("inconsistent");
         }
 
         public static JsonObject Project(JsonNode body)

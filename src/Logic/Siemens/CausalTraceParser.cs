@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     public static class CausalTraceParser
     {

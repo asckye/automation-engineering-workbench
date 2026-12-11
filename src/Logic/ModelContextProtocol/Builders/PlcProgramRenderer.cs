@@ -13,7 +13,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaGitAddIn.Services.SimaticMl;
 using TiaMcp.Core.Protocol.V4;
 
-namespace TiaMcpServer.ModelContextProtocol
+namespace TiaMcp.Logic.ModelContextProtocol
 {
     /// <summary>One offline SimaticML rendering implementation for all hosts and the workbench.</summary>
     public static class PlcProgramRenderer

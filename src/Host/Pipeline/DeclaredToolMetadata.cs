@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.AI;
 using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -216,11 +217,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (string.IsNullOrEmpty(text)) { text = ParameterVocabulary.Describe(p.Name!); synthesized = text != null; }
                 string tool = method.GetCustomAttribute<McpServerToolAttribute>()?.Name ?? method.Name;
                 if (release != null && tool == "DescribeService" && p.Name == "serviceTypeSuffix"
-                    && TiaOpenness.Shared.ToolUsageCatalog.IsRegistered("GetPlcChecksums", release))
+                    && TiaMcp.Logic.ToolUsageCatalog.IsRegistered("GetPlcChecksums", release))
                     text += ". PlcChecksumProvider is also available on this release.";
                 if (release != null && tool == "ProbeGlobalLibrary" && p.Name == "libraryPath")
-                    text = $"Full path to a {TiaOpenness.Shared.ToolUsageCatalog.LibraryExtension(release)} library file or its containing folder.";
-                if (text != null) text = TiaOpenness.Shared.ToolUsageCatalog.ReleaseDescription(text, release ?? HardwareContract.ReleaseKey);
+                    text = $"Full path to a {TiaMcp.Logic.ToolUsageCatalog.LibraryExtension(release)} library file or its containing folder.";
+                if (text != null) text = TiaMcp.Logic.ToolUsageCatalog.ReleaseDescription(text, release ?? HardwareContract.ReleaseKey);
                 text = TiaMcp.Core.Protocol.CredentialParameters.Describe(tool, p.Name!, text ?? "");
                 specs.Add(new PreflightLogic.ParameterSpec(p.Name!, FriendlyTypeName(p.ParameterType), !p.HasDefaultValue, def, text ?? "", synthesized,
                     ToolMetadata.Parameter(tool, p.Name!)?.AllowedValues,
@@ -249,8 +250,8 @@ namespace TiaMcpServer.ModelContextProtocol
             if (name == "SearchInstalledGsdDevices" && !TiaMcp.Adapters.Contracts.OpennessApi.HardwareCatalog.Includes(release))
                 description = "[L2][Hardware][READ] Search only installed GSDML files for PROFINET device access points by vendor, order or DAP keyword. "
                     + "Results are file metadata. The limit bounds the number of candidates returned.";
-            description = TiaOpenness.Shared.ToolUsageCatalog.ReleaseDescription(description, release);
-            var decorated = TiaOpenness.Shared.ToolUsageCatalog.WithHint(name, ToolExamples.Decorate(name, description, release));
+            description = TiaMcp.Logic.ToolUsageCatalog.ReleaseDescription(description, release);
+            var decorated = TiaMcp.Logic.ToolUsageCatalog.WithHint(name, ToolExamples.Decorate(name, description, release));
             var tool = decorated == attribute?.Description
                 ? CreateToolCore(method, null, target, release)
                 : CreateToolCore(method, new McpServerToolCreateOptions { Name = name, Description = decorated }, target, release);

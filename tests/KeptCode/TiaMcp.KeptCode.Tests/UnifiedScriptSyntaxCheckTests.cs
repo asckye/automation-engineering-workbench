@@ -1,7 +1,7 @@
 using TiaMcp.Tests.Shared;
 using System;
 using System.IO;
-using TiaMcpServer.ModelContextProtocol;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {

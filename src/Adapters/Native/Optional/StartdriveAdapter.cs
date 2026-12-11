@@ -23,9 +23,8 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
+using Policy = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
 using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
@@ -64,7 +63,7 @@ namespace TiaMcp.Adapters.Native.Optional
             return EngineeringGroupOperations.Items(parent.Bits).Cast<ReadDriveParameter>()
                 .FirstOrDefault(b => string.Equals(b.Name, name, StringComparison.OrdinalIgnoreCase));
         }
-        private static OnlineDriveObject ExactOnlineDriveObject(DeviceItem item, Logic.DriveSelector selector)
+        private static OnlineDriveObject ExactOnlineDriveObject(DeviceItem item, Policy.DriveSelector selector)
         {
             var container = item.GetService<OnlineDriveObjectContainer>()
                 ?? throw StepFailureStatus.UnsupportedByTarget("OnlineDriveObjectContainer unavailable on device item '" + item.Name
@@ -243,9 +242,9 @@ namespace TiaMcp.Adapters.Native.Optional
             bool includeBits = false, bool includeEnumValues = false, int offset = 0, int limit = 100, bool includeValue = true)
             => _session.RunHmiStepTool("GetDriveParameters", meta =>
             {
-                var selector = Logic.ValidateParametersRequest(source, namesJson, numbersJson, offset, limit);
+                var selector = Policy.ValidateParametersRequest(source, namesJson, numbersJson, offset, limit);
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["source"] = source == "read" ? "ReadParameters"
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["source"] = source == "read" ? "ReadParameters"
                     : "Parameters";
                 var missing = new HmiArray();
                 object[] rows;
@@ -297,17 +296,17 @@ namespace TiaMcp.Adapters.Native.Optional
                 string action = "read", string valueJson = "null", bool dryRun = true, int driveObjectIndex = -1)
             => _session.RunHmiStepTool("ManageStartdriveParameter", meta =>
             {
-                Logic.ValidateParameterWriteRequest(parameter, action);
+                Policy.ValidateParameterWriteRequest(parameter, action);
                 bool write = action == "write" && !dryRun; using var access = write ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["dryRun"] = dryRun; meta["mayHaveChanged"] =
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["dryRun"] = dryRun; meta["mayHaveChanged"] =
                     false; meta["online"] = false;
                 if (action == "read")
                 {
                     // Official BICO example: Parameters.Find(name).Value. Do not expand Bits,
                     // limits or enum tables when asked for one value (TIA V21 p2051[0] crash report;
                     // docs/reference/real-machine-ledger.md, recorded by 2026-10-03; native retest pending).
-                    meta["before"] = Logic.ReadExactParameter<DriveParameter, ReadDriveParameter>(parameter,
+                    meta["before"] = Policy.ReadExactParameter<DriveParameter, ReadDriveParameter>(parameter,
                         name => FindParameter(drive.Parameters, name), name => FindParameter(drive.ReadParameters, name),
                         target => BicoOrScalar(target.Value), target => BicoOrScalar(target.Value))
                         ?? throw new PlcSoftwareException("NotFound", "Exact drive parameter not found: " + parameter);
@@ -318,7 +317,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     ?? throw new PlcSoftwareException("NotFound", "Exact writable drive parameter not found: " + parameter
                         + " (read-only parameters live in ReadParameters).");
                 meta["before"] = DriveParameterRow(writable, false, true);
-                var value = Logic.ParseParameterValue(valueJson);
+                var value = Policy.ParseParameterValue(valueJson);
                 object? converted = null; DriveParameter? source = null;
                 if (value.IsBico) {
                     source = FindParameter(drive.Parameters, value.BicoSource)

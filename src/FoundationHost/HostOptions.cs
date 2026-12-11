@@ -56,8 +56,8 @@ internal sealed class HostOptions
 
     internal void ConfigureEngineeringResolver()
     {
-        TiaMcpServer.Siemens.Engineering.TiaMajorVersion = TiaVersionCatalog.Get(ReleaseKey).MajorVersion;
-        TiaMcpServer.Siemens.Engineering.TiaPortalLocationOverride = TiaPortalLocation;
+        TiaMcp.Logic.Siemens.Engineering.TiaMajorVersion = TiaVersionCatalog.Get(ReleaseKey).MajorVersion;
+        TiaMcp.Logic.Siemens.Engineering.TiaPortalLocationOverride = TiaPortalLocation;
     }
 
     internal static void RejectEngineOptions(string[] args, string directory)

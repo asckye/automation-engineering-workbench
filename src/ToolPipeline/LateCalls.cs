@@ -1,7 +1,7 @@
 using System;
 using System.Buffers;
 using TiaMcpServer.ModelContextProtocol;
-using Matcher = TiaOpenness.Shared.CallJournalPayload.CredentialMatcher;
+using Matcher = TiaMcp.Shared.CallJournalPayload.CredentialMatcher;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;

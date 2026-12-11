@@ -5,8 +5,8 @@ using System.Reflection;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Core.Security;
 using TiaMcp.Core.Protocol.V4;
-using TiaOpenness.Shared;
 using Xunit;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests;
 

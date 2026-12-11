@@ -15,7 +15,7 @@ using TiaMcp.Versioning;
 using TiaOpenness.Gui.Localization;
 
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     internal sealed class FirewallRuleConfigurationException(Exception cause) : Exception(cause.Message, cause) { }
 
@@ -55,7 +55,7 @@ namespace TiaMcpConfigurator
         // Windows CommandLineToArgvW/CRT quoting, including embedded quotes and trailing backslashes.
         public static string Quote(string arg)
         {
-            return TiaOpenness.Shared.ProcessArguments.Quote(arg);
+            return TiaMcp.Shared.ProcessArguments.Quote(arg);
         }
 
         public static string Engine(string? root, int version)
@@ -105,7 +105,7 @@ namespace TiaMcpConfigurator
                 return new KeyValuePair<string?, string>(env, Loc.Current["Config.TiaEnvironmentSource"]);
             try
             {
-                string? regPath = TiaOpenness.Shared.OpennessEnvironment
+                string? regPath = TiaMcp.Shared.OpennessEnvironment
                     .InstalledPath(Microsoft.Win32.RegistryView.Registry64, releaseKey == "15.1" ? "15_1" : version.ToString(CultureInfo.InvariantCulture),
                         "TIA_Opns");
                 if (!string.IsNullOrWhiteSpace(regPath) && Directory.Exists(regPath) && HasOpenness(regPath, releaseKey))
@@ -125,7 +125,7 @@ namespace TiaMcpConfigurator
 
         private static bool PathMatchesVersion(string path, int version)
         {
-            return TiaOpenness.Shared.OpennessEnvironment.PathMatchesVersion(path, version);
+            return TiaMcp.Shared.OpennessEnvironment.PathMatchesVersion(path, version);
         }
 
         private static bool HasOpenness(string path, string version)
@@ -301,7 +301,7 @@ namespace TiaMcpConfigurator
             if (!existing.Contains(sddl))
                 RunChecked(netsh, "http add urlacl " + Quote("url=" + prefix) + " " + Quote("sddl=" + sddl));
             string rule = "TIA-MCP-" + address + "-" + port;
-            try { TiaOpenness.Shared.WindowsFirewallRule.Configure(rule, "TIA MCP TCP " + port, address, port); }
+            try { TiaOpenness.Core.Environment.WindowsFirewallRule.Configure(rule, "TIA MCP TCP " + port, address, port); }
             catch (Exception ex) { throw new FirewallRuleConfigurationException(ex); }
         }
 

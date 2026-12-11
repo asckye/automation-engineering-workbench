@@ -5,10 +5,10 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcpServer.ModelContextProtocol;
-using TiaOpenness.Shared;
 using Xunit;
 using DecoderRuntime = TiaMcp.Logic.ModelContextProtocol.DecoderRuntime;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.Shared;
 
 namespace TiaMcp.Engine.Tests;
 
@@ -21,7 +21,7 @@ public sealed class CodeDesignTests
         {
             WatchTableEntryXml.ReadOnlyEntryAttributes, PortedFamilies.FoundationCandidates, TiaMcp.Logic.Generation.GenerationPlanner.Phases,
             DecoderRuntime.BinaryFiles, DecoderRuntime.StandardLibraryFiles, DecoderRuntime.RequiredFiles,
-            PlcDeclarationXmlFormat.ReleaseKeys, TiaMcpServer.Runtime.PlcSimAdvancedLogic.InstanceActions, OfflineAnalysisLogic.DefaultMarkers,
+            PlcDeclarationXmlFormat.ReleaseKeys, TiaMcp.Logic.Runtime.PlcSimAdvancedLogic.InstanceActions, OfflineAnalysisLogic.DefaultMarkers,
             OfflineAnalysisLogic.DefaultExtensions, OfflineAnalysisLogic.NormalizationRules,
         };
         foreach (var collection in collections)

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
-using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 
 namespace TiaMcp.Engine.Tests
@@ -24,7 +23,7 @@ namespace TiaMcp.Engine.Tests
             Assert.DoesNotContain("GetToolUsage", RecoveryHints.RecoveryCode("PRECONDITION_FAILED", _ => false));
             foreach (string release in new[] { "14sp1", "21" })
             {
-                bool Registered(string name) => TiaOpenness.Shared.ToolUsageCatalog.IsRegistered(name, release);
+                bool Registered(string name) => TiaMcp.Logic.ToolUsageCatalog.IsRegistered(name, release);
                 string message = RecoveryHints.RecoveryCode("NOT_FOUND", Registered);
                 foreach (string name in new[] { "GetProjectTree", "GetSoftwareTree", "ListPlcBlocks" })
                     Assert.Equal(Registered(name), message.Contains(name, StringComparison.Ordinal));

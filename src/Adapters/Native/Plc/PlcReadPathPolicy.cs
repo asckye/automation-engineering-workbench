@@ -28,7 +28,7 @@ namespace TiaMcp.Adapters
             if(string.IsNullOrWhiteSpace(path)) throw new AdapterPreconditionException("softwarePath must not be empty.","softwarePath");
             var all=inventory.ToArray();
             string canonical = ObjectPathEncoding.NormalizePath(path,"softwarePath");
-            int selected=TiaOpenness.Shared.NativePathSelection.Select(canonical,all.Select(c=>c.ExactPath).ToArray(),
+            int selected=TiaMcp.Shared.NativePathSelection.Select(canonical,all.Select(c=>c.ExactPath).ToArray(),
                 (index,parts)=>Matches(all[index],parts.Select(ObjectPathEncoding.DecodeSegment).ToArray()));
             if(selected==-3) throw new AdapterPreconditionException("softwarePath contains an empty or traversal segment.","softwarePath");
             if(selected==-2)
@@ -44,7 +44,7 @@ namespace TiaMcp.Adapters
         }
         private static bool Matches<T>(PlcReadCandidate<T> c,string[] parts)
         {
-            if(TiaOpenness.Shared.NativePathSelection.ShortAlias(parts,c.Device,c.Host)) return true;
+            if(TiaMcp.Shared.NativePathSelection.ShortAlias(parts,c.Device,c.Host)) return true;
             if(!c.AllowLegacyAlias) return false;
             int remaining=parts.Length-c.Groups.Length;
             if(remaining<1 || remaining>2) return false;

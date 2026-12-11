@@ -7,7 +7,6 @@ using Siemens.Engineering.SW.Types;
 using Siemens.Engineering.SW.Tags;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
-using TiaMcpServer.Siemens;
 namespace TiaMcp.Adapters.Native.Plc
 {
     public sealed class PlcCrossReferences

@@ -104,7 +104,7 @@ public sealed class PreviewToolCallTruthTests
     [Fact]
     public void Sinumerik_safety_mode_describes_the_native_safety_choices()
     {
-        var mode = TiaMcpServer.ModelContextProtocol.ToolMetadata.Parameter("ManageSinumerikSafetyMode", "mode")!;
+        var mode = TiaMcp.Logic.ModelContextProtocol.ToolMetadata.Parameter("ManageSinumerikSafetyMode", "mode")!;
         Assert.Equal(new[] { "None", "NcSI", "DbSI" }, mode.AllowedValues);
         Assert.Equal("NcSI", JsonSerializer.Deserialize<string>(mode.ExampleJson));
     }

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Adapters
 {
     // The native adapters and the offline regression use the same fail-closed traversal.
     internal static class CrossReferenceTreeReader

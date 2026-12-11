@@ -17,6 +17,7 @@ using TiaMcpServer.ModelContextProtocol;
 using TiaMcpServer.Siemens;
 using TiaMcpServer.Siemens.Services;
 using Xunit;
+using TiaMcp.Adapters.Contracts.Siemens;
 
 namespace PlcExchangeTests
 {

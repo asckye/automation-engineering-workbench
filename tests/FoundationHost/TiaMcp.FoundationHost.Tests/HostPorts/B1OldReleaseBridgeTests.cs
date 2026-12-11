@@ -144,7 +144,7 @@ public sealed class B1OldReleaseBridgeTests
         using var worker = new ForbiddenWorker();
         var shared = LegacyHostToolRegistry.Create(worker, release, false, hostPorts: false);
         using var pipeline = new Pipeline(release, new BoundWorker(), shared);
-        var names = TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(release)
+        var names = TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(release)
             .Select(row => (string)row!["currentName"]!).ToHashSet(StringComparer.Ordinal);
         foreach (string name in new[] {
             "NoSuchB1Tool", "ListCommunicationConnections", "DecodePlcSimaticMl", "ManagePlcBlockProtection",
@@ -176,7 +176,7 @@ public sealed class B1OldReleaseBridgeTests
         int approvals = 0;
         var target = new FoundationV4Tool(inner, release, () => new(true, 1), (pending, _, _) => {
             approvals++;
-            return Task.FromResult(new TiaOpenness.Shared.ApprovalOutcome(pending, false, "workbench-unavailable"));
+            return Task.FromResult(new TiaMcp.Shared.ApprovalOutcome(pending, false, "workbench-unavailable"));
         });
         using var pipeline = new Pipeline(release, new BoundWorker(), new[] { target });
         var rejected = await Invoke(pipeline.AllTools, "CallTool", new { name = "CreatePlcTag", arguments = new { plc = "PLC_1", table = "Tags", name = "Ready", dataType = "Bool", address = "%M0.0", dryRun = false, confirm = true, expectedProjectFile = "C:/Fixture.ap14" } });
@@ -277,10 +277,10 @@ public sealed class B1OldReleaseBridgeTests
         Assert.Equal(observedStart, (string?)snapshot["binding"]?["identity"]?["processStartUtc"]);
         Assert.Equal("C:/Fixture.ap14", (string?)snapshot["binding"]?["identity"]?["projectPath"]);
         Assert.Equal(7, (int?)snapshot["binding"]?["identity"]?["generation"]);
-        Assert.NotEmpty(TiaMcpServer.ModelContextProtocol.BatchPlanStore.BindingState(snapshot["binding"]!.AsObject()));
+        Assert.NotEmpty(TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.BindingState(snapshot["binding"]!.AsObject()));
         SetWorkerField(worker, "hostProcessStartUtc", "2000-01-01T00:00:00.0000000Z");
         Assert.Null(worker.HostSnapshot()["binding"]?["identity"]?["processStartUtc"]);
-        Assert.Throws<InvalidOperationException>(() => TiaMcpServer.ModelContextProtocol.BatchPlanStore.BindingState(worker.HostSnapshot()["binding"]!.AsObject()));
+        Assert.Throws<InvalidOperationException>(() => TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.BindingState(worker.HostSnapshot()["binding"]!.AsObject()));
     }
     [Theory, MemberData(nameof(Releases))]
     public async Task IdleDisconnectInvalidatesHostSessionAndCachedBatchIdentity(string release)
@@ -294,7 +294,7 @@ public sealed class B1OldReleaseBridgeTests
         var snapshot = worker.HostSnapshot();
         Assert.False((bool)snapshot["session"]!["isConnected"]!);
         Assert.Null(snapshot["binding"]?["identity"]?["projectPath"]);
-        Assert.Throws<InvalidOperationException>(() => TiaMcpServer.ModelContextProtocol.BatchPlanStore.BindingState(snapshot["binding"]!.AsObject()));
+        Assert.Throws<InvalidOperationException>(() => TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.BindingState(snapshot["binding"]!.AsObject()));
     }
     private sealed class BlockDocumentWorker : TiaMcp.FoundationHost.IEngineWorker, Host.IHostToolServices
     {

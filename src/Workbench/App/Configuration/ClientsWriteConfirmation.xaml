@@ -1,4 +1,4 @@
-<Window x:Class="TiaMcpConfigurator.ClientsWriteConfirmation"
+<Window x:Class="TiaOpenness.Gui.Configuration.ClientsWriteConfirmation"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     x:ClassModifier="internal" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:TiaOpenness.Gui.Localization"
     Style="{StaticResource Ui.Window}" Width="440" SizeToContent="Height" WindowStyle="None"

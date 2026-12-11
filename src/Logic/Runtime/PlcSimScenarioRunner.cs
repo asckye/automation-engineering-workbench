@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
-using static TiaMcpServer.Runtime.PlcSimAdvancedLogic;
+using static TiaMcp.Logic.Runtime.PlcSimAdvancedLogic;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.Logic.Runtime
 {
 #if TIA_PLCSIM_COMPONENT
     internal

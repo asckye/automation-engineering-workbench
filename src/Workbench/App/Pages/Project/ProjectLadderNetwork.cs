@@ -5,8 +5,8 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaOpenness.Contracts.Models;
-using LadTextRenderer = TiaMcpServer.ModelContextProtocol.LadTextRenderer;
-using PlcProgramRenderer = TiaMcpServer.ModelContextProtocol.PlcProgramRenderer;
+using LadTextRenderer = TiaMcp.Logic.ModelContextProtocol.LadTextRenderer;
+using PlcProgramRenderer = TiaMcp.Logic.ModelContextProtocol.PlcProgramRenderer;
 
 namespace TiaOpenness.Gui.ViewModels;
 

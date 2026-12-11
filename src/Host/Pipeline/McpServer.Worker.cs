@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ModelContextProtocol.Server;
+using TiaMcp.Logic.ModelContextProtocol;
 
 namespace TiaMcpServer.ModelContextProtocol
 {
@@ -20,10 +21,10 @@ namespace TiaMcpServer.ModelContextProtocol
         private static JsonObject ReadApprovalStatus()
         {
             var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
-            var status = TiaOpenness.Shared.ApprovalStatusBoard.Snapshot(CurrentApprovalStatusSession());
+            var status = TiaMcp.Shared.ApprovalStatusBoard.Snapshot(CurrentApprovalStatusSession());
 #if TIA_ENGINE_HOST
             var available = TiaMcp.FoundationHost.EngineHostConfiguration.CurrentOrNull?.Catalog?.All.Keys
-                ?? TiaOpenness.Shared.ToolUsageCatalog.ProfileEntries(ReleaseKey).Select(entry => (string)entry!["currentName"]!);
+                ?? TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey).Select(entry => (string)entry!["currentName"]!);
 #else
             var available = CatalogView.All.Keys;
 #endif

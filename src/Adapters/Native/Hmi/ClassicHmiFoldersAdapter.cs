@@ -7,7 +7,6 @@ using Siemens.Engineering.Hmi.Tag;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Reflection;
-using TiaMcpServer.ModelContextProtocol;
 using static TiaMcp.Adapters.Native.Hmi.HmiAccessHelpers;
 #if HMI_UNIFIED
 using Siemens.Engineering.HmiUnified;
@@ -17,8 +16,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Logic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 
+using Policy = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 namespace TiaMcp.Adapters.Native.Hmi
 {
     // Classic (non-Unified) WinCC folder hierarchy. Official pages: "Exporting / Importing a pop-up screen",
@@ -147,7 +146,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         // ---- ReadClassicHmiScreenTree -----------------------------------------------------------------------------------------------------
         public HmiMessage ReadClassicHmiScreenTree(string softwarePath, string kind = "all", string folderPath = "", int maxDepth = 4)
             => RunTool("GetClassicHmiScreenTree", meta => {
-                Logic.ValidateTreeRequest(kind, folderPath, maxDepth);
+                Policy.ValidateTreeRequest(kind, folderPath, maxDepth);
                 var hmi = _session.ExactClassicHmi(softwarePath);
                 meta["softwarePath"] = softwarePath; meta["kind"] = kind; meta["folderPath"] = folderPath;
                 if (kind == "all" || kind == "screens")
@@ -187,7 +186,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             => RunTool("ManageClassicHmiScreenObject", meta => {
                 var exportOption = (ExportOptions)Enum.Parse(typeof(ExportOptions), HmiExchangePolicy.ExportOption(exportOptions));
                 meta["exportOptions"] = exportOptions;
-                bool writing = Logic.ValidateObjectRequest(objectKind, objectPath, action, filePath, importOptions, confirmDelete, dryRun);
+                bool writing = Policy.ValidateObjectRequest(objectKind, objectPath, action, filePath, importOptions, confirmDelete, dryRun);
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
                 var hmi = _session.ExactClassicHmi(softwarePath);
                 meta["softwarePath"] = softwarePath; meta["objectKind"] = objectKind; meta["objectPath"] = objectPath; meta["action"] = action; meta["dryRun"] =
@@ -290,7 +289,7 @@ namespace TiaMcp.Adapters.Native.Hmi
         public HmiMessage ManageClassicHmiFolder(string softwarePath, string folderKind, string folderPath = "", string action = "read", string newName = "",
                 bool confirmDelete = false, bool dryRun = true)
             => RunTool("ManageClassicHmiFolder", meta => {
-                bool writing = Logic.ValidateFolderRequest(folderKind, folderPath, action, newName, confirmDelete, dryRun);
+                bool writing = Policy.ValidateFolderRequest(folderKind, folderPath, action, newName, confirmDelete, dryRun);
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
                 var hmi = _session.ExactClassicHmi(softwarePath);
                 meta["softwarePath"] = softwarePath; meta["folderKind"] = folderKind; meta["folderPath"] = folderPath; meta["action"] = action; meta["dryRun"] =
@@ -379,7 +378,7 @@ namespace TiaMcp.Adapters.Native.Hmi
             => RunTool("ManageClassicHmiGraphic", meta => {
                 var exportOption = (ExportOptions)Enum.Parse(typeof(ExportOptions), HmiExchangePolicy.ExportOption(exportOptions));
                 meta["exportOptions"] = exportOptions;
-                bool writing = Logic.ValidateGraphicRequest(action, name, filePath, importOptions, confirmDelete, dryRun);
+                bool writing = Policy.ValidateGraphicRequest(action, name, filePath, importOptions, confirmDelete, dryRun);
                 using var access = writing ? _session.AcquireHmiEditAccess() : null;
                 meta["softwarePath"] = softwarePath; meta["action"] = action; meta["name"] = name; meta["dryRun"] = dryRun; meta["mayHaveChanged"] = false;
                 meta["mayHaveWrittenFiles"] = false;

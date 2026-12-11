@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Markup;
 using TiaOpenness.Gui.Localization;
 
-namespace TiaMcpConfigurator;
+namespace TiaOpenness.Gui.Configuration;
 
 internal partial class ClientsWriteConfirmation : Window
 {

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TiaMcp.Adapters.Contracts.Siemens;
+using TiaMcpServer.Siemens;
 
-namespace TiaMcpServer.Siemens
+namespace TiaMcp.Logic.Siemens
 {
     /// <summary>
     /// Replaces scattered null-check + return-false patterns with single-line assertions

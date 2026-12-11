@@ -24,7 +24,7 @@ using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Services;
 using TiaMcp.Core.Protocol.Locations;
 
-namespace TiaMcpConfigurator
+namespace TiaOpenness.Gui.Configuration
 {
     public sealed partial class ConfigurationView
     {

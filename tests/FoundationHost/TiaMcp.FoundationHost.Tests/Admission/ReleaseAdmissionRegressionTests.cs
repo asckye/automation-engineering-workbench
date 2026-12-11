@@ -141,7 +141,7 @@ public sealed class ReleaseAdmissionRegressionTests
         Assert.Equal(error == null ? 1 : 0, calls);
         foreach (string action in new[] { "delete", "create", "setParameter", "read" })
         {
-            var card = TiaOpenness.Shared.PendingApproval.Create("foundation", "15.1", "ManageTechnologyObject",
+            var card = TiaMcp.Shared.PendingApproval.Create("foundation", "15.1", "ManageTechnologyObject",
                 JsonSerializer.Serialize(new { action, dryRun = false }), null, 10);
             Assert.Equal(action == "delete" ? "destructive" : "write", card.Risk);
         }

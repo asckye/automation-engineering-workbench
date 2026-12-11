@@ -15,7 +15,7 @@ using Siemens.Engineering.SW.TechnologicalObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using Logic = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
+using Policy = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using WatchNative = TiaMcp.Adapters.WatchTechnologyPrimitives;
 
 namespace TiaMcp.Adapters.Native.Plc
@@ -77,7 +77,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     if (!block.IsConsistent) { warnings.Add($"Skipped inconsistent block '{blockName}' (compile first)."); continue; }
 
                     string xmlPath = Path.Combine(tmpDir, blockName + ".xml");
-                    try { block.Export(new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(xmlPath)), ExportOptions.None); }
+                    try { block.Export(new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(xmlPath)), ExportOptions.None); }
                     catch (Exception ex) { warnings.Add($"Export failed for '{blockName}': {ex.Message}"); continue; }
 
                     XDocument doc;

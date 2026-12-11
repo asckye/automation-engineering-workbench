@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-using TiaOpenness.Shared;
+using TiaMcp.Logic;
 
 namespace TiaMcp.Engine.Tests.Shared;
 

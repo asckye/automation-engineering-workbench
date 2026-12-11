@@ -5,7 +5,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Sharp7;
 
-namespace TiaMcpServer.Runtime
+namespace TiaMcp.OnlineChannels.Runtime
 {
     // Read-only live-value reader over the S7 (ISO-on-TCP / RFC1006) protocol.
     // This is a RUNTIME channel, independent of TIA Openness: it talks directly to

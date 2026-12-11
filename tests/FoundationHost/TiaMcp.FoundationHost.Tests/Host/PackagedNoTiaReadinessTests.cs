@@ -6,13 +6,13 @@ using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using Pipeline = TiaMcp.FoundationHost.EngineHostPipeline;
 using ReadinessGuard = TiaMcpServer.Dispatch.OpennessReadinessGuard;
 using Server = TiaMcpServer.ModelContextProtocol.McpServer;
 using Xunit;
+using TiaMcp.Shared;
 
 // The packaged worker cannot start without its Openness assemblies. Exercise the public pipeline with a missing
 // installation and assert native admission, capability precedence and a fault-free, cold worker on every release.
@@ -131,7 +131,7 @@ public sealed class PackagedNoTiaReadinessTests
                 new { name = "ManagePlcExternalSources", arguments = new { softwarePath = "PLC_1", action = "createGroup", name = "ExampleSources",
                     dryRun = true, confirm = true } } } })!.AsObject(),
             "ApplyToolBatch" => new JsonObject { ["previewToken"] = TiaMcp.FoundationHost.EngineHostConfiguration.Current.BatchPlans.Add(
-                new TiaMcpServer.ModelContextProtocol.BatchPlanStore.Plan { Project = "Example" }, DateTime.UtcNow) },
+                new TiaMcp.Logic.ModelContextProtocol.BatchPlanStore.Plan { Project = "Example" }, DateTime.UtcNow) },
             _ => new JsonObject()
         };
         var previousWait = Server.ApprovalWaitOverrideForTests;

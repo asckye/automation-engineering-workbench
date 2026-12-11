@@ -24,6 +24,7 @@ using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
 using Siemens.Engineering.SW;
 using Siemens.Engineering.SW.Blocks;
+using TiaMcp.Adapters.Contracts.Siemens;
 #if ONLINE_DOWNLOAD
 using Siemens.Engineering.Download;
 using Siemens.Engineering.Download.Configurations;
@@ -232,7 +233,7 @@ namespace TiaMcp.Adapters.Native.Online
                 if (!new[] { "CPU", "PlcSimulationAdvanced" }.Contains(targetForSoftware))
                     throw new ArgumentException("targetForSoftware must be CPU or PlcSimulationAdvanced.");
                 if (!Path.IsPathRooted(destinationDirectory)) throw new ArgumentException("Absolute destinationDirectory required.");
-                var directory = new DirectoryInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(destinationDirectory));
+                var directory = new DirectoryInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(destinationDirectory));
                 if (directory.Exists && directory.EnumerateFileSystemInfos().Any())
                     throw new IOException("destinationDirectory must be new or empty; merging into existing content is refused.");
                 // TargetForSoftware and OverwriteOnMemoryCard are answered from this request's own parameters.

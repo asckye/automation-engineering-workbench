@@ -18,13 +18,13 @@ using Siemens.Engineering.SW.Blocks;
 using Siemens.Engineering.SW.Types;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Hardware;
-using TiaMcpServer.ModelContextProtocol;
 using EngineeringGroupOperations = TiaMcp.Adapters.Native.Plc.PlcGroupOperations;
 using EngineeringScalarProperties = TiaMcp.Adapters.Native.Plc.PlcB5Scalar;
 using NativeResultState = TiaMcp.Adapters.Native.Plc.PlcB5Result;
 using NativeFileOutput = TiaMcp.Adapters.Native.Plc.PlcSourceFileOutput;
 using ResponseMeta = TiaMcp.Adapters.Native.Plc.PlcB5Meta;
 using PortalException = TiaMcp.Adapters.Contracts.PlcSoftwareException;
+using TiaMcp.Logic.ModelContextProtocol;
 #if PLC_OPC_UA
 using Siemens.Engineering.SW.OpcUa;
 #endif
@@ -229,7 +229,7 @@ namespace TiaMcp.Adapters.Native.Plc
                     };
 
                 Directory.CreateDirectory(Path.GetDirectoryName(exportPath) ?? ".");
-                var file = new FileInfo(TiaOpenness.Shared.NativeInputPolicy.FullPath(exportPath));
+                var file = new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath));
                 EngineeringGroupOperations.Call(item, "Export", new[] { typeof(FileInfo) }, file);
                 var verified = NativeFileOutput.Verify(file);
                 return new PlcB5Reply

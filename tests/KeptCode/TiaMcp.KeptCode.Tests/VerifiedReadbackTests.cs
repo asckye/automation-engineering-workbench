@@ -7,6 +7,8 @@ using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
+using TiaMcp.Logic.ModelContextProtocol;
+using TiaMcp.PlcWorker.ModelContextProtocol;
 
 namespace TiaMcp.Engine.Tests
 {
@@ -395,7 +397,7 @@ namespace TiaMcp.Engine.Tests
             string source = File.ReadAllText(Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "src/Adapters/Native/Plc/PlcVerifiedImportBoundary.cs"));
             Assert.Contains("const ExportOptions verifiedOptions = ExportOptions.WithDefaults | ExportOptions.WithReadOnly;", source);
-            Assert.Matches(@"\.Export\(block,\s*new FileInfo\(TiaOpenness.Shared.NativeInputPolicy.FullPath\(path\)\),\s*verifiedOptions\)", source);
+            Assert.Matches(@"\.Export\(block,\s*new FileInfo\(TiaMcp.Shared.NativeInputPolicy.FullPath\(path\)\),\s*verifiedOptions\)", source);
             Assert.Contains("type.Export(file, verifiedOptions)", source);
         }
 

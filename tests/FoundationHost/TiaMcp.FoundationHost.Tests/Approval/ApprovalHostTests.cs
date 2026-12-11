@@ -7,10 +7,10 @@ using TiaMcp.Core.Security;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
+using TiaMcp.Shared;
 
 public sealed class ApprovalHostTests
 {
@@ -420,7 +420,7 @@ public sealed class ApprovalHostTests
     [InlineData("", "physical", "automatic")]
     public void Download_approval_card_names_the_online_target(string adapter, string kind, string displayAdapter)
     {
-        using var evidence = TiaMcpServer.Siemens.DownloadTargetPolicy.UseSources(
+        using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
             () => kind == "plcsim" ? DownloadSafetyPolicyTests.RunningInstance("192.0.2.10") : null,
             _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
         var args = new JsonObject { ["softwarePath"] = "PLC_1", ["targetIpAddress"] = "192.0.2.10",

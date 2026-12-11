@@ -23,9 +23,8 @@ using Siemens.Engineering.MC.Drives.DFI;
 using Siemens.Engineering.MC.Drives.Enums;
 using Siemens.Engineering.MC.Drives.SecurityObjects;
 using Siemens.Engineering.SW.TechnologicalObjects.Motion;
-using TiaMcpServer.ModelContextProtocol;
-using Logic = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using MotionConnectOption = Siemens.Engineering.SW.TechnologicalObjects.Motion.ConnectOption;
+using Policy = TiaMcp.Adapters.Native.Optional.StartdrivePolicy;
 using DriveEncoderType = Siemens.Engineering.MC.Drives.Enums.EncoderType;
 #if !OPTIONAL_V21
 using DriveConnectOption = Siemens.Engineering.MC.Drives.Enums.ConnectOption;
@@ -47,13 +46,13 @@ namespace TiaMcp.Adapters.Native.Optional
                 string objectPath = "", string interfaceKind = "", int sensorIndex = 0, string connectOption = "", bool dryRun = true)
             => _session.RunHmiStepTool("ManageDriveTelegrams", meta =>
             {
-                var r = Logic
+                var r = Policy
                     .ValidateTelegramRequest(action, telegramType, telegramNumber, inputSize, outputSize, direction, size, keepOriginalAddress, softwarePath,
                         objectPath, interfaceKind, sensorIndex, connectOption, dryRun);
                 using var access = r.Writes ? _session.AcquireHmiEditAccess() : null;
                 var drive = _session.ExactDriveObject(devicePathJson, itemPathJson, driveObjectNumber, driveObjectIndex);
                 TelegramComposition telegrams = drive.Telegrams;
-                meta["driveObject"] = Logic.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
+                meta["driveObject"] = Policy.ParseDriveSelector(driveObjectNumber, driveObjectIndex).Label; meta["action"] = action; meta["dryRun"] = dryRun;
                 meta["mayHaveChanged"] = false;
                 HmiArray Rows() => new HmiArray(EngineeringGroupOperations.Items(telegrams).Cast<Telegram>().Select(t => (object)TelegramRow(t)).ToArray());
                 meta["before"] = Rows();
@@ -171,7 +170,7 @@ namespace TiaMcp.Adapters.Native.Optional
             });
 
         // V21: the SDR interfaces of the axis / encoder technology object take a Telegram; V20 has Connect(Telegram[, MC.Drives.Enums.ConnectOption]) on the base interfaces.
-        private void ConnectTelegramToTechnologyObject(Telegram telegram, Logic.TelegramRequest r, HmiObject meta)
+        private void ConnectTelegramToTechnologyObject(Telegram telegram, Policy.TelegramRequest r, HmiObject meta)
         {
             var target = _session.ExactTechnology(r.SoftwarePath, r.ObjectPath, true);
             var provider = target as IEngineeringServiceProvider ?? throw StepFailureStatus.UnsupportedByTarget("Technology object is not a service provider.");

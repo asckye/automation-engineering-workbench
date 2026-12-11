@@ -6,11 +6,12 @@ using LibraryPolicy = TiaMcp.Adapters.Libraries.LibraryPolicy;
 using HostTools = TiaMcpServer.ModelContextProtocol;
 using Motion = TiaMcp.Adapters.Native.Plc.PlcMotionPolicy;
 using MotionInputs = TiaMcpServer.Siemens.MotionProDiagClassicHmiLogic;
-using StartdriveLogic = TiaMcpServer.Siemens.StartdriveLogic;
+using StartdriveLogic = TiaMcp.Logic.Siemens.StartdriveLogic;
 using TiaMcpServer.Siemens;
-using TiaOpenness.Shared;
 using TiaMcp.Core.Protocol;
 using Xunit;
+using TiaMcp.Logic;
+using TiaMcp.Logic.Siemens;
 
 namespace TiaMcp.EngineHost.Tests;
 
@@ -55,7 +56,7 @@ public sealed class ServedOperationPolicyTests
                 var args = usage["example"]!["request"]!["params"]!["arguments"]!.AsObject();
                 var input = new Inputs(args, usage["inputSchema"]!["properties"]!.AsObject(), release);
                 Assert.True(Path.IsPathFullyQualified(input.Text("sourceDirectory")));
-                TiaMcpServer.ModelContextProtocol.PlcOfflineReferences.Analyze(root, input.Text("action"), input.Text("target"),
+                TiaMcp.Logic.ModelContextProtocol.PlcOfflineReferences.Analyze(root, input.Text("action"), input.Text("target"),
                     input.Number("maxDepth"), input.Number("offset"), input.Number("limit"));
             }
         }
@@ -194,8 +195,8 @@ public sealed class ServedOperationPolicyTests
     {
         ["SetPlcWebOperatingMode"] = i =>
         {
-            TiaMcpServer.Runtime.RuntimeChannelsLogic.NormalizeS7WebHost(i.Text("host"));
-            TiaMcpServer.Runtime.RuntimeChannelsLogic.NormalizeOperatingModeRequest(i.Text("mode"));
+            TiaMcp.Logic.Runtime.RuntimeChannelsLogic.NormalizeS7WebHost(i.Text("host"));
+            TiaMcp.Logic.Runtime.RuntimeChannelsLogic.NormalizeOperatingModeRequest(i.Text("mode"));
             Assert.NotEmpty(i.Text("username"));
             Assert.True(i.Flag("dryRun"));
             Assert.False(i.Flag("confirmModeChange"));
