@@ -139,6 +139,146 @@ public sealed class WorkbenchEnvironmentChecksTests
         Assert.DoesNotContain("AllowList\\" + Path.GetFileName(fixture.Workers()[1]) + "\\Entry]", finding.Evidence);
     }
 
+    private const string V16Whitelist = @"SOFTWARE\Siemens\Automation\Openness\16.0\Whitelist\TiaMcp.PlcWorker.16.exe";
+
+    [Theory]
+    [InlineData("Entry", "Entry (1)", false)]
+    [InlineData("Entry (1)", "Entry", false)]
+    [InlineData("Entry", "Entry (1)", true)]
+    public void V16_finds_the_current_worker_alongside_an_older_registration(string first, string second, bool staleUnversioned)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable("16");
+        var current = fixture.Registered(worker);
+        var old = OpennessAllowList.Expected(Path.Combine("old", worker), ProbeFixture.Modified.AddDays(-1), new byte[32]);
+        fixture.Sources.AllowListEntry = _ => staleUnversioned ? old : null;
+        var queried = UseRegistry(fixture, new()
+        {
+            [V16Whitelist] = [(first, first == "Entry" ? old : current), (second, second == "Entry" ? old : current)],
+        });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Pass, finding.Status);
+        Assert.Contains(worker + ": allowed", finding.Evidence);
+        Assert.Equal(new[] { OpennessAllowList.RegistryKey + "\\" + worker, V16Whitelist }, queried);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void V16_requires_all_identity_fields_in_one_recognised_entry(bool staleUnversioned)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable("16");
+        var current = fixture.Registered(worker);
+        var wrongHash = new AllowListEntry { Path = current.Path, DateModified = current.DateModified, FileHash = "old hash" };
+        var wrongPath = new AllowListEntry { Path = "old path", DateModified = current.DateModified, FileHash = current.FileHash };
+        fixture.Sources.AllowListEntry = _ => staleUnversioned ? wrongHash : null;
+        UseRegistry(fixture, new()
+        {
+            [V16Whitelist] = [("Entry", wrongHash), ("Entry (1)", wrongPath), ("Entry (12)", null), ("Backup", current), ("Entry (1) copy", current)],
+        });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
+        // The evidence names the root of the entry that decided the difference.
+        Assert.Contains(worker + (staleUnversioned ? @": AllowList entry differs (hash)" : @": 16.0\Whitelist entry differs (hash)"), finding.Evidence);
+        Assert.Contains("Yes to all", finding.Evidence);
+        Assert.Contains("rebuilt or updated worker needs new values", finding.Evidence);
+        Assert.DoesNotContain("Windows Registry Editor", finding.Evidence);
+    }
+
+    [Fact]
+    public void V16_retains_a_matching_unversioned_entry_and_reports_an_unreadable_fallback_as_unknown()
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = "16.0.0.0" }];
+        fixture.Sources.RegisteredEntries = _ => throw new UnauthorizedAccessException("fixture denied");
+        Assert.Equal(EnvironmentFindingStatus.Pass, fixture.Check("openness-allowlist").Status);
+        fixture.Sources.AllowListEntry = _ => null;
+        Assert.Equal(EnvironmentFindingStatus.Unknown, fixture.Check("openness-allowlist").Status);
+    }
+
+    // "Yes to all" across upgrades can leave AllowList\<worker>\Entry (old) next to Entry (N) (current) for any release.
+    [Theory]
+    [InlineData("21", "Entry", "Entry (1)")]
+    [InlineData("21", "Entry (1)", "Entry")]
+    [InlineData("15.1", "Entry", "Entry (3)")]
+    [InlineData("16", "Entry (2)", "Entry")]
+    public void AllowList_finds_the_current_worker_in_a_numbered_entry(string release, string first, string second)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = TiaVersionCatalog.Runnable.Single(v => v.Key == release).ApiVersion }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable(release);
+        string key = OpennessAllowList.RegistryKey + "\\" + worker;
+        var current = fixture.Registered(worker);
+        var old = OpennessAllowList.Expected(Path.Combine("old", worker), ProbeFixture.Modified.AddDays(-1), new byte[32]);
+        fixture.Sources.AllowListEntry = name => name == worker ? old : null;
+        var queried = UseRegistry(fixture, new()
+        {
+            [key] = [(first, first == "Entry" ? old : current), (second, second == "Entry" ? old : current)],
+            [V16Whitelist] = [("Entry", old)],
+        });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Pass, finding.Status);
+        Assert.Contains(worker + ": allowed", finding.Evidence);
+        Assert.Equal(new[] { key }, queried);
+    }
+
+    [Theory]
+    [InlineData("21")]
+    [InlineData("16")]
+    public void AllowList_with_only_stale_entries_still_fails(string release)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = TiaVersionCatalog.Runnable.Single(v => v.Key == release).ApiVersion }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable(release);
+        string key = OpennessAllowList.RegistryKey + "\\" + worker;
+        var current = fixture.Registered(worker);
+        var wrongPath = new AllowListEntry { Path = "old path", DateModified = current.DateModified, FileHash = current.FileHash };
+        var wrongDate = new AllowListEntry { Path = current.Path, DateModified = "2020/01/01 00:00:00.000", FileHash = current.FileHash };
+        var wrongHash = new AllowListEntry { Path = current.Path, DateModified = current.DateModified, FileHash = "old hash" };
+        fixture.Sources.AllowListEntry = _ => null;
+        // Together the three entries hold every current value, but no single entry does.
+        var queried = UseRegistry(fixture, new() { [key] = [("Entry", wrongPath), ("Entry (1)", wrongDate), ("Entry (2)", wrongHash)] });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
+        Assert.Contains(worker + ": AllowList entry differs (path)", finding.Evidence);
+        Assert.Contains("Yes to all", finding.Evidence);
+        Assert.Equal(release == "16" ? new[] { key, V16Whitelist } : new[] { key }, queried);
+    }
+
+    [Theory]
+    [InlineData("21")]
+    [InlineData("16")]
+    public void AllowList_ignores_child_keys_that_are_not_numbered_entries(string release)
+    {
+        var fixture = new ProbeFixture();
+        fixture.Report.Installations = [new() { Version = TiaVersionCatalog.Runnable.Single(v => v.Key == release).ApiVersion }];
+        string worker = EnvironmentBundleFiles.WorkerExecutable(release);
+        var current = fixture.Registered(worker);
+        (string, AllowListEntry?)[] ignored = [("Entry backup", current), ("Entry (0)", current), ("Entry (01)", current), ("Entry(1)", current),
+            ("Entry (1) copy", current), ("Backup", current)];
+        fixture.Sources.AllowListEntry = _ => null;
+        UseRegistry(fixture, new() { [OpennessAllowList.RegistryKey + "\\" + worker] = ignored, [V16Whitelist] = ignored });
+        var finding = fixture.Check("openness-allowlist");
+        Assert.Equal(EnvironmentFindingStatus.Fail, finding.Status);
+        Assert.Contains(worker + (release == "16" ? @": no AllowList or 16.0\Whitelist entry" : ": no AllowList entry"), finding.Evidence);
+    }
+
+    // A synthetic read-only registry: application key -> child keys in enumeration order. Returns the enumerated application keys.
+    private static List<string> UseRegistry(ProbeFixture fixture, Dictionary<string, (string Child, AllowListEntry? Entry)[]> keys)
+    {
+        var queried = new List<string>();
+        fixture.Sources.RegisteredEntries = key =>
+        {
+            queried.Add(key);
+            return OpennessAllowList.ReadEntries(key, path => keys.TryGetValue(path, out var children) ? children.Select(c => c.Child).ToArray() : [],
+                path => keys[path[..path.LastIndexOf('\\')]].Single(c => c.Child == path[(path.LastIndexOf('\\') + 1)..]).Entry);
+        };
+        return queried;
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -148,10 +288,13 @@ public sealed class WorkbenchEnvironmentChecksTests
         string worker = EnvironmentBundleFiles.WorkerExecutable("21");
         var allowed = fixture.Sources.AllowListEntry;
         var queried = new List<string>();
+        var enumerated = UseRegistry(fixture, new());
         fixture.Sources.AllowListEntry = name => { queried.Add(name); return registered && name == worker ? allowed(name) : null; };
         var finding = fixture.Check("openness-allowlist");
         Assert.Equal(registered ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, finding.Status);
         Assert.Equal(new[] { worker }, queried);
+        // Numbered entries are read only when the single Entry does not match, and never from 16.0\Whitelist for V21.
+        Assert.Equal(registered ? [] : new[] { OpennessAllowList.RegistryKey + "\\" + worker }, enumerated);
         Assert.Contains(worker + (registered ? ": allowed" : ": no AllowList entry"), finding.Evidence);
         if (registered) Assert.DoesNotContain("Windows Registry Editor", finding.Evidence);
         else Assert.Contains(@"AllowList\" + worker + @"\Entry]", finding.Evidence);
@@ -385,8 +528,14 @@ public sealed class WorkbenchEnvironmentChecksTests
             PortOwners = _ => [], UrlReserved = _ => true, FirewallAllowed = _ => true,
             ProxyConnection = endpoints => new("proxy-remote", EnvironmentFindingStatus.Pass, "Pass", string.Join("\n", endpoints)),
             FileIdentity = path => new(Modified, Hash(path)),
-            AllowListEntry = name => OpennessAllowList.Expected(Workers().Single(w => Path.GetFileName(w) == name), Modified, Hash(Workers().Single(w => Path.GetFileName(w) == name))),
+            AllowListEntry = Registered,
         };
+        // The registration that matches the bundled worker with this file name.
+        public AllowListEntry Registered(string name)
+        {
+            string worker = Workers().Single(w => Path.GetFileName(w) == name);
+            return OpennessAllowList.Expected(worker, Modified, Hash(worker));
+        }
         public static readonly DateTime Modified = new(2026, 10, 19, 13, 9, 44, 406, DateTimeKind.Utc);
         public static byte[] Hash(string path) => System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Path.GetFileName(path)));
         public string[] Workers() => TiaMcp.Versioning.TiaVersionCatalog.Runnable

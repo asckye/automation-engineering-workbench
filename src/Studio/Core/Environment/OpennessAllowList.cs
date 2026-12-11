@@ -3,13 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace TiaOpenness.Core.Environment
 {
-    // The Openness firewall identifies an application by path, modification date and SHA-256 hash. An administrator (or a
-    // "Yes to all" answer) writes HKLM\SOFTWARE\Siemens\Automation\Openness\AllowList\<application>\Entry with the values
-    // Path, DateModified (UTC, yyyy/MM/dd HH:mm:ss.fff, invariant culture) and FileHash (Base64 SHA-256 of the file), as the
-    // V21 Openness firewall topic shows. This check only reads the registry (API audit 2026-10-19, F6).
+    // Each Openness registration identifies one executable by its path, UTC modification time and Base64 SHA-256.
     public sealed class AllowListEntry
     {
         public string Path { get; set; }
@@ -20,6 +18,33 @@ namespace TiaOpenness.Core.Environment
     public static class OpennessAllowList
     {
         public const string RegistryKey = @"SOFTWARE\Siemens\Automation\Openness\AllowList";
+        private const string V16Whitelist = @"SOFTWARE\Siemens\Automation\Openness\16.0\Whitelist";
+
+        // The keys that can hold registrations of one application: AllowList for every release, plus 16.0\Whitelist for
+        // the V16 worker (recorded on a real V16 machine, Issue #16).
+        internal static IEnumerable<string> ApplicationKeys(string application)
+        {
+            yield return RegistryKey + "\\" + application;
+            if (application == EnvironmentBundleFiles.WorkerExecutable("16")) yield return V16Whitelist + "\\" + application;
+        }
+
+        // The root an application key belongs to, as the evidence names it: "AllowList" or "16.0\Whitelist".
+        internal static string RootName(string applicationKey)
+        {
+            const string openness = @"SOFTWARE\Siemens\Automation\Openness\";
+            return applicationKey.Substring(openness.Length, applicationKey.LastIndexOf('\\') - openness.Length);
+        }
+
+        // TIA can keep several identities for the same executable under one key, e.g. Entry and Entry (1) after an update.
+        internal static IEnumerable<AllowListEntry> ReadEntries(string applicationKey, Func<string, string[]> subKeys, Func<string, AllowListEntry> read)
+        {
+            foreach (string child in subKeys(applicationKey))
+            {
+                if (!Regex.IsMatch(child, @"\AEntry(?: \([1-9][0-9]*\))?\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) continue;
+                var entry = read(applicationKey + "\\" + child);
+                if (entry != null) yield return entry;
+            }
+        }
 
         public static AllowListEntry Expected(string fullPath, DateTime lastWriteUtc, byte[] sha256)
         {
@@ -44,12 +69,14 @@ namespace TiaOpenness.Core.Environment
 
         public static string AdministratorSteps(IEnumerable<KeyValuePair<string, AllowListEntry>> entries)
         {
+            var unversioned = entries.Where(entry => entry.Key != EnvironmentBundleFiles.WorkerExecutable("16")).ToArray();
             var text = new StringBuilder();
-            text
-                .AppendLine("An administrator can allow the workers permanently: answer the TIA Portal Openness dialog once with 'Yes to all', or import " +
-                "this .reg file with administrator rights (regedit). Any rebuilt or updated worker needs new values.");
+            text.AppendLine("To register the current worker, verify its path in the TIA Portal Openness dialog and choose 'Yes to all'. " +
+                "Any rebuilt or updated worker needs new values.");
+            if (unversioned.Length == 0) return text.ToString().TrimEnd();
+            text.AppendLine("For the workers listed below, an administrator can alternatively import these AllowList values:");
             text.AppendLine("Windows Registry Editor Version 5.00");
-            foreach (var entry in entries)
+            foreach (var entry in unversioned)
             {
                 text.AppendLine();
                 text.AppendLine("[HKEY_LOCAL_MACHINE\\" + RegistryKey + "\\" + entry.Key + "\\Entry]");

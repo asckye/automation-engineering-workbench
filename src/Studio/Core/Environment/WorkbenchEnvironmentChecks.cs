@@ -114,6 +114,8 @@ namespace TiaOpenness.Core.Environment
         public Func<string, bool?> FirewallAllowed { get; set; }
         // Openness firewall AllowList (read only): the entry for one application name, null when absent.
         public Func<string, AllowListEntry> AllowListEntry { get; set; }
+        // Every Entry and Entry (N) registration under one application key (OpennessAllowList.ApplicationKeys), read only.
+        internal Func<string, IEnumerable<AllowListEntry>> RegisteredEntries { get; set; }
         // UTC modification time and SHA-256 of a file, as the Openness firewall computes them.
         public Func<string, KeyValuePair<DateTime, byte[]>> FileIdentity { get; set; }
         public Func<string[], EnvironmentFinding> ProxyConnection { get; set; }
@@ -267,13 +269,35 @@ namespace TiaOpenness.Core.Environment
                 var identity = sources.FileIdentity(worker);
                 var expected = OpennessAllowList.Expected(worker, identity.Key, identity.Value);
                 string name = Path.GetFileName(worker);
-                string state = OpennessAllowList.Compare(expected, sources.AllowListEntry(name));
-                lines.Add(name + ": " + (state == "match" ? "allowed" : state == "missing" ? "no AllowList entry" : "AllowList entry differs (" + state + ")"));
+                string state = WorkerAllowListState(name, expected, sources.AllowListEntry(name), out string line);
+                lines.Add(name + ": " + line);
                 if (state != "match") missing.Add(new KeyValuePair<string, AllowListEntry>(name, expected));
             }
             string evidence = string.Join("\n", lines) + skippedLine;
             if (missing.Count == 0) return finding(EnvironmentFindingStatus.Pass, "Pass", evidence);
             return finding(EnvironmentFindingStatus.Fail, "Fail", evidence + "\n" + OpennessAllowList.AdministratorSteps(missing));
+        }
+
+        // The evidence names the roots that were read and the root of the entry that decided a difference.
+        private string WorkerAllowListState(string name, AllowListEntry expected, AllowListEntry unversioned, out string evidence)
+        {
+            string state = OpennessAllowList.Compare(expected, unversioned), root = "AllowList";
+            var roots = new[] { root };
+            if (state != "match" && sources.RegisteredEntries != null)
+            {
+                var keys = OpennessAllowList.ApplicationKeys(name).ToArray();
+                roots = keys.Select(OpennessAllowList.RootName).ToArray();
+                foreach (string key in keys)
+                    foreach (var entry in sources.RegisteredEntries(key))
+                    {
+                        string candidate = OpennessAllowList.Compare(expected, entry);
+                        if (candidate == "match") { evidence = "allowed"; return candidate; }
+                        if (state == "missing") { state = candidate; root = OpennessAllowList.RootName(key); }
+                    }
+            }
+            evidence = state == "match" ? "allowed" : state == "missing" ? "no " + string.Join(" or ", roots) + " entry"
+                : root + " entry differs (" + state + ")";
+            return state;
         }
     }
 }

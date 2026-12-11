@@ -27,15 +27,23 @@ namespace TiaOpenness.Core.Environment
             ResolveFinalPath = ResolveFinalPath,
             UrlReserved = UrlReserved,
             FirewallAllowed = FirewallAllowed,
-            AllowListEntry = ReadAllowListEntry,
+            AllowListEntry = name => ReadAllowListEntry(OpennessAllowList.RegistryKey + "\\" + name + @"\Entry"),
+            RegisteredEntries = key => OpennessAllowList.ReadEntries(key, ReadSubKeyNames, ReadAllowListEntry),
             FileIdentity = ReadFileIdentity,
         };
 
         // Read only, 64-bit registry view (TIA Portal is a 64-bit application). A missing key is null; access errors propagate.
-        private static AllowListEntry ReadAllowListEntry(string application)
+        private static string[] ReadSubKeyNames(string path)
         {
             using (var root = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
-            using (var entry = root.OpenSubKey(OpennessAllowList.RegistryKey + "\\" + application + "\\Entry", false))
+            using (var key = root.OpenSubKey(path, false))
+                return key?.GetSubKeyNames() ?? Array.Empty<string>();
+        }
+
+        private static AllowListEntry ReadAllowListEntry(string path)
+        {
+            using (var root = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
+            using (var entry = root.OpenSubKey(path, false))
             {
                 if (entry == null) return null;
                 return new AllowListEntry { Path = entry.GetValue("Path") as string, DateModified = entry.GetValue("DateModified") as string,
