@@ -165,50 +165,80 @@ public sealed class HistoricalNamespaceSources
     private static readonly string[] PendingWorkbenchFiles =
         ["src/Workbench/App/Localization/EngineResultText.cs", "src/Workbench/Core/EngineToolResult.cs"];
 
-    // Source text without comments, string and character literals (interpolation holes included; identifiers in them are not declarations).
+    // Source text without comments, string and character literals. The code in interpolation holes is code and is kept.
     internal static string Code(string text)
     {
         var result = new System.Text.StringBuilder(text.Length);
-        for (var i = 0; i < text.Length;)
+        var i = 0;
+        Scan(text, ref i, result, false);
+        return result.ToString();
+    }
+
+    // Copies code to result; in a hole it returns after the closing brace.
+    private static void Scan(string text, ref int i, System.Text.StringBuilder result, bool hole)
+    {
+        var depth = 0;
+        while (i < text.Length)
         {
             char c = text[i], next = i + 1 < text.Length ? text[i + 1] : '\0';
             if (c == '/' && next == '/') { while (i < text.Length && text[i] != '\n') i++; }
-            else if (c == '/' && next == '*') { var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
-                i = end < 0 ? text.Length : end + 2; result.Append(' '); }
-            else if (c == '"' && text.AsSpan(i).StartsWith("\"\"\"", StringComparison.Ordinal))
+            else if (c == '/' && next == '*')
             {
-                var quotes = 0; while (i + quotes < text.Length && text[i + quotes] == '"') quotes++;
-                var end = text.IndexOf(new string('"', quotes), i + quotes, StringComparison.Ordinal);
-                i = end < 0 ? text.Length : end + quotes; result.Append(' ');
+                var end = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                i = end < 0 ? text.Length : end + 2; result.Append(' ');
             }
-            else if (c == '"' || (c is '@' or '$' && IsStringStart(text, i)))
-            {
-                var verbatim = false; var j = i;
-                while (text[j] != '"') { if (text[j] == '@') verbatim = true; j++; }
-                for (j++; j < text.Length; j++)
-                {
-                    if (verbatim && text[j] == '"' && j + 1 < text.Length && text[j + 1] == '"') j++;
-                    else if (!verbatim && text[j] == '\\') j++;
-                    else if (text[j] == '"') break;
-                    else if (!verbatim && text[j] == '\n') break;
-                }
-                i = Math.Min(j + 1, text.Length); result.Append(' ');
-            }
+            else if (c is '"' or '@' or '$' && StringStart(text, i)) { SkipString(text, ref i, result); result.Append(' '); }
             else if (c == '\'' && i + 2 < text.Length
                 && (text[i + 1] != '\\' ? text[i + 2] == '\'' : text.IndexOf('\'', i + 2) is var close and > 0 && close - i <= 12))
             {
                 i = text[i + 1] != '\\' ? i + 3 : text.IndexOf('\'', i + 2) + 1; result.Append(' ');
             }
-            else { result.Append(c); i++; }
+            else if (hole && c == '}' && depth == 0) { i++; return; }
+            else
+            {
+                if (c == '{') depth++; else if (c == '}') depth--;
+                result.Append(c); i++;
+            }
         }
-        return result.ToString();
     }
 
-    private static bool IsStringStart(string text, int i)
+    private static bool StringStart(string text, int i)
     {
         var j = i;
         while (j < text.Length && text[j] is '@' or '$') j++;
-        return j < text.Length && text[j] == '"' && j - i <= 2;
+        return j < text.Length && text[j] == '"';
+    }
+
+    // Skips one string literal of any kind starting at its first prefix character; holes are scanned as code into result.
+    private static void SkipString(string text, ref int i, System.Text.StringBuilder result)
+    {
+        int dollars = 0; var verbatim = false;
+        for (; text[i] != '"'; i++) { if (text[i] == '$') dollars++; else verbatim = true; }
+        var quotes = 0; while (i + quotes < text.Length && text[i + quotes] == '"') quotes++;
+        if (quotes >= 3)
+        {
+            i += quotes;
+            while (i < text.Length)
+            {
+                if (text[i] == '"' && text.AsSpan(i).StartsWith(new string('"', quotes), StringComparison.Ordinal)) { i += quotes; return; }
+                var braces = 0; while (dollars > 0 && i + braces < text.Length && text[i + braces] == '{') braces++;
+                if (dollars > 0 && braces >= dollars) { i += braces; result.Append(' '); Scan(text, ref i, result, true); }
+                else i += Math.Max(1, braces);
+            }
+            return;
+        }
+        if (quotes == 2) { i += 2; return; }
+        for (i++; i < text.Length; i++)
+        {
+            char c = text[i];
+            if (verbatim && c == '"' && i + 1 < text.Length && text[i + 1] == '"') i++;
+            else if (!verbatim && c == '\\') i++;
+            else if (c == '"') { i++; return; }
+            else if (!verbatim && c == '\n') return;
+            else if (dollars > 0 && c == '{' && i + 1 < text.Length && text[i + 1] == '{') i++;
+            else if (dollars > 0 && c == '}' && i + 1 < text.Length && text[i + 1] == '}') i++;
+            else if (dollars > 0 && c == '{') { i++; result.Append(' '); Scan(text, ref i, result, true); i--; }
+        }
     }
 
     private static IEnumerable<(string File, string Identifier)> HistoricalIdentifiers() =>
@@ -271,4 +301,26 @@ public sealed class HistoricalNamespaceSources
     [InlineData("src/Logic/HostVisibility.cs")]
     public void The_visibility_files_keep_their_InternalsVisibleTo_lists(string file) =>
         Assert.Contains("InternalsVisibleTo", File.ReadAllText(Path.Combine(Root, file)), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("var a = $\"{(x ? \"a\" : \"b\")}\"; EngineKept();", "EngineKept")]
+    [InlineData("var a = $@\"{(x ? \"\"a\"\" : 'b')} EngineText\"; EngineKept();", "EngineKept")]
+    [InlineData("var a = $\"\"\"raw EngineText \" quote {x} \"\"\"; EngineKept();", "EngineKept")]
+    [InlineData("var a = $$\"\"\"raw {x} {{y}} EngineText\"\"\"; EngineKept();", "EngineKept")]
+    [InlineData("var a = $\"{{EngineText}} {{{x}}}\"; EngineKept();", "EngineKept")]
+    [InlineData("var a = @\"EngineText \"\" more\"; // EngineText\nEngineKept();", "EngineKept")]
+    public void The_tokenizer_drops_literals_and_keeps_code(string snippet, string kept)
+    {
+        var code = Code(snippet);
+        Assert.DoesNotContain("EngineText", code, StringComparison.Ordinal);
+        Assert.Contains(kept, code, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("var a = $\"{EngineFoo(1)}\";")]
+    [InlineData("var a = $\"x {(c ? \"s\" : EngineFoo)} y\";")]
+    [InlineData("var a = $$\"\"\"x {{EngineFoo}} y\"\"\";")]
+    [InlineData("var a = $@\"x {EngineFoo} y\";")]
+    public void The_tokenizer_keeps_the_code_in_interpolation_holes(string snippet) =>
+        Assert.Matches(@"\bEngineFoo\b", Code(snippet));
 }

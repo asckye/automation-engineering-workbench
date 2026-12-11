@@ -248,7 +248,7 @@
   },
   "source-contracts": {
     "project": "tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj",
-    "minimumPassed": 331,
+    "minimumPassed": 341,
     "maximumSkipped": 0,
     "arguments": []
   },

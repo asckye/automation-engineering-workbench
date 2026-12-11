@@ -183,8 +183,9 @@ internal static class CatalogGenerator
             var rows = releases[key]!.AsArray().Where(r => !data.Removed.Contains(Text(r!["currentName"])))
                 .ToDictionary(r => Text(r!["currentName"]), r => r!.DeepClone());
             foreach (var entry in releases["19"]!.AsArray()) {
-                var current = Text(entry!["currentName"]); if (data.FamilyTools["19"].Contains(current)) continue;
-                    var row = entry.DeepClone(); rows[current] = row;
+                var current = Text(entry!["currentName"]);
+                if (data.FamilyTools["19"].Contains(current)) continue;
+                var row = entry.DeepClone(); rows[current] = row;
             }
             foreach (var (current, entry) in calls["plc-foundation"]!.AsObject())
                 if (!shared.Contains(current) && (!data.FamilyTools[key].Contains(current) || data.FoundationCandidates.Contains(current))) rows[current] =
