@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+## [4.4.3] - 2026-12-12
+
+### Changed
+
+- An approval card for an online write (for example `WritePlcWebVars`, `WritePlcSimAdvancedTags` or `WriteUnifiedRuntimeTags`) now lists every item the call writes. When write approval is on, an online write whose card would shorten or hide a value is refused with `INVALID_ARGUMENT` before any card is shown, and `details.parameter` names the parameter: more than 128 items in a list or object, values nested deeper than 16 levels, names longer than 128 characters, a card larger than 64 KB, arguments that cannot be shown, or a value the card would hide (only fields masked because of their name, such as passwords, stay hidden; a value that contains the text of a secret parameter gets its own message). Split the call or correct the value. Previews (`dryRun`) and calls with write approval off are unchanged.
+- 在线写入（例如 `WritePlcWebVars`、`WritePlcSimAdvancedTags` 或 `WriteUnifiedRuntimeTags`）的审批卡现在列出调用写入的每一项。开启写入审批时，审批卡会缩短或隐藏某个值的在线写入在显示审批卡之前即被拒绝，返回 `INVALID_ARGUMENT`，`details.parameter` 指明参数：列表或对象超过 128 项、值嵌套超过 16 层、名称超过 128 个字符、审批卡超过 64 KB、参数无法显示，或审批卡会隐藏的值（只有因名称而遮蔽的字段，例如密码，仍然隐藏；值中含有某个密钥参数的文本时有单独的提示）。请拆分调用或修改该值。预览（`dryRun`）和关闭写入审批时的调用不变。
+- Approval cards mark every shortened list or object with a `$truncated` field giving the items shown, the total and the sha256 of the complete value, and mark values nested past the review depth with `$truncated` (`reason: depth`); a card reduced to a summary carries the sha256 of the arguments, and an online-write card states in `$masked` how many values it hides. A caller name that reads like one of these markers is shown with a leading backslash.
+- 审批卡在每个被缩短的列表或对象上加 `$truncated` 字段，给出显示的项数、总数和完整值的 sha256；超过审阅深度的嵌套值标为 `$truncated`（`reason: depth`）；只显示摘要的审批卡带有参数的 sha256；在线写入的审批卡在 `$masked` 中说明隐藏了多少个值。调用方使用与这些标记相同的名称时，显示时前面加反斜杠。
+- The Workbench approval card states, without opening the parameter details, how much of a shortened parameter it shows (with the start of its sha256), when nested values or all parameters cannot be shown, and how many sensitive values are hidden. On an online-write card that carries the host's `$masked` count, the Workbench shows every value the host shows and no longer masks further values itself.
+- 工作台审批卡无需展开参数详情即可显示被缩短参数的显示项数（附 sha256 开头）、深层嵌套值或全部参数无法显示的情况，以及隐藏的敏感值个数。对带有主机 `$masked` 计数的在线写入审批卡，工作台显示主机显示的每个值，不再自行遮蔽其他值。
+
 ## [4.4.2] - 2026-12-12
 
 ### Fixed
