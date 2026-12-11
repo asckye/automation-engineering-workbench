@@ -380,6 +380,10 @@ internal sealed class FoundationV4Tool : McpServerTool
                         new InvalidArgumentDetails(error.ParamName ?? "", Array.Empty<string>()))));
             }
             if (write) TiaMcp.Shared.ApprovalOutputTargets.Normalize(tool.Name, JsonSerializer.SerializeToNode(args)!.AsObject());
+            if (requestApproval && settings.Enabled
+                && TiaMcp.Shared.PendingApproval.OnlineWriteDisplayRefusal(tool.Name, arguments) is { } hidden)
+                return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, new Error(hidden.Message,
+                    new InvalidArgumentDetails("/" + InvalidArgumentDetails.Segment(hidden.Parameter), Array.Empty<string>()))));
             if (SoftwareUnitCapabilityError(release, tool.Name, args) is { } unitCapability)
                 return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, unitCapability, true));
             if (inner is FoundationTool digestTool)

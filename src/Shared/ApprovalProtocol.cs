@@ -64,8 +64,7 @@ namespace TiaMcp.Shared
             string? identity, int seconds, string? requestId = null)
         {
             var original = JsonNode.Parse(arguments)!.AsObject();
-            var references = CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
-                .Distinct(StringComparer.Ordinal).ToArray();
+            var references = References(tool, original);
             var transportFlags = references.Length == 0 ? Array.Empty<string>()
                 : new[] { "ignoreCertificateErrors", "allowNonTlsLogin", "trustDeviceCertificate" }.Where(key => Flag(original, key)).ToArray();
             var outputs = ApprovalOutputTargets.Normalize(tool, original);
@@ -77,26 +76,10 @@ namespace TiaMcp.Shared
             string digest = Hash(Canonical(new JsonObject { ["releaseKey"] = release, ["tool"] = tool,
                 ["identity"] = DigestArguments(target), ["arguments"] = args.DeepClone() }));
             string? plan = args["expectedPlanHash"] is JsonValue value && value.TryGetValue<string>(out var hash) && IsHash(hash) ? hash : null;
-            var display = Display(original, tool, references.Length == 0 ? null : TargetField);
-            foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
-            bool TargetField(string key) => key.EndsWith("Path", StringComparison.Ordinal) || key.EndsWith("Name", StringComparison.Ordinal)
-                || key.EndsWith("Directory", StringComparison.Ordinal) || key.EndsWith("Dir", StringComparison.Ordinal)
-                || key is "dir" or "directory" or "plc" or "target" || tool == "DownloadPlc" && key == "targetIpAddress"
-                || tool == "WriteUnifiedRuntimeTags" && key == "writes"
-                || references.Length != 0 && outputs.Any(output => output.Key == key)
-                || references.Length != 0 && key is "path" or "projectFile" or "expectedProjectFile" or "host" or "ipAddress" or "targetIpAddress"
-                    or "hostUrl" or "loginUrl" or "rhTarget" or "pgPcInterface" or "driveObjectIndex" or "driveObjectNumber" or "runtimeGroup"
-                    or "applicationId" or "instance" or "group" or "role" or "username" or "name" or "family" or "scope" or "unitKind" or "kind"
-                    or "typeIdentifier" or "openMode" or "certificateId" or "assignment" or "userType" or "umacUserType";
-            if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > 64 * 1024)
-            {
-                display = references.Length == 0 ? new JsonObject()
-                    : new JsonObject(display.Where(p => TargetField(p.Key)).Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
-                display["displayTruncated"] = true;
-                foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
-            }
-            if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > 64 * 1024)
+            var display = Card(tool, original, references, outputs);
+            if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > DisplayBytes)
                 throw new ArgumentException("Filesystem targets exceed the approval display limit.", nameof(arguments));
+            bool TargetField(string key) => IsTargetField(tool, key, references, outputs);
             var objects = display.Where(p => TargetField(p.Key));
             string? credentialTargetId = null;
             if (references.Length != 0)
@@ -183,18 +166,149 @@ namespace TiaMcp.Shared
             foreach (var output in ApprovalOutputTargets.Normalize(tool, original)) args[output.Key] = output.Value;
             return args;
         }
+        internal const string OnlineWriteItemsMessage
+            = "An approved online write shows every item; at most 128 items per call — split the call.";
+        internal const string OnlineWriteDepthMessage
+            = "An approved online write shows every item; values nest at most 16 levels — flatten the value or split the call.";
+        internal const string OnlineWriteKeyMessage
+            = "An approved online write shows every item; names are at most 128 characters — shorten the name.";
+        internal const string OnlineWriteSizeMessage
+            = "An approved online write shows every item; the approval card is at most 64 KB — split the call or shorten values.";
+        internal const string OnlineWriteUnavailableMessage
+            = "An approved online write shows every item; these arguments cannot be shown on the approval card — correct the arguments.";
+        private const int DisplayItems = 128, DisplayDepth = 16, DisplayKeyLength = 128, DisplayBytes = 64 * 1024;
+        private const string TruncatedKey = "$truncated", MaskedKey = "$masked";
+
+        private static bool IsOnlineWrite(string tool)
+            => TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation == "ONLINE-WRITE";
+
+        private static string[] References(string tool, JsonObject original)
+            => CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
+                .Distinct(StringComparer.Ordinal).ToArray();
+
+        private static bool IsTargetField(string tool, string key, string[] references, KeyValuePair<string, string>[] outputs)
+            => key.EndsWith("Path", StringComparison.Ordinal) || key.EndsWith("Name", StringComparison.Ordinal)
+                || key.EndsWith("Directory", StringComparison.Ordinal) || key.EndsWith("Dir", StringComparison.Ordinal)
+                || key is "dir" or "directory" or "plc" or "target" || tool == "DownloadPlc" && key == "targetIpAddress"
+                || tool == "WriteUnifiedRuntimeTags" && key == "writes"
+                || references.Length != 0 && outputs.Any(output => output.Key == key)
+                || references.Length != 0 && key is "path" or "projectFile" or "expectedProjectFile" or "host" or "ipAddress" or "targetIpAddress"
+                    or "hostUrl" or "loginUrl" or "rhTarget" or "pgPcInterface" or "driveObjectIndex" or "driveObjectNumber" or "runtimeGroup"
+                    or "applicationId" or "instance" or "group" or "role" or "username" or "name" or "family" or "scope" or "unitKind" or "kind"
+                    or "typeIdentifier" or "openMode" or "certificateId" or "assignment" or "userType" or "umacUserType";
+
+        // The card Create queues: the display, its full output paths and the masked-value count, within the size limit when possible.
+        private static JsonObject Card(string tool, JsonObject original, string[] references, KeyValuePair<string, string>[] outputs)
+        {
+            bool TargetField(string key) => IsTargetField(tool, key, references, outputs);
+            var display = Display(original, tool, references.Length == 0 ? null : TargetField);
+            foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
+            // Masked values get no hash: a short secret's hash is guessable. The card states how many values it hides.
+            if (IsOnlineWrite(tool) && SanitizedArguments(original) is { } sanitized
+                && HiddenCount(sanitized) - HiddenCount(original) is > 0 and var masked)
+                display[MaskedKey] = masked;
+            if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > DisplayBytes)
+            {
+                display = references.Length == 0 ? new JsonObject()
+                    : new JsonObject(display.Where(p => TargetField(p.Key)).Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
+                display["displayTruncated"] = true;
+                if (SanitizedArguments(original) is { } shown) display["sha256"] = Hash(Canonical(shown));
+                foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
+            }
+            return display;
+        }
+
+        private static int HiddenCount(JsonNode? node)
+        {
+            static int Count(string text)
+            {
+                int count = 0;
+                for (int at = text.IndexOf(ApprovalDisplayPayload.Hidden, StringComparison.Ordinal); at >= 0;
+                    at = text.IndexOf(ApprovalDisplayPayload.Hidden, at + ApprovalDisplayPayload.Hidden.Length, StringComparison.Ordinal))
+                    count++;
+                return count;
+            }
+            if (node is JsonValue value && value.TryGetValue<string>(out var text)) return Count(text);
+            if (node is JsonArray array) return array.Sum(HiddenCount);
+            if (node is JsonObject obj) return obj.Sum(pair => Count(pair.Key) + HiddenCount(pair.Value));
+            return 0;
+        }
+
+        // An online-write card lists every item it approves. Returns the parameter the card cannot show completely and the
+        // reason, or null. The decision uses the card Create builds. Long strings stay allowed: the card shows their exact sha256.
+        internal static (string Parameter, string Message)? OnlineWriteDisplayRefusal(string tool, JsonObject args)
+        {
+            if (!IsOnlineWrite(tool)) return null;
+            string first = args.Select(pair => pair.Key).FirstOrDefault() ?? "arguments";
+            if (SanitizedArguments(args) is not { } shown) return (first, OnlineWriteUnavailableMessage);
+            if (shown.Count > DisplayItems) return (shown.ElementAt(DisplayItems).Key, OnlineWriteItemsMessage);
+            foreach (var pair in shown)
+            {
+                if (pair.Key.Length > DisplayKeyLength) return (pair.Key, OnlineWriteKeyMessage);
+                if (Incomplete(pair.Value, 1) is { } reason) return (pair.Key, reason);
+            }
+            string largest = shown.OrderByDescending(pair => pair.Value?.ToJsonString().Length ?? 0).Select(pair => pair.Key).FirstOrDefault() ?? first;
+            var card = Card(tool, args, References(tool, args), ApprovalOutputTargets.Normalize(tool, args));
+            if (card["displayUnavailable"] != null) return (first, OnlineWriteUnavailableMessage);
+            if (card["displayTruncated"] != null || Encoding.UTF8.GetByteCount(card.ToJsonString()) > DisplayBytes)
+                return (largest, OnlineWriteSizeMessage);
+            return null;
+            static string? Incomplete(JsonNode? node, int depth)
+            {
+                if (depth > DisplayDepth) return OnlineWriteDepthMessage;
+                if (node is JsonArray array)
+                    return array.Count > DisplayItems ? OnlineWriteItemsMessage
+                        : array.Select(item => Incomplete(item, depth + 1)).FirstOrDefault(r => r != null);
+                if (node is JsonObject obj)
+                    return obj.Count > DisplayItems ? OnlineWriteItemsMessage
+                        : obj.Select(pair => pair.Key.Length > DisplayKeyLength ? OnlineWriteKeyMessage : Incomplete(pair.Value, depth + 1))
+                            .FirstOrDefault(r => r != null);
+                return null;
+            }
+        }
+
+        private static JsonObject? SanitizedArguments(JsonObject args)
+        {
+            try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(args.ToJsonString()))!.AsObject(); }
+            catch (Exception error) when (error is JsonException || error is InvalidOperationException) { return null; }
+        }
+
+        // A caller key that reads like a card marker is shown with a leading backslash, so it cannot pose as one.
+        private static string DisplayKey(string key)
+            => key.Length > DisplayKeyLength ? Hash(key) : key.TrimStart('\\') is TruncatedKey or MaskedKey ? "\\" + key : key;
+
         // Output paths are shown in full. File contents are summarized before applying the card size limit.
+        // Every shortened array or object carries a "$truncated" marker with the sha256 of the complete sanitised value;
+        // a nesting level past the review depth carries a "$truncated" depth marker.
         private static JsonObject Display(JsonObject args, string tool, Func<string, bool>? targetField = null)
         {
 #if TIA_GENERATION_PLANNER
             var original = args;
 #endif
-            try { args = JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(args.ToJsonString()))!.AsObject(); }
-            catch (Exception error) when (error is JsonException || error is InvalidOperationException)
-            { return new JsonObject { ["displayUnavailable"] = true }; }
+            if (SanitizedArguments(args) is not { } sanitized) return new JsonObject { ["displayUnavailable"] = true };
+            args = sanitized;
+            JsonObject Shortened(int shown, int total, JsonNode node)
+                => new JsonObject { ["shown"] = shown, ["total"] = total, ["sha256"] = Hash(Canonical(node)) };
+            // The display sanitiser hides structure below the review depth, so depth markers are placed after it runs.
+            var depthMarkers = new HashSet<string>(StringComparer.Ordinal);
+            string depthToken = "depth-" + Guid.NewGuid().ToString("N") + "-";
+            JsonNode? PlaceDepthMarkers(JsonNode? node)
+            {
+                if (node is JsonValue value && value.TryGetValue<string>(out var text) && depthMarkers.Contains(text))
+                    return new JsonObject { [TruncatedKey] = new JsonObject { ["reason"] = "depth" } };
+                if (node is JsonArray array) return new JsonArray(array.Select(PlaceDepthMarkers).ToArray());
+                if (node is JsonObject obj)
+                    return new JsonObject(obj.Select(pair => new KeyValuePair<string, JsonNode?>(pair.Key, PlaceDepthMarkers(pair.Value))));
+                return node?.DeepClone();
+            }
             JsonNode? Summarize(JsonNode? node, string key = "", int depth = 0)
             {
-                if (depth > 16) return JsonValue.Create("<display depth limit>");
+                if (depth > DisplayDepth)
+                {
+                    string token = depthToken + depthMarkers.Count;
+                    depthMarkers.Add(token);
+                    return JsonValue.Create(token);
+                }
                 if (node is JsonValue value && value.TryGetValue<string>(out var text))
                 {
                     if (key.EndsWith("content", StringComparison.OrdinalIgnoreCase) || key.EndsWith("text", StringComparison.OrdinalIgnoreCase)
@@ -202,26 +316,51 @@ namespace TiaMcp.Shared
                         return new JsonObject { ["byteLength"] = Encoding.UTF8.GetByteCount(text), ["sha256"] = Hash(text) };
                     return JsonValue.Create(text);
                 }
-                if (node is JsonArray array) return new JsonArray(array.Take(128).Select(n => Summarize(n, key, depth + 1)).ToArray());
+                if (node is JsonArray array)
+                {
+                    var items = new JsonArray(array.Take(DisplayItems).Select(n => Summarize(n, key, depth + 1)).ToArray());
+                    return array.Count <= DisplayItems ? items
+                        : new JsonObject { [TruncatedKey] = Shortened(items.Count, array.Count, array), ["items"] = items };
+                }
                 if (node is JsonObject obj)
                 {
                     var result = new JsonObject();
-                    foreach (var pair in obj.Take(128)) result[pair.Key.Length > 128 ? Hash(pair.Key) : pair.Key] = Summarize(pair.Value, pair.Key, depth + 1);
+                    foreach (var pair in obj.Take(DisplayItems)) result[DisplayKey(pair.Key)] = Summarize(pair.Value, pair.Key, depth + 1);
+                    if (obj.Count > DisplayItems) result[TruncatedKey] = Shortened(DisplayItems, obj.Count, obj);
                     return result;
                 }
                 return node?.DeepClone();
             }
+            void AddTargets(JsonObject card)
+            {
+                if (targetField != null)
+                    foreach (var pair in args.Where(pair => targetField(pair.Key)))
+                        if (!card.ContainsKey(pair.Key)) card[pair.Key] = Summarize(pair.Value, pair.Key);
+            }
+            JsonObject Finish(JsonObject card)
+            {
+                AddTargets(card);
+                try
+                {
+                    var shown = JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(card.ToJsonString(), forDisplay: true))!.AsObject();
+                    return depthMarkers.Count == 0 ? shown : PlaceDepthMarkers(shown)!.AsObject();
+                }
+                catch (Exception error) when (error is JsonException || error is InvalidOperationException)
+                { return new JsonObject { ["displayUnavailable"] = true }; }
+            }
             var compact = Summarize(args)!.AsObject();
             if (tool == "StageImportFiles")
             {
+                var source = args["files"] as JsonArray ?? new JsonArray();
                 var files = new JsonArray();
-                foreach (var file in (args["files"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Take(128))
+                foreach (var file in source.OfType<JsonObject>().Take(DisplayItems))
                 {
                     string content = (string?)file["content"] ?? "";
                     files.Add(new JsonObject { ["fileName"] = Summarize(file["fileName"]), ["kind"] = Summarize(file["kind"]),
                         ["byteLength"] = Encoding.UTF8.GetByteCount(content), ["sha256"] = Hash(content) });
                 }
-                compact["files"] = files;
+                compact["files"] = source.Count <= DisplayItems ? files
+                    : new JsonObject { [TruncatedKey] = Shortened(files.Count, source.Count, source), ["items"] = files };
                 try { compact["stagingLocation"] = Path.Combine(BundleLayout.RequireRoot(AppContext.BaseDirectory), "staging"); }
                 catch (IOException) /* swallow(privacy): the staging precheck reports the unavailable bundle before approval */
                 { compact["stagingLocation"] = Path.Combine(AppContext.BaseDirectory, "staging"); }
@@ -236,15 +375,11 @@ namespace TiaMcp.Shared
                     ["targetIpAddress"] = args["targetIpAddress"]?.DeepClone(),
                     ["pgPcInterface"] = string.IsNullOrWhiteSpace((string?)args["pgPcInterface"]) ? "automatic" : (string?)args["pgPcInterface"],
                     ["rhTarget"] = args["rhTarget"]?.DeepClone() ?? JsonValue.Create("") };
-            string json = compact.ToJsonString();
-            if (Encoding.UTF8.GetByteCount(json) > 64 * 1024)
-                compact = new JsonObject { ["displayTruncated"] = true, ["argumentByteLength"] = Encoding.UTF8.GetByteCount(args.ToJsonString()) };
-            if (targetField != null)
-                foreach (var pair in args.Where(pair => targetField(pair.Key)))
-                    if (!compact.ContainsKey(pair.Key)) compact[pair.Key] = Summarize(pair.Value, pair.Key);
-            try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(compact.ToJsonString(), forDisplay: true))!.AsObject(); }
-            catch (Exception error) when (error is JsonException || error is InvalidOperationException)
-            { return new JsonObject { ["displayUnavailable"] = true }; }
+            // The limit applies to the finished card, markers included.
+            var card = Finish(compact);
+            if (Encoding.UTF8.GetByteCount(card.ToJsonString()) <= DisplayBytes) return card;
+            return Finish(new JsonObject { ["displayTruncated"] = true, ["argumentByteLength"] = Encoding.UTF8.GetByteCount(args.ToJsonString()),
+                ["sha256"] = Hash(Canonical(args)) });
         }
         internal void Validate()
         {
