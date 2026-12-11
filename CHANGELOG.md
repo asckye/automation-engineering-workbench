@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [4.4.1] - 2026-12-11
+
+### Fixed
+
+- V21 Unified HMI tag reads and writes no longer call the `ConfirmationType` getter that made TIA Portal V21 exit (Issue #18, contributed in #19): object reads list it under `failures`, and a read path or write request that names `ConfirmationType` on a V21 tag returns `NotSupportedOnVersion` before any property is read, written or journaled; other properties and earlier releases are unchanged. `ReadUnifiedObjectProperties` rows now remove readable colours from `excludedComplexProperties` and report colour read errors in `failures`.
+- V21 Unified HMI 变量的读写不再调用曾导致 TIA Portal V21 退出的 `ConfirmationType` 读取器（Issue #18，由 #19 贡献）：对象读取把它列在 `failures` 中；读取路径或写入请求在 V21 变量上指定 `ConfirmationType` 时返回 `NotSupportedOnVersion`，不读取、不写入任何属性，也不记录写入日志；其他属性和更早版本不变。`ReadUnifiedObjectProperties` 的每行现在把可读的颜色移出 `excludedComplexProperties`，颜色读取错误列在 `failures` 中。
+- The Workbench recognises worker registrations in numbered entries (`Entry (1)` and so on) under `AllowList` for every release and also under `16.0\Whitelist` for V16, including when an older entry is still present (Issue #16, contributed in #17).
+- 环境检查识别 `AllowList`（各版本）和 `16.0\Whitelist`（V16）中与当前 worker 匹配的编号条目，旧版记录可以与新版记录并存（Issue #16，由 #17 贡献）。
+
+### Security
+
+- The bundled .NET runtime (`runtime/dotnet`) and the System.Text.Json, Microsoft.Extensions.* and companion packages move from 10.0.12 to 10.0.16, which fixes CVE-2026-128145 and CVE-2026-136570 (denial of service).
+- 随包 .NET 运行时（`runtime/dotnet`）以及 System.Text.Json、Microsoft.Extensions.* 和配套包由 10.0.12 升至 10.0.16，修复 CVE-2026-128145 和 CVE-2026-136570（拒绝服务）。
+
 ## [4.4.0] - 2026-12-06
 
 ### Added
