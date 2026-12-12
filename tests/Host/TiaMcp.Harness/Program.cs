@@ -90,9 +90,6 @@ internal static partial class Program
             if(args.Length > 1 && args[1] == "test-match-plc-name")
                 return DeveloperChecks.MatchPlcName(Server);
 
-            if(args.Length >= 5 && args[1] == "script-inputs-only") {
-                return ScriptInputChecks.Run(Server, args[3], args[4], args.Length > 5 ? args[5] : "");
-            }
             if(args.Length > 1 && args[1] == "child-stdin-only") { await ChildStdinTests(); return 0; }
             if(args.Length >= 3 && args[1] == "hmi-traversal-only") {
                 // The adapter's reflection traversal of Classic and Unified screens, run in the worker's own TiaMcp.Adapter.<k> build.

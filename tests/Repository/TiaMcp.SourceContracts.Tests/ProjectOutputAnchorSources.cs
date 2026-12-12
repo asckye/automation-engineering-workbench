@@ -73,7 +73,6 @@ public sealed class ProjectOutputAnchorSources
         ["tests/Release/TiaMcp.ReleaseTool.Tests/WrapLongLinesTests.cs"] = (4, Synthetic),
         ["tests/Repository/TiaMcp.SourceContracts.Tests/AdapterSourceListTests.cs"] = (1, Synthetic),
         ["tests/Repository/TiaMcp.SourceContracts.Tests/ProjectOutputAnchorSources.cs"] = (39, Self),
-        ["tests/TestFixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs"] = (11, Layout),
         ["tests/Tooling/TiaMcp.Updater.Tests/InstallRootLayoutTests.cs"] = (4, Layout),
         ["tests/Tooling/TiaMcp.Updater.Tests/UpdaterTests.cs"] = (3, Synthetic),
         ["tests/Workbench/TiaOpenness.Configuration.Tests/Tests.cs"] = (2, Layout),

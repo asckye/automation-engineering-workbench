@@ -887,7 +887,8 @@ public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper o
         TestDeadlines.Report("local-tools.p95", samples[(int)(samples.Count * .95)], "ms");
     }
 
-    private sealed class Catalog : IToolCatalogView
+    // Also the catalog of SerializedCallGuardTests.
+    internal sealed class Catalog : IToolCatalogView
     {
         public IReadOnlyDictionary<string, ToolDescriptor> All { get; }
         public IReadOnlyDictionary<string, ToolDescriptor> IncludingUnavailable => All;
