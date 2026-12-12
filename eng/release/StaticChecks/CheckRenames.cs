@@ -56,6 +56,11 @@ internal sealed class RenameMap
         return string.Join(" ", output);
     }
 
+    // Same as Tokens, with the given declaration name token written as <name>.
+    internal string Tokens(SyntaxNode node, SyntaxToken name) => string.Join(" ", node.DescendantTokens()
+        .Select(token => token == name ? "<name>" : token.IsKind(SyntaxKind.IdentifierToken) ? string.Join(" . ", Names([token.Text]))
+            : StringKinds.Contains(token.Kind()) ? Text(token.Text) : token.Text));
+
     // A dotted run is rewritten where an entry's segments occur as a contiguous run of not yet rewritten segments.
     private IEnumerable<string> Names(List<string> run)
     {
@@ -269,6 +274,66 @@ internal static class CheckRenames
             else accepted.Add(row);
         }
         return accepted.ToArray();
+    }
+
+    // For each accepted identifier entry with exactly one declaration named from at the merge base and one named to at HEAD,
+    // the declarations must match token for token after the map, ignoring the name; otherwise rename-declaration-changed.
+    internal static List<ReviewFinding> Declarations(CheckChangeRename[] accepted, string common, Func<string[], CommandResult> git)
+    {
+        var findings = new List<ReviewFinding>();
+        var map = Map(accepted);
+        string Run(params string[] args)
+        {
+            var result = git(args);
+            ProcessRunner.RequireSuccess(result, "Rename declaration check");
+            return result.StandardOutput;
+        }
+        (string Path, SyntaxNode Node, SyntaxToken Name)[] Find(string revision, string name)
+        {
+            var grep = git(["grep", "-l", "-z", "-w", "-F", "-e", name, revision, "--", "*.cs"]);
+            if (grep.ExitCode == 1) return [];
+            ProcessRunner.RequireSuccess(grep, "Rename declaration check");
+            var rows = new List<(string, SyntaxNode, SyntaxToken)>();
+            foreach (var entry in grep.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries))
+            {
+                string path = entry.StartsWith(revision + ":", StringComparison.Ordinal) ? entry[(revision.Length + 1)..] : entry;
+                foreach (var node in CSharpSyntaxTree.ParseText(Run("show", revision + ":" + path)).GetRoot().DescendantNodes())
+                {
+                    SyntaxToken? token = node switch
+                    {
+                        Microsoft.CodeAnalysis.CSharp.Syntax.BaseTypeDeclarationSyntax type => type.Identifier,
+                        Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax method => method.Identifier,
+                        Microsoft.CodeAnalysis.CSharp.Syntax.PropertyDeclarationSyntax property => property.Identifier,
+                        Microsoft.CodeAnalysis.CSharp.Syntax.EnumMemberDeclarationSyntax member => member.Identifier,
+                        Microsoft.CodeAnalysis.CSharp.Syntax.LocalFunctionStatementSyntax local => local.Identifier,
+                        Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax variable when variable.Parent?.Parent is
+                            Microsoft.CodeAnalysis.CSharp.Syntax.FieldDeclarationSyntax => variable.Identifier,
+                        _ => null
+                    };
+                    if (token is not { } identifier || identifier.ValueText != name) continue;
+                    // A field or const with one declarator compares the whole declaration (type, modifiers, value).
+                    var scope = node is Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclaratorSyntax &&
+                        node.Parent is Microsoft.CodeAnalysis.CSharp.Syntax.VariableDeclarationSyntax { Variables.Count: 1 } declaration
+                        ? declaration.Parent! : node;
+                    rows.Add((path, scope, identifier));
+                }
+            }
+            return rows.ToArray();
+        }
+        foreach (var row in accepted.Where(row => !row.From.Contains('/')).DistinctBy(row => (row.From, row.To)))
+        {
+            var before = Find(common, row.From.Split('.')[^1]);
+            var after = Find("HEAD", row.To.Split('.')[^1]);
+            if (before.Length != 1 || after.Length != 1) continue;
+            string old = map.Tokens(before[0].Node, before[0].Name);
+            string current = string.Join(" ", after[0].Node.DescendantTokens().Select(token => token == after[0].Name ? "<name>" : token.Text));
+            if (old == current) continue;
+            findings.Add(new(after[0].Path, "rename-declaration-changed",
+                $"{row.From}->{row.To}:{CheckLoosening.Hash(old)}->{CheckLoosening.Hash(current)}",
+                "Renamed declaration also changed: " + after[0].Node.ToString().ReplaceLineEndings("\\n"),
+                after[0].Node.GetLocation().GetLineSpan().StartLinePosition.Line + 1));
+        }
+        return findings;
     }
 
     internal static RenameMap Map(IEnumerable<CheckChangeRename> renames) =>

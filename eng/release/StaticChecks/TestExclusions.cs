@@ -21,13 +21,30 @@ internal static class TestExclusions
         return stack.Any(item => item.False && !item.Else);
     }
 
-    internal static void Scan(CheckChange change, List<ReviewFinding> findings)
+    // The enclosing #if/#elif/#else chains at a position, one frame per open #if, directive text with whitespace normalised.
+    internal static string Conditions(string source, int position)
+    {
+        var stack = new List<List<string>>();
+        foreach (var line in source[..Math.Min(position, source.Length)].Split('\n'))
+        {
+            var text = System.Text.RegularExpressions.Regex.Replace(line.Split("//")[0].Trim(), @"\s+", " ");
+            if (text.StartsWith("#if ", StringComparison.Ordinal)) stack.Add([text]);
+            else if ((text.StartsWith("#elif ", StringComparison.Ordinal) || text == "#else") && stack.Count > 0) stack[^1].Add(text);
+            else if (text == "#endif" && stack.Count > 0) stack.RemoveAt(stack.Count - 1);
+        }
+        return string.Join(" / ", stack.Select(frame => string.Join(" ; ", frame)));
+    }
+
+    internal static bool TestScope(string path) => path.StartsWith("tests/", StringComparison.Ordinal) ||
+        Path.GetFileName(path).Contains("Test", StringComparison.OrdinalIgnoreCase) ||
+        Path.GetFileName(path) is "Directory.Build.props" or "Directory.Build.targets" ||
+        path.EndsWith(".runsettings", StringComparison.Ordinal);
+
+    // imported: the file is a project or transitive import of a registered test project (MSBuild rule).
+    internal static void Scan(CheckChange change, List<ReviewFinding> findings, bool imported = false)
     {
         if (Path.GetExtension(change.Path) is not (".csproj" or ".props" or ".targets" or ".runsettings") || change.After == null) return;
-        bool testScope = change.Path.StartsWith("tests/", StringComparison.Ordinal) ||
-            Path.GetFileName(change.Path).Contains("Test", StringComparison.OrdinalIgnoreCase) ||
-            Path.GetFileName(change.Path) is "Directory.Build.props" or "Directory.Build.targets" ||
-            change.Path.EndsWith(".runsettings", StringComparison.Ordinal);
+        bool testScope = TestScope(change.Path) || imported;
         IEnumerable<string> Exclusions(string? source)
         {
             if (string.IsNullOrWhiteSpace(source)) return [];

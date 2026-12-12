@@ -22,7 +22,7 @@ internal static class ReviewChangeSet
         {
             string status = parts[index++], oldPath = parts[index++];
             string path = status.StartsWith('R') || status.StartsWith('C') ? parts[index++] : oldPath;
-            if (!Relevant(path) && !Relevant(oldPath)) continue;
+            if (!Scanned(path) && !Scanned(oldPath)) continue;
             if (Regenerated(path) && Regenerated(oldPath))
             {
                 rows.Add(new(path, oldPath, status == "A" ? null : "", status == "D" ? null : ""));
@@ -39,9 +39,52 @@ internal static class ReviewChangeSet
         }
         var untracked = Git(git, ["ls-files", "--others", "--exclude-standard", "-z"], root);
         ProcessRunner.RequireSuccess(untracked, "Review new files");
-        rows.AddRange(untracked.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(Relevant)
+        rows.AddRange(untracked.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries).Where(Scanned)
             .Select(path => new CheckChange(path, path, null, Regenerated(path) ? "" : File.ReadAllText(Path.Combine(root, path)))));
         return PairRenames(rows);
+    }
+
+    // Both sides read from revisions (history replay); the working tree is not consulted.
+    internal static CheckChange[] Read(string root, string from, string to, string git)
+    {
+        var changes = Git(git, ["diff", "--name-status", "-z", "--find-renames", from, to, "--"], root);
+        ProcessRunner.RequireSuccess(changes, "Review change set");
+        var parts = changes.StandardOutput.Split('\0', StringSplitOptions.RemoveEmptyEntries);
+        var rows = new List<CheckChange>();
+        string Show(string revision, string path)
+        {
+            var content = Git(git, ["show", revision + ":" + path], root);
+            ProcessRunner.RequireSuccess(content, "Review file: " + revision + ":" + path);
+            return content.StandardOutput;
+        }
+        for (int index = 0; index < parts.Length;)
+        {
+            string status = parts[index++], oldPath = parts[index++];
+            string path = status.StartsWith('R') || status.StartsWith('C') ? parts[index++] : oldPath;
+            if (!Scanned(path) && !Scanned(oldPath)) continue;
+            if (Regenerated(path) && Regenerated(oldPath))
+            {
+                rows.Add(new(path, oldPath, status == "A" ? null : "", status == "D" ? null : ""));
+                continue;
+            }
+            rows.Add(new(path, oldPath, status == "A" ? null : Show(from, oldPath), status == "D" ? null : Show(to, path)));
+        }
+        return PairRenames(rows);
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Commit, string Path), string?> Shown = new();
+
+    // Reads a repository-relative path at a revision; null when the path does not exist there. Reads are cached per commit.
+    internal static Func<string, string?> AtRevision(string root, string revision, string git = "git")
+    {
+        var commit = Git(git, ["rev-parse", "--verify", revision + "^{commit}"], root);
+        ProcessRunner.RequireSuccess(commit, "Review revision: " + revision);
+        string id = commit.StandardOutput.Trim();
+        return path => Shown.GetOrAdd((id, path), key =>
+        {
+            var content = Git(git, ["show", key.Commit + ":" + key.Path], root);
+            return content.ExitCode == 0 ? content.StandardOutput : null;
+        });
     }
 
     // An unstaged move is a tracked deletion plus an untracked file to Git.
@@ -88,7 +131,13 @@ internal static class ReviewChangeSet
              Path.GetFileName(path).Contains("Golden", StringComparison.OrdinalIgnoreCase) ||
              path.EndsWith(".golden", StringComparison.OrdinalIgnoreCase));
 
-    private static bool Relevant(string path) => Regenerated(path) ||
+    // Every other file under tests/ (outside bin and obj) is test data; check-loosening compares its content (fixture-changed).
+    internal static bool Fixture(string path) => path.StartsWith("tests/", StringComparison.Ordinal) && !Relevant(path) &&
+        !path.Split('/').Any(part => part is "bin" or "obj");
+
+    private static bool Scanned(string path) => Relevant(path) || Fixture(path);
+
+    internal static bool Relevant(string path) => Regenerated(path) ||
         (Path.GetExtension(path) != ".json" || path == "tests/test-suites.json" ||
             path == CheckChangeApprovals.RelativePath || CheckLimitChanges.Baselines.Contains(path)) &&
         (Path.GetFileName(path) == ".editorconfig" || Path
