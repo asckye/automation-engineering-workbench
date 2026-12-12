@@ -19059,7 +19059,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "c8753bc8770df38835a4216f19d4d0f8d250705e3047b277a0b8832ddbe53c1c",
+      "descriptionSha256": "6f93b103489891fbbcfc645aaec3dbb000026a599bb3f2debbecde18c2dc6762",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -19084,7 +19084,7 @@
             "type": "string"
           },
           "orderNumber": {
-            "description": "orderNumber: MLFB of the module, e.g. '6ES7221-3BD30-0XB0' (with or without the space). A full 'OrderNumber:.../V1.1' type identifier is also accepted",
+            "description": "orderNumber: the exact catalog article number, with its spaces (e.g. '6ES7 221-3BD30-0XB0'), or a full TypeIdentifier; a number that differs only in spaces or in catalog wildcard positions is answered with the matching TypeIdentifiers",
             "examples": [
               "6ES7 521-1BH00-0AB0"
             ],
