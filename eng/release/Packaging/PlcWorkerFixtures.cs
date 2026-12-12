@@ -9,8 +9,7 @@ namespace TiaMcp.ReleaseTool;
 internal sealed record PlcWorkerFixtureBuild(string Release, string Variant)
 {
     internal string Root(string output) => Path.Combine(output, Variant);
-    internal string Worker(string output) => Path.Combine(ProjectOutputs.Directory(Root(output), "Release", "net48", Release),
-        $"TiaMcp.PlcWorker.{Release}.exe");
+    internal string Worker(string output) => Path.Combine(ProjectOutputs.PlcWorker(Release, Root(output)), $"TiaMcp.PlcWorker.{Release}.exe");
     internal string[] Properties(string output) => ["-p:TiaMcpPlcWorkerSdkFixture=true",
         "-p:TiaMcpPlcWorkerFixtureRoot=" + Root(output)];
 }

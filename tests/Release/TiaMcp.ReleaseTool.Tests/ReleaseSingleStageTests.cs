@@ -90,7 +90,7 @@ public sealed class ReleaseSingleStageTests
                 Assert.Equal("test", args[0]); Assert.Contains("--no-build", args);
                 var name = Path.GetFileName(args[Array.IndexOf(args, "--results-directory") + 1]);
                 Assert.Equal(outputs[name], args[Array.IndexOf(args, "--output") + 1]);
-                Assert.Equal(Path.Combine(tree.Root, "bin", "Release", "net10.0"), env!["TIA_MCP_TEST_REGISTERED_OUTPUT"]);
+                Assert.Equal(Path.Combine(tree.Root, "artifacts", "bin", "shared", "release"), env!["TIA_MCP_TEST_REGISTERED_OUTPUT"]);
                 tested.Add(name); WriteTrx(args, 1, 0);
                 return new(0, "", "");
             }, prebuiltVariants: outputs);
@@ -268,7 +268,7 @@ public sealed class ReleaseSingleStageTests
             else
             {
                 readersStarted = true; Assert.Equal(2, builds.Count);
-                Assert.Equal(Path.Combine(tree.Root, "bin", "Release", "net10.0"), env!["TIA_MCP_TEST_REGISTERED_OUTPUT"]);
+                Assert.Equal(Path.Combine(tree.Root, "artifacts", "bin", "shared", "release"), env!["TIA_MCP_TEST_REGISTERED_OUTPUT"]);
                 Assert.Equal(builds[variant], output);
                 Assert.Equal(variant, File.ReadAllText(Path.Combine(output, "compiled.txt")));
                 WriteTrx(args, 1, 0);

@@ -102,7 +102,7 @@ public sealed class HostCliTests : IDisposable
 
     private readonly string scratch = Path.Combine(Root(), "bin-build", "cli-test-" + Guid.NewGuid().ToString("N"));
     private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
-    private static string HostDirectory => Path.Combine(Root(), TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Host/FoundationHost", "Release", "net10.0"));
+    private static string HostDirectory => Path.Combine(Root(), TiaMcp.Tests.Shared.TestPaths.ProjectOutput("TiaMcp.FoundationHost", "Release"));
     public static IEnumerable<object[]> Releases() => TiaVersionCatalog.All.Select(release => new object[] { release.Key });
 
     [Fact]

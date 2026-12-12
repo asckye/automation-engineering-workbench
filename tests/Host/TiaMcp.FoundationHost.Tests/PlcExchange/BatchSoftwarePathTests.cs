@@ -163,7 +163,7 @@ public sealed class BatchSoftwarePathTests
         internal Fixture(string release, bool gate = false, bool gateExport = false)
         {
             this.release = release;
-            string exe = TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            string exe = TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
             Assert.True(File.Exists(exe), exe);
             TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             Worker = new WorkerClient(release, exe, Root, true, timeoutConfig: gateExport ? """{"importExport":1}""" : null)

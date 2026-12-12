@@ -219,7 +219,7 @@ public sealed class SessionRebindTests
     private static WorkerClient Worker(string release, bool bundled = false, bool shared = true)
     {
         string fixture = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
-            "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
         TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(
             Path.Combine(Path.GetDirectoryName(fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
         return new WorkerClient(release, fixture, Path.GetDirectoryName(fixture)!, true) { Bundled = bundled, SharedSession = shared };

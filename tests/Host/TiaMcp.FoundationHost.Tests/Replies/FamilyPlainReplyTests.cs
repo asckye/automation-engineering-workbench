@@ -17,7 +17,7 @@ namespace TiaMcp.FoundationHost.Tests;
 // any other reply still stops the session.
 public sealed class FamilyPlainReplyTests
 {
-    private static string Fixture => TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+    private static string Fixture => TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
 
     // SessionCallbackPrimitives.Snapshot (src/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs) as WorkerJson writes it.
     private static JsonObject Binding(JsonNode? identity) => new()

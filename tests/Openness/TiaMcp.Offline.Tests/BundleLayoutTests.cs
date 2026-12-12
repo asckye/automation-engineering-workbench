@@ -26,18 +26,20 @@ namespace TiaMcp.Core.Protocol.Tests
             foreach (string key in new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" })
             {
                 yield return new object[] { "runtime/v" + key };
-                foreach (string configuration in new[] { "Release", "Debug" })
-                    yield return new object[] { "src/Openness/PlcWorker/bin/" + key + "/" + configuration + "/net48" };
+                foreach (string configuration in new[] { "release", "debug" })
+                    yield return new object[] { "artifacts/bin/TiaMcp.PlcWorker." + key + "/" + configuration };
             }
             yield return new object[] { "" };
+            // Retired engine outputs keep their original configuration casing as negative inputs.
             foreach (string configuration in new[] { "Release", "Debug" })
-            {
                 foreach (string output in new[] { "bin", "bin-v20" })
                     yield return new object[] { "src/Engine/" + output + "/" + configuration + "/net48" };
-                yield return new object[] { "src/Host/FoundationHost/bin/" + configuration + "/net10.0" };
-                yield return new object[] { "tests/Host/TiaMcp.Harness/bin/" + configuration + "/net48" };
-                yield return new object[] { "tests/Host/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" };
-                yield return new object[] { "src/Workbench/App/bin/" + configuration + "/net10.0-windows" };
+            foreach (string configuration in new[] { "release", "debug" })
+            {
+                yield return new object[] { "artifacts/bin/TiaMcp.FoundationHost/" + configuration };
+                yield return new object[] { "artifacts/bin/TiaMcp.Harness/" + configuration };
+                yield return new object[] { "artifacts/bin/TiaMcp.FoundationHost.Tests/" + configuration };
+                yield return new object[] { "artifacts/bin/TiaOpenness.Gui/" + configuration };
             }
             yield return new object[] { "runtime/studio" };
         }
@@ -108,6 +110,19 @@ namespace TiaMcp.Core.Protocol.Tests
         [InlineData("tests/Host/TiaMcp.Harness/bin/Custom/net48")]
         [InlineData("tests/Host/TiaMcp.Harness/bin/Release/net10.0")]
         [InlineData("tests/Host/TiaMcp.FoundationHost.Tests/bin/Release/net48")]
+        // ARCH-6C-2: the project bin layout no longer anchors a checkout, and only the formal artifacts pivots do.
+        [InlineData("src/Host/FoundationHost/bin/Release/net10.0")]
+        [InlineData("src/Openness/PlcWorker/bin/21/Release/net48")]
+        [InlineData("tests/Host/TiaMcp.Harness/bin/Debug/net48")]
+        [InlineData("src/Workbench/App/bin/Release/net10.0-windows")]
+        [InlineData("artifacts/bin/TiaMcp.FoundationHost/custom")]
+        [InlineData("artifacts/bin/TiaMcp.FoundationHost/release_net10.0")]
+        [InlineData("artifacts/bin/TiaMcp.FoundationHost/release/runtimes")]
+        [InlineData("artifacts/bin/TiaMcp.PlcWorker/release")]
+        [InlineData("artifacts/bin/TiaMcp.PlcWorker.22/release")]
+        [InlineData("artifacts/bin/Other.Project/release")]
+        [InlineData("artifacts/obj/TiaMcp.FoundationHost/release")]
+        [InlineData("other/artifacts/bin/TiaMcp.FoundationHost/release")]
         public void Unknown_layouts_cannot_use_an_ancestor_bundle(string anchor)
         {
             Bundle(scratch);
@@ -166,7 +181,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Bundle(scratch); Put(scratch, "eng/release/package-map.json"); Put(scratch, "manifest/delivery.json");
             Output(scratch, "content/templates/standards"); Put(scratch, "content/hooks/hooks.json"); Put(scratch, "content/plugin/skill/SKILL.md");
             Put(scratch, "templatesX/file.json");
-            string output = Output(scratch, "src/Host/FoundationHost/bin/Debug/net10.0");
+            string output = Output(scratch, "artifacts/bin/TiaMcp.FoundationHost/debug");
             Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "content/templates"), BundleLayout.RequireResource(BundleResource.Templates, output, scratch));
             Assert.Equal(At(scratch, "content/templates"), BundleLayout.FindResource(BundleResource.Templates, output, scratch));
@@ -204,7 +219,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Bundle(scratch); Put(scratch, "eng/release/package-map.json");
             Output(scratch, "content/reference/siemens-openness/skills"); Put(scratch, "content/reference/siemens-openness/UPSTREAM.json");
             Put(scratch, "content/reference/v21-ecosystem.json"); Put(scratch, "referenceX/file.json");
-            string output = Output(scratch, "src/Host/FoundationHost/bin/Debug/net10.0");
+            string output = Output(scratch, "artifacts/bin/TiaMcp.FoundationHost/debug");
             Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "content/reference/siemens-openness/skills"),
                 BundleLayout.RequireResource(BundleResource.OpennessGuides, output, scratch));
@@ -242,7 +257,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Bundle(scratch); Put(scratch, "eng/release/package-map.json");
             Put(scratch, "content/scripts/ecosystem/plc_tools_bridge.py"); Put(scratch, "content/scripts/ecosystem/simaticml_decode_bridge.py");
             Put(scratch, "content/scripts/operations/delivery-files.json"); Put(scratch, "eng/scripts/checks/check.py");
-            string output = Output(scratch, "src/Host/FoundationHost/bin/Debug/net10.0");
+            string output = Output(scratch, "artifacts/bin/TiaMcp.FoundationHost/debug");
             Assert.True(BundleLayout.IsDevelopmentRoot(scratch));
             Assert.Equal(At(scratch, "content/scripts/ecosystem/plc_tools_bridge.py"),
                 BundleLayout.RequireResource(BundleResource.PlcToolsBridge, output, scratch));
@@ -308,7 +323,7 @@ namespace TiaMcp.Core.Protocol.Tests
             Assert.Null(BundleLayout.FindResourceForWorkbench(BundleResource.DeliveryManifest, output));
             Put(scratch, "manifest/delivery.json");
             Assert.Equal(At(scratch, "manifest/delivery.json"), BundleLayout.FindResourceForWorkbench(BundleResource.DeliveryManifest, output));
-            foreach (string anchor in new[] { "src/Host/FoundationHost/bin/Release/net10.0", "tests/Host/TiaMcp.Harness/bin/Release/net48" })
+            foreach (string anchor in new[] { "artifacts/bin/TiaMcp.FoundationHost/release", "artifacts/bin/TiaMcp.Harness/release" })
                 Assert.Null(BundleLayout.FindRootForWorkbench(Output(scratch, anchor)));
         }
 

@@ -261,7 +261,7 @@ def foundation_host_executable(exe=None):
         packaged = exe.parent.parent / 'TiaMcp.FoundationHost.exe'
         if exe.parent.name == 'worker' and packaged.is_file():
             return packaged
-    return Path(__file__).resolve().parents[3] / 'src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe'
+    return Path(__file__).resolve().parents[3] / 'artifacts/bin/TiaMcp.FoundationHost/release/TiaMcp.FoundationHost.exe'
 
 
 def plc_fixture_evidence(worker, exe):

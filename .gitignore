@@ -3,8 +3,7 @@
 .vs/
 **/obj/
 **/TestResults/
-**/bin/Debug/
-**/bin/Release/
+**/bin/
 TiaMcp_Output/
 *.user
 *.suo
@@ -44,11 +43,9 @@ __pycache__/
 /runtime/
 /TiaOpenness.exe
 
-# Per-release compile-only foundation outputs; never distribute Siemens references.
-/tests/Openness/TiaMcp.Adapters.ApiCompileChecks/bin/
-/tests/Openness/TiaMcp.Adapters.Diagnostics.Tests/bin/
-/src/Openness/PlcWorker/bin/
-/src/Openness/Adapters/bin/
+# Every project builds into artifacts/ (eng/msbuild/ArtifactsOutput.props); per-release outputs reference Siemens assemblies
+# and are never distributed. The project bin/obj rules above cover folders left by earlier builds.
+/artifacts/
 
 *.ap14
 *.zap14

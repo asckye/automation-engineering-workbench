@@ -14,7 +14,7 @@ using Xunit;
 public sealed class PlcFixtureWorkerRobustnessTests
 {
     private static string Fixture => TiaMcp.Tests.Shared.TestPaths
-        .WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+        .WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
     private sealed class Scope : IDisposable
     {
         private readonly string release;

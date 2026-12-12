@@ -84,37 +84,35 @@ namespace TiaMcp.Core.Protocol.Locations
             return Combine(root, "runtime/studio/TiaOpenness.exe");
         }
 
-        // Development output folders: the only place in this class that knows the
-        // <project>/bin[/<release>]/<configuration>/<framework> shape. Every development anchor below reads it from here.
+        // Development output folders: the only place in this class that knows the artifacts/bin/<project>[.<release>]/<pivot>
+        // shape (eng/msbuild/ArtifactsOutput.props; pivot = lowercase configuration). Every development anchor below reads it from here.
         private sealed class DevelopmentOutput
         {
-            public static readonly string[] Configurations = { "Release", "Debug" };
-            public static readonly DevelopmentOutput PlcWorker = new DevelopmentOutput("src/Openness/PlcWorker", "net48", true);
-            public static readonly DevelopmentOutput WorkbenchApp = new DevelopmentOutput("src/Workbench/App", "net10.0-windows");
-            public static readonly DevelopmentOutput FoundationHost = new DevelopmentOutput("src/Host/FoundationHost", "net10.0");
-            public static readonly DevelopmentOutput Harness = new DevelopmentOutput("tests/Host/TiaMcp.Harness", "net48");
-            public static readonly DevelopmentOutput FoundationHostTests = new DevelopmentOutput("tests/Host/TiaMcp.FoundationHost.Tests", "net10.0");
+            public static readonly string[] Configurations = { "release", "debug" };
+            public static readonly DevelopmentOutput PlcWorker = new DevelopmentOutput("TiaMcp.PlcWorker", true);
+            public static readonly DevelopmentOutput WorkbenchApp = new DevelopmentOutput("TiaOpenness.Gui");
+            public static readonly DevelopmentOutput FoundationHost = new DevelopmentOutput("TiaMcp.FoundationHost");
+            public static readonly DevelopmentOutput Harness = new DevelopmentOutput("TiaMcp.Harness");
+            public static readonly DevelopmentOutput FoundationHostTests = new DevelopmentOutput("TiaMcp.FoundationHost.Tests");
             public static readonly DevelopmentOutput[] WorkbenchTests =
             {
-                new DevelopmentOutput("tests/Workbench/TiaOpenness.Core.Tests", "net10.0-windows"),
-                new DevelopmentOutput("tests/Workbench/TiaOpenness.Gui.Tests", "net10.0-windows"),
-                new DevelopmentOutput("tests/Workbench/TiaOpenness.Configuration.Tests", "net10.0-windows")
+                new DevelopmentOutput("TiaOpenness.Core.Tests"),
+                new DevelopmentOutput("TiaOpenness.Gui.Tests"),
+                new DevelopmentOutput("TiaOpenness.Configuration.Tests")
             };
 
             private readonly string project;
-            private readonly string framework;
             private readonly bool releaseKeyed;
 
-            private DevelopmentOutput(string project, string framework, bool releaseKeyed = false)
+            private DevelopmentOutput(string project, bool releaseKeyed = false)
             {
                 this.project = project;
-                this.framework = framework;
                 this.releaseKeyed = releaseKeyed;
             }
 
             public string Folder(string configuration, string releaseKey = null)
             {
-                return project + "/bin/" + (releaseKeyed ? releaseKey + "/" : "") + configuration + "/" + framework;
+                return "artifacts/bin/" + project + (releaseKeyed ? "." + releaseKey : "") + "/" + configuration;
             }
         }
 

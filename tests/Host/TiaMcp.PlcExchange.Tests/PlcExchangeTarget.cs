@@ -14,13 +14,13 @@ internal static class PlcExchangeTarget
     internal static string Release => typeof(PlcExchangeTarget).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
         .Single(attribute => attribute.Key == "ExchangeRelease").Value!;
     internal static string Worker => Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-        TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Openness/PlcWorker", Release,
+        TiaMcp.Tests.Shared.TestPaths.ReleaseOutput("TiaMcp.PlcWorker", Release,
 #if DEBUG
-        "Debug",
+        "Debug"
 #else
-        "Release",
+        "Release"
 #endif
-        "net48"), "TiaMcp.PlcWorker." + Release + ".exe");
+        ), "TiaMcp.PlcWorker." + Release + ".exe");
     internal static Assembly Adapter => Assembly.LoadFrom(Path.Combine(Path.GetDirectoryName(Worker)!, "TiaMcp.Adapter." + Release + ".dll"));
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
     private static readonly ImportStagingHostLifetime Lifetime = new();

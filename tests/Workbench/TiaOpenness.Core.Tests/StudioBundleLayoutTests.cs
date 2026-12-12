@@ -23,8 +23,10 @@ public sealed class StudioBundleLayoutTests : IDisposable
     {
         yield return new object[] { "" };
         yield return new object[] { "runtime/studio" };
-        foreach (var configuration in new[] { "Release", "Debug" })
-            yield return new object[] { "src/Workbench/App/bin/" + configuration + "/net10.0-windows" };
+        foreach (var configuration in new[] { "release", "debug" })
+            yield return new object[] { "artifacts/bin/TiaOpenness.Gui/" + configuration };
+        foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
+            yield return new object[] { "artifacts/bin/" + harness + "/debug" };
     }
 
     public static IEnumerable<object[]> RetiredBridgeAnchors()
@@ -87,9 +89,9 @@ public sealed class StudioBundleLayoutTests : IDisposable
             Assert.Equal("v" + release.Key, product.RuntimeDirectory);
             Assert.Equal("TiaMcp.FoundationHost.exe", product.Executable);
             Assert.Equal("--release-key", product.VersionOption);
-            string configuration = anchor.Contains("/Debug/", StringComparison.Ordinal) ? "Debug" : "Release";
-            string expectedEngine = anchor.StartsWith("src/Workbench/", StringComparison.Ordinal)
-                ? At(scratch, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable)
+            string configuration = anchor.EndsWith("/debug", StringComparison.Ordinal) ? "debug" : "release";
+            string expectedEngine = anchor.StartsWith("artifacts/bin/", StringComparison.Ordinal)
+                ? At(scratch, "artifacts/bin/TiaMcp.FoundationHost/" + configuration + "/" + product.Executable)
                 : At(scratch, "runtime/v" + release.Key + "/" + product.Executable);
             Assert.Equal(expectedEngine, BundleLayout.WorkbenchHostPath(scratch, release.Key, output));
             Assert.Equal(At(scratch, "runtime/v" + release.Key + "/worker/" + product.WorkerExecutable), BundleLayout.WorkerPath(scratch, release.Key));

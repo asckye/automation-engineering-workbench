@@ -143,7 +143,7 @@ public sealed class WorkerRobustnessTests
                 Directory.CreateDirectory(gate);
                 Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", gate);
             }
-            string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
             Assert.True(File.Exists(exe), exe);
             TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
@@ -212,7 +212,7 @@ public sealed class WorkerRobustnessTests
             if (child is { HasExited: false })
             {
                 string expected = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture",
-                    "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+                    "TiaMcp.PlcWorker.FaultFixture.exe");
                 Assert.Equal(Path.GetFullPath(expected), Path.GetFullPath(child.MainModule!.FileName), ignoreCase: true);
                 Foundation.WorkerShutdown.KillOwned(child);
             }
@@ -419,7 +419,7 @@ public sealed class WorkerRobustnessTests
     [Theory, InlineData(240), InlineData(300)]
     public async Task Net48_worker_spills_an_oversized_reply_beyond_MAX_PATH(int directoryLength)
     {
-        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
         Assert.True(File.Exists(exe), exe);
         string adapter = Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter.21.dll");
         TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline fixture identity");

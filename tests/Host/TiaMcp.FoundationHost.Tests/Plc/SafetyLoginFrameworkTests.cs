@@ -110,7 +110,7 @@ public sealed class SafetyLoginFrameworkTests
 #if DEBUG
         configuration = "Debug";
 #endif
-        string exe = TestPaths.WorkerFixture(project, project + ".exe", "net48", configuration);
+        string exe = TestPaths.WorkerFixture(project, project + ".exe", configuration);
         var start = new ProcessStartInfo(exe) {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardInput = true,
             StandardOutputEncoding = new UTF8Encoding(false), StandardInputEncoding = new UTF8Encoding(false)

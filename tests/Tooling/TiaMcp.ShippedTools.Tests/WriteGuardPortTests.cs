@@ -375,7 +375,7 @@ public sealed class WriteGuardPortTests
     {
         using var fixture = new GuardFixture();
         string tool = fixture.Profiles.Single("WritePlcWebVars")["currentName"]!.GetValue<string>();
-        string executable = Path.Combine(fixture.RepositoryRoot, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Tooling/WriteGuard", "Release", "net10.0"),
+        string executable = Path.Combine(fixture.RepositoryRoot, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("TiaMcp.WriteGuard", "Release"),
             "TiaMcp.WriteGuard.exe");
         Assert.True(File.Exists(executable), "Build the referenced hook project before running the suite: " + executable);
         var payload = JsonSerializer.Serialize(new

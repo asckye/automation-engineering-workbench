@@ -141,9 +141,10 @@ public sealed class ReadOnlySourceContracts
         var project = XDocument.Load(Path.Combine(Root, "tests/Host/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj"));
         var references = project.Descendants("ItemGroup").Elements("ProjectReference").ToArray();
         Assert.Equal(2, references.Length);
-        Assert.All(references, reference => Assert.Equal(new[] { "EngineRelease", "OutputPath", "_CommandLineDefinedOutputPath", "IntermediateOutputPath" },
+        Assert.All(references, reference => Assert.Equal(new[] { "EngineRelease", "OutputPath", "_CommandLineDefinedOutputPath", "IntermediateOutputPath",
+            "ArtifactsPath" },
             ((string?)reference.Attribute("GlobalPropertiesToRemove"))?.Split(';')));
-        Assert.Equal("EngineRelease;OutputPath;_CommandLineDefinedOutputPath;IntermediateOutputPath",
+        Assert.Equal("EngineRelease;OutputPath;_CommandLineDefinedOutputPath;IntermediateOutputPath;ArtifactsPath",
             project.Descendants("ItemDefinitionGroup").Elements("ProjectReference").Single().Element("GlobalPropertiesToRemove")!.Value);
     }
 

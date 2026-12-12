@@ -465,7 +465,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" />
   </ItemGroup>
   <ItemGroup Label="Contracts">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="@(AdapterSource)" Link="NativeShared/%(Filename)%(Extension)" />

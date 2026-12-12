@@ -75,17 +75,17 @@ public sealed class StudioBundleLayoutTests(WpfContext wpf) : IDisposable
     }
 
     [Theory]
-    [InlineData("Release")] [InlineData("Debug")]
+    [InlineData("release")] [InlineData("debug")]
     public void Gui_engine_selection_uses_exact_product_and_layout_without_fallback(string configuration)
     {
         Bundle();
-        string gui = At(scratch, "src/Workbench/App/bin/" + configuration + "/net10.0-windows");
+        string gui = At(scratch, "artifacts/bin/TiaOpenness.Gui/" + configuration);
         Directory.CreateDirectory(gui);
         foreach (var release in TiaVersionCatalog.Runnable)
         {
             string installed = At(scratch, "runtime/v" + release.Key + "/" + BundleLayout.GetProduct(release.Key).Executable);
             Assert.Equal(installed, ConfigCore.Engine(scratch, release.Key, scratch));
-            string source = At(scratch, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + BundleLayout.GetProduct(release.Key).Executable);
+            string source = At(scratch, "artifacts/bin/TiaMcp.FoundationHost/" + configuration + "/" + BundleLayout.GetProduct(release.Key).Executable);
             Assert.Throws<FileNotFoundException>(() => ConfigCore.Engine(scratch, release.Key, gui));
             Put(scratch, Path.GetRelativePath(scratch, source));
             Assert.Equal(source, ConfigCore.Engine(scratch, release.Key, gui));

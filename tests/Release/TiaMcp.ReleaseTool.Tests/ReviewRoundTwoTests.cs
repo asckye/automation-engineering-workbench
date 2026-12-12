@@ -393,7 +393,8 @@ public sealed class ReviewRoundTwoTests
     {
         using var tree = new StaticTree();
         foreach (var path in new[] { ".editorconfig", "eng/msbuild/CodeAnalysis.props", "Directory.Build.props",
-            "eng/msbuild/DependencyVersions.props", "eng/msbuild/ReproducibleBuild.props", "Directory.Packages.props" }) tree.Copy(path);
+            "eng/msbuild/DependencyVersions.props", "eng/msbuild/ReproducibleBuild.props", "eng/msbuild/ArtifactsOutput.props",
+            "Directory.Packages.props" }) tree.Copy(path);
         string config = tree.Write("offline.config", "<configuration><packageSources><clear /></packageSources></configuration>");
         tree.Write("src/C.cs", "public class C { }\n");
         string other = tree.Write("tests/Other.cs", "public class Other { }\n");
@@ -408,12 +409,12 @@ public sealed class ReviewRoundTwoTests
         {
             ProcessRunner.RequireSuccess(ProcessRunner.Run("dotnet", ["build", project, "-c", "Debug", "-m:1", "-nodeReuse:false",
                 "-p:TiaSecurityAnalysisProfile=" + profile], tree.Root, environment), "Profile compilation fixture");
-            string generated = File.ReadAllText(Path.Combine(tree.Root, "app/obj/Debug/net10.0/security-" + profile + ".globalconfig"));
+            string generated = File.ReadAllText(Path.Combine(tree.Root, "artifacts/obj/app/debug/security-" + profile + ".globalconfig"));
             Assert.Contains("dotnet_diagnostic.CA2100.severity = none", generated);
             Assert.Equal(profile == "release", generated.Contains("[" + Path.Combine(tree.Root, "src/C.cs").Replace('\\', '/') + "]",
                 StringComparison.Ordinal));
             Assert.DoesNotContain("[" + other.Replace('\\', '/') + "]", generated);
-            times.Add(File.GetLastWriteTimeUtc(Path.Combine(tree.Root, "app/obj/Debug/net10.0/analyzer-warnings.sarif")));
+            times.Add(File.GetLastWriteTimeUtc(Path.Combine(tree.Root, "artifacts/obj/app/debug/analyzer-warnings.sarif")));
         }
         Assert.True(times[1] > times[0]);
         Assert.True(times[2] > times[1]);

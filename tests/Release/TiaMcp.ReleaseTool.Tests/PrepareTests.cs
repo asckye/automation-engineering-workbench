@@ -281,17 +281,43 @@ public sealed class PrepareTests
     }
 
     [Fact]
+    public void PrepareRefusesARedirectedArtifactsRoot()
+    {
+        string[] properties = ["-p:NuGetAudit=false"];
+        PrepareBuild.RequireDefaultArtifactsRoot(new Dictionary<string, string?> { ["ArtifactsPath"] = null }, properties, _ => null);
+        foreach (var (environment, extra, process) in new (Dictionary<string, string?>, string[], string?)[]
+        {
+            (new() { ["ArtifactsPath"] = @"D:\elsewhere" }, [], null),
+            (new() { ["artifactspath"] = @"D:\elsewhere" }, [], null),
+            (new(), [@"-p:ArtifactsPath=D:\elsewhere"], null),
+            (new(), [], @"D:\elsewhere"),
+        })
+        {
+            var error = Assert.Throws<ReleaseException>(() => PrepareBuild.RequireDefaultArtifactsRoot(environment, [.. properties, .. extra],
+                name => name == "ArtifactsPath" ? process : null));
+            Assert.Contains("unset ArtifactsPath", error.Message);
+            Assert.Contains("elsewhere", error.Message);
+        }
+    }
+
+    [Fact]
     public void RuntimeCleanupRemovesBuildOutputsButKeepsTheRunningReleaseTool()
     {
         using var tree = new StaticTree();
         var stale = new List<string>();
-        foreach (var parent in new[] { "src/Openness/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
-        foreach (var folder in ProjectOutputs.FolderNames)
-            stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
-        stale.Add(tree.Write("src/Openness/PlcWorker/" + ProjectOutputs.OutputFolder + "/" + string.Join('/', Enumerable.Repeat(new string('x', 28),
-            10)) + "/System.Security.AccessControl.dll", "long-path stale"));
-        var bootstrap = tree.Write(ProjectOutputs.Directory("eng/release", "Release", "net10.0") + "/TiaMcp.ReleaseTool.dll", "running");
-        var bootstrapObj = tree.Write("eng/release/" + ProjectOutputs.IntermediateFolder + "/project.assets.json", "keep");
+        tree.Write("eng/release/TiaMcp.ReleaseTool.csproj", "<Project />");
+        tree.Write("eng/native-call-weaver/NativeCallWeaver.csproj", "<Project />");
+        foreach (var project in new[] { "TiaMcp.PlcWorker.21", "Fixture", "Dependency", "NativeCallWeaver" })
+        {
+            stale.Add(tree.Write(ProjectOutputs.Directory(project, "Release") + "/System.CodeDom.dll", "stale"));
+            stale.Add(tree.Write(ProjectOutputs.ArtifactsFolder + "/" + ProjectOutputs.IntermediateFolder + "/" + project + "/project.assets.json", "stale"));
+        }
+        stale.Add(tree.Write(ProjectOutputs.Directory("TiaMcp.PlcWorker.21", "Release") + "/" + string.Join('/', Enumerable.Repeat(
+            new string('x', 28), 10)) + "/System.Security.AccessControl.dll", "long-path stale"));
+        stale.Add(tree.Write(ProjectOutputs.ArtifactsFolder + "/publish/Fixture/release/Fixture.dll", "stale"));
+        var bootstrap = tree.Write(ProjectOutputs.Directory("TiaMcp.ReleaseTool", "Debug") + "/TiaMcp.ReleaseTool.dll", "running");
+        var bootstrapObj = tree.Write(ProjectOutputs.ArtifactsFolder + "/" + ProjectOutputs.IntermediateFolder + "/TiaMcp.ReleaseTool/project.assets.json",
+            "keep");
         var source = tree.Write("src/Openness/PlcWorker/Program.cs", "source");
         PrepareBuild.CleanRuntime(tree.Root);
         Assert.All(stale, path => Assert.False(File.Exists(path), path));

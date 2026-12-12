@@ -524,7 +524,7 @@ public sealed class WorkerFacadeApiMetadataChecks
 
         internal Binaries(string release)
         {
-            string folder = Path.Combine(Root, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Openness/PlcWorker", release, "Release", "net48"));
+            string folder = Path.Combine(Root, TiaMcp.Tests.Shared.TestPaths.ReleaseOutput("TiaMcp.PlcWorker", release, "Release"));
             foreach (string file in new[] { "TiaMcp.Adapter." + release + ".dll", "TiaMcp.PlcWorker." + release + ".exe", "TiaMcp.PlcSimAdvanced.dll" })
             {
                 string path = Path.Combine(folder, file);

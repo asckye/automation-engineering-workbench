@@ -42,8 +42,8 @@ internal static class BundleManifestRequirements
         var buildOutput = resource switch
         {
             "runtime/tools/TiaMcp.PluginLauncher.exe" =>
-                ProjectOutputs.Directory("src/Tooling/PluginLauncher", "Release", "net10.0") + "/TiaMcp.PluginLauncher.exe",
-            "runtime/tools/TiaMcp.WriteGuard.exe" => ProjectOutputs.Directory("src/Tooling/WriteGuard", "Release", "net10.0") + "/TiaMcp.WriteGuard.exe",
+                ProjectOutputs.Directory("TiaMcp.PluginLauncher", "Release") + "/TiaMcp.PluginLauncher.exe",
+            "runtime/tools/TiaMcp.WriteGuard.exe" => ProjectOutputs.Directory("TiaMcp.WriteGuard", "Release") + "/TiaMcp.WriteGuard.exe",
             "runtime/tools/TiaMcp.Updater.exe" => "bin-build/updater/TiaMcp.Updater.exe",
             _ => ""
         };

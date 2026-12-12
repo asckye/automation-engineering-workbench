@@ -1,6 +1,6 @@
 <Project TreatAsLocalProperty="AdapterExpectedFramework">
   <!-- The release adapter, built once per release: TiaReleaseKey selects the row of the release matrix (default 21 for the IDE);
-       eng/msbuild/TiaReleases.proj and the PlcWorker pass it as a global property. Outputs go to bin/<key>/, obj/<key>/. -->
+       eng/msbuild/TiaReleases.proj and the PlcWorker pass it as a global property. Outputs go to artifacts/bin|obj/TiaMcp.Adapter.<key>/. -->
   <PropertyGroup>
     <TiaReleaseKey Condition="'$(TiaReleaseKey)' == ''">21</TiaReleaseKey>
     <AdapterReleaseKey>$(TiaReleaseKey)</AdapterReleaseKey>

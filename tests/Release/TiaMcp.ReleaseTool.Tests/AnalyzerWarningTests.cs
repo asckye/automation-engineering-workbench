@@ -304,6 +304,7 @@ public sealed class AnalyzerWarningTests
         using var tree = new StaticTree();
         tree.Copy(".editorconfig"); tree.Copy("eng/msbuild/CodeAnalysis.props"); tree.Copy("Directory.Build.props");
         tree.Copy("eng/msbuild/DependencyVersions.props"); tree.Copy("eng/msbuild/ReproducibleBuild.props");
+        tree.Copy("eng/msbuild/ArtifactsOutput.props");
         tree.Copy("Directory.Packages.props");
         var config = tree.Write("offline.config", "<configuration><packageSources><clear /></packageSources></configuration>");
         var source = "#!/usr/bin/env dotnet\n#:property PublishAot=false\nConsole.WriteLine(1);\n";

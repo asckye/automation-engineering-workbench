@@ -154,16 +154,32 @@ internal static class IlDump
         return output.ToString().Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 
+    // Release outputs of the src/ projects (artifacts/bin/<project>[.<release key>]/release[_<framework>]/), as the product closure.
+    private static IEnumerable<string> ProductReleaseOutputs(string root)
+    {
+        // Exact artifacts project names: each src/ project, and the adapter and PlcWorker once per release key.
+        var projects = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.csproj", SearchOption.AllDirectories)
+            .Select(path => Path.GetFileNameWithoutExtension(path))
+            .SelectMany(project => project is "TiaMcp.Adapter" or "TiaMcp.PlcWorker"
+                ? PlcWorkerFixtures.Keys.Select(key => ProjectOutputs.ReleaseProjectName(project, key)) : [project])
+            .ToHashSet(StringComparer.Ordinal);
+        var output = Path.Combine(root, ProjectOutputs.ArtifactsFolder, ProjectOutputs.OutputFolder);
+        if (!Directory.Exists(output)) return [];
+        return Directory.EnumerateDirectories(output)
+            .Where(folder => projects.Contains(Path.GetFileName(folder)))
+            .SelectMany(folder => Directory.EnumerateDirectories(folder))
+            .Where(pivot => Regex.IsMatch(Path.GetFileName(pivot), "^" + ProjectOutputs.Pivot("Release") + "(?:_[^/]+)?$"))
+            .SelectMany(pivot => Directory.EnumerateFiles(pivot, "*", SearchOption.AllDirectories))
+            .Where(p => Path.GetFileName(p).StartsWith("TiaMcp.", StringComparison.Ordinal)
+                || Path.GetFileName(p).StartsWith("TiaOpenness.", StringComparison.Ordinal));
+    }
+
     internal static int Run(string root, Options options)
     {
         root = Path.GetFullPath(options.Get("Root", root));
         string output = Path.GetFullPath(options.Get("Output") ?? throw new ReleaseException("-Output is required", 64), root);
         var inputs = options.All("Assembly");
-        var paths = inputs.Count > 0 ? inputs.Select(p => Path.GetFullPath(p, root))
-            : Directory.EnumerateFiles(Path.Combine(root, "src"), "*", SearchOption.AllDirectories).Where(p =>
-                Regex.IsMatch(Path.GetRelativePath(root, p).Replace('\\', '/'), "/" + ProjectOutputs.OutputFolder + "/(?:.*/)?Release/")
-                && (Path.GetFileName(p).StartsWith("TiaMcp.", StringComparison.Ordinal)
-                    || Path.GetFileName(p).StartsWith("TiaOpenness.", StringComparison.Ordinal)));
+        var paths = inputs.Count > 0 ? inputs.Select(p => Path.GetFullPath(p, root)) : ProductReleaseOutputs(root);
         Directory.CreateDirectory(output);
         int count = 0;
         foreach (var path in paths.Where(p => Path.GetExtension(p) is ".dll" or ".exe").Distinct().Order(StringComparer.Ordinal))

@@ -34,6 +34,7 @@ internal sealed class PrepareBuild
         foreach (var name in new[] { "logs", "analyzers" }) Directory.CreateDirectory(Path.Combine(context.OutputDirectory, name));
         if (context.NuGetConfig == null)
             File.WriteAllText(environment["RestoreConfigFile"]!, "<configuration><packageSources><clear /></packageSources></configuration>\n", new UTF8Encoding(false));
+        RequireDefaultArtifactsRoot(environment, properties);
         Prepare.Timed("runtime-clean", () => CleanRuntime(context.Root));
         Prepare.Timed("decoder-python", () => ReleaseCommands.PrepareDecoderPython(
             Options.Parse(["-Python", context.Python], new HashSet<string>()), context.Root));
@@ -276,24 +277,41 @@ internal sealed class PrepareBuild
             throw new ReleaseException("Siemens PublicAPI redistribution is forbidden");
     }
 
+    // Cleanup and every packaging lookup read <root>/artifacts (ProjectOutputs). MSBuild turns an ArtifactsPath environment variable into a
+    // property, so a redirected root would build elsewhere and package stale outputs: refuse it from the environment or as a global property.
+    internal static void RequireDefaultArtifactsRoot(IDictionary<string, string?> environment, IEnumerable<string> properties,
+        Func<string, string?>? processVariable = null)
+    {
+        processVariable ??= Environment.GetEnvironmentVariable;
+        var redirected = environment.Where(pair => string.Equals(pair.Key, "ArtifactsPath", StringComparison.OrdinalIgnoreCase)
+                && !string.IsNullOrEmpty(pair.Value)).Select(pair => "environment " + pair.Key + "=" + pair.Value)
+            .Concat(string.IsNullOrEmpty(processVariable("ArtifactsPath")) ? [] : ["process environment ArtifactsPath=" + processVariable("ArtifactsPath")])
+            .Concat(properties.Where(property => property.StartsWith("-p:ArtifactsPath=", StringComparison.OrdinalIgnoreCase)
+                || property.StartsWith("/p:ArtifactsPath=", StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+        if (redirected.Length != 0)
+            throw new ReleaseException("prepare builds into <root>/" + ProjectOutputs.ArtifactsFolder + " and cleans and packages from there; "
+                + "unset ArtifactsPath (" + string.Join("; ", redirected) + ")");
+    }
+
     internal static void CleanRuntime(string root)
     {
-        // Start from source on every prepare. Old dependency closures in bin/obj
+        // Start from source on every prepare. Old dependency closures in artifacts/
         // must not leak into the worker payload; the running release tool stays.
-        var outputs = new List<string>();
-        foreach (var relative in new[] { "src", "tests", "third_party", "eng/native-call-weaver" })
+        var artifacts = Path.GetFullPath(Path.Combine(root, ProjectOutputs.ArtifactsFolder));
+        RequireOwnedTree(root, artifacts);
+        if (Directory.Exists(artifacts))
         {
-            var parent = Path.GetFullPath(Path.Combine(root, relative));
-            RequireOwnedTree(root, parent);
-            if (!Directory.Exists(parent)) continue;
-            var pending = new Stack<string>();
-            pending.Push(parent);
-            while (pending.TryPop(out var current))
-                foreach (var directory in Directory.EnumerateDirectories(current))
-                    if (ProjectOutputs.FolderNames.Contains(Path.GetFileName(directory), StringComparer.OrdinalIgnoreCase)) outputs.Add(directory);
-                    else pending.Push(directory);
+            var tools = ReleaseToolProjects(root);
+            foreach (var directory in Directory.EnumerateDirectories(artifacts))
+                if (Path.GetFileName(directory) is ProjectOutputs.OutputFolder or ProjectOutputs.IntermediateFolder)
+                {
+                    foreach (var project in Directory.EnumerateDirectories(directory))
+                        if (!tools.Contains(Path.GetFileName(project))) Directory.Delete(project, true);
+                }
+                else Directory.Delete(directory, true);
+            foreach (var file in Directory.EnumerateFiles(artifacts)) File.Delete(file);
         }
-        foreach (var directory in outputs) Directory.Delete(directory, true);
         var runtime = Path.GetFullPath(Path.Combine(root, "runtime"));
         RequireOwnedTree(root, runtime);
         if (!Directory.Exists(runtime)) { Directory.CreateDirectory(runtime); return; }
@@ -301,6 +319,13 @@ internal sealed class PrepareBuild
             File.Delete(file);
         foreach (var directory in Directory.EnumerateDirectories(runtime)) Directory.Delete(directory, true);
     }
+
+    // The eng/ projects (artifacts project name = project file name) except the native-call weaver, which prepare rebuilds:
+    // the release tool runs from them while prepare cleans.
+    internal static HashSet<string> ReleaseToolProjects(string root) =>
+        Directory.EnumerateFiles(Path.Combine(root, "eng"), "*.csproj", SearchOption.AllDirectories)
+            .Where(path => !Path.GetRelativePath(root, path).Replace('\\', '/').StartsWith("eng/native-call-weaver/", StringComparison.Ordinal))
+            .Select(path => Path.GetFileNameWithoutExtension(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     internal static void RequireOwnedTree(string root, string directory)
     {

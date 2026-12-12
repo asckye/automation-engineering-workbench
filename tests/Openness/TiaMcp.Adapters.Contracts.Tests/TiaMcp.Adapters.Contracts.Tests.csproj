@@ -153,7 +153,7 @@
     <Compile Include="../../../src/Openness/Adapters/Native/Optional/OptionalAssemblyAdmission.cs" Link="OptionalAssemblyAdmission.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/SafetyPolicy.cs" Link="SafetyPolicy.cs" />
-    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
+    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier" />
     <ProjectReference Include="../../../src/Workbench/Contracts/TiaOpenness.Contracts.csproj" />
     <Compile Include="../../../src/Core/Logic/Siemens/SubnetTypePolicy.cs" Link="Session/SubnetTypePolicy.cs" />
     <Compile Include="../../../src/Openness/PlcWorker/OnlineDownloadGuard.cs" Link="OnlineDownloadGuard.cs" />

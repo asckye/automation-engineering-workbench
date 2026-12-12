@@ -16,11 +16,11 @@
     <AdapterApi Include="@(_TiaAdapterApi->'$(SiemensEngineeringDirectory)/%(Filename)%(Extension)')" />
     <_TiaAdapterApi Remove="@(_TiaAdapterApi)" />
   </ItemGroup>
+  <!-- Import before SDK props: restore and compile share one artifacts pivot per release
+       (artifacts/bin|obj/TiaMcp.Adapter.<key>/). -->
+  <PropertyGroup><ArtifactsProjectName>$(MSBuildProjectName).$(AdapterReleaseKey)</ArtifactsProjectName></PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../../../eng/msbuild/ArtifactsOutput.props" Condition="'$(TiaArtifactsOutputImported)' != 'true'" />
   <PropertyGroup>
-    <!-- Import before SDK props: restore and compile share the isolated paths. -->
-    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/$(AdapterReleaseKey)/</BaseIntermediateOutputPath>
-    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
-    <BaseOutputPath>$(MSBuildProjectDirectory)/bin/$(AdapterReleaseKey)/</BaseOutputPath>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
     <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
@@ -37,7 +37,7 @@
     <UseReferenceAssemblyPackage Condition="'$(UseReferenceAssemblyPackage)' == ''">true</UseReferenceAssemblyPackage>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <NuGetAudit>false</NuGetAudit>
-    <NativeCallWeaverPath Condition="'$(NativeCallWeaverPath)' == ''">$(MSBuildThisFileDirectory)../../../../eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll</NativeCallWeaverPath>
+    <NativeCallWeaverPath Condition="'$(NativeCallWeaverPath)' == ''">$(MSBuildThisFileDirectory)../../../../artifacts/bin/NativeCallWeaver/release/NativeCallWeaver.dll</NativeCallWeaverPath>
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>

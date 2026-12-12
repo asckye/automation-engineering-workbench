@@ -27,7 +27,7 @@
   <ItemGroup><Compile Include="../../Shared/DownloadTargetCases.cs" Link="Shared/DownloadTargetCases.cs" /></ItemGroup>
   <PropertyGroup>
     <RootNamespace>TiaMcp.FoundationHost.Tests</RootNamespace><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
-    <!-- The worker fault fixtures are outside the solutions; keep this build's configuration so they reach the bin/Release paths the tests open. -->
+    <!-- The worker fault fixtures are outside the solutions; keep this build's configuration so they reach the artifacts paths the tests open. -->
     <ShouldUnsetParentConfigurationAndPlatform>false</ShouldUnsetParentConfigurationAndPlatform></PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Shared/LoopbackWebApi.cs" Link="Shared/LoopbackWebApi.cs" />
@@ -56,8 +56,8 @@
   <ItemGroup>
     <Compile Include="../../Openness/TiaMcp.Offline.Tests/BatchReplacementPolicyTests.cs" Link="BatchReplacementPolicyTests.cs" />
     <Compile Include="../../Openness/TiaMcp.Offline.Tests/ImportStagingTests.cs" Link="ImportStagingTests.cs" />
-    <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
-    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier" />
+    <ProjectReference Include="../../../src/Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier" />
+    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier" />
     <Compile Include="../../../src/Openness/Adapters/Native/Session/BindingSnapshotContract.cs" Link="BindingSnapshotContract.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Session/BindingSnapshotProcessSource.cs" Link="BindingSnapshotProcessSource.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcExternalSourceWorkflowPolicy.cs" Link="PlcExternalSourceWorkflowPolicy.cs" />

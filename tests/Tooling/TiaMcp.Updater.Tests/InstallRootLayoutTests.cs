@@ -61,7 +61,7 @@ namespace TiaMcp.Updater.Tests
             Put(scratch, "runtime/tools/TiaMcp.WriteGuard.exe"); Put(scratch, "runtime/tools/TiaMcp.PluginLauncher.exe");
             string host = Host(release);
             Assert.Null(BundleLayout.FindInstallRoot(host, scratch));
-            Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch, "src/Host/FoundationHost/bin/Release/net10.0")).FullName, scratch));
+            Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch, "artifacts/bin/TiaMcp.FoundationHost/release")).FullName, scratch));
             File.Delete(At(scratch, "manifest/delivery.json"));
             Assert.Null(BundleLayout.FindInstallRoot(host, scratch));
         }
@@ -73,9 +73,9 @@ namespace TiaMcp.Updater.Tests
         {
             Put(scratch, "manifest/package-manifest.json"); Put(scratch, "manifest/delivery.json");
             if (packaged) Put(scratch, "runtime/tools/TiaMcp.Updater.exe"); else Put(scratch, "eng/msbuild/Version.props");
-            foreach (string configuration in new[] { "Release", "Debug" })
+            foreach (string configuration in new[] { "release", "debug" })
                 Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch,
-                    "src/Host/FoundationHost/bin/" + configuration + "/net10.0")).FullName, scratch));
+                    "artifacts/bin/TiaMcp.FoundationHost/" + configuration)).FullName, scratch));
             Assert.Null(BundleLayout.FindInstallRoot(Directory.CreateDirectory(At(scratch, "runtime/v21/worker")).FullName, scratch));
         }
 

@@ -128,7 +128,7 @@ public sealed class ProjectClosedReleaseTests
     private static async Task<WorkerClient> Bound(string release, bool shared)
     {
         string fixture = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
-            "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
         TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(
             Path.Combine(Path.GetDirectoryName(fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
         var worker = new WorkerClient(release, fixture, Path.GetDirectoryName(fixture)!, true) { Bundled = false, SharedSession = shared };

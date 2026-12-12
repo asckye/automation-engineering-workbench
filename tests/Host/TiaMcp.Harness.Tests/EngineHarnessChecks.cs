@@ -49,7 +49,7 @@ public sealed class EngineHarnessChecks
     public static IEnumerable<object[]> WorkerClosureRows() => Releases.SelectMany(key => CheckSuite.Run("worker closure V" + key, check =>
     {
         string folder = Path.Combine(TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-            TestPaths.ProjectOutput("src/Openness/PlcWorker", key, "Release", "net48"));
+            TestPaths.ReleaseOutput("TiaMcp.PlcWorker", key, "Release"));
         Present(check, Directory.Exists(folder), "the eight-release table worker folder exists", folder);
         if (!Directory.Exists(folder)) return;
         var missing = UnshippedHarnessReferences(folder);
@@ -97,7 +97,7 @@ public sealed class EngineHarnessChecks
         check =>
         {
             string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
-            string worker = Path.Combine(root, TestPaths.ProjectOutput("src/Openness/PlcWorker", key, "Release", "net48"), "TiaMcp.PlcWorker." + key + ".exe");
+            string worker = Path.Combine(root, TestPaths.ReleaseOutput("TiaMcp.PlcWorker", key, "Release"), "TiaMcp.PlcWorker." + key + ".exe");
             string api = Path.Combine(Environment.GetEnvironmentVariable("TIA_MCP_TEST_PUBLIC_API_ROOT") is { Length: > 0 } configured
                 ? configured : Path.Combine(root, "sdk"), "TIA_V" + key + "_PublicAPI");
             string host = typeof(EngineHarnessChecks).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()

@@ -46,16 +46,19 @@ internal static partial class MergeCheck
             new XElement("MSBuild", new XAttribute("Projects", "@(MergeProject)"), new XAttribute("Targets", target),
                 new XAttribute("BuildInParallel", target == "Build" ? "true" : "false"), new XAttribute("StopOnFirstFailure", "false"))))));
 
+    // An engine variant compiles beside the default build: its own output folder and its own artifacts root, so neither its
+    // intermediate files nor its restore assets meet the default build's artifacts/ (an explicit OutputPath still wins there).
     internal static BuildProject VariantProject(string root, JsonObject suite, string output)
     {
-        var properties = DotnetSuites.BuildArguments(suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>()))
-            .Select(arg => arg[3..]);
-        var intermediate = ProjectOutputs.IntermediateDirectory("Release", "net10.0") + "/v"
-            + suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())
-            .Single(arg => arg.StartsWith("-p:EngineRelease=", StringComparison.Ordinal))[17..] + "/";
-        return new(Path.Combine(root, suite["project"]!.GetValue<string>()),
-            string.Join(';', properties.Append("OutputPath=" + output + Path.DirectorySeparatorChar).Append("IntermediateOutputPath=" + intermediate)));
+        var arguments = suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>()).ToArray();
+        // Every engine variant names its release exactly once; a variant without it stops the traversal.
+        _ = arguments.Single(arg => arg.StartsWith("-p:EngineRelease=", StringComparison.Ordinal));
+        var properties = DotnetSuites.BuildArguments(arguments).Select(arg => arg[3..]);
+        return new(Path.Combine(root, suite["project"]!.GetValue<string>()), string.Join(';', properties
+            .Append("OutputPath=" + output + Path.DirectorySeparatorChar).Append("ArtifactsPath=" + VariantArtifacts(output))));
     }
+
+    internal static string VariantArtifacts(string output) => Path.TrimEndingDirectorySeparator(output) + "." + ProjectOutputs.ArtifactsFolder;
 
     internal static string TimingHistory(string root, Func<string[], CommandResult> git)
     {

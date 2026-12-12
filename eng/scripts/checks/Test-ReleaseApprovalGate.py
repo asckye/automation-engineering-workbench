@@ -299,8 +299,8 @@ def run_engine(args) -> dict:
     with retained_on_failure(readiness_root):
         readiness_install = resources.sdk_only_installation(api, args.major, readiness_root)
         readiness_worker = (getattr(args, 'readiness_worker', None) or
-                            Path(__file__).resolve().parents[3] / 'src' / 'Openness' / 'PlcWorker' / 'bin' / str(args.major)
-                            / 'Release' / 'net48' / f'TiaMcp.PlcWorker.{args.major}.exe') if args.plc_worker else None
+                            Path(__file__).resolve().parents[3] / 'artifacts' / 'bin' / f'TiaMcp.PlcWorker.{args.major}'
+                            / 'release' / f'TiaMcp.PlcWorker.{args.major}.exe') if args.plc_worker else None
         with resources.server(exe, readiness_install, args.major, "stdio", "full", None, api,
                               env_overrides=readiness_env, plc_worker=readiness_worker, sdk_ready=False) as (rpc, _, logs):
             initialized = rpc("initialize", "init", {"protocolVersion": "2024-11-05", "capabilities": {},
@@ -431,7 +431,7 @@ def main() -> int:
     parser.add_argument("--host-harness", type=Path)
     parser.add_argument('--plc-worker', type=Path)
     parser.add_argument('--readiness-worker', type=Path,
-                        help='Production worker for the readiness proof (default: checkout src/Openness/PlcWorker/bin/<major>/Release/net48)')
+                        help='Production worker for the readiness proof (default: checkout artifacts/bin/TiaMcp.PlcWorker.<major>/release)')
     parser.add_argument("--public-api", type=Path)
     parser.add_argument("--runtime-root", type=Path)
     parser.add_argument("--temp-root", type=Path)

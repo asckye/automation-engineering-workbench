@@ -48,7 +48,7 @@ public sealed class NoLockRecoveryTests
             ProjectFile = projectFile ?? "C:/fixture.ap" + release;
             Directory.CreateDirectory(root);
             Facts(ProjectFile);
-            string fixture = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            string fixture = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
             TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             Worker = new(release, fixture, Path.GetDirectoryName(fixture)!, true, timeoutConfig: timeoutConfig) { Bundled = false, SharedSession = shared };

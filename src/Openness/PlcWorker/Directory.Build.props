@@ -1,4 +1,10 @@
 <Project>
+  <!-- One artifacts pivot per release (artifacts/bin|obj/TiaMcp.PlcWorker.<key>/); SDK fixtures build under their own root. -->
+  <PropertyGroup>
+    <ArtifactsProjectName>$(MSBuildProjectName).$(TiaReleaseKey)</ArtifactsProjectName>
+    <ArtifactsPath Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != ''">$(TiaMcpPlcWorkerFixtureRoot)</ArtifactsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/ArtifactsOutput.props" Condition="'$(TiaArtifactsOutputImported)' != 'true'" />
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/DependencyVersions.props" Condition="'$(TiaMcpDependencyVersionsImported)' != 'true'" />
   <PropertyGroup><TiaFeatureProfile>Worker</TiaFeatureProfile></PropertyGroup>
   <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/TiaFeatures.props" />
@@ -8,11 +14,5 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../Core/Logic/Siemens/ProjectBindingIdentity.cs" Link="Shared/ProjectBindingIdentity.cs" />
   </ItemGroup>
-  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" /><PropertyGroup>
-  <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj/$(TiaReleaseKey)/</BaseIntermediateOutputPath>
-  <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
-  <BaseOutputPath>$(MSBuildThisFileDirectory)bin/$(TiaReleaseKey)/</BaseOutputPath>
-  <BaseIntermediateOutputPath Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != ''">$(TiaMcpPlcWorkerFixtureRoot)/obj/$(TiaReleaseKey)/</BaseIntermediateOutputPath>
-  <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
-  <BaseOutputPath Condition="'$(TiaMcpPlcWorkerFixtureRoot)' != ''">$(TiaMcpPlcWorkerFixtureRoot)/bin/$(TiaReleaseKey)/</BaseOutputPath>
-</PropertyGroup></Project>
+  <Import Project="$(MSBuildThisFileDirectory)../../../eng/msbuild/CodeAnalysis.props" Condition="'$(TiaMcpCodeAnalysisImported)' != 'true'" />
+</Project>

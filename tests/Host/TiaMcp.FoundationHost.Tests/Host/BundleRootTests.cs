@@ -156,7 +156,7 @@ public sealed class BundleRootTests : IDisposable
         Put("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj", "fixture");
         Put("bin-build/engine-compat/v" + release + "/worker/TiaMcp.Engine.V" + release + ".exe", "engine identity");
         Put("bin-build/engine-compat/v" + release + "/worker/tool-catalog.json", "fixture");
-        string directory = At("src/Host/FoundationHost/bin/Release/net10.0");
+        string directory = At("artifacts/bin/TiaMcp.FoundationHost/release");
         string worker = At("bin-build/engine-compat/v" + release + "/worker/TiaMcp.Engine.V" + release + ".exe");
         string catalog = Path.Combine(Path.GetDirectoryName(worker)!, "tool-catalog.json");
         string[] args = ["--bundle-root", scratch, "--release-key", release, "--engine-worker", worker, "--engine-catalog", catalog];

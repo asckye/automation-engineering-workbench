@@ -107,10 +107,9 @@ internal static class ApiMetadataTests
             CheckMembers(plc,"Siemens.Engineering.SW.Types.PlcType",new[]{"Name","IsConsistent","ModifiedDate","IsKnowHowProtected"},true,check);
             foreach(var apiType in new[]{"Siemens.Engineering.SW.Blocks.PlcBlock","Siemens.Engineering.SW.Types.PlcType","Siemens.Engineering.SW.Tags.PlcTagTable"}) CheckMembers(plc,apiType,new[]{"Export"},false,check);
             foreach(var apiType in new[]{"Siemens.Engineering.SW.Blocks.PlcBlockComposition","Siemens.Engineering.SW.Types.PlcTypeComposition","Siemens.Engineering.SW.Tags.PlcTagTableComposition"}) CheckMembers(plc,apiType,new[]{"Import"},false,check);
-            var framework="net48";
-            var facade=Path.Combine(TiaMcp.Tests.Shared.TestPaths.ProjectOutput(adapterRoot,key,"Release",framework),$"TiaMcp.Adapter.{key}.dll");
-            var workerDirectory=TiaMcp.Tests.Shared.TestPaths.ProjectOutput(
-                Path.Combine(Path.GetDirectoryName(Path.GetFullPath(adapterRoot))!,"PlcWorker"),key,"Release",framework);
+            var repository=Path.GetFullPath(Path.Combine(adapterRoot,"..","..",".."));
+            var facade=Path.Combine(repository,TiaMcp.Tests.Shared.TestPaths.ReleaseOutput("TiaMcp.Adapter",key,"Release"),$"TiaMcp.Adapter.{key}.dll");
+            var workerDirectory=Path.Combine(repository,TiaMcp.Tests.Shared.TestPaths.ReleaseOutput("TiaMcp.PlcWorker",key,"Release"));
             using(var workerStream=File.OpenRead(Path.Combine(workerDirectory,$"TiaMcp.PlcWorker.{key}.exe")))
             using(var workerPe=new PEReader(workerStream))
             {

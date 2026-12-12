@@ -427,7 +427,12 @@ public sealed class WorkbenchControlHostTests
     public void Bundle_image_resolution_uses_the_gui_in_development_and_delivery()
     {
         string root = FindRoot();
-        Assert.Equal(Path.Combine(root, "src", "Workbench", "App", "bin", "Release", "net10.0-windows", "TiaOpenness.exe"),
+        foreach (var (configuration, host) in new[] { ("release", "TiaMcp.FoundationHost"), ("debug", "TiaMcp.FoundationHost"),
+            ("release", "TiaMcp.FoundationHost.Tests"), ("debug", "TiaMcp.FoundationHost.Tests") })
+            Assert.Equal(Path.Combine(root, "artifacts", "bin", "TiaOpenness.Gui", configuration, "TiaOpenness.exe"),
+                BundleLayout.WorkbenchControlImagePath(root, Path.Combine(root, "artifacts", "bin", host, configuration)));
+        // ARCH-6C-2: the project bin layout of a host is no longer a development host; it pairs with the packaged GUI.
+        Assert.Equal(Path.Combine(root, "runtime", "studio", "TiaOpenness.exe"),
             BundleLayout.WorkbenchControlImagePath(root, Path.Combine(root, "src", "Host", "FoundationHost", "bin", "Release", "net10.0")));
         Assert
             .Equal(Path.Combine(root, "runtime", "studio", "TiaOpenness.exe"), BundleLayout

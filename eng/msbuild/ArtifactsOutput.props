@@ -1,0 +1,19 @@
+<Project>
+  <!-- One output root for every repository project: artifacts/bin|obj/<ArtifactsProjectName>/<pivot> (ADR 0056).
+       Imported before Sdk.props (Directory.Build.props, or the project's own props ahead of the SDK) so restore and compile
+       share the artifacts paths. The per-release adapter and PlcWorker set ArtifactsProjectName to <project>.<release key>
+       first; a caller may set ArtifactsPath (PlcWorker fixtures, merge-check engine variants, dotnet run-file).
+       Throwaway projects that tests and gates generate under bin-build/ keep the SDK's own bin/obj beside them. -->
+  <PropertyGroup>
+    <TiaArtifactsOutputImported>true</TiaArtifactsOutputImported>
+    <_TiaScratch>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../bin-build'))</_TiaScratch>
+    <_TiaScratchProject>$(MSBuildProjectDirectory.StartsWith('$(_TiaScratch)', System.StringComparison.OrdinalIgnoreCase))</_TiaScratchProject>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_TiaScratchProject)' != 'True'">
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)../../artifacts'))</ArtifactsPath>
+    <!-- The SDK no longer excludes a project's own bin/obj from globs under artifacts output. Folders left by builds before
+         ARCH-6C-2 must not be compiled or copied (generated AssemblyInfo, outputs); kept until 6D. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

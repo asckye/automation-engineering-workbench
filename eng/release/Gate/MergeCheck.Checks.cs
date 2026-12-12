@@ -56,7 +56,7 @@ internal static partial class MergeCheck
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
             Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
             plan.Checks.Add(new("native-diagnostics", python, ["eng/scripts/checks/Test-NativeDiagnostics.py", "--fixture",
-                ProjectOutputs.Directory("tests/Openness/TiaMcp.NativeCallDiagnostics.Tests", "Release", "net48") + "/TiaMcp.NativeCallDiagnostics.Tests.exe",
+                ProjectOutputs.Directory("TiaMcp.NativeCallDiagnostics.Tests", "Release") + "/TiaMcp.NativeCallDiagnostics.Tests.exe",
                 "--weaver", ProjectOutputs.NativeCallWeaver, "--output", Path.Combine(output, "native-diagnostics")], true));
         }
     }
@@ -111,7 +111,7 @@ internal static partial class MergeCheck
         {
             Reason(plan.Builds, TransportFixtureProject, reason);
             var maxParallel = TransportParallelism(transportFallback, parallelism).ToString(CultureInfo.InvariantCulture);
-            var fixture = ProjectOutputs.Directory("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture", "Release", "net10.0")
+            var fixture = ProjectOutputs.Directory("TiaMcp.WorkerChannel.TransportFixture", "Release")
                 + "/TiaMcp.WorkerChannel.TransportFixture.exe";
             Py("foundation-transport", "Test-FoundationTransport.py", true, "--max-parallel", maxParallel, "--host-exe", host, "--fixture", fixture,
                 "--releases", "14sp1", "15.1", "16", "17", "18", "19", "--temp-root", Path.Combine(output, "transport-temp"),

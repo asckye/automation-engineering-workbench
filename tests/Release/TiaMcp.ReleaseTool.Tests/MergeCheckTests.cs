@@ -361,8 +361,27 @@ public sealed partial class MergeCheckTests
             var properties = item.Element("AdditionalProperties")!.Value.Split(';');
             Assert.Contains("EngineRelease=" + key, properties);
             Assert.Contains("OutputPath=" + Path.Combine(tree.Root, "compiled", "v" + key) + Path.DirectorySeparatorChar, properties);
-            Assert.Contains("IntermediateOutputPath=obj/Release/net10.0/v" + key + "/", properties);
+            Assert.Contains("ArtifactsPath=" + Path.Combine(tree.Root, "compiled", "v" + key + ".artifacts"), properties);
+            Assert.DoesNotContain(properties, property => property.StartsWith("IntermediateOutputPath=", StringComparison.Ordinal));
         }
+    }
+
+    // ARCH-6C-2: under UseArtifactsOutput the variant's explicit OutputPath still wins, and its intermediate files and restore assets stay
+    // below the variant's own artifacts root (evaluated on the registered suites, not on synthetic projects).
+    [Theory]
+    [InlineData("plc-exchange-worker-v20")]
+    [InlineData("plc-exchange-worker-v21")]
+    public void VariantBuildsKeepTheirOutputAndArtifactsUnderArtifactsOutput(string name)
+    {
+        string root = StaticCheckVectorTests.Root;
+        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "tests/test-suites.json")))!.AsObject();
+        string output = Path.Combine(root, "bin-build", "variant-probe", name);
+        var project = MergeCheck.VariantProject(root, catalog[name]!.AsObject(), output);
+        var row = Assert.Single(TiaMcp.Tests.Shared.ArtifactsProbe.Evaluate(root, [new(project.Path, project.Properties!)]));
+        Assert.Equal("true", row.UseArtifactsOutput);
+        Assert.Equal(output + Path.DirectorySeparatorChar, row.OutputPath, ignoreCase: true);
+        Assert.StartsWith(MergeCheck.VariantArtifacts(output) + Path.DirectorySeparatorChar, row.IntermediateOutputPath, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith(MergeCheck.VariantArtifacts(output) + Path.DirectorySeparatorChar, row.ProjectAssetsFile, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -877,7 +896,7 @@ public sealed partial class MergeCheckTests
         Assert.True(job.Isolated);
         Assert.DoesNotContain("--self-test", job.Arguments);
         Assert.Equal(new[] { "eng/scripts/checks/Test-StdioFraming.py", "--exe",
-            "src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", "--release", "19", "--iterations", "2000",
+            "artifacts/bin/TiaMcp.FoundationHost/release/TiaMcp.FoundationHost.exe", "--release", "19", "--iterations", "2000",
             "--output", Path.Combine("output", "stdio-framing") }, job.Arguments);
         Assert.Contains(MergeCheck.SourceHostProject, plan.Builds.Keys);
         Assert.Contains(MergeCheck.TransportFixtureProject, plan.Builds.Keys);
@@ -1588,7 +1607,7 @@ public sealed partial class MergeCheckTests
             if (args[0].EndsWith("Test-FoundationTransport.py", StringComparison.Ordinal))
             {
                 Assert.Contains("--host-exe", args);
-                Assert.Equal("src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe", args[Array.IndexOf(args, "--host-exe") + 1]);
+                Assert.Equal("artifacts/bin/TiaMcp.FoundationHost/release/TiaMcp.FoundationHost.exe", args[Array.IndexOf(args, "--host-exe") + 1]);
                 Assert.StartsWith(Path.GetFullPath(Path.Combine(tree.Root, "bin-build/merge-check/checks/foundation-transport")), env!["TIA_MCP_DATA_DIRECTORY"]);
                 Assert.True(File.Exists(Path.Combine(env["TIA_MCP_DATA_DIRECTORY"]!, "config/approval.settings")));
                 Assert.Equal(env["TEMP"], env["TMP"]);

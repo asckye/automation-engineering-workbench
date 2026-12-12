@@ -221,7 +221,7 @@ public sealed class UnknownSettlementBudgetTests
             if (dialog) File.WriteAllText(Path.Combine(Root, "dialog"), "TIA_MCP_DIALOG " + new JsonObject {
                 ["event"] = "Confirmation", ["answer"] = "unanswered", ["caption"] = "Synthetic settlement dialog",
                 ["choices"] = new JsonArray("Yes", "No") }.ToJsonString());
-            image = TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            image = TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe");
             TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(image)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             Worker = new Foundation.WorkerClient(release, image, Path.GetDirectoryName(image)!, true) { Bundled = false,
                 SharedSession = EngineHost.ReleaseCatalogData.Releases[release].SharedSession };

@@ -51,9 +51,12 @@ internal static class ReleaseSuiteStage
 
     private static string RegisteredOutput(string root, JsonObject suite)
     {
-        var project = Path.GetFullPath(Path.Combine(root, suite["project"]!.GetValue<string>()));
-        var framework = XDocument.Load(project).Descendants("TargetFramework").Single().Value;
-        return Path.GetFullPath(ProjectOutputs.Directory(Path.GetDirectoryName(project)!, "Release", framework));
+        var path = suite["project"]!.GetValue<string>();
+        // The registered output has no framework pivot: a suite project must stay single-targeted.
+        var document = XDocument.Load(Path.Combine(root, path));
+        if (document.Descendants("TargetFrameworks").Any() || document.Descendants("TargetFramework").Count() != 1)
+            throw new ReleaseException("Registered suite project must declare exactly one TargetFramework: " + path);
+        return Path.GetFullPath(Path.Combine(root, ProjectOutputs.Directory(Path.GetFileNameWithoutExtension(path), "Release")));
     }
 
     internal static Dictionary<string, CommandResult> Run(string root, JsonObject catalog, string output, string api,

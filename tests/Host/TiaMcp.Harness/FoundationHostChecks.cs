@@ -26,14 +26,15 @@ internal static class FoundationHostChecks
                     directory = directory.Parent;
                 apiRoot = directory.Parent?.FullName ?? Path.GetFullPath(apiDirectory);
             }
-            string fixture = Path.Combine(TiaMcp.Tests.Shared.TestPaths.ProjectOutput(Path.Combine(Root, "bin-build", "merge-check", "plc-fixtures", "sdk"),
-                release, "Release", "net48"), "TiaMcp.PlcWorker." + release + ".exe");
+            string fixture = Path.Combine(TiaMcp.Tests.Shared.TestPaths.ReleaseOutputUnder(
+                Path.Combine(Root, "bin-build", "merge-check", "plc-fixtures", "sdk"), "TiaMcp.PlcWorker", release, "Release"),
+                "TiaMcp.PlcWorker." + release + ".exe");
             workerArgs = " --plc-worker --plc-sdk-worker " + Quote(release + "=" + fixture) + " --public-api-root " + Quote(apiRoot);
         }
         else
         {
             workerArgs = " --fixture " + Quote(Path.Combine(Root,
-                TiaMcp.Tests.Shared.TestPaths.ProjectOutput("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture", "Release", "net10.0"),
+                TiaMcp.Tests.Shared.TestPaths.ProjectOutput("TiaMcp.WorkerChannel.TransportFixture", "Release"),
                 "TiaMcp.WorkerChannel.TransportFixture.exe"));
         }
         return Process(Environment.GetEnvironmentVariable("TIA_MCP_TEST_PYTHON") ?? "python",

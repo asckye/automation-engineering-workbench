@@ -59,9 +59,9 @@
     <Compile Include="$(WorkerSourceRoot)/CompilerDiagnostics.cs" Link="CompilerDiagnostics.cs" />
     <Compile Include="$(WorkerSourceRoot)/PlcVerifiedImport.cs" Link="PlcVerifiedImport.cs" />
     <Compile Include="../../Core/Logic/ModelContextProtocol/Builders/PlcDocumentEditing.cs" Link="PlcDocumentEditing.cs" />
-    <ProjectReference Include="../../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
-    <ProjectReference Include="../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
-    <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+    <ProjectReference Include="../../Channels/OnlineChannels/Simulation/TiaMcp.PlcSimAdvanced.csproj" Aliases="plcsim" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+    <ProjectReference Include="../../Channels/WorkerChannel/TiaMcp.WorkerChannel.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+    <ProjectReference Include="../Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <Compile Include="$(WorkerSourceRoot)/WorkerObservations.cs" Link="WorkerObservations.cs" />
     <Compile Include="../../Core/Shared/EnvironmentDoctor.cs" Link="EnvironmentDoctor.cs" />
     <Compile Include="../../Core/Logic/Siemens/Engineering.cs" Link="Engineering.cs" />
@@ -98,7 +98,7 @@
     <Compile Include="../../Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
     <Compile Include="../../Core/Shared/SessionBehavior.cs" Link="Shared/SessionBehavior.cs" />
     <ProjectReference Include="$(SelectedAdapterProject)" Condition="'$(SelectedAdapterProject)' != ''"
-                      GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;AssemblyName;TargetFramework;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
+                      GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath;BaseOutputPath;OutputPath;IntermediateOutputPath;ArtifactsPath;ArtifactsProjectName;AssemblyName;TargetFramework;RuntimeIdentifier;TiaMcpPlcWorkerSdkFixture;TiaMcpPlcWorkerFixtureRoot" />
     <PackageReference Include="System.Text.Json" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48' and '$(UseReferenceAssemblyPackage)' == 'true'" />
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(TiaMcpPlcWorkerSdkFixture)' == 'true'"><_Parameter1>TiaMcpPlcWorkerSdkFixture</_Parameter1><_Parameter2>true</_Parameter2></AssemblyAttribute>
