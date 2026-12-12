@@ -54,9 +54,10 @@ internal static class FoundationTools
     private const string DocumentOverwrite = "overwrite: keep false because document import requires new blocks.";
     private const string DocumentImportPath = "importPath: existing directory on the TIA host containing the .s7dcl files and any matching .s7res files.";
     private const string ImportStateDescription = " data.evidence.targetState[].fingerprintStatus: " +
-        "available|unsupported-release|unavailable|unavailable-inconsistent|not-applicable|not-read-blocked. " +
+        "available|unsupported-release|unavailable|unavailable-inconsistent|not-applicable|not-read-blocked (dates and blockedReason). " +
         "Backup blockers: recoveryWarning/recoverySkipped.";
-    private const string ImportPlanHashDescription = "Preview with the same arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.";
+    private const string ImportPlanHashDescription = "Required when overwrite=true and dryRun=false, with approval on or off. Preview with the same " +
+        "arguments. Copy data.evidence.planHash. Target change: PLAN_STALE.";
     private const string XmlPreservePath = "preservePath: use existing subdirectories matching the PLC group path when true.";
     private const string XmlExportDirectory = "exportPath: existing directory on the TIA host for the exported XML.";
     private const string NewXmlFile = "exportPath: full path for a new XML file on the TIA host.";

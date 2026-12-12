@@ -319,7 +319,7 @@ namespace TiaMcp.Logic.V4
                 HostFailureKind.Argument =>
                     new Error(nativeMessage ?? "The request argument was refused before operation.",
                         new InvalidArgumentDetails(parameter ?? "", Array.Empty<string>())),
-                HostFailureKind.Precondition when condition is "target-changed" or "arguments-or-target" =>
+                HostFailureKind.Precondition when condition is "target-changed" or "arguments-or-target" or "target-state-unreadable" =>
                     new Error(nativeMessage ?? "The reviewed import plan changed. Preview the import again.", new PlanStaleDetails(null, condition)),
                 HostFailureKind.Precondition =>
                     new Error(nativeMessage ?? "The request precondition failed before operation.",

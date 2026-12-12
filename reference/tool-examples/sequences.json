@@ -1685,7 +1685,8 @@
           "overwrite": true,
           "dryRun": false,
           "confirm": true,
-          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>"
+          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
+          "expectedPlanHash": "<data.evidence.planHash from an overwrite:true dryRun preview of this call>"
         },
         "expect": "Choose a file that does not exist on the TIA machine: INVALID_ARGUMENT, parameter=importPath, \"An existing Openness XML file is required.\"; rejected-before-operation/not-started; no Workbench request. This additional contract example was not part of the five VM refusals."
       },
@@ -1812,7 +1813,8 @@
           "overwrite": true,
           "dryRun": false,
           "confirm": true,
-          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>"
+          "expectedProjectFile": "<exact projectPath from selected ListPortalProcessProjects row; verify GetSessionState data.projectFile>",
+          "expectedPlanHash": "<data.evidence.planHash from the overwrite:true preview above>"
         },
         "expect": "Wait for Workbench approval; expect succeeded/completed and data.affectedNames containing the table."
       },

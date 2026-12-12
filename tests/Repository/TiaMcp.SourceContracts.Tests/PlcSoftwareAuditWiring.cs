@@ -16,6 +16,13 @@ public sealed class PlcSoftwareAuditWiring
         var index = source.IndexOf(value, start, StringComparison.Ordinal);
         Assert.True(index >= 0, "Missing source fragment: " + value); return index;
     }
+    // One method: from its signature to its closing brace at member indentation.
+    private static string Method(string source, string signature)
+    {
+        int start = Find(source, signature);
+        int end = Find(source, "\n        }\n", start);
+        return source.Substring(start, end - start);
+    }
     private static string Member(string source, string signature)
     {
         int start = Find(source, signature);
@@ -122,7 +129,10 @@ public sealed class PlcSoftwareAuditWiring
     [Fact]
     public void An_unresolved_tag_table_group_is_refused_not_redirected_to_the_root()
     {
-        var body = Member(EXCHANGE, "public void ImportPlcTagTable(");
+        // The import resolves its folder through TagTableFolder: the checked body is the import plus that helper, wherever it is placed.
+        var import = Method(EXCHANGE, "public void ImportPlcTagTable(");
+        Assert.Contains("var group = TagTableFolder(plc, folderPath);", import, StringComparison.Ordinal);
+        var body = import + Method(EXCHANGE, "private static PlcTagTableGroup TagTableFolder(");
         Assert.Contains("group.Groups.Find(part) ?? throw new PlcSoftwareException(\"NotFound\"", body, StringComparison.Ordinal);
         Assert.DoesNotContain("?? root", body, StringComparison.Ordinal);
         Assert.DoesNotContain("TryResolveChildGroupByPath", EXCHANGE, StringComparison.Ordinal);

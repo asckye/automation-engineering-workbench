@@ -33,6 +33,25 @@ public sealed class OnlineWriteCardCompletenessTests
     }
 
     [Fact]
+    public async Task Web_write_value_the_card_cannot_show_in_full_is_refused_before_a_card()
+    {
+        await using var web = new LoopbackWebApi(false);
+        using var transport = new LoopbackTransport(web.Host);
+        using var targets = new OnlineTargetSettingsScope(null);
+        using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
+        using var session = fixture.EnterSession();
+        using var cards = new CardRecorder();
+        var args = Arguments(web.Host, "fixture-password", 1, preview: false);
+        args["writes"]![0]!["value"] = new string('x', 4097);
+        var body = (await fixture.Call("WritePlcWebVars", args)).StructuredContent!;
+        Assert.Equal("INVALID_ARGUMENT", (string?)body["error"]?["code"]);
+        Assert.Equal("/writes", (string?)body["error"]?["details"]?["parameter"]);
+        Assert.Equal(PendingApproval.OnlineWriteLongValueMessage, (string?)body["error"]?["message"]);
+        Assert.Empty(cards.Shown);
+        Assert.DoesNotContain("PlcProgram.Write", web.Methods);
+    }
+
+    [Fact]
     public async Task Web_write_card_lists_every_item_at_the_limit()
     {
         await using var web = new LoopbackWebApi(false);

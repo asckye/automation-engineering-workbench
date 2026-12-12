@@ -72,3 +72,16 @@ namespace Siemens.Engineering.SW.Types
         }
     }
 }
+
+namespace TiaMcp.Adapters.Native.Plc
+{
+    // Stand-in for PlcArtifactTargets.cs: an existing object is reported by identity only (no dates or blockers in this fixture).
+    public sealed partial class PlcOrganisationAdapter
+    {
+        private static TargetState[] Existing(string kind, string groupPath, string name) =>
+            new[] { new TargetState(kind, name, groupPath, null, fingerprintStatus: "fixture") };
+        private TargetState[] ReplacedTargetState(PlcBlock block, string groupPath) => Existing("FC", groupPath, block.Name);
+        private static TargetState[] ReplacedTargetState(PlcType type, string groupPath) => Existing("UDT", groupPath, type.Name);
+        private static TargetState[] ReplacedTargetState(PlcTagTable table, string groupPath) => Existing("TagTable", groupPath, table.Name);
+    }
+}

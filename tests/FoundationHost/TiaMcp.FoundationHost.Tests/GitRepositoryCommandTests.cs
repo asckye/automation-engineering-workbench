@@ -225,8 +225,231 @@ public sealed class GitRepositoryCommandTests
         Assert.True(temp.MarkerExists("lazy-fetch"), "The control run did not fetch; the fixture no longer proves the guard.");
     }
 
+    [Fact]
+    public async Task Commit_starts_no_automatic_maintenance()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        temp.Git("config", "gc.auto", "1");
+        temp.Git("config", "maintenance.strategy", "gc");
+        File.AppendAllText(Path.Combine(temp.Root, "a.scl"), "changed\n");
+        string trace = Path.Combine(temp.Directory, "trace.txt");
+        string? previous = Environment.GetEnvironmentVariable("GIT_TRACE");
+        Environment.SetEnvironmentVariable("GIT_TRACE", trace);
+        CallToolResult result;
+        try
+        {
+            result = await new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(temp.Root, "commit", new[] { "a.scl" },
+                message: "SEC-A3 maintenance fixture", dryRun: false);
+        }
+        finally { Environment.SetEnvironmentVariable("GIT_TRACE", previous); }
+        Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal(0, (int?)result.StructuredContent?["data"]?["exitCode"]);
+        Assert.Contains("SEC-A3 maintenance fixture", temp.Git("log", "-1", "--format=%s"));
+        string traced = File.ReadAllText(trace);
+        Assert.Contains(" commit ", traced);
+        Assert.DoesNotContain("maintenance run", traced);
+    }
+
+    // Maintenance -> gc --auto -> repack --cruft runs gc.recentObjectsHook once there are enough packs and an unreachable
+    // loose object older than the cruft expiration.
+    [Fact]
+    public async Task Repository_local_gc_hook_is_refused_and_does_not_run_after_commit()
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        temp.Git("repack", "-d", "-q");
+        File.WriteAllText(Path.Combine(temp.Root, "b.scl"), "FUNCTION Second : Void\nEND_FUNCTION\n");
+        temp.Git("add", "--", "b.scl");
+        temp.Git("commit", "--quiet", "-m", "second");
+        temp.Git("repack", "-d", "-q");
+        string loose = Path.Combine(temp.Directory, "unreachable.txt");
+        File.WriteAllText(loose, "unreachable " + Guid.NewGuid().ToString("N") + "\n");
+        string id = temp.Git("hash-object", "-w", loose).Trim();
+        File.SetLastWriteTimeUtc(Path.Combine(temp.Root, ".git", "objects", id.Substring(0, 2), id.Substring(2)),
+            DateTime.UtcNow.AddDays(-30));
+        temp.Git("config", "gc.auto", "1");
+        temp.Git("config", "gc.autoPackLimit", "1");
+        temp.Git("config", "maintenance.strategy", "gc");
+        temp.Git("config", "gc.recentObjectsHook", temp.MarkerCommand("gc-hook"));
+        File.AppendAllText(Path.Combine(temp.Root, "a.scl"), "changed\n");
+        var results = new List<CallToolResult>();
+        foreach (string action in new[] { "commit", "stage" })
+            results.Add(await new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(temp.Root, action, new[] { "a.scl" },
+                message: "SEC-A3 gc hook fixture", dryRun: false));
+        // Maintenance runs detached, so the hook would fire a few seconds after the commit returned.
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed < TimeSpan.FromSeconds(15) && !temp.MarkerExists("gc-hook")) await Task.Delay(250);
+        Assert.False(temp.MarkerExists("gc-hook"), "gc.recentObjectsHook ran after the commit.");
+        foreach (var result in results)
+        {
+            Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+            Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.Contains("gc.recentobjectshook (local config)", (string?)result.StructuredContent?["error"]?["message"]);
+        }
+    }
+
+    // Loopback only: paths that name no share on this machine.
+    private const string NetworkValue = "//127.0.0.1/sec-a3-absent/x";
+    private const string BackslashNetworkValue = @"\\127.0.0.1\sec-a3-absent\x";
+
+    [Theory]
+    [InlineData("include", NetworkValue)]
+    [InlineData("include", BackslashNetworkValue)]
+    [InlineData("include", @"\\?\UNC\127.0.0.1\sec-a3-absent\x")]
+    [InlineData("includeIf", NetworkValue)]
+    [InlineData("worktree", NetworkValue)]
+    [InlineData("excludesFile", NetworkValue)]
+    [InlineData("attributesFile", NetworkValue)]
+    [InlineData("nestedInclude", NetworkValue)]
+    [InlineData("gitFile", NetworkValue)]
+    [InlineData("alternates", NetworkValue)]
+    [InlineData("alternates", BackslashNetworkValue)]
+    [InlineData("alternates", @"\??\UNC\127.0.0.1\sec-a3-absent\x")]
+    [InlineData("alternates", "/??/UNC/127.0.0.1/sec-a3-absent/x")]
+    [InlineData("include", @"\??\GLOBALROOT\Device\Mup\127.0.0.1\sec-a3-absent\x")]
+    [InlineData("alternates", "//./C:/../UNC/127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("optionalExcludesFile", NetworkValue)]
+    [InlineData("optionalAttributesFile", NetworkValue)]
+    [InlineData("orderFile", NetworkValue)]
+    [InlineData("mailmapFile", NetworkValue)]
+    [InlineData("decoyInnerGitFolder", NetworkValue)]
+    [InlineData("prefixIncludeChain", "%(prefix)/")]
+    [InlineData("excludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("optionalExcludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("include", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    public async Task Repository_data_naming_a_network_path_is_refused(string place, string value)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string root = NetworkPathFixture.Arrange(temp.Root, place, value);
+        var result = await Call(root, "status");
+        Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+        string? text = (string?)result.StructuredContent?["error"]?["message"];
+        Assert.Contains(value, text);
+        Assert.Contains("network paths in repository data are not supported", text);
+        Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
+    }
+
+    // A junction needs no privilege to create; Git would follow it like a symbolic link, which may lead to a share. File
+    // symbolic links need a privilege the test host does not have; inside the loose-object and pack folders every reparse
+    // point is refused on its attribute alone, which a junction there exercises.
+    [Theory]
+    [InlineData("linked")]
+    [InlineData("objects/ab/linked")]
+    [InlineData("objects/pack/linked")]
+    public async Task Junction_inside_the_git_folder_is_refused(string place)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string target = Path.Combine(temp.Directory, "elsewhere");
+        System.IO.Directory.CreateDirectory(target);
+        string link = Path.Combine(temp.Root, ".git", place.Replace('/', Path.DirectorySeparatorChar));
+        System.IO.Directory.CreateDirectory(Path.GetDirectoryName(link)!);
+        var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe"))
+            { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string argument in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(argument);
+        using (var mklink = Process.Start(start)!)
+        {
+            string errors = await mklink.StandardError.ReadToEndAsync();
+            Assert.True(mklink.WaitForExit(30000) && mklink.ExitCode == 0, errors);
+        }
+        try
+        {
+            var result = await Call(temp.Root, "status");
+            Assert.True(result.IsError, result.StructuredContent?.ToJsonString());
+            Assert.Equal("PRECONDITION_FAILED", (string?)result.StructuredContent?["error"]?["code"]);
+            Assert.Contains("symbolic link or junction (" + link + ")", (string?)result.StructuredContent?["error"]?["message"]);
+        }
+        finally { System.IO.Directory.Delete(link); }
+    }
+
+    [Theory]
+    [InlineData("localInclude")]
+    [InlineData("localAlternate")]
+    [InlineData("devicePath")]
+    public async Task Repository_data_naming_local_paths_stays_allowed(string place)
+    {
+        using var temp = new TempRepository();
+        temp.CommitFilteredFile();
+        string root = NetworkPathFixture.Arrange(temp.Root, place, "");
+        var result = await Call(root, "status");
+        Assert.False(result.IsError, result.StructuredContent?.ToJsonString());
+        Assert.Equal(0, (int?)result.StructuredContent?["data"]?["exitCode"]);
+    }
+
     private static Task<CallToolResult> Call(string root, string action, string[]? files = null)
         => new Host.GitWorkflowTools().ManagePlcGitRepositoryV4(root, action, files);
+
+    // Writes the repository data directly: Git itself would already open a network path while setting it.
+    internal static class NetworkPathFixture
+    {
+        internal static string Arrange(string root, string place, string value)
+        {
+            string git = Path.Combine(root, ".git");
+            string config = Path.Combine(git, "config");
+            switch (place)
+            {
+                case "include": File.AppendAllText(config, "[include]\n\tpath = " + Quoted(value) + "\n"); break;
+                case "includeIf": File.AppendAllText(config, "[includeIf \"gitdir:**\"]\n\tpath = " + Quoted(value) + "\n"); break;
+                case "worktree": File.AppendAllText(config, "[core]\n\tworktree = " + Quoted(value) + "\n"); break;
+                case "excludesFile": File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(value) + "\n"); break;
+                case "attributesFile": File.AppendAllText(config, "[core]\n\tattributesFile = " + Quoted(value) + "\n"); break;
+                case "nestedInclude":
+                    File.WriteAllText(Path.Combine(git, "extra.cfg"), "[include]\n\tpath = " + Quoted(value) + "\n");
+                    File.AppendAllText(config, "[include]\n\tpath = extra.cfg\n");
+                    break;
+                case "gitFile":
+                    // A linked checkout whose .git file names a network git dir.
+                    string checkout = root + "-checkout";
+                    System.IO.Directory.CreateDirectory(checkout);
+                    File.WriteAllText(Path.Combine(checkout, ".git"), "gitdir: " + value + "\n");
+                    return checkout;
+                case "alternates": File.WriteAllText(Path.Combine(git, "objects", "info", "alternates"), value + "\n"); break;
+                case "localInclude":
+                    File.WriteAllText(Path.Combine(git, "local.cfg"), "[status]\n\tshowStash = false\n");
+                    File.AppendAllText(config, "[include]\n\tpath = local.cfg\n");
+                    break;
+                case "localAlternate":
+                    // An object store on this disk that borrows nothing itself.
+                    string other = root + "-objects";
+                    System.IO.Directory.CreateDirectory(Path.Combine(other, "info"));
+                    File.WriteAllText(Path.Combine(git, "objects", "info", "alternates"), "# borrowed\n\n" + other.Replace('\\', '/') + "\n");
+                    break;
+                case "optionalExcludesFile": File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(":(optional)" + value) + "\n"); break;
+                case "optionalAttributesFile":
+                    File.AppendAllText(config, "[core]\n\tattributesFile = " + Quoted(":(optional)" + value) + "\n");
+                    break;
+                case "orderFile": File.AppendAllText(config, "[diff]\n\torderFile = " + Quoted(value) + "\n"); break;
+                case "mailmapFile": File.AppendAllText(config, "[mailmap]\n\tfile = " + Quoted(value) + "\n"); break;
+                case "decoyInnerGitFolder":
+                    // Git passes over sub/.git (its HEAD is not valid) and uses the outer repository, whose config names the path.
+                    File.AppendAllText(config, "[include]\n\tpath = " + Quoted(value) + "\n");
+                    string decoy = Path.Combine(root, "sub", ".git");
+                    System.IO.Directory.CreateDirectory(Path.Combine(decoy, "objects"));
+                    System.IO.Directory.CreateDirectory(Path.Combine(decoy, "refs"));
+                    File.WriteAllText(Path.Combine(decoy, "HEAD"), "not a head\n");
+                    System.IO.Directory.CreateDirectory(Path.Combine(root, "sub", "deeper"));
+                    return Path.Combine(root, "sub", "deeper");
+                case "prefixIncludeChain":
+                    // %(prefix)/ is Git's installation folder; enough "../" reach the drive root and climb back into the
+                    // repository, to a file that includes the network path.
+                    string inside = Path.Combine(git, "x.cfg");
+                    File.WriteAllText(inside, "[include]\n\tpath = " + Quoted(NetworkValue) + "\n");
+                    string climb = string.Concat(System.Linq.Enumerable.Repeat("../", 12)) + inside.Substring(3).Replace(Path.DirectorySeparatorChar, '/');
+                    File.AppendAllText(config, "[include]\n\tpath = " + Quoted("%(prefix)/" + climb) + "\n");
+                    break;
+                case "devicePath":
+                    File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(@"\\?\" + Path.Combine(root, "absent-excludes")) + "\n");
+                    break;
+                default: throw new ArgumentOutOfRangeException(nameof(place), place, null);
+            }
+            return root;
+        }
+
+        private static string Quoted(string value) => "\"" + value.Replace("\\", "\\\\") + "\"";
+    }
 
     // Shared with the Workbench tests in spirit: a committed, stat-dirty file under `* filter=x` makes status re-hash it.
     internal sealed class TempRepository : IDisposable

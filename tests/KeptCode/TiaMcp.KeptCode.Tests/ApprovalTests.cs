@@ -210,7 +210,7 @@ namespace TiaMcp.Engine.Tests
             const string propertiesJson = """[{"key":"WebPassword","value":"private-attribute"},{"key":"Door_Key","value":19}]""";
             var args = new { writes, password = "controller-password", moduleAccessPassword = "module-password", propertiesJson };
             var identity = new { previewToken = "preview-17", password = "identity-password" };
-            var card = PendingApproval.Create("fixture", "21", "WriteUnifiedRuntimeTags", JsonSerializer.Serialize(args),
+            var card = PendingApproval.Create("fixture", "21", "WriteFixture", JsonSerializer.Serialize(args),
                 JsonSerializer.Serialize(identity), 30);
             var shown = JsonNode.Parse(card.ParametersJson)!;
             Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(writes), shown["writes"]));
@@ -220,15 +220,32 @@ namespace TiaMcp.Engine.Tests
             var formatted = JsonSerializer.Serialize(expectedAttributes, new JsonSerializerOptions {
                 WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             Assert.Equal(CallJournalPayload.DisplayText(formatted), (string?)shown["propertiesJson"]);
+            var project = JsonNode.Parse(card.ProjectIdentity)!;
+            Assert.Equal(CallJournalPayload.Hidden, (string?)project["previewToken"]);
+            Assert.Equal(CallJournalPayload.Hidden, (string?)project["password"]);
+        }
+
+        [Fact]
+        public void Online_write_card_shows_a_value_named_like_a_credential_in_full()
+        {
+            var writes = new[] { new { name = "Door_Key", value = 41 }, new { name = "TokenCount", value = 72 } };
+            const string propertiesJson = """[{"key":"WebPassword","value":"private-attribute"},{"key":"Door_Key","value":19}]""";
+            var args = new { writes, password = "controller-password", moduleAccessPassword = "module-password", propertiesJson };
+            var card = PendingApproval.Create("fixture", "21", "WriteUnifiedRuntimeTags", JsonSerializer.Serialize(args), null, 30);
+            var shown = JsonNode.Parse(card.ParametersJson)!;
+            Assert.True(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(writes), shown["writes"]));
+            Assert.Equal(CallJournalPayload.Hidden, (string?)shown["password"]);
+            Assert.Equal(CallJournalPayload.Hidden, (string?)shown["moduleAccessPassword"]);
+            var expectedAttributes = new object[] { new { key = "WebPassword", value = "private-attribute" }, new { key = "Door_Key", value = 19 } };
+            var formatted = JsonSerializer.Serialize(expectedAttributes, new JsonSerializerOptions {
+                WriteIndented = true, NewLine = "\r\n", Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            Assert.Equal(CallJournalPayload.DisplayText(formatted), (string?)shown["propertiesJson"]);
             var target = Assert.Single(card.Operations).Target;
             foreach (var write in writes)
             {
                 Assert.Contains(write.name, target);
                 Assert.Contains(JsonSerializer.Serialize(write.value), target);
             }
-            var project = JsonNode.Parse(card.ProjectIdentity)!;
-            Assert.Equal(CallJournalPayload.Hidden, (string?)project["previewToken"]);
-            Assert.Equal(CallJournalPayload.Hidden, (string?)project["password"]);
         }
 
         [Fact]

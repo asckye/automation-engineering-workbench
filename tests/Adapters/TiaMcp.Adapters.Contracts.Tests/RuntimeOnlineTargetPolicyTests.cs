@@ -46,7 +46,10 @@ public sealed class RuntimeOnlineTargetPolicyTests
     {
         Assert.Equal(parameter, OnlineTargetPolicy.AddressParameter(tool));
         string Target(string host) => parameter == "endpointUrl" ? "opc.tcp://" + host + ":4840/server" : host;
-        Assert.Null(OnlineTargetPolicy.RuntimeRefusal(tool, Target("plc.example"), null));
+        // Online writes need an IPv4 literal even without a list; reads keep the unconfigured behaviour.
+        Assert.Equal(tool is "WritePlcWebVars" or "SetPlcWebOperatingMode" ? "online-target-not-ipv4" : null,
+            OnlineTargetPolicy.RuntimeRefusal(tool, Target("plc.example"), null)?.Condition);
+        Assert.Null(OnlineTargetPolicy.RuntimeRefusal(tool, Target("192.168.1.10"), null));
         Assert.Null(OnlineTargetPolicy.RuntimeRefusal(tool, Target("192.168.1.10"), OnlineTargetPolicy.Parse("target=192.168.1.0/24")));
         Assert.Equal("online-target-not-allowed", OnlineTargetPolicy.RuntimeRefusal(tool, Target("10.1.2.3"),
             OnlineTargetPolicy.Parse("target=192.168.1.10"))!.Value.Condition);
@@ -67,6 +70,26 @@ public sealed class RuntimeOnlineTargetPolicyTests
     [InlineData("GetPlcLiveValuesOpcUa", "192.168.1.10", false)]
     public void Host_extraction_checks_the_actual_authority(string tool, string target, bool allowed)
         => Assert.Equal(allowed, OnlineTargetPolicy.RuntimeRefusal(tool, target, OnlineTargetPolicy.Parse("target=192.168.1.10")) == null);
+
+    [Theory]
+    [InlineData("WritePlcWebVars", "plc.local", "online-target-not-ipv4")]
+    [InlineData("SetPlcWebOperatingMode", "plc.local:443", "online-target-not-ipv4")]
+    [InlineData("WritePlcWebVars", "192.168.001.010", "online-target-not-ipv4")]
+    [InlineData("WritePlcWebVars", "192.168.0.10@plc.local", "online-target-not-ipv4")]
+    [InlineData("WritePlcWebVars", "192.168.0.10", null)]
+    [InlineData("SetPlcWebOperatingMode", "192.168.0.10:8443", null)]
+    [InlineData("GetPlcWebVars", "plc.local", null)]
+    [InlineData("GetPlcWebDiagnostics", "plc.local", null)]
+    public void Online_writes_without_a_list_need_an_IPv4_literal(string tool, string host, string? condition)
+    {
+        var refusal = OnlineTargetPolicy.RuntimeRefusal(tool, host, null);
+        Assert.Equal(condition, refusal?.Condition);
+        if (refusal != null) Assert.Equal("host", refusal.Value.Parameter);
+        // With a list the address rule is unchanged: a listed literal passes, a hostname is outside the list.
+        Assert.Null(OnlineTargetPolicy.RuntimeRefusal(tool, "192.168.0.10", OnlineTargetPolicy.Parse("target=192.168.0.10")));
+        Assert.Equal("online-target-not-allowed",
+            OnlineTargetPolicy.RuntimeRefusal(tool, "plc.local", OnlineTargetPolicy.Parse("target=192.168.0.10"))!.Value.Condition);
+    }
 
     public static IEnumerable<object[]> NonLiterals =>
         from tool in new[] { "ProbeS7CpuIdentity", "GetPlcWebVars", "GetPlcLiveValuesOpcUa" }

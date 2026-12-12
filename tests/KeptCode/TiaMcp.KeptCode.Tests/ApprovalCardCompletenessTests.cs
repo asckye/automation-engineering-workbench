@@ -41,7 +41,7 @@ namespace TiaMcp.Engine.Tests
             Assert.EndsWith("split the call or shorten values.", PendingApproval.OnlineWriteSizeMessage, StringComparison.Ordinal);
             var hashed = Items("writes", 1);
             hashed["writes"]![0]!["value"] = new string('x', 5000);
-            Assert.Null(PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", hashed));
+            Assert.Equal(("writes", PendingApproval.OnlineWriteLongValueMessage), PendingApproval.OnlineWriteDisplayRefusal("WritePlcWebVars", hashed));
         }
 
         [Fact]

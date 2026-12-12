@@ -129,6 +129,7 @@
 - 审批卡上来自工程的文本中的控制字符和双向控制字符转义显示；工程数据和写入 TIA 的值不变。
 - 工作台诊断包遮蔽 Windows 用户名和用户目录路径，默认不包含调用日志中的工程内容（保留工具名、错误码和耗时），写入 ZIP 之前列出文件供用户确认或取消。工作台调用抽屉遮蔽声明为凭据的字段。
 - 审批卡沿用调用日志的敏感名称规则遮蔽参数，无论值是字符串、数值、数组还是其他 JSON 类型。批次子调用的 `arguments` 字段名不区分大小写。`customIdentityKey`、`entryKey`、`outputReleaseKey` 和已批准预览的持有者令牌 `previewToken` 均被遮蔽。工程记录以 `name` 或 `key` 标识数据时，凭据属性的 `value` 仍被遮蔽，`Door_Key`、`TokenCount` 等变量显示实际写入值。
+- 在线写入（`ONLINE-WRITE`）的审批卡完整显示每一个写入值：只遮蔽该工具声明的凭据参数（如 `password`、`moduleAccessPassword`），`$masked` 只计这些参数。`name`/`key` 记录中的变量名不会导致遮蔽，名为 `UserPassword` 的 HMI 变量也显示实际写入值。其他会被遮蔽的值——字段名读作凭据（如嵌套的 `AlarmPassword`、未声明的 `password`）、自由文本中的凭据片段、含凭据参数文本的值——在发卡前以 `INVALID_ARGUMENT` 拒绝，不会隐藏后获批。卡片只能以字节数和 SHA-256 显示的值——超过 4096 个字符，或位于名称以 `content`、`text` 结尾或名为 `base64` 的字段下——在发卡前以 `INVALID_ARGUMENT` 拒绝，须缩短值或拆分调用。输出路径和宿主添加的 `onlineTarget`、`promptAnswerPlan` 照常完整显示。其他审批卡不变。
 - 审批摘要用宿主进程随机密钥计算 HMAC-SHA-256，绑定结构化敏感值（含内嵌 JSON）和自由文本中的凭据片段，如 `password=…`、`token: …`。无法解析的 JSON 文本、超过审阅深度的字符串和超过扫描长度的自由文本按整串计算 HMAC。卡片继续遮蔽凭据片段。已批准的值变化或宿主重启后须重新请求审批。
 - 实现：`src/Shared/CallJournalPayload.cs`、`src/Shared/ApprovalProtocol.cs`、`src/Host/Tools/Plc/PlcToolContract.cs`、`src/Logic/V4/HostBehavior.cs`、`src/Studio/Gui/Services/DiagnosticBundleService.cs`、`src/Studio/Core/Environment/DiagnosticRedactor.cs`。
 - 测试：`tests/FoundationHost/TiaMcp.FoundationHost.Tests/SessionAuditHostTests.cs`、`tests/Studio/TiaOpenness.Core.Tests/DiagnosticRedactorTests.cs`。
@@ -195,8 +196,9 @@
 ### SEC-15 运行时通道复用在线地址白名单
 
 - 八版中已注册的 `GetPlcLiveValuesS7`、`SamplePlcLiveValuesS7`、`MonitorPlcWatchTableS7`、`ProbeS7CpuIdentity`、`GetPlcRunStateS7` 检查 `ip`（`MonitorPlcWatchTableS7` 保持 V15.1 起可用）；`TraceTagCauseLive` 仅在 `channel=s7` 时检查 `ip`；`GetPlcWebVars`、`GetPlcWebDiagnostics`、`WritePlcWebVars`、`SetPlcWebOperatingMode` 检查 `host`；`GetPlcLiveValuesOpcUa` 检查 `endpointUrl` 的主机部分。预览和执行、直接调用和桥接调用在宿主参数绑定或 Foundation 能力准入边界，在审批、worker 派发及创建协议客户端之前检查。
-- 文件不存在时保留通道原有的地址行为；配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
+- 文件不存在时，读取通道保留原有的地址行为；在线写入 `WritePlcWebVars`、`SetPlcWebOperatingMode` 的 `host` 必须是完整 IPv4 字面量，否则以 `PRECONDITION_FAILED`（`online-target-not-ipv4`）拒绝，与 `DownloadPlc` 等已要求 IPv4 的在线写入一致。配置后仅接受白名单内的完整 IPv4 字面量，不解析 DNS。Web 的可选端口和 OPC UA 的端口、路径不参与地址匹配；缩写、十六进制和带前导零的 IPv4 不会经 URL 标准化变成可放行地址。空列表拒绝全部地址，无效或不可读列表关闭准入；错误码与条件沿用 SEC-14，不回显列表。
 - `TraceTagCauseLive` 的 `channel=plcsimAdvanced`、其他 PLCSIM Advanced 工具与 Unified Open Pipe 都没有 PLC 地址，不读取此列表。此限制不改变通道的认证、TLS、写入确认、审批或原生调用顺序。
+- `RunPlcCompanionTool mode=run` 运行的第三方工具自行选择主机，无法逐主机约束：它属于在线写入，即使关闭写入审批也必须经工作台人工批准（`WriteApprovalPolicy.AlwaysConfirmed`）；白名单文件存在时被拒绝（见风险表）。文件不存在时不检查其目标地址。
 - OPC UA 使用 Workstation.UaClient 3.2.3 的字符串 URL 构造入口；该入口保留请求的完整 URL，只从 discovery 回复复制安全与身份元数据。离线 UA TCP 协议夹具返回不同主机、端口和路径的 EndpointUrl，核对库入口及实际工具的两次 HEL 仍连接原地址，替代监听器没有收到连接；`OpcUaEndpointAuthorityTests` 守住此依赖行为。
 - 实现：`src/Adapters.Contracts/OnlineTargetPolicy.cs`、`src/Shared/OnlineTargetSettings.cs`、`src/ToolPipeline/WorkerToolInvoker.cs`、`src/FoundationHost/PortedToolContract.cs`。测试：`RuntimeOnlineTargetPolicyTests`、`RuntimeOnlineTargetAdmissionTests`；注入 S7、Web API、OPC UA 客户端工厂，拒绝路径不创建客户端或打开套接字。工作台编辑路径复用 SEC-14 的 `SafetySettingsService` 和 `SettingsView.Safety.cs`，不改变运行时准入规则。实机验收仍为 **NOT RUN**，见[真机台账](../reference/real-machine-ledger.md)。
 ### SEC-16 工作台凭据引用
@@ -226,8 +228,10 @@
 
 - 覆盖导入在原生导入前导出被替换的对象作为恢复文件。应能备份的目标备份失败，或读不到目标状态时，覆盖在原生导入前拒绝（条件 `backup-unavailable`），消息列出每个对象和原因。
 - 只有已证明无法导出备份的目标仍然覆盖，并给出写明原因的 `BACKUP_SKIPPED` 警告：不一致的目标、有专有技术保护的目标，以及 V14 SP1 上只能导出接口的 SCL 目标。
-- 实现：`src/Shared/NativeExportPolicy.cs`、`src/Adapters/Native/Session/PlcFoundationEngine.Software.cs`。
-- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`。
+- 覆盖时要求同一调用预览的计划哈希，并在导入前复核目标状态（`PLAN_STALE`）：`ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`、`BuildAndImportPlcArtifact`；`ImportPlcBlockVerified` 以预览令牌绑定导出的块内容。`SeedProjectFromReference` 的 `overwrite=true` 暂不复核被替换的 PLC 类型和块的状态，其计划哈希只覆盖参数、参考文件和绑定的工程。
+- `BuildAndImportPlcArtifact` 按不区分大小写的名称读取被替换的对象，与覆盖判断一致；只差大小写的同名对象同样列入预览的 `targetState`，覆盖须提供计划哈希。worker 拒绝没有计划的 PLC 块、UDT 和变量表单文件覆盖导入（`INVALID_ARGUMENT`，`expectedPlanHash`），只有 `SeedProjectFromReference` 覆盖 UDT 例外。工艺对象和 HMI/Unified 的覆盖导入，计划哈希只绑定参数和工程，不复核被替换对象的状态。
+- 实现：`src/Shared/NativeExportPolicy.cs`、`src/Adapters/Native/Session/PlcFoundationEngine.Software.cs`、`src/Adapters/Native/Plc/PlcArtifactExchange.cs`、`src/Adapters/Native/Plc/PlcArtifactTargets.cs`。
+- 测试：`tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs`、`SingleImportGuardTests.cs`，`tests/Adapters/TiaMcp.Adapters.Contracts.Tests/PlcArtifactRefusalTests.cs`（`ArtifactPlanDispatchTests`），`tests/FoundationHost/TiaMcp.FoundationHost.Tests/PlcExchange/ArtifactReplacementPlanTests.cs`。
 
 ## 6 已知缺口与已决定未实现的事项
 

@@ -184,6 +184,12 @@ namespace TiaOpenness.Shared
         internal const string OnlineWriteSecretTextMessage
             = "An approved online write shows every item; a value contains text equal to a secret parameter and cannot be shown "
                 + "— change the value or the secret.";
+        internal const string OnlineWriteMaskedNameMessage
+            = "An approved online write shows every value in full; a value under a name that reads like a credential would be masked on "
+                + "the card — rename the field, or pass the credential in the tool's credential parameter where the tool has one.";
+        internal const string OnlineWriteLongValueMessage
+            = "An approved online write shows every value in full; a value longer than 4096 characters, or under a name ending in content, "
+                + "text or base64, cannot be shown — shorten the value or split the call.";
         private const int DisplayItems = 128, DisplayDepth = 16, DisplayKeyLength = 128, DisplayBytes = 64 * 1024;
         private const string TruncatedKey = "$truncated", MaskedKey = "$masked";
 
@@ -193,6 +199,15 @@ namespace TiaOpenness.Shared
 #else
             => PlcRendering::TiaMcpServer.ModelContextProtocol.ToolTaxonomy.OperationOf(tool, null).Operation == "ONLINE-WRITE";
 #endif
+
+        // An online-write card shows the value written under a "name" or "key" record whatever the name reads like; only credential
+        // parameters and free-text secrets are masked there. Other cards also mask the value of a record named like a credential.
+        private static bool NamedValues(string tool) => !IsOnlineWrite(tool);
+
+        // The card shows such a string only as its byte length and sha256: long values and values under content, text or base64 names.
+        private static bool SummarisedOnCard(string key, string text)
+            => key.EndsWith("content", StringComparison.OrdinalIgnoreCase) || key.EndsWith("text", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("base64", StringComparison.OrdinalIgnoreCase) || text.Length > 4096;
 
         private static string[] References(string tool, JsonObject original)
             => CredentialParameters.References(tool, JsonSerializer.SerializeToElement(original)).Select(field => field.Name)
@@ -217,74 +232,86 @@ namespace TiaOpenness.Shared
             foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
             // Masked values get no hash: a short secret's hash is guessable. Every online-write card states how many values it
             // hides; the marker also tells the Workbench that the host alone decides what this card masks.
-            if (IsOnlineWrite(tool) && SanitizedArguments(original) is { } sanitized)
-                display[MaskedKey] = MaskedValues(original, sanitized).Credentials;
+            if (IsOnlineWrite(tool) && SanitizedArguments(original, namedValues: false) is { } sanitized)
+                display[MaskedKey] = MaskedValues(tool, original, sanitized).Credentials;
             if (Encoding.UTF8.GetByteCount(display.ToJsonString()) > DisplayBytes)
             {
                 display = references.Length == 0 ? new JsonObject()
                     : new JsonObject(display.Where(p => TargetField(p.Key)).Select(p => new KeyValuePair<string, JsonNode?>(p.Key, p.Value?.DeepClone())));
                 display["displayTruncated"] = true;
-                if (SanitizedArguments(original) is { } shown) display["sha256"] = Hash(Canonical(shown));
+                if (SanitizedArguments(original, NamedValues(tool)) is { } shown) display["sha256"] = Hash(Canonical(shown));
                 foreach (var output in outputs) display[output.Key] = ApprovalDisplayPayload.DisplayText(output.Value);
             }
             return display;
         }
 
-        // Compares each value with its sanitised form. A changed value that now shows the mask was hidden: counted when its
-        // field is masked by name, otherwise reported by its top-level parameter. Reformatted embedded JSON shows no mask.
-        // SecretText says the reported value was masked because it contains the text of a masked parameter.
-        private static (int Credentials, string? Unseen, bool SecretText) MaskedValues(JsonObject original, JsonObject sanitized)
+        // Online-write cards only. Compares each value with its sanitised form. A changed value that now shows the mask was hidden:
+        // counted when it is one of the tool's declared credential parameters, otherwise reported by its top-level parameter.
+        // NameMasked says the reported value was masked because its own or an enclosing field name reads like a credential;
+        // SecretText says it was masked because it contains the text of a masked credential parameter. Reformatted embedded JSON
+        // shows no mask.
+        private static (int Credentials, string? Unseen, bool NameMasked, bool SecretText) MaskedValues(string tool, JsonObject original,
+            JsonObject sanitized)
         {
-            var leaves = new List<(JsonNode? Before, string Text, bool Credential, string Parameter)>();
-            void Walk(JsonNode? before, JsonNode? after, bool credential, bool argumentObject, string parameter)
+            var leaves = new List<(JsonNode? Before, bool Credential, bool ByName, string Parameter)>();
+            void Walk(JsonNode? before, JsonNode? after, bool credential, bool byName, bool argumentObject, string parameter)
             {
                 if (before is JsonObject fields && after is JsonObject shownFields)
                 {
                     foreach (var pair in fields)
-                        Walk(pair.Value, shownFields[pair.Key],
-                            credential || ApprovalDisplayPayload.ApprovalCredentialField(fields, pair.Key, argumentObject),
+                        Walk(pair.Value, shownFields[pair.Key], credential,
+                            byName || ApprovalDisplayPayload.ApprovalCredentialField(fields, pair.Key, argumentObject, namedValues: false),
                             pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase), parameter);
                     return;
                 }
                 if (before is JsonArray items && after is JsonArray shownItems && items.Count == shownItems.Count)
                 {
-                    for (int i = 0; i < items.Count; i++) Walk(items[i], shownItems[i], credential, false, parameter);
+                    for (int i = 0; i < items.Count; i++) Walk(items[i], shownItems[i], credential, byName, false, parameter);
                     return;
                 }
                 if (JsonNode.DeepEquals(before, after)) return;
                 if (after is JsonValue value && value.TryGetValue<string>(out var text)
                     && text.IndexOf(ApprovalDisplayPayload.Hidden, StringComparison.Ordinal) >= 0)
-                    leaves.Add((before, text, credential, parameter));
+                    leaves.Add((before, credential, byName, parameter));
             }
             foreach (var pair in original)
-                Walk(pair.Value, sanitized[pair.Key], ApprovalDisplayPayload.ApprovalCredentialField(original, pair.Key, true),
+                Walk(pair.Value, sanitized[pair.Key], CredentialParameters.IsCredential(tool, pair.Key),
+                    ApprovalDisplayPayload.ApprovalCredentialField(original, pair.Key, true, namedValues: false),
                     pair.Key.Equals("arguments", StringComparison.OrdinalIgnoreCase), pair.Key);
             var secrets = leaves.Where(leaf => leaf.Credential && leaf.Before is JsonValue secret && secret.TryGetValue<string>(out var s) && s.Length != 0)
                 .Select(leaf => (string)leaf.Before!).ToArray();
             var unseen = leaves.FirstOrDefault(leaf => !leaf.Credential);
             bool secretText = unseen.Parameter != null && unseen.Before is JsonValue raw && raw.TryGetValue<string>(out var rawText)
                 && secrets.Any(secret => rawText.IndexOf(secret, StringComparison.Ordinal) >= 0);
-            return (leaves.Count(leaf => leaf.Credential), unseen.Parameter, secretText);
+            return (leaves.Count(leaf => leaf.Credential), unseen.Parameter, unseen.ByName, secretText);
         }
 
-        // An online-write card lists every item it approves. Returns the parameter the card cannot show completely and the
-        // reason, or null. The decision uses the card Create builds. Long strings stay allowed: the card shows their exact sha256.
+        // An online-write card lists every item it approves and shows every value in full. Returns the parameter the card cannot show
+        // completely and the reason, or null. The decision uses the card Create builds.
         internal static (string Parameter, string Message)? OnlineWriteDisplayRefusal(string tool, JsonObject args)
         {
             if (!IsOnlineWrite(tool)) return null;
             string first = args.Select(pair => pair.Key).FirstOrDefault() ?? "arguments";
-            if (SanitizedArguments(args) is not { } shown) return (first, OnlineWriteUnavailableMessage);
+            if (SanitizedArguments(args, namedValues: false) is not { } shown) return (first, OnlineWriteUnavailableMessage);
             if (shown.Count > DisplayItems) return (shown.ElementAt(DisplayItems).Key, OnlineWriteItemsMessage);
             foreach (var pair in shown)
             {
                 if (pair.Key.Length > DisplayKeyLength) return (pair.Key, OnlineWriteKeyMessage);
                 if (Incomplete(pair.Value, 1) is { } reason) return (pair.Key, reason);
             }
-            // The approver never approves an online write value the card hides; only fields masked by name stay hidden.
-            if (MaskedValues(args, shown) is { Unseen: { } unseen } masked)
-                return (unseen, masked.SecretText ? OnlineWriteSecretTextMessage : OnlineWriteUnavailableMessage);
+            // A value the card would show only as its sha256 is refused. Output paths are shown in full by Create, and masked values
+            // are decided by MaskedValues below.
+            KeyValuePair<string, string>[]? outputs = null;
+            foreach (var pair in shown)
+                if (Summarised(args[pair.Key], pair.Value, pair.Key)
+                    && !(outputs ??= ApprovalOutputTargets.Normalize(tool, args)).Any(output => output.Key == pair.Key))
+                    return (pair.Key, OnlineWriteLongValueMessage);
+            // The approver never approves an online write value the card hides; only the tool's declared credential parameters stay hidden.
+            if (MaskedValues(tool, args, shown) is { Unseen: { } unseen } masked)
+                return (unseen, masked.NameMasked ? OnlineWriteMaskedNameMessage
+                    : masked.SecretText ? OnlineWriteSecretTextMessage : OnlineWriteUnavailableMessage);
             string largest = shown.OrderByDescending(pair => pair.Value?.ToJsonString().Length ?? 0).Select(pair => pair.Key).FirstOrDefault() ?? first;
-            var card = Card(tool, args, References(tool, args), ApprovalOutputTargets.Normalize(tool, args));
+            var card = Card(tool, args, References(tool, args), outputs ?? ApprovalOutputTargets.Normalize(tool, args));
             if (card["displayUnavailable"] != null) return (first, OnlineWriteUnavailableMessage);
             if (card["displayTruncated"] != null || Encoding.UTF8.GetByteCount(card.ToJsonString()) > DisplayBytes)
                 return (largest, OnlineWriteSizeMessage);
@@ -301,11 +328,21 @@ namespace TiaOpenness.Shared
                             .FirstOrDefault(r => r != null);
                 return null;
             }
+            // Walks the sanitised value with the keys Display.Summarize uses: a member passes its own key, array items their array's.
+            static bool Summarised(JsonNode? before, JsonNode? after, string key)
+            {
+                if (after is JsonObject fields)
+                    return fields.Any(pair => Summarised((before as JsonObject)?[pair.Key], pair.Value, pair.Key));
+                if (after is JsonArray items)
+                    return items.Select((item, i) => Summarised(before is JsonArray all && i < all.Count ? all[i] : null, item, key)).Any(hit => hit);
+                return after is JsonValue value && value.TryGetValue<string>(out var text) && SummarisedOnCard(key, text)
+                    && (text.IndexOf(ApprovalDisplayPayload.Hidden, StringComparison.Ordinal) < 0 || JsonNode.DeepEquals(before, after));
+            }
         }
 
-        private static JsonObject? SanitizedArguments(JsonObject args)
+        private static JsonObject? SanitizedArguments(JsonObject args, bool namedValues = true)
         {
-            try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(args.ToJsonString()))!.AsObject(); }
+            try { return JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(args.ToJsonString(), namedValues: namedValues))!.AsObject(); }
             catch (Exception error) when (error is JsonException || error is InvalidOperationException) { return null; }
         }
 
@@ -321,7 +358,8 @@ namespace TiaOpenness.Shared
 #if TIA_GENERATION_PLANNER
             var original = args;
 #endif
-            if (SanitizedArguments(args) is not { } sanitized) return new JsonObject { ["displayUnavailable"] = true };
+            bool namedValues = NamedValues(tool);
+            if (SanitizedArguments(args, namedValues) is not { } sanitized) return new JsonObject { ["displayUnavailable"] = true };
             args = sanitized;
             JsonObject Shortened(int shown, int total, JsonNode node)
                 => new JsonObject { ["shown"] = shown, ["total"] = total, ["sha256"] = Hash(Canonical(node)) };
@@ -347,8 +385,7 @@ namespace TiaOpenness.Shared
                 }
                 if (node is JsonValue value && value.TryGetValue<string>(out var text))
                 {
-                    if (key.EndsWith("content", StringComparison.OrdinalIgnoreCase) || key.EndsWith("text", StringComparison.OrdinalIgnoreCase)
-                        || key.Equals("base64", StringComparison.OrdinalIgnoreCase) || text.Length > 4096)
+                    if (SummarisedOnCard(key, text))
                         return new JsonObject { ["byteLength"] = Encoding.UTF8.GetByteCount(text), ["sha256"] = Hash(text) };
                     return JsonValue.Create(text);
                 }
@@ -384,7 +421,8 @@ namespace TiaOpenness.Shared
                 AddTargets(card);
                 try
                 {
-                    var shown = JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(card.ToJsonString(), forDisplay: true))!.AsObject();
+                    var shown = JsonNode.Parse(ApprovalDisplayPayload.SanitizeApprovalCard(card.ToJsonString(), forDisplay: true,
+                        namedValues))!.AsObject();
                     return depthMarkers.Count == 0 ? shown : PlaceDepthMarkers(shown)!.AsObject();
                 }
                 catch (Exception error) when (error is JsonException || error is InvalidOperationException)

@@ -246,6 +246,7 @@ namespace TiaMcp.Adapters
                     document => Replacements(document).Select(b => ImportTarget(groupPath, destination.Path, b.GetType().Name, b.Name,
                         name => PlcImportTargetState.Read(b, destination.Path, name),
                         file => WithTargetOffline(selected, () => { b.Export(file, ExportOptions.WithDefaults); return true; }),
+                        (name, reason) => PlcImportTargetState.Blocked(b, destination.Path, name, reason),
                         () => ExportPolicy.BlockRecoveryBlocker(ReleaseKey,
                             () => PlcBlockXmlPolicy.Export(ReleaseKey, b.ProgrammingLanguage.ToString()).FullProgramRestoreSupported == false,
                             () => b.IsConsistent, () => b.IsKnowHowProtected))),
@@ -293,6 +294,7 @@ namespace TiaMcp.Adapters
                     document => Replacements(document).Select(t => ImportTarget(groupPath, destination.Path, "UDT", t.Name,
                         name => PlcImportTargetState.Read(t, destination.Path, name),
                         file => WithTargetOffline(selected, () => { t.Export(file, ExportOptions.WithDefaults); return true; }),
+                        (name, reason) => PlcImportTargetState.Blocked(t, destination.Path, name, reason),
                         () => ExportPolicy.ExportBlocker(t.IsConsistent))),
                     ()=>
                     WithTargetOffline(selected,()=>ImportTypesWithReadback(target.Types, input,
@@ -328,11 +330,12 @@ namespace TiaMcp.Adapters
                     .Select(t => t.Name),
                 precheck: Precheck, unitName: unitName, swImportOptions: swImportOptions, importOptions: importOptions);
         }
+        // Tag tables are never blocked; blocks and types that cannot be backed up are read through blocked (dates only).
         private static (ExportPolicy.RecoveryTarget Backup, Func<TargetState> Read, Func<string, TargetState> Blocked) ImportTarget(
             string backupGroup, string exactGroup, string kind, string name, Func<string, TargetState> read, Action<FileInfo> export,
-            Func<string>? blocker = null) =>
+            Func<string, string, TargetState>? blocked = null, Func<string>? blocker = null) =>
             (new ExportPolicy.RecoveryTarget { Object = backupGroup + "/" + name, Export = export, InspectBlocker = blocker },
-                () => read(name), reason => TargetState.Blocked(kind, name, exactGroup, reason));
+                () => read(name), reason => blocked != null ? blocked(name, reason) : TargetState.Blocked(kind, name, exactGroup, reason));
         private static string[] ImportNames(System.Xml.Linq.XDocument document) => document.Root!.Elements()
             .Where(e => e.Name.LocalName.StartsWith("SW.", StringComparison.Ordinal))
             .SelectMany(e => e.Elements().Where(a => a.Name.LocalName == "AttributeList"))
@@ -351,34 +354,19 @@ namespace TiaMcp.Adapters
                 PlcFoundationPolicy.XmlInput(input.FullName, out var document);
                 precheck?.Invoke(document);
                 var hash=BitConverter.ToString(sha.ComputeHash(stream)).Replace("-","").ToLowerInvariant();
-                TiaOpenness.Shared.NativeExportPolicy.RecoveryEvidence? recovery = null;
+                var guard = new ExportPolicy.SingleImportGuard<TargetState>();
                 try
                 {
                     var capability=format?.Invoke();
                     if(!dryRun) capability?.RequireImport();
-                    TargetState[] ReadStates(ExportPolicy.RecoveryEvidence? inspection = null) =>
-                        overwrite ? ExportPolicy.ReadImportStates(targets(document), inspection) : Array.Empty<TargetState>();
-                    if (dryRun && overwrite) recovery = new ExportPolicy.RecoveryEvidence();
-                    var admitted = dryRun || expectedPlanHash.Length != 0 ? ReadStates(recovery) : null;
-                    string? planHash = admitted == null ? null : TargetStatePolicy.PlanHash(ReleaseKey, lifecycle.ProjectFile!, operation, software,
-                        unitName, group, overwrite, swImportOptions, importOptions, hash, admitted);
-                    if (!dryRun && admitted != null && TargetStatePolicy.Mismatch(expectedPlanHash, planHash!) is string reason)
-                        throw TargetStatePolicy.Stale(reason);
-                    if(!dryRun && overwrite)
-                    {
-                        try
-                        {
-                            recovery = ExportPolicy.SingleImportRecovery(targets(document).Select(target => target.Backup),
-                                PlcBatchImportRecovery.Directory, TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath);
-                        }
-                        catch (Exception error) when (error is not AdapterPreconditionException { ParamName: "groupPath" or "softwarePath" })
-                        {
-                            throw AdapterPreconditionException.Failed("Overwrite refused because recovery preparation failed (" + error.GetType().Name + ").",
-                                "backup-unavailable", "overwrite");
-                        }
-                        recovery.RequireExportableBackups();
-                    }
-                    if (!dryRun && overwrite && admitted != null) TargetStatePolicy.RequireSame(admitted, ReadStates());
+                    guard.Admit(dryRun, overwrite, expectedPlanHash, () => targets(document),
+                        states => TargetStatePolicy.PlanHash(ReleaseKey, lifecycle.ProjectFile!, operation, software, unitName, group, overwrite,
+                            swImportOptions, importOptions, hash, states),
+                        (before, after) => TargetStatePolicy.RequireSame(before, after), PlcBatchImportRecovery.Directory,
+                        TiaOpenness.Shared.DataLocations.Current.RecoveryAttemptedPath);
+                    var recovery = guard.Recovery;
+                    string? planHash = guard.PlanHash;
+                    var admitted = guard.Admitted;
                     var result=Mutation(operation,dryRun,dryRun ? null : import(),scoped:true);
                     capability?.Apply(result);
                     var scope=(PlcScopedMutationResult)result;
@@ -411,6 +399,7 @@ namespace TiaMcp.Adapters
                 catch(Exception ex)
                 {
                     ex.Data["inputFile"]=input.FullName; ex.Data["inputSha256"]=hash;
+                    var recovery = guard.Recovery;
                     if (recovery?.Directory != null) ex.Data["recoveryDirectory"] = recovery.Directory;
                     if (!ex.Data.Contains("recoveryFiles")) ex.Data["recoveryFiles"] = recovery?.Files ?? new Dictionary<string, string>();
                     if (recovery?.Warning != null)

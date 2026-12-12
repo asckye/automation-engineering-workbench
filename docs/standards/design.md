@@ -493,9 +493,9 @@ V4 协议是全部 MCP 工具结果的形状，也被 CLI、批次、worker 通�
 
 `condition`、`stage`、`reason`、`resource`、`operation` 是开放词表，生产者 MUST 用 kebab-case 短语，消费者只作诊断、不据此分支，并容忍未知值（API-23）。已知取值例如 `PRECONDITION_FAILED.condition` 的 `batch-identity`、`generation-run-active`、`connect-portal`、`save-explicitly-before-close`，`OUTCOME_UNKNOWN.stage` 的 `worker`、`tool-call`、`native-result-state`。
 
-PLC 块、UDT 和变量表的单文件 XML 导入在 `data.evidence.targetState` 中列出覆盖目标。将同一次预览的 `data.evidence.planHash` 作为 `expectedPlanHash` 执行时，输入或定位参数变化返回 `PLAN_STALE`（`arguments-or-target`），目标状态变化返回 `PLAN_STALE`（`target-changed`）。启用审批时使用审批预检的哈希。
+PLC 块、UDT 和变量表的单文件 XML 导入在 `data.evidence.targetState` 中列出覆盖目标。`overwrite=true` 且 `dryRun=false` 时必须传入同一调用 `dryRun` 预览的 `data.evidence.planHash` 作为 `expectedPlanHash`，审批开启或关闭都一样；缺少时在输入文件校验之后、任何原生写入之前返回 `INVALID_ARGUMENT`（`expectedPlanHash`）。输入或定位参数变化返回 `PLAN_STALE`（`arguments-or-target`），目标状态变化返回 `PLAN_STALE`（`target-changed`）。启用审批时使用审批预检的哈希。`BuildAndImportPlcArtifact` 的 `overwrite=true` 遵循同一规则：带 `softwarePath` 的预览返回将被替换对象的 `data.evidence.targetState` 和 `data.evidence.planHash`，替换已有对象的执行需要该哈希，新对象不需要；被替换对象按不区分大小写的名称在目标组中查找，与覆盖判断一致。worker 拒绝没有计划的 PLC 块、UDT 和变量表单文件覆盖导入，只有 `SeedProjectFromReference` 覆盖 UDT 例外。
 
-单文件覆盖预览检查备份阻碍，在 `recoveryWarning` 和 `recoverySkipped` 中报告目标和原因。预览、执行准入及备份后复核共用同一读取规则。无法备份的目标返回 `fingerprintStatus = not-read-blocked`，以对象类型、名称、组和 `blocked:<原因>` 参与哈希，日期为空。此类对象增减或阻碍原因改变时需要重新预览。受专有技术保护、不一致或仅支持接口 XML 的目标保持原状时，覆盖可继续执行，结果保留该对象的备份警告。
+单文件覆盖预览检查备份阻碍，在 `recoveryWarning` 和 `recoverySkipped` 中报告目标和原因。预览、执行准入及备份后复核共用同一读取规则。无法备份的目标返回 `fingerprintStatus = not-read-blocked`、`fingerprint = null`、`blockedReason = <原因>` 及读取到的 `ModifiedDate`、`InterfaceModifiedDate`、`CodeModifiedDate`，以对象类型、名称、组、日期和阻碍原因参与哈希，不读取指纹。此类对象增减、日期或阻碍原因改变时返回 `PLAN_STALE`（`target-changed`）。日期读取失败时，预览返回 `PLAN_STALE`（`target-state-unreadable`）且不发放计划哈希，执行在备份和导入前同样拒绝，因此无法覆盖此类对象。受专有技术保护、不一致或仅支持接口 XML 的目标保持原状时，覆盖可继续执行，结果保留该对象的备份警告。
 
 可备份的块或 UDT 的 `fingerprintStatus` 为 `available` 时，预览哈希优先使用指纹。V14 SP1 返回 `unsupported-release`。缺少提供程序或记录时返回 `unavailable`。提供程序因对象不一致抛出异常时返回 `unavailable-inconsistent`。变量表返回 `not-applicable` 并使用 `ModifiedTimeStamp`。预览与执行之间指纹的可用性发生变化时，需要重新预览。使用哈希执行覆盖导入时，worker 在恢复备份前后各读取一次状态，两次都有指纹则比较指纹，只要有一次缺少指纹就比较原始日期的 `Ticks` 和 `Kind`。
 
@@ -590,7 +590,7 @@ paging = {mode: "offset"|"cursor", unit: "items"|"utf16", offset: int32|null, li
 审批默认开启，只适用于 MCP 调用；命令行由本机用户直接执行，不经审批。
 
 1. **预检**：检查生成写栅栏（`PRECONDITION_FAILED`，`generation-run-active`，带 `data.runId`）、调用方输入文件和批量 apply 参数，再用同一参数在只读作用域运行一次预览。预览拒绝时标为 `rejected-before-operation` 并加 `APPROVAL_PRECHECK_REFUSED` 返回；预览报告没有变化时直接返回预览结果，不请求审批。
-2. **等待审批**：`PendingApproval` 带随机请求 ID、工具与发布键、缓存及请求指定的项目身份、对象与动作清单、计划哈希（没有计划时用参数摘要）、完整参数与身份摘要和截止时间，经审批管道交给工作台。审批卡显示脱敏后的参数；结果为批准、拒绝、超时或工作台不可用之一，后三者返回 `CONFIRMATION_REQUIRED`（`denied`、`timeout`、`workbench-unavailable`）。批准 MUST 匹配请求 ID、计划哈希与参数摘要，只能用一次；重复、迟到、格式异常或断连一律拒绝。
+2. **等待审批**：`PendingApproval` 带随机请求 ID、工具与发布键、缓存及请求指定的项目身份、对象与动作清单、计划哈希（没有计划时用参数摘要）、完整参数与身份摘要和截止时间，经审批管道交给工作台。审批卡显示脱敏后的参数；在线写入的审批卡完整显示每一个写入值，只遮蔽工具声明的凭据参数，不按变量名遮蔽；卡片只能以摘要显示或会被遮蔽的其他值在发卡前拒绝（SEC-06）；结果为批准、拒绝、超时或工作台不可用之一，后三者返回 `CONFIRMATION_REQUIRED`（`denied`、`timeout`、`workbench-unavailable`）。批准 MUST 匹配请求 ID、计划哈希与参数摘要，只能用一次；重复、迟到、格式异常或断连一律拒绝。
 3. **派发前复核**：在 Openness 通道内再次检查写栅栏，`ApprovalStillMatches` 核对参数摘要与绑定身份，不一致返回 `CONFIRMATION_REQUIRED`（`denied`）；再次检查输入文件。
 4. **执行一次**：审计 `start`，执行，按最终信封记录未确认调用，向工作台发送结果通知（只更新该行状态，不能授予批准），把 `meta.requestId` 设为审批请求 ID，审计 `end`。
 

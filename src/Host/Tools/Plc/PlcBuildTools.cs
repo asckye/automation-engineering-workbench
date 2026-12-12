@@ -38,7 +38,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         public PlcBuildTools(PlcOrganisationPortService service) => _session = new PlcArtifactPortSession(service, "BuildAndImportPlcArtifact");
 
-        [McpServerTool(Name = "BuildAndImportPlcArtifact"), Description("[L1][PLC-Software] MAIN tool for creating new PLC blocks from natural language. Build one PLC artifact (UDT/tag table/GlobalDB/FC/FB) from structured JSON, then optionally import and compile. Use dryRun=true first to validate. Workflow: describe block in JSON → dryRun → review → dryRun=false to import. Replaces the multi-step Build*Xml + ImportPlcBlock sequence. kind fc|fb writes the V21 document format and is available on V21 only; udt, tagtable and globaldb use the serving release's header. overwrite=false (default) refuses an existing object of the same name before the import (Siemens.Engineering.ImportOptions.None); overwrite=true replaces it (Siemens.Engineering.ImportOptions.Override). Native behaviorPolicy remains current; V4 native acceptance is pending.")]
+        [McpServerTool(Name = "BuildAndImportPlcArtifact"), Description("[L1][PLC-Software] MAIN tool for creating new PLC blocks from natural language. Build one PLC artifact (UDT/tag table/GlobalDB/FC/FB) from structured JSON, then optionally import and compile. Use dryRun=true first to validate. Workflow: describe block in JSON → dryRun → review → dryRun=false to import. Replaces the multi-step Build*Xml + ImportPlcBlock sequence. kind fc|fb writes the V21 document format and is available on V21 only; udt, tagtable and globaldb use the serving release's header. overwrite=false (default) refuses an existing object of the same name before the import (Siemens.Engineering.ImportOptions.None); overwrite=true replaces it (Siemens.Engineering.ImportOptions.Override). With overwrite=true and softwarePath, dryRun needs a bound project (else PROJECT_NOT_BOUND) and returns data.evidence.targetState and data.evidence.planHash for the object the artifact would replace; replacing an existing object requires that planHash as expectedPlanHash and returns PLAN_STALE if the object changed since the preview. Native behaviorPolicy remains current; V4 native acceptance is pending.")]
         public CallToolResult PlcBuildAndImportV4(
             [Description("softwarePath: PLC software path, e.g. 'PLC_1'. Required only when dryRun=false.")] string softwarePath,
             [Description("kind: udt|tagtable|globaldb|fc|fb")] string kind,
@@ -51,13 +51,15 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("dryRun: true writes temporary candidate XML and returns the import plan without importing/compiling.")] bool dryRun = true,
             [Description("overwrite: false (default) refuses an existing object of the same name before the import; true replaces it " +
                 "(Siemens.Engineering.ImportOptions.Override).")] bool overwrite =
-                false)
+                false,
+            [Description("expectedPlanHash: data.evidence.planHash of a dryRun=true, overwrite=true preview of the same call; required when " +
+                "dryRun=false replaces an existing object.")] string expectedPlanHash = "")
             => OfflineContracts.Run("BuildAndImportPlcArtifact", () =>
             {
                 try
                 {
                     return PlcBuildAndImport(softwarePath, kind, OfflineContracts.Artifact(kind, spec, "spec"), typeGroupPath, tagFolderPath,
-                        blockGroupPath, compileAfter, dryRun, overwrite);
+                        blockGroupPath, compileAfter, dryRun, overwrite, expectedPlanHash);
                 }
                 catch (CandidateFileException failure)
                 {
@@ -76,7 +78,8 @@ namespace TiaMcpServer.ModelContextProtocol
             [Description("blockGroupPath: PLC block group path for kind=globaldb|fc.")] string blockGroupPath = "",
             [Description("compileAfter: compile PLC after import when dryRun=false.")] bool compileAfter = true,
             [Description("dryRun: true writes temporary candidate XML and returns the import plan without importing/compiling.")] bool dryRun = true,
-            bool overwrite = false)
+            bool overwrite = false,
+            string expectedPlanHash = "")
         {
             var failed = new List<ImportFailure>();
             var importedTypes = new List<string>();
@@ -120,6 +123,11 @@ namespace TiaMcpServer.ModelContextProtocol
                     });
                 }
 
+                var plan = overwrite && failed.Count == 0 && classifiedKind is "type" or "tagtable" or "block"
+                    && (!dryRun || softwarePath.Length != 0)
+                    ? ReplacementPlan(softwarePath, classifiedKind, classifiedKind == "type" ? typeGroupPath : classifiedKind == "tagtable" ? tagFolderPath
+                        : blockGroupPath, classifiedObjectName, xml, dryRun, precheck, expectedPlanHash) : null;
+
                 var discoveredTypes = classifiedKind == "type" ? new List<string> { classifiedObjectName } : new List<string>();
                 var discoveredTagTables = classifiedKind == "tagtable" ? new List<string> { classifiedObjectName } : new List<string>();
                 var discoveredBlocks = classifiedKind == "block" ? new List<string> { classifiedObjectName } : new List<string>();
@@ -127,7 +135,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 if (!dryRun && failed.Count == 0)
                     compile =
                         PlcBuildAndImportApply(softwarePath, typeGroupPath, tagFolderPath, blockGroupPath, compileAfter, xmlPath!, classifiedKind,
-                            classifiedObjectName, importedTypes, importedTagTables, importedBlocks, failed, overwrite, () => importStarted = true);
+                            classifiedObjectName, importedTypes, importedTagTables, importedBlocks, failed, overwrite, () => importStarted = true,
+                            expectedPlanHash);
 
                 var response = PlcProgramImport.BuildPlcProgramImportResponse(
                     tempDir ?? "",
@@ -160,9 +169,11 @@ namespace TiaMcpServer.ModelContextProtocol
                 response.Meta["capabilityDecision"] = capability.Decision;
                 response.Meta["capabilityWarnings"] = new JsonArray(capability.Warnings.Select(x => (JsonNode)x).ToArray());
                 response.Meta["recommendedNextActions"] = new JsonArray(capability.NextActions.Select(x => (JsonNode)x).ToArray());
+                if (plan != null && dryRun) response.Meta["evidence"] = plan;
                 return response;
             }
-            catch (Exception error) when (!importStarted && error is OperationCanceledException or TiaMcp.Adapters.Contracts.AdapterPreconditionException)
+            catch (Exception error) when (!importStarted
+                && error is OperationCanceledException or TiaMcp.Adapters.Contracts.AdapterPreconditionException or OfflineContracts.Rejected)
             {
                 if ((string?)fileState["filePath"] is string path) OfflineToolExecution.RecordOutputCleanup(fileState, path);
                 error.Data[BeforeImportEvidence] = fileState;
@@ -200,25 +211,34 @@ namespace TiaMcpServer.ModelContextProtocol
             List<string> importedBlocks,
             List<ImportFailure> failed,
             bool overwrite,
-            Action beforeDispatch)
+            Action beforeDispatch,
+            string expectedPlanHash)
         {
             if (classifiedKind == "type")
             {
-                try { _session.ImportType(softwarePath, typeGroupPath, xmlPath, overwrite, beforeDispatch); importedTypes.Add(classifiedObjectName); }
+                try
+                {
+                    _session.ImportType(softwarePath, typeGroupPath, xmlPath, overwrite, beforeDispatch, expectedPlanHash);
+                    importedTypes.Add(classifiedObjectName);
+                }
                 catch (PortalException pex) { failed.Add(new ImportFailure { Path = xmlPath, Error = pex.Message }); }
             }
             else if (classifiedKind == "tagtable")
             {
                 try
                 {
-                    _session.ImportPlcTagTable(softwarePath, tagFolderPath, xmlPath, overwrite, beforeDispatch);
+                    _session.ImportPlcTagTable(softwarePath, tagFolderPath, xmlPath, overwrite, beforeDispatch, expectedPlanHash);
                     importedTagTables.Add(classifiedObjectName);
                 }
                 catch (PortalException pex) { failed.Add(new ImportFailure { Path = xmlPath, Error = pex.Message }); }
             }
             else if (classifiedKind == "block")
             {
-                try { _session.ImportBlock(softwarePath, blockGroupPath, xmlPath, overwrite, beforeDispatch); importedBlocks.Add(classifiedObjectName); }
+                try
+                {
+                    _session.ImportBlock(softwarePath, blockGroupPath, xmlPath, overwrite, beforeDispatch, expectedPlanHash);
+                    importedBlocks.Add(classifiedObjectName);
+                }
                 catch (PortalException pex) { failed.Add(new ImportFailure { Path = xmlPath, Error = pex.Message }); }
             }
             else
@@ -239,6 +259,47 @@ namespace TiaMcpServer.ModelContextProtocol
                 failed.Add(new ImportFailure { Path = softwarePath, Error = $"[{pex.Code}] {pex.Message}" });
                 return null;
             }
+        }
+
+        // A replacing build binds the generated XML and the object it would replace. A preview reads the target and issues the plan hash;
+        // the approval precheck and an apply compare the argument half here, and the worker compares the target half before import.
+        private JsonObject? ReplacementPlan(string softwarePath, string kind, string group, string name, string xml, bool dryRun, bool precheck,
+            string expectedPlanHash)
+        {
+            if (dryRun && !_session.HasProject)
+                throw new OfflineContracts.Rejected(new TiaMcp.Logic.V4.Error("No project is bound.",
+                    new TiaMcp.Logic.V4.ProjectNotBoundDetails()));
+            try { return ReadReplacementPlan(softwarePath, kind, group, name, xml, dryRun, precheck, expectedPlanHash); }
+            catch (Exception error) when (error is not (TiaMcp.Adapters.Contracts.AdapterPreconditionException or OperationCanceledException))
+            {
+                // Nothing was imported: the replaced object could not be read, so no plan is issued or checked.
+                throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("The object this artifact would replace could not be read before " +
+                    "the import: " + error.Message, null, false, error);
+            }
+        }
+
+        private JsonObject? ReadReplacementPlan(string softwarePath, string kind, string group, string name, string xml, bool dryRun, bool precheck,
+            string expectedPlanHash)
+        {
+            string input = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(xml))).ToLowerInvariant();
+            string arguments = TiaMcp.Adapters.Contracts.TargetStatePolicy.ArgumentsDigest(HardwareContract.ReleaseKey, _session.BoundProject,
+                "BuildAndImportPlcArtifact:" + kind, softwarePath, "", group, true, null, null, input);
+            if (!dryRun)
+            {
+                if (expectedPlanHash.Length != 0 && TiaMcp.Adapters.Contracts.TargetStatePolicy.Mismatch(expectedPlanHash,
+                    arguments + expectedPlanHash.Substring(Math.Min(32, expectedPlanHash.Length))) is string changed)
+                    throw TiaMcp.Adapters.Contracts.TargetStatePolicy.Stale(changed);
+                return null;
+            }
+            var (states, digest) = _session.ReadTarget(softwarePath, group, kind, name);
+            string planHash = arguments + digest;
+            if (precheck)
+            {
+                if (expectedPlanHash.Length == 0 && states.Count != 0) throw TiaMcp.Adapters.Contracts.TargetStatePolicy.PreviewRequired();
+                if (expectedPlanHash.Length != 0 && TiaMcp.Adapters.Contracts.TargetStatePolicy.Mismatch(expectedPlanHash, planHash) is string reason)
+                    throw TiaMcp.Adapters.Contracts.TargetStatePolicy.Stale(reason);
+            }
+            return new JsonObject { ["planHash"] = planHash, ["targetState"] = states };
         }
 
         private static string NormalizePlcBuildKind(string kind)

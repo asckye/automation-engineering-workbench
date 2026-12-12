@@ -26,6 +26,13 @@ namespace TiaMcp.Adapters.Native.Plc
                 fingerprint: fingerprint, fingerprintStatus: status);
         }
 
+        // A target that cannot be backed up: dates only, without the fingerprint provider.
+        internal static TargetState Blocked(PlcBlock block, string group, string name, string reason) =>
+            TargetState.Blocked(block.GetType().Name, name, group, reason, block.ModifiedDate, block.InterfaceModifiedDate, block.CodeModifiedDate);
+
+        internal static TargetState Blocked(PlcType type, string group, string name, string reason) =>
+            TargetState.Blocked("UDT", name, group, reason, type.ModifiedDate, type.InterfaceModifiedDate);
+
         internal static TargetState Read(PlcTagTable table, string group, string? name = null) =>
             TargetState.TagTable(name ?? table.Name, group, table.ModifiedTimeStamp);
 

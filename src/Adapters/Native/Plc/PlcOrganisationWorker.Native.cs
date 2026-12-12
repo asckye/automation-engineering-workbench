@@ -182,12 +182,7 @@ namespace TiaMcp.Adapters
                 case "SeedProjectFromReference":
                     if (request.Action == "importBlockDirectory" && request.Operation == "SeedProjectFromReference") reply.Batch = adapter
                         .ImportBlocksFromDirectory(request.SoftwarePath, request.GroupPath, request.FilePath, request.RegexName, request.Overwrite);
-                    else if (request.Action == "importBlock") reply.Found = adapter
-                        .ImportBlock(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite);
-                    else if (request.Action == "importType") reply.Found = adapter
-                        .ImportType(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite);
-                    else if (request.Action == "importTagTable") {
-                        adapter.ImportPlcTagTable(request.SoftwarePath, request.GroupPath, request.FilePath, request.Overwrite); reply.Found = true; }
+                    else if (adapter.DispatchArtifactImport(request, dryRun, reply)) { }
                     else if (request.Action == "softwarePath") reply.Message = (EngineeringPlcOrganisationSession ?? new OrganisationSession(this))
                         .SelectPlc(request.SoftwarePath).ExactPath;
                     else if (request.Action == "compile") {

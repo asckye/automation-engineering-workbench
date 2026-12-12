@@ -42,21 +42,22 @@ namespace TiaOpenness.Core.Inspection
                 return diff;
             }
 
+            // Before the first Git command that reads the repository: a network path in its Git data would be opened by
+            // rev-parse already, and filters, Git LFS commands, config or gc hooks or partial-clone settings from its own
+            // config would run a repository-chosen program on status and diff.
+            var refusal = SafeGit.RepositoryCommandRefusal(Path.GetFullPath(root)).GetAwaiter().GetResult();
+            if (refusal != null)
+            {
+                diff.Detail = refusal;
+                return diff;
+            }
+
             string inside;
             if (!TryRun(root, new[] { "rev-parse", "--is-inside-work-tree" }, out inside)
                 || inside.Trim() != "true")
             {
                 diff.Detail = "This workspace folder is not a Git repository. Run 'git init' in " +
                               root + ", or point the workspace at a working tree.";
-                return diff;
-            }
-
-            // Filters, Git LFS commands, config hooks or partial-clone settings from the repository's own config would run a
-            // repository-chosen program on status and diff.
-            var refusal = SafeGit.RepositoryCommandRefusal(Path.GetFullPath(root)).GetAwaiter().GetResult();
-            if (refusal != null)
-            {
-                diff.Detail = refusal;
                 return diff;
             }
 
