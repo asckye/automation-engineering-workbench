@@ -50,7 +50,14 @@ public sealed class WorkerJsonGoldenTests
         public PlcDeviceAddResult AddDeviceWithFallback(string preferredMlfb,string preferredVersion,string deviceName,string family="S7-1500",bool dryRun=true,string expectedPlanHash="",bool confirm=false,string expectedProjectFile="");
     }
 
-    private static MethodInfo Method(string name) => new[] { typeof(IPortalSession), typeof(IPlcProgram), typeof(IPlcData), typeof(FoundationHardware) }
+    // ISSUE-29: the host-internal release after a project-closed refusal (AdapterRoot.ReleaseClosedProject); no tool, no facet.
+    private interface HostInternal
+    {
+        public void ReleaseClosedProject();
+    }
+
+    private static MethodInfo Method(string name) => new[] { typeof(IPortalSession), typeof(IPlcProgram), typeof(IPlcData), typeof(FoundationHardware),
+            typeof(HostInternal) }
         .SelectMany(t => t.GetMethods()).Single(m => m.Name == name);
 
     public static IEnumerable<object[]> Methods() => WorkerOperations.Names.OrderBy(n => n).Select(n => new object[] { n });
@@ -62,7 +69,8 @@ public sealed class WorkerJsonGoldenTests
         var method = Method(name);
         var type = method.ReturnType;
         object Sample(Type t) => t == typeof(string) ? "PLC/生产线 <&> 😀" : GoldenSamples.All().Single(s => s.Name == t.Name + ".populated").Value;
-        if (type.IsArray)
+        if (type == typeof(void)) { }
+        else if (type.IsArray)
         {
             var populated = Array.CreateInstance(type.GetElementType()!, 1);
             populated.SetValue(Sample(type.GetElementType()!), 0);

@@ -49,6 +49,7 @@ ReadTechnologyObjects -> TiaMcp.Adapters.PlcSupplementaryReadResult (softwarePat
 ReadTypeInfo -> TiaMcp.Adapters.PlcTypeDetails (softwarePath: System.String, typePath: System.String)
 ReadTypes -> TiaMcp.Adapters.PlcTypeDetails[] (softwarePath: System.String, regexName: System.String = "")
 ReadWatchTableNames -> TiaMcp.Adapters.PlcSupplementaryReadResult (softwarePath: System.String)
+ReleaseClosedProject -> System.Void ()
 SaveProject -> TiaMcp.Adapters.PlcMutationResult (dryRun: System.Boolean = true)
 SearchHardwareCatalog -> TiaMcp.Adapters.PlcHardwareCatalogSearchResult (keyword: System.String, limit: System.Int32 = 50, offset: System.Int32 = 0)
 diagnostics.ExecuteProbeMasterCopy -> System.Collections.Generic.Dictionary<System.String,System.Object> (sourceKind: System.String, softwarePath: System.String, sourcePath: System.String, libraryName: System.String = "", dryRun: System.Boolean = true)

@@ -81,7 +81,6 @@ namespace TiaMcp.Adapters
             RequireOwnerThread();
             var previous = portal;
             portal = value;
-            if (!ReferenceEquals(previous, value)) projectClosed.Clear();
             if (previous != null && !ReferenceEquals(previous, value))
                 foreach (var observer in portalObservers.ToArray()) observer.SessionReset();
         }

@@ -27,6 +27,7 @@ public sealed class PlcWorkerRobustnessTests
         ["Attach"] = "default",
         ["BindProject"] = "default",
         ["CloseProject"] = "default",
+        ["ReleaseClosedProject"] = "default",
         ["CompileSoftware"] = "compile",
         ["CreateProject"] = "default",
         ["CreateTag"] = "default",

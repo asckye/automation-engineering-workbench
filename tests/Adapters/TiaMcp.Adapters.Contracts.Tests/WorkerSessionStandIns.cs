@@ -57,7 +57,8 @@ namespace Siemens.Engineering {
         private FileInfo _path = null!;
         private string _name = "";
         public FileInfo Path { get { TiaMcpServer.ModelContextProtocol.InvocationJournal.Calls.Add("project.Path");
-            PathReads++; if (PathFailure != null) throw PathFailure; return _path; } set { _path = value; } }
+            PathReads++; if (PathFailure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(PathFailure); return _path; }
+            set { _path = value; } }
         // ISSUE-29: a project closed in the TIA UI throws from every member, Path included.
         public Exception? PathFailure { get; set; }
         public int PathReads;

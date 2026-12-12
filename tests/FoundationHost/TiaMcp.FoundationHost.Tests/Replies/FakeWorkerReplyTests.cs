@@ -18,6 +18,8 @@ public sealed class FakeWorkerReplyTests
         producers.Add("AddDeviceWithFallback", typeof(PlcDeviceAddResult));
         foreach (var operation in new[] { "ImportBlocks", "ImportTypes", "ImportTagTables" })
             producers[operation] = typeof(PlcScopedMutationResult);
+        // ISSUE-29: the host-internal release has no tool and returns nothing (AdapterRoot.ReleaseClosedProject is void).
+        producers.Add("ReleaseClosedProject", typeof(void));
         foreach (string operation in WorkerOperations.Names)
             yield return [operation, producers[operation]];
     }
@@ -25,9 +27,9 @@ public sealed class FakeWorkerReplyTests
     [Theory, MemberData(nameof(Replies))]
     public async Task Reply_matches_the_worker_serialization_and_request(string operation, Type producer)
     {
-        var definition = FoundationTools.Definitions.First(d => d.Operation == operation);
+        var definition = producer == typeof(void) ? null : FoundationTools.Definitions.First(d => d.Operation == operation);
         var args = new JsonObject();
-        foreach (var argument in definition.Arguments)
+        foreach (var argument in definition?.Arguments ?? [])
         {
             args[argument.Name] = argument.Name switch {
                 "expectedProjectFile" when argument.Required => Project,
@@ -79,7 +81,9 @@ public sealed class FakeWorkerReplyTests
 
         void CheckReply(JsonNode? reply)
         {
-            if (producer == typeof(string))
+            if (producer == typeof(void))
+                Assert.Null(reply);
+            else if (producer == typeof(string))
                 Assert.Equal("Project\n  Device: PLC_1", reply!.GetValue<string>());
             else if (producer.IsArray)
                 Assert.Empty(Assert.IsType<JsonArray>(reply));

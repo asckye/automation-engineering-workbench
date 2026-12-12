@@ -27,6 +27,8 @@ namespace TiaMcp.WorkerChannel
             ["Attach"] = "default",
             ["BindProject"] = "default",
             ["CloseProject"] = "default",
+            // ISSUE-29: host-internal; the host sends it with the status budget, like the ReadState refresh after it.
+            ["ReleaseClosedProject"] = "default",
             ["CompileSoftware"] = "compile",
             ["CreateProject"] = "default",
             ["CreateTag"] = "default",

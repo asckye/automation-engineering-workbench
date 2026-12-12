@@ -66,6 +66,7 @@ internal sealed class FakeWorker : IFoundationWorker
                 Recursive = (bool?)arguments["recursive"] ?? false, InventoryHash = execute ? (string)arguments["expectedInventoryHash"]! : new string('a', 64)
             }),
             "Disconnect" => Serialize(new PlcDisconnectResult()),
+            "ReleaseClosedProject" => null,
             "Attach" => Serialize(new PlcConnectionResult { AttemptedPids = [(int)arguments["processId"]!] }),
             "ReadBlockInfo" => Serialize(new PlcBlockDetails { Name = "Object", TypeName = "PlcObject", Attributes = [] }),
             "ReadTypeInfo" => Serialize(new PlcTypeDetails { Name = "Object", TypeName = "PlcObject", Attributes = [] }),

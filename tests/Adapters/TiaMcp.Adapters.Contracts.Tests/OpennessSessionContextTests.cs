@@ -459,14 +459,16 @@ public sealed class OpennessSessionContextTests
         Assert.False(refusal.IsArgument);
         Assert.Equal(TiaMcp.Shared.SessionBehavior.ProjectClosed, refusal.Message);
         Assert.Equal(1, project.PathReads);
-        // A new binding or a released or replaced portal clears the flag.
+        // A new or released binding clears the flag; every portal release (InvalidateSharedSession, DisconnectCore, ShutdownPortal)
+        // also releases the project.
         var reopened = new global::Siemens.Engineering.Project { Path = new FileInfo(Path.Combine(Path.GetTempPath(), "Reopened.ap21")) };
         context.SetProject(reopened);
         Assert.False(context.ProjectClosed);
         Assert.Same(reopened, context.RequireProject());
         reopened.PathFailure = new global::Siemens.Engineering.EngineeringObjectDisposedException();
         Assert.True(context.ObserveProjectClosed(Disposed()));
-        context.SetPortal(new global::Siemens.Engineering.TiaPortal());
+        context.SetPortal(null);
+        context.SetProject(null);
         Assert.False(context.ProjectClosed);
     }
 
