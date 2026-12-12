@@ -235,6 +235,13 @@ namespace TiaMcp.Engine.Tests
             check(PlcSimAdvancedLogic.ValuesMatch(true, JsonValue.Create(true), 0) && PlcSimAdvancedLogic.ValuesMatch(true, JsonValue.Create(1), 0) && !PlcSimAdvancedLogic.ValuesMatch(false, JsonValue.Create(true), 0), "bool comparison");
             check(PlcSimAdvancedLogic.ValuesMatch(1.0005f, JsonValue.Create(1.0), 0.001) && !PlcSimAdvancedLogic.ValuesMatch(1.01f, JsonValue.Create(1.0), 0.001), "float tolerance");
             check(PlcSimAdvancedLogic.ValuesMatch((short)5, JsonValue.Create(5), 0) && PlcSimAdvancedLogic.ValuesMatch((short)5, JsonValue.Create(6), 1) && !PlcSimAdvancedLogic.ValuesMatch((short)5, JsonValue.Create(7), 1), "integer tolerance");
+            check(PlcSimAdvancedLogic.ValuesMatch((ushort)561, JsonValue.Create("16#0231"), 0) &&
+                PlcSimAdvancedLogic.ValuesMatch((ushort)561, JsonValue.Create("16#02_31"), 0), "hex literal for integer actual");
+            check(!PlcSimAdvancedLogic.ValuesMatch((short)-1, JsonValue.Create("16#FFFF"), 0) &&
+                PlcSimAdvancedLogic.ValuesMatch((short)5, JsonValue.Create("16#6"), 1), "hex literal range and tolerance");
+            check(PlcSimAdvancedLogic.ValuesMatch(9007199254740993L, JsonValue.Create("9007199254740993.0"), 0) &&
+                !PlcSimAdvancedLogic.ValuesMatch((short)5, JsonValue.Create("5.0000000001"), 0), "decimal text keeps decimal comparison");
+            check(!PlcSimAdvancedLogic.ValuesMatch((ushort)561, JsonValue.Create("abc"), 0), "non-numeric text for integer actual");
             check(!PlcSimAdvancedLogic.ValuesMatch(null, JsonValue.Create(1), 0) && PlcSimAdvancedLogic.ValuesMatch(null, null, 0), "null handling");
             check(PlcSimAdvancedLogic.ToJson((ushort)9)!.ToString() == "9" && PlcSimAdvancedLogic.ToJson('x')!.ToString() == "x" && PlcSimAdvancedLogic.ToJson(null) == null, "ToJson");
 
