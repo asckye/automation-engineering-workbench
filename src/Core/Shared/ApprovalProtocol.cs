@@ -181,7 +181,7 @@ namespace TiaMcp.Shared
                 + "— change the value or the secret.";
         internal const string OnlineWriteMaskedNameMessage
             = "An approved online write shows every value in full; a value under a name that reads like a credential would be masked on "
-                + "the card — rename the field, or pass the credential in the tool's credential parameter.";
+                + "the card — rename the field, or pass the credential in the tool's credential parameter where the tool has one.";
         internal const string OnlineWriteLongValueMessage
             = "An approved online write shows every value in full; a value longer than 4096 characters, or under a name ending in content, "
                 + "text or base64, cannot be shown — shorten the value or split the call.";
