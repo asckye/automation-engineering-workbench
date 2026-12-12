@@ -1,3 +1,4 @@
+extern alias PlcRendering;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -76,7 +77,7 @@ public sealed partial class EngineeringViewModel
             var compiled = await _client.CompileAsync(device.Id);
             if (!Current()) return;
             PresentCompileResult(compiled);
-            if (compiled.ErrorCount != 0 || compiled.State is not ("Success" or "Warning")) return;
+            if (!PlcRendering::TiaMcp.Logic.V4.NativeResultState.CompileSucceeded(compiled.State, compiled.ErrorCount)) return;
             await _client.SaveProjectAsync();
             if (!Current()) return;
             var plan = await host.PreviewDownloadAsync(device.Id, DownloadAddress, DownloadAdapter, AllSoftware ? "software" : "softwareOnlyChanges");

@@ -120,6 +120,29 @@ public sealed class WriteStagesContractTests
         Assert.Equal(StageState.Failed, stages.Compile);
     }
 
+    [Theory]
+    [InlineData("Warning", 0, 1, "succeeded", StageState.Done)]
+    [InlineData("Information", 0, 0, "succeeded", StageState.Done)]
+    [InlineData("Success", 0, 0, "succeeded", StageState.Done)]
+    [InlineData("Unknown", 0, 0, "partial", StageState.Failed)]
+    [InlineData("warning", 0, 1, "succeeded", StageState.Done)]
+    [InlineData("Warning", 2, 1, "partial", StageState.Failed)]
+    public void Build_import_maps_non_error_compiler_states(string state, int errors, int warnings, string outcome, StageState compile)
+    {
+        const string name = "BuildAndImportPlcArtifact";
+        using var scope = Host.HardwareContract.UseRelease("21");
+        var response = new Host.ResponsePlcProgramImport { ImportedBlocks = ["FC_A"], Failed = [],
+            Compile = new Host.ResponseCompile { State = state, ErrorCount = errors, WarningCount = warnings,
+                Messages = warnings > 0 ? ["Warning: block FC_A has unused temp"] : [] },
+            Meta = new JsonObject { ["offlineBuildOk"] = true } };
+        var body = Host.OfflineContracts.Map(name, response, true, true).StructuredContent!.AsObject();
+        Assert.Equal(outcome, (string?)body["meta"]!["outcome"]);
+        var stages = WriteStages.For(name, body);
+        Assert.NotNull(stages);
+        Assert.Equal(StageState.Done, stages.Write);
+        Assert.Equal(compile, stages.Compile);
+    }
+
     [Fact]
     public void Scaffold_maps_top_level_steps_alongside_session_evidence()
     {

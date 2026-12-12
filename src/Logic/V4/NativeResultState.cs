@@ -23,6 +23,13 @@ namespace TiaMcp.Logic.V4
             if (targetPath != null) evidence["targetFile"] = FileRow(targetPath);
         }
 
+        // Success, Information and Warning count as a successful compile; Error, Unknown and unexpected states do not.
+        // The state is matched case-insensitively against the compiler enum names.
+        public static bool CompileSucceeded(string? state, int? errorCount)
+            => NativeResultStates.Succeeded(NativeResultStates.Compiler, NativeResultStates.States(NativeResultStates.Compiler)
+                .FirstOrDefault(name => string.Equals(name, state, StringComparison.OrdinalIgnoreCase)))
+            && (errorCount ?? 0) == 0;
+
         public static JsonObject FileRow(string path)
         {
             var file = new FileInfo(path);
