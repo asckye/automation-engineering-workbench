@@ -22511,6 +22511,18 @@
           "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):abdbb5539cf7e8f439c058478be82590121dd5fbef9d7191a4223b669821da23:1"
         }
       ]
+    },
+    {
+      "task": "ISSUE-28-ANCHOR",
+      "maintainerDate": "2026-12-03",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour): the Unified screen-write count contract keeps its rule (count taken after the screen writes and before any item write) and now anchors on the item loop, because #28 reads the items for the language check before the screen writes",
+      "items": [
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/PlcServiceLookupSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.PlcServiceLookupSources/Unified_theme_summary_uses_verified_screen_writes( ):d0f7f9efbba184ee961401d76292174c8d0c5c762bcb1cdc8af5ea9b8c4a523a:1"
+        }
+      ]
     }
   ]
 }
