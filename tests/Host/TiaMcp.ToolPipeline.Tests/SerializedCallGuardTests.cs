@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
+using TiaMcp.Core.Protocol.Locations;
 using TiaMcp.Core.Protocol.Settings;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.ModelContextProtocol;
@@ -13,19 +14,9 @@ using Xunit;
 // The direct SDK dispatch guard: SerializedCallTool turns an SDK tool's exception, legacy result or pre-call cancellation into one typed V4 error
 // without leaking arguments. Moved from the net48 engine harness (DispatchGuardChecks.SerializedCallGuardTests), which can no longer load the
 // net10 tool pipeline; the scenarios and the 13 checks are unchanged. No native call runs.
-public sealed class SerializedCallGuardTests : IDisposable
+[Collection(ApprovalSettingsCollection.Name)]
+public sealed class SerializedCallGuardTests(ApprovalDataDirectory data)
 {
-    // The harness wrote enabled=false, timeoutSeconds=120 into a private data directory; the in-process host keeps the data
-    // directory it resolved first, so the settings file there is replaced and restored instead.
-    private readonly ApprovalSettings previous = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
-
-    public SerializedCallGuardTests() => new ApprovalSettings(false, 120).Save(ApprovalSettings.SettingsPath);
-
-    public void Dispose()
-    {
-        McpServer.ApprovalSessionKeyForTests = null;
-        previous.Save(ApprovalSettings.SettingsPath);
-    }
 
     private sealed class SdkGuardFixture(bool write, bool legacy) : McpServerTool
     {
@@ -64,6 +55,19 @@ public sealed class SerializedCallGuardTests : IDisposable
     [InlineData("cancel-before-call")]
     public async Task Direct_SDK_dispatch_guard_returns_V4(string scenario)
     {
+        // The harness wrote enabled=false, timeoutSeconds=120 into a private data directory. This test flow uses the collection's
+        // fixture-data folder whatever the process-wide DataLocations cache resolved first; the settings file there is restored afterwards.
+        DataLocations.OverrideForTests.Value = DataLocations.Resolve(AppContext.BaseDirectory, data.Directory,
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Path.GetTempPath());
+        Assert.StartsWith(data.Directory, ApprovalSettings.SettingsPath, StringComparison.OrdinalIgnoreCase);
+        var previous = ApprovalSettings.Load(ApprovalSettings.SettingsPath);
+        new ApprovalSettings(false, 120).Save(ApprovalSettings.SettingsPath);
+        try { await Guard(scenario); }
+        finally { previous.Save(ApprovalSettings.SettingsPath); }
+    }
+
+    private static async Task Guard(string scenario)
+    {
         Assert.False(ApprovalSettings.Load(ApprovalSettings.SettingsPath).Enabled);
         // Each scenario is its own session: an unissued write exception leaves the reset observation false (P8-60).
         // The in-process host needs a session context; its worker refuses any dispatch, since the guard must never reach it.
@@ -74,6 +78,7 @@ public sealed class SerializedCallGuardTests : IDisposable
         McpServer.ConfigureToolBridge(catalog, new WorkerToolInvoker(catalog, HostConfiguration.Worker, lifetime), () => true,
             new HashSet<string>(catalog.All.Keys));
         var session = new object();
+        // An AsyncLocal override: it lasts for this test method's flow only and needs no reset.
         McpServer.ApprovalSessionKeyForTests = () => session;
         var fixture = new SdkGuardFixture(scenario == "write-exception", scenario == "legacy-result");
         var tool = new SerializedCallTool(fixture);

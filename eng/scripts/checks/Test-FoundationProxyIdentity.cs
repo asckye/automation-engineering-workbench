@@ -134,11 +134,10 @@ return ExtractedChecks.Run(root, work, program, links: FoundationProxyIdentity.L
 
 static string FindRoot() => Repository.FindRoot();
 // Source reading of the WorkerOperations.Facades rows: new WorkerFacade(prefix, family, facade, names...), where facade is a quoted
-// type name or a constant declared in the same class.
+// type name or a constant declared in the same class. Every row must parse into quoted literals or identifiers, or the check fails.
 static string FacadeOf(string registry, string prefix, string name)
 {
-    var rows = Regex.Matches(registry, @"new WorkerFacade\((?<args>[^)]*)\)").Select(row => row.Groups["args"].Value
-        .Split(',').Select(value => value.Trim()).ToArray()).Where(args => args.Length >= 4).ToArray();
+    var rows = Regex.Matches(registry, @"new WorkerFacade\(").Select(row => RowArguments(registry, row.Index + row.Length)).ToArray();
     Require(rows.Length > 0, "registry rows found");
     var match = rows.Where(args => args[0] == "\"" + prefix + "\"" && args.Skip(3).Contains("\"" + name + "\"")).ToArray();
     Require(match.Length == 1, "exactly one registry row binds " + name);
@@ -147,6 +146,31 @@ static string FacadeOf(string registry, string prefix, string name)
     var constant = Regex.Match(registry, @"string\s+" + Regex.Escape(facade) + @"\s*=\s*""(?<type>[^""]+)""");
     Require(constant.Success, "registry constant " + facade);
     return constant.Groups["type"].Value;
+}
+// The arguments of one row up to its matching ')', splitting on top-level commas outside string literals.
+static string[] RowArguments(string source, int start)
+{
+    var args = new List<string>();
+    var current = new System.Text.StringBuilder();
+    int depth = 0;
+    bool quoted = false;
+    for (int i = start; i < source.Length; i++)
+    {
+        char c = source[i];
+        if (quoted) { current.Append(c); if (c == '\\') current.Append(source[++i]); else if (c == '"') quoted = false; continue; }
+        if (c == '"') { quoted = true; current.Append(c); continue; }
+        if (c == '(') depth++;
+        if (c == ')' && depth-- == 0)
+        {
+            args.Add(current.ToString().Trim());
+            Require(args.Count >= 4 && args.All(arg => Regex.IsMatch(arg, @"\A(?:""[^""\\]*""|[A-Za-z_]\w*)\z")),
+                "registry row parses into literals or identifiers: " + string.Join(", ", args));
+            return args.ToArray();
+        }
+        if (c == ',' && depth == 0) { args.Add(current.ToString().Trim()); current.Clear(); continue; }
+        current.Append(c);
+    }
+    throw new InvalidOperationException("Unterminated registry row at offset " + start);
 }
 static string? Take(List<string> values, params string[] names)
 {

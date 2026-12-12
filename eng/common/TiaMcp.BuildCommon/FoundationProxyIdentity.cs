@@ -37,5 +37,5 @@ public static class FoundationProxyIdentity
 
     // Every repository file whose change can change the check's result.
     public static IEnumerable<string> Inputs => [Program, BatchImport, "eng/common/TiaMcp.BuildCommon/FoundationProxyIdentity.cs",
-        "eng/common/TiaMcp.BuildCommon/ExtractedChecks.cs", .. Links];
+        "eng/common/TiaMcp.BuildCommon/ExtractedChecks.cs", "eng/common/TiaMcp.BuildCommon/Repository.cs", .. Links];
 }

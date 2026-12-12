@@ -18,6 +18,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
+[Collection(ApprovalSettingsCollection.Name)]
 public sealed partial class PipelineTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     [Theory]
