@@ -313,6 +313,9 @@ public sealed class GitRepositoryCommandTests
     [InlineData("orderFile", NetworkValue)]
     [InlineData("mailmapFile", NetworkValue)]
     [InlineData("decoyInnerGitFolder", NetworkValue)]
+    [InlineData("excludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("optionalExcludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("include", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     public async Task Repository_data_naming_a_network_path_is_refused(string place, string value)
     {
         using var temp = new TempRepository();

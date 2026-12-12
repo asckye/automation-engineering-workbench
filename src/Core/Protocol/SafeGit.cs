@@ -216,6 +216,10 @@ namespace TiaMcp.Core.Protocol
             // Git's own limits: includes nest at most 10 deep, alternates at most 5.
             private const int MaxIncludeDepth = 10;
             private const int MaxAlternateDepth = 5;
+            private const string InstallPrefix = "%(prefix)/";
+            // The link scan visits at most this many entries; a larger git dir is refused rather than scanned for long.
+            private const int MaxScannedEntries = 50000;
+            private int scannedEntries;
             private static readonly string[] PathKeys =
                 { "core.worktree", "core.excludesfile", "core.attributesfile", "diff.orderfile", "mailmap.file" };
 
@@ -313,6 +317,17 @@ namespace TiaMcp.Core.Protocol
                     // A path setting may be marked optional; an include path takes the prefix literally, as Git does.
                     if (!include && value.StartsWith(":(optional)", StringComparison.Ordinal)) value = value.Substring(":(optional)".Length);
                     string where = key + " in " + file;
+                    // Git replaces a leading %(prefix)/ with its installation folder and keeps the rest, so only a rest that
+                    // is a drive-letter or relative path stays local. Nothing the repository could name is read from there.
+                    if (value.Contains("%(prefix)"))
+                    {
+                        string rest = value.StartsWith(InstallPrefix, StringComparison.Ordinal) ? value.Substring(InstallPrefix.Length) : value;
+                        string trimmed = rest.Trim();
+                        if (rest.Contains("%(prefix)") || trimmed.StartsWith("/", StringComparison.Ordinal)
+                            || trimmed.StartsWith("\\", StringComparison.Ordinal) || Classify(rest) == PathForm.Refused)
+                            throw Network(value, where);
+                        continue;
+                    }
                     if (value.StartsWith("~/", StringComparison.Ordinal) || value.StartsWith("~\\", StringComparison.Ordinal))
                     {
                         // The operator's own home folder; an included file there is read like any other.
@@ -349,7 +364,7 @@ namespace TiaMcp.Core.Protocol
                     string alternate = Join(objects, line, file);
                     RefuseLinkedFolders(alternate);
                     if (!Directory.Exists(alternate)) continue;
-                    if (scanned.Add(Key(alternate))) ScanForLinks(alternate);
+                    if (scanned.Add(Key(alternate))) ScanForLinks(alternate, objectStore: true);
                     CheckAlternates(alternate, depth + 1);
                     Source = file;
                 }
@@ -384,17 +399,31 @@ namespace TiaMcp.Core.Protocol
                 }
             }
 
-            private static void ScanForLinks(string folder)
+            // Loose-object fan-out folders, packs and Git LFS objects are opened only by name below a checked folder, so their
+            // own entries are not walked; the folders themselves are still checked.
+            private void ScanForLinks(string folder, bool objectStore = false)
             {
-                var pending = new Stack<DirectoryInfo>();
-                pending.Push(new DirectoryInfo(folder));
+                var pending = new Stack<(DirectoryInfo Folder, string Relative)>();
+                pending.Push((new DirectoryInfo(folder), objectStore ? "objects" : ""));
                 while (pending.Count > 0)
-                    foreach (var entry in pending.Pop().EnumerateFileSystemInfos())
+                {
+                    var (current, relative) = pending.Pop();
+                    foreach (var entry in current.EnumerateFileSystemInfos())
                     {
+                        if (++scannedEntries > MaxScannedEntries)
+                            throw new DataRefused("Refused: the repository's Git folders hold more than " + MaxScannedEntries +
+                                " entries to check for symbolic links and junctions (" + folder + "). Run git gc in the " +
+                                "repository, or use a smaller copy.");
                         RefuseLink(entry.FullName, entry.Attributes);
-                        if (entry is DirectoryInfo child) pending.Push(child);
+                        string path = relative.Length == 0 ? entry.Name : relative + "/" + entry.Name;
+                        if (entry is DirectoryInfo child && !OpenedOnlyByName(path)) pending.Push((child, path));
                     }
+                }
             }
+
+            private static bool OpenedOnlyByName(string relative)
+                => relative == "objects/pack" || relative == "lfs/objects" || relative.Length == "objects/xx".Length
+                   && relative.StartsWith("objects/", StringComparison.Ordinal) && Uri.IsHexDigit(relative[8]) && Uri.IsHexDigit(relative[9]);
 
             private static void RefuseLink(string path, FileAttributes attributes)
             {

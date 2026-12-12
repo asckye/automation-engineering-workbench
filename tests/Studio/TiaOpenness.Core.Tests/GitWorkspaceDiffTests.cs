@@ -188,6 +188,9 @@ public sealed class GitWorkspaceDiffTests
     [InlineData("orderFile", NetworkValue)]
     [InlineData("mailmapFile", NetworkValue)]
     [InlineData("decoyInnerGitFolder", NetworkValue)]
+    [InlineData("excludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("optionalExcludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
+    [InlineData("include", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     public void Repository_data_naming_a_network_path_leaves_the_review_unavailable(string place, string value)
     {
         var root = CreateRepository();
