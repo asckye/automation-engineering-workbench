@@ -32549,6 +32549,1108 @@
           "identifier": "/studio-gui:31d0137d72a72ab8eff10075ccb26b4b613301d0ada79de30551f1864fdb1290"
         }
       ]
+    },
+    {
+      "task": "ARCH-6E-3b",
+      "maintainerDate": "2026-12-05",
+      "reason": "\u7EF4\u62A4\u8005 2026-12-05 \u6279\u51C6\u5168\u65B0\u67B6\u6784\u84DD\u56FE\u91CD\u6784 (ADR 0056), plan rows ARCH-6E (6E-3b) and ARCH-DONE-AUDIT, applied under the standing approval of 2026-12-03. Group A renames the TIA_ENGINE_HOST define to TOOL_PIPELINE_HOST (all 25 product assemblies IL byte-identical, woven call sites equal on all eight releases). Group B renames the historical test namespaces: TiaMcp.Engine.Tests -\u003E TiaMcp.Offline.Tests (Offline.Tests and Offline.Fixtures; 2 VerifiedImportFrameworkTests ids -\u003E TiaMcp.FoundationHost.Tests), TiaMcp.EngineHost.Tests -\u003E TiaMcp.ToolPipeline.Tests, TiaMcp.Engine.Tests.Shared/.Redaction -\u003E TiaMcp.Tests.Shared/.Redaction, harness -\u003E TiaMcp.Harness, RootNamespace values follow the project names. All findings are mappings: assertion-removed = the same assertion with the namespace qualifier rewritten; test-removed = the same test under the new namespace (all 17 present in the head listing); baseline-grown = 7 analyzer fingerprints whose member text embeds the namespace, remapped 1:1 (191 entries before and after; 12 dead Engine.Tests contexts dropped, 5 mapped to Offline.Tests); fixture-changed = two README sentences. E-INV equal after the prefix map for every project and all 14 filtered suites. Product change: two dead InternalsVisibleTo(TiaMcp.Engine.V20/V21) lines removed. HistoricalNamespaceSources now scans test namespaces and RootNamespace (allow-list: four InvocationJournal stand-ins pinned by the weaver); source-contracts minimum 583-\u003E585. Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:042bff3e22c283c02bc9d08d9a2651fbcbcabc59fdc21b50baa8aeae56fba827:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:1e84444efa72a207bcf28bacbb8ddb0c0239317565029cc4ae1e6448be7320cb:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:1ecb2f22a8da873a6166cf6c300ce5129f80b556006246dcb4f30074976742ed:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:4c2289f43d6045d630949368208ecb0861bcbcffc9e9a6669aa371f559b231d1:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:61791ac987fc51462bc8db3a010eb9820fafd36f926910fc035187f0f6d0fd09:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:90e176fdc45eae6cca2f7fca2d3381c3c72efab10a70936dde5de76d9bf872ad:1"
+        },
+        {
+          "path": "eng/release/baselines/analyzer-warnings-baseline.json",
+          "kind": "baseline-grown",
+          "identifier": "/entries:bc94820a52e9c65cf9e32e8c02d6509a5836cfa2aed608644b44e9e66e7fcd86:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Approval/ApprovalHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ApprovalHostTests/Download_approval_card_names_the_online_target( string adapter , string kind , string displayAdapter ):a5857464edeed2b9356e3be90b6e5059e8e8e5a5c926645eb1025d59e9c541bd:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Connection_failure_mapping_preserves_the_read_failed_outcome( ):1d5b7addf48214cceae73e9c08ce0b8bd9a471bfc5eeab9744347e20728440d7:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Connection_failure_mapping_preserves_the_read_failed_outcome( ):a35197bc6eb33ecb9d291bbd0ded36df171b1a5fa27dec7abb7c0270de80abbb:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Partial_address_read_preserves_records_and_next_offset( ):1d5b7addf48214cceae73e9c08ce0b8bd9a471bfc5eeab9744347e20728440d7:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Partial_address_read_preserves_records_and_next_offset( ):a35197bc6eb33ecb9d291bbd0ded36df171b1a5fa27dec7abb7c0270de80abbb:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Released_hardware_mapping_matches_the_host( string tool , string evidence , bool write , string outcome ):05886b8e25d9337ad386beefcd8b8f0aff3405d369ca21b6a04744187e3bccfe:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Released_hardware_mapping_matches_the_host( string tool , string evidence , bool write , string outcome ):654456b996bdfd570c931c32f9e52471ce25938fe3aae6e2c9109cfe32f4822b:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/BehaviorParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "BehaviorParityTests/Authored_precondition_messages_and_parameters_reach_both_hosts( string tool , string message , string parameter , bool argument ):85fa243e236ac5706ebfe99a695222191bc8dc3442ba35f942d7610cbd5e94f4:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/BehaviorParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "BehaviorParityTests/Dispatch_paths_have_identical_behavior( string scenario , string code , string outcome , string execution ):8106c002486598d07dcd7c1db9775081967fa1e3ee0571a2abc37d08ddd27c79:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "DownloadSafetyHostTests/Download_approval_card_identifies_the_target_and_masks_the_password( bool nested , bool simulated ):a5857464edeed2b9356e3be90b6e5059e8e8e5a5c926645eb1025d59e9c541bd:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "DownloadSafetyHostTests/Host_simulator_evidence_uses_the_existing_instance_listing_with_state( ):a5857464edeed2b9356e3be90b6e5059e8e8e5a5c926645eb1025d59e9c541bd:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Online/DownloadSafetyHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "DownloadSafetyHostTests/Running_instance_with_a_physical_route_still_requires_confirmation_and_approval( bool nested , string adapter , System . Net . NetworkInformation . OperationalStatus ? physical ):a2cb2ef51ace718ec544cbd33ea407263bd77938ab3d1aa11a96e87a4453254b:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/PlcExchange/ImportStagingHostTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "ImportStagingHostTests/File_write_prechecks_before_approval_and_audits_without_worker( string release ):864c3f1c531b7d175da8c44e6b117d288a9127e5d9388bcec5b5b72787a2f6e8:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Regression/FixR1RegressionTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FixR1RegressionTests/Seed_keeps_confirmed_PLC_writes_and_the_later_HMI_failure_classification( string failure , string outcome , string code ):7f3d229eacdf9bd964de131e40e32739f24fd2db4bb89841ce0ae6f39b002548:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/DisconnectTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "DisconnectTests/Run( IMcpServer server , Action \u003C bool , string \u003E check , [ System . Runtime . CompilerServices . CallerFilePath ] string sourceFile = \u0022\u0022 ):7ba067380c74996a65a883067303c89d4a17900fa4f428de7bf244fb34923815:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/DisconnectTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationRecoveryTests/Foundation_in_flight_disconnect_does_not_wait_for_a_hung_native_call( string release ):34c021401da7457994f8b696f3c3029980b3bbe3ecd9f2d2d9d219e9688b4fbe:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/DisconnectTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationRecoveryTests/Foundation_in_flight_disconnect_does_not_wait_for_a_hung_native_call( string release ):a265bb5f5f8c75602244d30a4bc50005b36b962a752c92ab2ff5d7e7ba0f9d8e:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/NoLockRecoveryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "NoLockRecoveryTests.Scope/StopOwnedChild( ):117e7a5e78f8a47cf369acc8b66938d73d434edaf0d2494efb04a079215d2327:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Session/SessionStateTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "SessionStateTests/Real_worker_status_shape_drives_host_planning_and_operator_binding( string release ):7f3d229eacdf9bd964de131e40e32739f24fd2db4bb89841ce0ae6f39b002548:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerRobustnessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcFixtureWorkerRobustnessTests.Scope/Dispose( ):9d10589de232957b130e85f4b159a39bd94e3665c8c5c77a75d966f762e4cf67:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerRobustnessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcFixtureWorkerRobustnessTests.Scope/EndFaultedFixture( ):eb94dbc00234006826060dbf6005f263cea5cf3f631c97db3216193a1a23ae56:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Worker/PlcWorkerRobustnessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcFixtureWorkerRobustnessTests/Timed_out_write_keeps_the_unknown_outcome_guard( string release ):e96a1fbdfaa4d64e998421754cea6fb3a5d5a39bfd586f1aa677320289320ee4:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Worker/WorkerRobustnessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "WorkerRobustnessTests.Scope/Dispose( ):9d10589de232957b130e85f4b159a39bd94e3665c8c5c77a75d966f762e4cf67:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/LateCallsTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.LateCallsTests/No_progress_after_detach( ):eb17e1f3c13701a0136bab54efb3a0339f1a594054d0f49b5c25f960dff10ca2"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/LateCallsTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.LateCallsTests/Ordinary_results_keep_the_full_MCP_response_up_to_the_byte_limit( int extraByte , bool write ):8bde85d694ad851d25b41e6543d4740286f6c7b06a1ad14d0b510497bf4172b2"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/ServedOperationPolicyTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.ServedOperationPolicyTests/Served_package_operations_validate_against_an_isolated_store( string release ):1a3ce6402ac239ecc90462157373743caab91d199d35aeac1f40fa5f8d6ec220"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/ServedOperationPolicyTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.ServedOperationPolicyTests/Served_reference_queries_accept_an_export_directory_with_an_ob_and_an_fb( string release ):f2beb5519e68614fe5170c3f0b6628a5d12176c421b51bda00b89cb0573a94d6"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/ServedOperationPolicyTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.ServedOperationPolicyTests/Served_requests_satisfy_their_offline_operation_policy( string release ):635d82b37991982047ad35312df9d0b903f3f1f1eb5ff1e425403df0129c729c"
+        },
+        {
+          "path": "tests/Host/TiaMcp.ToolPipeline.Tests/ServedOperationPolicyTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.EngineHost.Tests.ServedOperationPolicyTests/Simulator_registration_guides_cpu_selection_by_enum_name( ):5b36fd2cefb8c7783a2ed17c4d78857394ec7f96d442691063bcb152b585a413"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/CallerInputFilesTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.CallerInputFilesTests/Alarm_readback_compares_worksheet_data_and_ignores_package_timestamps( ):e609553da69bffdc50b7261947c9366f15dee600abdebb61b54440fd7fe23697"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/HmiTagPathSchemaTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.HmiTagPathSchemaTests/Both_usage_profiles_publish_a_valid_literal_table_path( ):5f09eda6694eff38d9229f5409fda6a7b1cfe39d2cb7709242f7472efc9ca1b3"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/LadTextReadbackRegressionTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.LadTextReadbackRegressionTests/Receive_branches_keep_the_shared_length_condition_and_only_gate_the_top_move( ):8fbac60352c6cbbdad454f87567c8a4be1ee09b653f298582661de9355b4a5fc"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):290115c114f6130758fc7b714cffb0c6b9ab15672b2a7c798a494c5cec688a49:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):37adb15c687e9a56ac5bdc8a2533b84faf9fc1b9d0e64ec56b992de224fcb2ca:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):5a26ac17c7661d3912c2744d5aef886b0208cc8937283e3a6a16128e4e24f3c2:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):b69dc79608f2a0305d261bcf5d5d53418ef3a1aa549109e2fbdc74e0219b1006:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):e29fce33f6d0c02952049c75bef8cc861b4d688facd16d9778005f2c9aa3841f:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):f0061f2d4da4cf1a224a8995179b2189691c29502e2bd94773306c3fd654114c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/McpLocalProcessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.McpLocalProcessTests/RunAsync( Action \u003C bool , string \u003E check ):fc4df7b803e3b94c3ee13920a83de85f933998e74da5b5cbb680a32ea3d5c73e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):00910e207c9989c62a81ef2cbd533050b5f08d8c35ab3ff2f6f18ca4021fd5b6:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):00910e207c9989c62a81ef2cbd533050b5f08d8c35ab3ff2f6f18ca4021fd5b6:2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):0110fee88df946372a68a2b66508ac95b5ca605c2ab5f7c4b9ac1dafbe855bf3:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):01915b90019b0c919f7be47ae4aaf3116b9076376a9703bd5fdfd9b30947cae5:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):025ba102201225465dbff32d20b982c5640b9cd6d6c02380dc37e08cde2171db:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):0275101f95dc6408e3cd68d918d03454f99f8dd3a66d8a067cd1ad0e6745fc25:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):03a511367b2636eaf949f4c7007e3a8633e313380d33b0a1e694db07a6deb324:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):05c5e246f9b3c3ff804dedc42c96f935b8672ddc2b43f162c9b62c606496966c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):06af65bd7a8a0cb1f3a08d0104d9b239c5752911bf140c07a33f5ab798da1a04:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):08ddcdbf5656f6a0b77ba8462c78522efda3b25676a35960a2dbdd26c6e035cc:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1006fff7167ef97076de65e3783e61d06c3f440b46e1145aed7cc134f62ea186:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):119246399f56f628c11d318a4edd83cf9458490c6e2041bfeed5c5f7754561b3:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1784b93a9e21bc16985c0c328fbec4600b86bfba763124df5b9cad1da16ab55d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):17c4c33da1f422e909c2a746f341e28a05ac6404d077eb45a5f6b0f3a7f723e5:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):18157d5b1fb9d59bf0d7fcaa4e0a43393479168ca38c82aa29f1d71e244ef0ba:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1866ee0a02c328446d129de291c1cac9339937d44b2fcedb80c448f9f42dc072:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):19831e7dbb01c26e4e62e176c39f9791a452bad0b3ba2a30e42adee9a8feb2d9:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1b4b6e3d5b2b2e1fe4df1362fa19cae77a4338d0aa01dd1472fb60868f11a648:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1e4a4209c6ac6f04b461d5b13f06df015fddc0ebd6e89aaf54b5f3ae5654f917:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):1e9b9a97ee13122943c90b30f94d4088a29eeedab0439e2f25b6bf9aedaa99bd:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):23fcae8945c2e437ca60630c86184626f4bf38176fa06e757baa36561fb72315:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):244f3ff3110cee7a9e76449b7ceaae59ffa981e51a5b26f85e31061151746829:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):33c26af0f78716ed44f33fdb5d5e8c37aa256246f4e6ffcba2f96397fb89621d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):33c26af0f78716ed44f33fdb5d5e8c37aa256246f4e6ffcba2f96397fb89621d:2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):33c26af0f78716ed44f33fdb5d5e8c37aa256246f4e6ffcba2f96397fb89621d:3"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):36f2fd7791f4cf4350aa772f3abcf5b81623ea6f90b14a24a192cec22b7962b0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):38c29fdb3bf1fddfcee13777cd99d8eb841bdf079ab14943fda1ac3a97bec871:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):399f199666811af2e75054dbc6b7cdbc761ce7bb714caf0cb2296ec017b18710:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):3a7eae766996ba9e529deee72e69f102d833889ff3dd776e055d08357945253e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):405a2af1bc0fb01bf972db9a405c4bca7e366bfa0798ddaab18ceb26adde915b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):4085397b5531732199d5981dda671091bfc896af4da375552a25b73b21ab6b64:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):40bd791b7b72ac73a6e2006c5bcf2930ca9b32183deb09734cb3dcd273ffee8a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):43a2f95c13f8a79db08b6b33a0e2dbf6f7ec896930c6e2ed99a1168fe76ee108:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):4687ecf9d2e46b11f45c72b6b4c68d4601f06036460e4f216b46a2bc78eb88d1:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):4e69d76d42cd116febd2e76856af93c3dc0013b619db2a7e3e77f402971feff0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):4f532e4585ce5c4f1e9f17c95c094bf30f962174030cf88b86a3bd22d5292203:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):50912d14ff8b842549c1fcad9d90ccb8a79cc1387e66821a644052290999a3ec:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):511cfc9652828a32e3e589ef12c78ca77eb786a266e66bca5f3c36490e8cb7a3:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5a24b0f58bbf7e607f08f9be02f1c8e927fa338d42bf116e6b7d4b9bdeec097a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5a2d4fc7ec71dd81c9779365cfd7268515b286b1861cc0798ee28a974ed0d6e3:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5ab67827f8f736de2189abe5d957531403d0d4c383b5549ddee044db0abd9048:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5ab67827f8f736de2189abe5d957531403d0d4c383b5549ddee044db0abd9048:2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5ca27470a544e88c0754433c773af086a3a6f7f28b41ca2c1b0f2435756c55e3:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5d91a811584232adc81cd2a98b9a6cab57a7720439e7696a0115503cc9259de2:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):5f152ce767599e8c6bfa2b5d146141d25d0d9a1e87523fb1d7a97f5f9d0dad33:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):606d1195f8a863300b478bac1a2cb4881a0d4c39bbfd94a6cbbfba38516eed6f:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):69321f52a8e8edfd5873f964f93bedac833eedab413570375a89bcdc1408ab0b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):6ee380de0ed05703edf8110b8b03baf5abe0aa9ef783dbeae8d5da843ac1b147:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7049dc4d134daf7f16a4740725fe12a7f66efd0475d1388c838185fb5d2c1705:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7049dc4d134daf7f16a4740725fe12a7f66efd0475d1388c838185fb5d2c1705:2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7227e24fc4ef4fb1f67dcc36123a33f66efde61002d73aeb1b968e6011db648c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:3"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:4"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:5"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:6"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):74b96a0770f5e8230592bd1c8127c19a24fd4394851d917d8434e923ce9bdcc0:7"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):759216034b66ebe5b0779ff4778c94cb029aa2a03f7125f00d48e1af20f6cb43:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7655c78c360168f2a01f02cdbe1cc8d5587030b282504032d763a87cd1e55f97:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):786bc29c48bccefe7cb88fbdf9f8cc8b99c7325544655f593660c94cb2ded0c4:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):79752d9cb8dc9e3382769b0e8cbd7dd377d8bc0728a6777ec236005c97e0a584:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7bd2e8c8ff3a7876f5a55cc80a846d6e8d5cc7049a2e39529a1c8fcb6dfa1a19:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7c287565d869758c55092b72ae947513bf66a062b65b6ba5e0b0c685e319822b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7e43f627ab6c7094494b1864342c21fdbd25ce5e8aaa4e5a91364e087ce4cfd2:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7eb6e7e0d0720c598168527edbbc82b156dbbdcce29284aaec44d1c4f2502bcf:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):7f40c8b8ea895b01ecf4a529e1d861f6b3a1194d3de06653fc6dad9115a34d04:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):83bfc82d4cd77c73102e3725b1cead06ba0dc5640265d6289f39afcb551c0b97:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):855754627012baab238d64993bd1861bbcd4ff3337a05932f3c808417c318d09:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):887f3187aaa167fa015945982850a779f9ebc0b532031258742e762db21bcc3e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):8a8ac4ca0b15c00ea23e9b097f77669b8f4f0c784603fa93fd9446eaada2de5b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):8ac675a2db1fb0188fbd982a6b41c7a9ff337c0c8a4aed02e3fe9b87e46e3069:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):8b8860d13ec9331b028d24fde81f9ff50dae5244e449feda32fb4baafa6138ba:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):8ba33efa376e1926704868600d7182f96c12285cb20919a0277f12bf0bd18342:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):8cf1674297b7d2dfc9522d289e1a761292fb10458a9812bd72977c48156cab9d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):91fbd08d1b0270f73572c430f2c256376ca2618b0d9d256fae98c0261449068a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):92242f27ce67be5d936b55e4c7c8c01ebc378db729243e33303247a7e9f7840d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):925bcd38f6f1c2d20810222605f7fe5b006a2f82e1bf7449459eb78fe4923199:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):938996b6fc9ae570d16fcfe47c3be87ccd9f3611330b64ab60a36edd974d5596:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):9563136897518cd52fe3d2b67b430ea81ff402f3f039196bdcd21c80078571f5:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):9b74ae6a8e16ee2cc1fa5ad3729a81ac4e34ba89802ad632790f21ea97c117e7:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):9cc7dddae0fb1d39a87ec76ed4a336fdccc8b451e3661729a2ed412943390501:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):9d04be2f3684600a671807c584c6bbbb3ebc7e0d16286db5aa42ab83f7818f4f:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):a0b6fb837da49f44323ce55ea2ab4ccd99885b34cf6b07f1b5cdd89b358e403e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):a152d28a544611615faa843c98e225f0d0478c838b9171941bd9201c4c37a3c1:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):a910543fb4dc3331c1ee1f3dd6aa2c39441922a9f42d8b394de80f6a7aa18706:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ace9a1b0ce8d4b240611a72bde06315378b5b237c8c3f87c2d0136f71a64f195:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):b08249b3487ed1c5be7577831a35e1b79192ae08a331d0e0e187e95a0b319607:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):b6bcc1cb54d0143a39ff4fc93624e38437a67c905970e6ec8213464ccb9dc91b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):b72048b34c4fb477cdf84b560a1fe2cfc04a83357d8de26455d34ec4e1d107e2:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):b74c65d5342fbc79ea4034ba429b85b7c6970134da745f26e7efc40fd8165a0c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):b99a63b8ee156e0e81187cbefd3be605e60f111c59f89f3da38566b3431d2f8d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ba2c5600f96cec3bab810350db941986ababf0980d072ccb0d3469a35debb5e0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):bd656ba564cd6b217f7c5acca53eb866643121f969af21efe2fa5785f1930d86:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):be52766d73a0f813160034c6e87b56f7a5e29d4b2da9c285fd05fafef561729d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):bec041fda3f71f2ca0269808b327aa6fefa3a4b838aed67dd10559e1fd78223e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):bf676b8fd6b1b9600ea574a240b47574e4540318d67e1d4dfaf75f11c264ae50:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):bfa9c4b7530d542bc7f70134b13f0af1b91f58bc4f9ebab2d459e66ab98637dc:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):c44fec788b2ca68fd848e8de78c20dbd0c8aaaa32cb2a288aa5fb431cf9984f5:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):c78efe7e393063ce7cf0a8e7441b399bba50b7c69681a13bcba2633443f8108a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):c898514dee875dd19b3db93d04eda9f47f06a30b54a0f90eb99e1558758d4fd8:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):caa2d53bceab2d5b34d7423fd60f3c9705ad5e221d07ff0feddbbc2545c34fb1:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):cab9cce03719dd18d0bb844dc4c9ccf643440b7b56c4b0d0ea9b8cb05fe9c266:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):cbd6d722d1d5c8505a0a883d2e69f6d85bcc1843cb3a23c588900fce367740ba:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):cbe9388acd86936eb37ae0926b43d688a449fb00ddb1011baf6a41778a5c0b8c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):d25ec93cf0d6cb61a51adaec7fdf452f5db10685ab5c7c61d00f59d03592727b:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):d8503081c828b616f4bce2ada9cd9a079ac44fad17a70e92cf164b45d3b7fed0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):d956aeee7c9a1c8bb73d2a64047e20f0060833f534542cbdb12b67f020743563:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):d9fe5146dd6676accaa0dc882fc36557531881381e666e8d25436124a5e257d0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):da0c7c9186c64112937afd8f7af2bef3b06e2ed5f5b418ca445cfc1cf9962fdd:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):da33bc1878a7faac5923a79daa75568de520856b609435ef3a29d6ef0181e02a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):dba946a9fb172e4507654fda0b7629b4f41015804c4d29ab49f7a856b4616731:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ddddb756ba54bc070c6de50edaaef3de02b257e02a8fa56b1801729df90ed99c:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):def724b9b0f7067c266a63dc7d7601fefadfab3781fca9fd2f44142ea382f5ca:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):df3faaed01f5d684dd812633d354dd17439b53830cef839f25501312cdf86499:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e01604cf1879d6f598cc1de6443ed54a04b506cce6e35024c59732690b795b5a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e05ba07a9cb22c79bb5b7f2cf5c9f796bdb3eb42b17dc40fdd40a2542b061f5a:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e20e77605f66833313bd2dc5292b1860e58c5d78dce639f0615fe887761fa663:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e40ecec06d514191e1f9c30077903e2cd1f8b51ecab453e09e2bd23e6d32e79d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e585553b503e5e2a73066758b631ec59e22de5f85748a5404053f66f82b6e22d:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e6300c28b61777f2ee22f1c109588c1f9ef67699188f22865e7da017b7b28143:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e68828afea9fa9b6761bda5af1a3d7f883b252403d121dcc2e04c74617c03631:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e8ace5ecbfea7d1e956a74073cf3521083522591f952a9869a873bcb542b1776:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):e8f0040983025c62669e5e3a415aa39daaeeff978e7a754271247dec61f989db:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ed3cb6d9a8ee0b61135969f0aef29d4f8110cacbf4a29c8742a5fff4b13c1143:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ed74bb663bb7ef4a546d7f013a42e59f425b7f05ab20ed7f2ddb31795e551a11:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ed810df52aadeb20ad5f1271a9347bd0d42a8a8e8b99b9c14dc67e36358dd192:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):eeddb38effe72188deec9f9b898de07f5886ef5d0409c998f8e7342cffecc621:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):f554b5560ef6597dc949944e94809f850cd29b544e5124473a58c561a7904bc7:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):f7dc085e8c0502533ca852c6dd5a0fc53bd797c5377f8f49ad6cbf7eb2c7bdc0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):f84a3e6220fbd4c34ba9a3b9ae3dbf9ca27bc613decf7e95b6d36cd1b24faac0:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):fa586cfc60a132f2c297a7f16f226b8236ea22fe1a6cdb3dffbc220a3908b4b7:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):faa3ac28454746d181b926c1968241f2eb85a2b28a55ca633fdc260006c6227f:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):fba35d56dfde8628a195f0042afd24fb1eb48a0a15dfde551a83e2acc08223d2:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):fbbdb232354f34380957656f92088ef270447408944ee78768a5d0a1c595584e:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/PlcEditingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.PlcEditingTests/Run( Action \u003C bool , string \u003E check ):ffb8dcb7d92f8b4feee9a7c51a94b042db30a182253a979d9bab3260985136ef:1"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/README.md",
+          "kind": "fixture-changed",
+          "identifier": "977d64812288506649c9d64f8b3dfd6920320be84629fd7b3a6f9b58db949656-\u003E843b1ae9f1054617de6114ec3b69bd32cc5c0c65966b421e124a7541babb3f98"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/SeedReferenceLayoutTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.SeedReferenceLayoutTests/Manifest_block_directory_must_resolve_inside_the_reference_directory( ):bbcdd004cc1bbdb15efac5f99c71a40aeef09d8c7ee96a5b51503c0ebaa83db2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/TeamcenterTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.TeamcenterTests/Every_dataset_example_operation_passes_the_request_rule( string profile , string operation ):54d986d6f589736264a2ef671f46e77de955be2b13b1d23856dc99d09cd3486e"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/VerifiedReadbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.VerifiedReadbackTests/B169_compiled_DB_is_verified_against_the_project_UDT_declaration( string change , bool matches ):172f2883603c9977cf30ed25df7a3d9c3a3e8c7d2309576d4dd7676ecf75f87a"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/VerifiedReadbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.VerifiedReadbackTests/Block_and_witness_share_the_verified_export_options( ):47c79f9685bd89296d46a541bdda4cb944650fb5707058fc1592c965db5d76bc"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/VerifiedReadbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.VerifiedReadbackTests/Compiled_V14_DB_verifies_referenced_members_against_the_preimport_export( string change , bool matches ):641439afe5fbf60e8c01450cf8bdc0b5222d919bf7113deb3c31da069f0b7301"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/VerifiedReadbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.VerifiedReadbackTests/Preview_token_tracks_declared_member_names_and_ignores_recompiled_offsets( ):afad275630bc62b9728abb849745f356d645e566423b3ed11d49ed72402e038b"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/VerifiedReadbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.VerifiedReadbackTests/Verified_import_compares_compiled_members_with_export_metadata( string change , string ? difference ):daa96adb558fbc204e1dcc66b2cb96f2b8246b7596c3863b738365e617b618d3"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/WriteRollbackTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaMcp.Engine.Tests.WriteRollbackTests/An_unconfirmed_native_block_import_retains_an_exact_original_backup_cleanup_target( ):0428d3f6d024dc10cbd051c833c42e992ec1254bdc3d6c0e6ee442c069284c84"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.VerifiedImport.Net48.Tests/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Main( string [  ] args ):6a16b829c35af495c05762fb10585f44ef0448958c618c1aff6032d5d03b4832:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/CheckLooseningRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.CheckLooseningRulesTests/DownloadTargetShape( Repository repository ):530e63a533570b69fe9c8f83e1d4ac45eccb915e2b330bd074654d820c4e8f71:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/CheckLooseningRulesTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.CheckLooseningRulesTests/DownloadTargetShape( Repository repository ):93a27284805f81b794cbf399e3ca837eb94b6c673f27a8e06022585656106fa2:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StudioGuiIsShardedInMergeCheckWithItsOwnGates( string failure ):6fcae4a04cdc3b12d6edcaf558c6f4b8867e3f3b938bc7dac62bd6886cff0a53:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StudioGuiIsShardedInMergeCheckWithItsOwnGates( string failure ):a9f7cb62d033481cfcbafa467e275537ce7cd1677da5fd3f2e108eb3e39ca3dd:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StudioGuiIsShardedInMergeCheckWithItsOwnGates( string failure ):a9f7cb62d033481cfcbafa467e275537ce7cd1677da5fd3f2e108eb3e39ca3dd:2"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/MergeCheckTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.MergeCheckTests/StudioGuiIsShardedInMergeCheckWithItsOwnGates( string failure ):f53c77695a24ff93bef26f0e5fbc1d1d54064cb4e6da458e323915d554006e6f:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):1d763114d880d8d25f3bf3c461833f499fc5f9a4f9f81da7ed9fb6fae8b0b87b:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):6f5d7e21098f59bbfd88e74bdd20d43db62bfd7e1dda4afd077d2ce80ee6dd77:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):72c651d940061f1a0c34d096853cb0f219b41b4119fa120ebc719a2f76dde688:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):b3d5ff2f9ee0eeec35baebe2de72f2645e4fa990374cf697c94e17b7b82595cf:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):be90053106b5dfa6927cbad359fd1201582d25c0bed1e2582a036e9f5c92854d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/PortalLaneMethodHasItsOwnSensitivePartitionWithoutLosingOrDuplicatingCosts( ):c8b0d6f670d096b7e7c885bbd1364fa3642d48245f35e54e135369c0b8cff76b:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):389957a06b910b77bb9cc20c0873ebc0207f227b6c1289feaac1c1154a4b14ad:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):4538ca5c0a2ce92e3a64428ce121e382f9de06c97410c912b6ac96662b7e3602:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):a36dc9861a140a26052aeb8038071765d9874482b0f034f5f903eda8e04beaa5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):c3f1cd866a669ca719435f097857f5886769fd8cc699e0085a5b406501b341e7:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):c961702479a636812d90f3786f9026f645c3157bbe8da0177af9ac852bf69928:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):cc46dbbdf837cf1e06b6c74391d66f750ae25b1fc54154c241a3d01cdbd80b61:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments( int ordinaryCount ):cc46dbbdf837cf1e06b6c74391d66f750ae25b1fc54154c241a3d01cdbd80b61:2"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveMethodsLeaveUntimedPortalCasesInNormalShards( ):21efcbf59523eb7655499a40a6ff86211c264a070bb6eccfe2f7719d85aadbd9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveMethodsLeaveUntimedPortalCasesInNormalShards( ):927a54f44194cd237f3fc46d43f1fdf4ec347b94562eb88b21ea555df5244d0b:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/SuiteShardingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.SuiteShardingTests/SensitiveMethodsLeaveUntimedPortalCasesInNormalShards( ):9f2b3323d516354a26788326836554cdcdac20ef9f590a4bd5bcf833264431b4:1"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/README.md",
+          "kind": "fixture-changed",
+          "identifier": "27c83500a98aa2f0b033bd59e4b8c24e1235781732d4c559bffcb19c359f71b5-\u003E4401836b00dc2731bdb53372b1fac5f964d4d3bd9cf4c733c07951974d81ca3d"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/RemoteConfigurationTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.RemoteConfigurationTests/Health_status_follows_the_tested_endpoint_and_clears_when_the_target_changes( ):4ce32d844a199e179b72626f7a5083c9ffbce4349c6ffc866136a49c34ca6711:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/UiSettingsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UiSettingsTests/Dispose_is_idempotent_and_safe_from_the_activation_callback( ):9baac7a0bb7edbc35e606e7178f8cc16cd782435b07163c1b01e767dc7a5bbb3:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/UiSettingsTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.UiSettingsTests/Second_instance_signals_the_original_and_does_not_take_ownership( ):80cfd32b337642cab65c154754cc5ae4c97086303a6203a18ad0f6eb0c734694:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/WorkbenchToastTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.WorkbenchToastTests/Crash_dialog_uses_the_ui_owner_and_coalesces_concurrent_and_nested_errors( ):1100245ad11bc11cfd8c0cf481e9cc3b9fcbd7fdff5836e84e7657a101547639:1"
+        }
+      ]
     }
   ]
 }
