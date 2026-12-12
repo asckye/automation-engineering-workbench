@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+## [4.4.5] - 2026-12-12
+
+### Changed
+
+- (filled by the lead)
+- （由主导代理补充）
+
+### Fixed
+
+- `BuildAndImportPlcArtifact`: a compile with warnings and no errors is reported as succeeded (`outcome` `succeeded`, compile stage `done`) instead of `partial` with a failed compile stage. The Workbench compile summary and the compile step before a download use the same rule: `Success`, `Information` and `Warning` with no errors count as compiled (Issue #23).
+- `BuildAndImportPlcArtifact`：只有警告、没有错误的编译报告为成功（`outcome` 为 `succeeded`，编译阶段为 `done`），不再是 `partial` 加编译阶段失败。工作台的编译摘要和下载前的编译步骤使用同一规则：没有错误的 `Success`、`Information` 和 `Warning` 都算编译通过（Issue #23）。
+- `AnalyzePlcSclSource`, the preflight `syntax` check of `AuditEngineeringExports` and the nesting depth of block documents, offline metrics and SimaticML SCL networks now read legal SCL correctly (Issue #24): keywords, brackets and `;;` in a `REGION` title such as `REGION Outputs for HMI` are title text, `/* ... */` comments (one or more lines) are comments in SCL and, for the annotation marker scan and state machines, in `.s7dcl` sources (STL is unchanged), `/*` or `(*` inside a `"..."` name no longer opens a comment, `$'` inside a `'...'` string no longer ends the string, and keywords inside string literals no longer count as nesting. Such sources no longer get false `SCL001` errors or an inflated `maxNesting`, annotation markers such as `TODO` inside `/* */` are now found as comment annotations (`SCL010` and the marker scan), and an unclosed `/*` is reported as `SCL013`.
+- `AnalyzePlcSclSource`、`AuditEngineeringExports` 预检的 `syntax` 检查，以及块文档、离线指标和 SimaticML SCL 网络的嵌套深度现在能正确读取合法 SCL（Issue #24）：`REGION` 标题中的关键字、括号和 `;;`（如 `REGION Outputs for HMI`）按标题文本处理，`/* ... */` 注释（单行或多行）在 SCL 中按注释处理，在 `.s7dcl` 源码的注释标记扫描和状态机分析中也按注释处理（STL 不变），`"..."` 名称中的 `/*` 或 `(*` 不再开始注释，`'...'` 字符串中的 `$'` 不再结束字符串，字符串字面量中的关键字也不再计入嵌套深度。这类源码不再报告误判的 `SCL001` 错误，`maxNesting` 也不再虚高，`/* */` 中的 `TODO` 等注释标记现在会作为注释标注被找到（`SCL010` 和标记扫描）；未闭合的 `/*` 报告为 `SCL013`。
+- PLCSIM scenario `assert` and `waitUntil` (`RunPlcSimAdvancedTestScenario`) and `WritePlcSimAdvancedTags` write verification accept `16#` hex expected values for integer tags, matching what writes accept; a value that reads as a decimal number is still compared as a decimal number first (Issue #27).
+- PLCSIM 场景（`RunPlcSimAdvancedTestScenario`）的 `assert`、`waitUntil` 以及 `WritePlcSimAdvancedTags` 的写入核对，对整数标签接受 `16#` 十六进制期望值，与写入接受的格式一致；能按十进制数读取的值仍先按十进制比较（Issue #27）。
+
 ## [4.4.4] - 2026-12-12
 
 ### Fixed
