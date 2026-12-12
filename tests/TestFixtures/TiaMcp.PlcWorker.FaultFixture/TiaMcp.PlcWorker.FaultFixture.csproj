@@ -27,7 +27,6 @@
     <Compile Include="../../../src/Core/Logic/Siemens/DownloadTargetPolicy.cs" Link="DownloadTargetPolicy.cs" />
     <Compile Include="../../../src/Core/Logic/Siemens/LocalNetworkPolicy.cs" Link="LocalNetworkPolicy.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
-    <Compile Include="../../../src/Openness/Adapters/Native/Session/MutationIdentityPolicy.cs" Link="MutationIdentityPolicy.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Session/ProjectClosedPolicy.cs" Link="ProjectClosedPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/SessionBehavior.cs" Link="SessionBehavior.cs" />
     <Compile Include="../../../src/Core/Shared/HostFailurePolicy.cs" Link="HostFailurePolicy.cs" />
