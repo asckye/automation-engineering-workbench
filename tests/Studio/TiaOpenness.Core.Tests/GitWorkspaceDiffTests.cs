@@ -188,6 +188,7 @@ public sealed class GitWorkspaceDiffTests
     [InlineData("orderFile", NetworkValue)]
     [InlineData("mailmapFile", NetworkValue)]
     [InlineData("decoyInnerGitFolder", NetworkValue)]
+    [InlineData("prefixIncludeChain", "%(prefix)/")]
     [InlineData("excludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     [InlineData("optionalExcludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     [InlineData("include", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
@@ -271,6 +272,14 @@ public sealed class GitWorkspaceDiffTests
                 File.WriteAllText(Path.Combine(decoy, "HEAD"), "not a head\n");
                 System.IO.Directory.CreateDirectory(Path.Combine(root, "sub", "deeper"));
                 return Path.Combine(root, "sub", "deeper");
+            case "prefixIncludeChain":
+                // %(prefix)/ is Git's installation folder; enough "../" reach the drive root and climb back into the
+                // repository, to a file that includes the network path.
+                string inside = Path.Combine(git, "x.cfg");
+                File.WriteAllText(inside, "[include]\n\tpath = " + Quoted(NetworkValue) + "\n");
+                string climb = string.Concat(System.Linq.Enumerable.Repeat("../", 12)) + inside.Substring(3).Replace(Path.DirectorySeparatorChar, '/');
+                File.AppendAllText(config, "[include]\n\tpath = " + Quoted("%(prefix)/" + climb) + "\n");
+                break;
             case "devicePath":
                 File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(@"\\?\" + Path.Combine(root, "absent-excludes")) + "\n");
                 break;

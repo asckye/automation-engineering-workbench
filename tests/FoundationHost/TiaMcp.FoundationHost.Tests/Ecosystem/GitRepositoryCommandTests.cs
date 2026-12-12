@@ -313,6 +313,7 @@ public sealed class GitRepositoryCommandTests
     [InlineData("orderFile", NetworkValue)]
     [InlineData("mailmapFile", NetworkValue)]
     [InlineData("decoyInnerGitFolder", NetworkValue)]
+    [InlineData("prefixIncludeChain", "%(prefix)/")]
     [InlineData("excludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     [InlineData("optionalExcludesFile", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
     [InlineData("include", "%(prefix)///127.0.0.1/C$/sec-a3-absent")]
@@ -330,15 +331,21 @@ public sealed class GitRepositoryCommandTests
         Assert.Equal("not-started", (string?)result.StructuredContent?["meta"]?["execution"]);
     }
 
-    // A junction needs no privilege to create; Git would follow it like a symbolic link, which may lead to a share.
-    [Fact]
-    public async Task Junction_inside_the_git_folder_is_refused()
+    // A junction needs no privilege to create; Git would follow it like a symbolic link, which may lead to a share. File
+    // symbolic links need a privilege the test host does not have; inside the loose-object and pack folders every reparse
+    // point is refused on its attribute alone, which a junction there exercises.
+    [Theory]
+    [InlineData("linked")]
+    [InlineData("objects/ab/linked")]
+    [InlineData("objects/pack/linked")]
+    public async Task Junction_inside_the_git_folder_is_refused(string place)
     {
         using var temp = new TempRepository();
         temp.CommitFilteredFile();
         string target = Path.Combine(temp.Directory, "elsewhere");
         System.IO.Directory.CreateDirectory(target);
-        string link = Path.Combine(temp.Root, ".git", "linked");
+        string link = Path.Combine(temp.Root, ".git", place.Replace('/', Path.DirectorySeparatorChar));
+        System.IO.Directory.CreateDirectory(Path.GetDirectoryName(link)!);
         var start = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "cmd.exe"))
             { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[] { "/c", "mklink", "/J", link, target }) start.ArgumentList.Add(argument);
@@ -424,6 +431,14 @@ public sealed class GitRepositoryCommandTests
                     File.WriteAllText(Path.Combine(decoy, "HEAD"), "not a head\n");
                     System.IO.Directory.CreateDirectory(Path.Combine(root, "sub", "deeper"));
                     return Path.Combine(root, "sub", "deeper");
+                case "prefixIncludeChain":
+                    // %(prefix)/ is Git's installation folder; enough "../" reach the drive root and climb back into the
+                    // repository, to a file that includes the network path.
+                    string inside = Path.Combine(git, "x.cfg");
+                    File.WriteAllText(inside, "[include]\n\tpath = " + Quoted(NetworkValue) + "\n");
+                    string climb = string.Concat(System.Linq.Enumerable.Repeat("../", 12)) + inside.Substring(3).Replace(Path.DirectorySeparatorChar, '/');
+                    File.AppendAllText(config, "[include]\n\tpath = " + Quoted("%(prefix)/" + climb) + "\n");
+                    break;
                 case "devicePath":
                     File.AppendAllText(config, "[core]\n\texcludesFile = " + Quoted(@"\\?\" + Path.Combine(root, "absent-excludes")) + "\n");
                     break;

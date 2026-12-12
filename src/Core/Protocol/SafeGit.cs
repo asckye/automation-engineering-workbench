@@ -318,9 +318,11 @@ namespace TiaMcp.Core.Protocol
                     if (!include && value.StartsWith(":(optional)", StringComparison.Ordinal)) value = value.Substring(":(optional)".Length);
                     string where = key + " in " + file;
                     // Git replaces a leading %(prefix)/ with its installation folder and keeps the rest, so only a rest that
-                    // is a drive-letter or relative path stays local. Nothing the repository could name is read from there.
+                    // is a drive-letter or relative path stays local. An include could climb back into the repository from
+                    // there to a file this check would not read, so every include that uses %(prefix) is refused.
                     if (value.Contains("%(prefix)"))
                     {
+                        if (include) throw Network(value, where);
                         string rest = value.StartsWith(InstallPrefix, StringComparison.Ordinal) ? value.Substring(InstallPrefix.Length) : value;
                         string trimmed = rest.Trim();
                         if (rest.Contains("%(prefix)") || trimmed.StartsWith("/", StringComparison.Ordinal)
@@ -399,24 +401,26 @@ namespace TiaMcp.Core.Protocol
                 }
             }
 
-            // Loose-object fan-out folders, packs and Git LFS objects are opened only by name below a checked folder, so their
-            // own entries are not walked; the folders themselves are still checked.
+            // Loose-object fan-out folders, packs and Git LFS objects can hold many entries, and Git opens each by name, which
+            // follows a file link. Their entries are refused on the reparse-point attribute the enumeration already returns,
+            // without reading each link; the 50,000-entry cap bounds the walk.
             private void ScanForLinks(string folder, bool objectStore = false)
             {
-                var pending = new Stack<(DirectoryInfo Folder, string Relative)>();
-                pending.Push((new DirectoryInfo(folder), objectStore ? "objects" : ""));
+                var pending = new Stack<(DirectoryInfo Folder, string Relative, bool Bulk)>();
+                pending.Push((new DirectoryInfo(folder), objectStore ? "objects" : "", false));
                 while (pending.Count > 0)
                 {
-                    var (current, relative) = pending.Pop();
+                    var (current, relative, bulk) = pending.Pop();
                     foreach (var entry in current.EnumerateFileSystemInfos())
                     {
                         if (++scannedEntries > MaxScannedEntries)
                             throw new DataRefused("Refused: the repository's Git folders hold more than " + MaxScannedEntries +
                                 " entries to check for symbolic links and junctions (" + folder + "). Run git gc in the " +
                                 "repository, or use a smaller copy.");
+                        if (bulk && (entry.Attributes & FileAttributes.ReparsePoint) != 0) throw Linked(entry.FullName);
                         RefuseLink(entry.FullName, entry.Attributes);
                         string path = relative.Length == 0 ? entry.Name : relative + "/" + entry.Name;
-                        if (entry is DirectoryInfo child && !OpenedOnlyByName(path)) pending.Push((child, path));
+                        if (entry is DirectoryInfo child) pending.Push((child, path, bulk || OpenedOnlyByName(path)));
                     }
                 }
             }
@@ -433,9 +437,12 @@ namespace TiaMcp.Core.Protocol
                 FileSystemInfo item = (attributes & FileAttributes.Directory) != 0 ? new DirectoryInfo(path) : new FileInfo(path);
                 if (item.LinkTarget == null) return;
 #endif
-                throw new DataRefused("Refused: the repository's Git data contains a symbolic link or junction (" + path + "), " +
-                    "which Git would follow; links in repository data are not supported; use a local copy.");
+                throw Linked(path);
             }
+
+            private static DataRefused Linked(string path)
+                => new DataRefused("Refused: the repository's Git data contains a symbolic link or junction (" + path + "), " +
+                    "which Git would follow; links in repository data are not supported; use a local copy.");
 
             private static FileAttributes? Attributes(string path)
             {
