@@ -240,10 +240,15 @@ public sealed class HostCliTests : IDisposable
         .Replace((string)fixture["data"]!, scratch, StringComparison.Ordinal)
         .Replace((string)fixture["root"]!, Root(), StringComparison.Ordinal)
         .Replace(((string)fixture["root"]!).Replace("\\", "\\\\"), Root().Replace("\\", "\\\\"), StringComparison.Ordinal)
-        // ARCH-6E-2: the host project moved from src\FoundationHost to src\Host\FoundationHost after the recording.
-        .Replace(Root() + "\\src\\FoundationHost", Root() + "\\src\\Host\\FoundationHost", StringComparison.Ordinal)
-        .Replace(Root().Replace("\\", "\\\\") + "\\\\src\\\\FoundationHost",
-            Root().Replace("\\", "\\\\") + "\\\\src\\\\Host\\\\FoundationHost", StringComparison.Ordinal);
+        // The recording ran the host from its project bin folder; the host now runs from the artifacts output (ARCH-6E-2 moved the
+        // project, ARCH-6C-2 the output). Map the whole recorded output folder, plain and JSON-escaped.
+        .Replace(Root() + RecordedHostOutput, CurrentHostOutput, StringComparison.Ordinal)
+        .Replace((Root() + RecordedHostOutput).Replace("\\", "\\\\"), CurrentHostOutput.Replace("\\", "\\\\"), StringComparison.Ordinal);
+
+    // Frozen recording: the development host folder when engine-cli.json was captured.
+    private const string RecordedHostOutput = "\\src\\FoundationHost\\bin\\Release\\net10.0";
+    private static string CurrentHostOutput =>
+        Path.Combine(Root(), TiaMcp.Tests.Shared.TestPaths.ProjectOutput("TiaMcp.FoundationHost", "Release")).Replace('/', '\\');
 
     [Theory]
     [InlineData("gen")]

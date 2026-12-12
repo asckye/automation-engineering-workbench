@@ -34,6 +34,7 @@ public sealed class ProjectOutputAnchorSources
     private const string Usage = "usage text of wrap-long-lines";
     private const string Retired = "retired src/Engine output used as a negative input";
     private const string Self = "this contract's detector vectors and table pins";
+    private const string FrozenRecording = "frozen recording: the development host folder inside engine-cli.json, mapped to the current output";
 
     private static readonly Dictionary<string, (int Count, string Reason)> Allowed = new(StringComparer.Ordinal)
     {
@@ -51,6 +52,7 @@ public sealed class ProjectOutputAnchorSources
         ["src/Openness/PlcWorker/Directory.Build.props"] = (2, MSBuild),
         ["src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj"] = (2, MSBuild),
         ["tests/Host/TiaMcp.FoundationHost.Tests/Host/BundleRootTests.cs"] = (2, Layout),
+        ["tests/Host/TiaMcp.FoundationHost.Tests/Host/HostCliTests.cs"] = (1, FrozenRecording),
         ["tests/Host/TiaMcp.FoundationHost.Tests/HostPorts/B1HostPortsTests.cs"] = (1, Retired),
         ["tests/Host/TiaMcp.FoundationHost.Tests/Outcomes/HonestWriteOutcomeTests.cs"] = (2, Data),
         ["tests/Host/TiaMcp.FoundationHost.Tests/Transport/WorkbenchControlHostTests.cs"] = (3, Expected),
