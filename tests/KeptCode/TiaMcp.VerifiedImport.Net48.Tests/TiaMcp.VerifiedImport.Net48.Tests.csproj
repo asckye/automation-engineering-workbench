@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <DefineConstants>$(DefineConstants);PLC_HARDWARE_CATALOG;PLC_HARDWARE_CATALOG_ENTRIES;PLC_SAFETY;PLC_SOFTWARE_PROTECTION;ONLINE_DOWNLOAD;ONLINE_RH;ONLINE_ADDRESSES;ONLINE_TARGET_ADDRESSES;STUDIO_VCI;STUDIO_VCI_MODERN</DefineConstants>
+    <DefineConstants>$(DefineConstants);PLC_HARDWARE_CATALOG;PLC_HARDWARE_CATALOG_ENTRIES;PLC_SAFETY;PLC_SOFTWARE_PROTECTION;ONLINE_DOWNLOAD;ONLINE_RH;ONLINE_ADDRESSES;ONLINE_TARGET_ADDRESSES;OPENNESS_VCI;OPENNESS_VCI_MODERN</DefineConstants>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
   </PropertyGroup>

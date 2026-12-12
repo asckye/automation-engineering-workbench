@@ -1,4 +1,4 @@
-#if STUDIO_VCI && !STUDIO_VCI_MODERN
+#if OPENNESS_VCI && !OPENNESS_VCI_MODERN
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -35,7 +35,7 @@ internal static class LegacyVciPortPrimitives
     internal static string Format(WorkspaceMapping mapped) => "xml";
     internal static CultureInfo? Language(Workspace workspace)
     {
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         return null;
 #else
         return workspace.WorkspaceLanguage;
@@ -44,7 +44,7 @@ internal static class LegacyVciPortPrimitives
 
     internal static Workspace Create(WorkspaceComposition workspaces, string name, DirectoryInfo directory)
     {
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         var workspace = NativeVci.Create(workspaces, name);
         NativeVci.SetRoot(workspace, directory);
         return workspace;
@@ -61,7 +61,7 @@ internal static class LegacyVciPortPrimitives
     internal static WorkspaceMapping Export(Workspace workspace, IEngineeringObject target, DirectoryInfo directory, string name, string format)
     {
         var mapped = workspace.Mappings.Create(name + ".xml", target);
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         NativeVci.SynchronizeNewMapping(mapped);
 #else
         using var createdFile = NativeVci.OpenConnectTarget(workspace.RootPath.FullName, name, format, target);
@@ -70,7 +70,7 @@ internal static class LegacyVciPortPrimitives
         return mapped;
     }
 
-#if !STUDIO_VCI_INITIAL
+#if !OPENNESS_VCI_INITIAL
     internal static WorkspaceMapping ConnectExisting(Workspace workspace, IEngineeringObject target, DirectoryInfo directory, string name, string format)
         => workspace.Mappings.Create(name + ".xml", target);
 #endif

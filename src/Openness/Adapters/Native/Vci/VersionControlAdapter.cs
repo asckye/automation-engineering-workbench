@@ -1,4 +1,4 @@
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
@@ -15,10 +15,10 @@ using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using NativeVci = TiaOpenness.Openness.VersionControlPrimitives;
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
 using MappedObject = Siemens.Engineering.VersionControl.WorkspaceMapping;
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
 using PortVci = TiaOpenness.Openness.VersionControlPrimitives;
 #else
 using PortVci = TiaMcp.Adapters.Native.Vci.LegacyVciPortPrimitives;
@@ -199,7 +199,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     {
                         state = CompareState.Unknown;
                         error = NativeFailureText.BoundedDiagnostic(ex);
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                         mappingDisconnected = NativeRefusalProbe.DisposedTarget(mo, ex);
 #else
                         mappingDisconnected = NativeVci.DisposedStatus(ex);
@@ -353,7 +353,7 @@ namespace TiaMcp.Adapters.Native.Vci
             var lines = new List<string>();
             var rows = new HmiArray();
             var failures = new HmiArray();
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
             var plannedFiles = new HmiArray();
 #endif
             var unverified = new List<(string Name, bool Inconsistent, bool Exported)>();
@@ -396,7 +396,7 @@ namespace TiaMcp.Adapters.Native.Vci
                 string wsName = PortVci.Name(ws);
                 string wsRoot = SafeRoot(ws);
                 var targets = new List<(MappedObject Object, bool ProbeFailed, string State, string? RefreshMessage)>();
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 Func<Exception, bool>? isDisconnected = null;
 #else
                 var stored = new List<VciStoredEqual>();
@@ -406,7 +406,7 @@ namespace TiaMcp.Adapters.Native.Vci
                 {
                     string state = "Unknown";
                     string? refreshMessage = null;
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                     Func<bool> fileMissing = () => VciExportPolicy.FileExists(NativeVci.TryMappingFile(wsRoot, mo)) == false;
 #else
                     Func<bool>? fileMissing = null;
@@ -414,7 +414,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     bool include = selection.Include(() => state = ReadStatus(mo, out refreshMessage), changedOnly, out bool probeFailed,
                         () => SafeName(mo), isDisconnected, out bool disconnected, fileMissing);
                     reportRows |= refreshMessage != null || disconnected;
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                     if (disconnected)
                     {
                         var mappingName = SafeName(mo);
@@ -428,7 +428,7 @@ namespace TiaMcp.Adapters.Native.Vci
 #endif
                     if (include)
                         targets.Add((mo, probeFailed, state, refreshMessage));
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                     else if (state == "Equal" && refreshMessage != null)
                     {
                         selection.SelectStored(dryRun);
@@ -442,7 +442,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     var meta = selection.Evidence(dryRun, attempts.Synchronized, failed);
                     meta["workspaceName"] = wsName;
                     meta["rootPath"] = wsRoot;
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                     if (dryRun) meta["plannedFiles"] = plannedFiles;
 #endif
                     if (reportRows) meta["items"] = rows;
@@ -451,7 +451,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     return meta;
                 }
 
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                 void ReportProof(VciStoredEqual proof)
                 {
                     string name = proof.Path.Stem;
@@ -494,14 +494,14 @@ namespace TiaMcp.Adapters.Native.Vci
                         var name = SafeName(target.Object);
                         var outcome = "would sync " + mode;
                         var row = new HmiObject { ["name"] = name, ["stateBefore"] = target.State, ["outcome"] = outcome };
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                         var file = NativeVci.TryMappingFile(wsRoot, target.Object);
                         row["filePath"] = file?.FullName;
                         row["fileExists"] = VciExportPolicy.FileExists(file);
                         plannedFiles.Add(new HmiObject { ["filePath"] = row["filePath"], ["fileExists"] = row["fileExists"] });
                         reportRows = true;
 #endif
-#if !STUDIO_VCI_INITIAL && !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_INITIAL && !OPENNESS_VCI_MODERN
                         if (target.RefreshMessage != null) row["filePath"] = NativeVci.TryMappingFile(wsRoot, target.Object)?.FullName;
 #endif
                         string fileNote = target.RefreshMessage != null && row.TryGetValue("filePath", out var path) ? " | file=" + path : "";
@@ -519,13 +519,13 @@ namespace TiaMcp.Adapters.Native.Vci
 
                 // If one export disposes the workspace, the other selected mappings may also need fresh handles.
                 var prepared = targets.Select(t => (t.Object, t.ProbeFailed, t.State, t.RefreshMessage,
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                     File: t.RefreshMessage == null ? null : NativeVci.TryMappingFile(wsRoot, t.Object)?.FullName,
 #else
                     File: (string?)null,
 #endif
                     Path: VciSyncTarget.Capture(SafeName(t.Object), () => ReadDirectory(t.Object)))).ToArray();
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                 bool stopped = VciStoredEqual.PrepareAll(stored, false);
 #else
                 bool stopped = false;
@@ -555,7 +555,7 @@ namespace TiaMcp.Adapters.Native.Vci
                         }
                     }
                     string? readbackMessage = null;
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                     Func<Action, bool> repair = issued => NativeVci.RepairMissingFile(wsRoot, mo, attempts.RecordFile, issued);
 #else
                     Func<Action, bool>? repair = null;
@@ -606,7 +606,7 @@ namespace TiaMcp.Adapters.Native.Vci
                     }
                 }
 
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
                 foreach (var proof in stored)
                 {
                     proof.Finish(() => { current = null; return FindCurrent(proof.Path); }, mode, stopped);

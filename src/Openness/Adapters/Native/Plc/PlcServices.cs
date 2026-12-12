@@ -23,7 +23,7 @@ namespace TiaMcp.Adapters
 #if PLC_DOCUMENT_EXPORT
             Documents = new DocumentSurface(this);
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             VersionControl = new VersionControlSurface(this);
             PlcBlocks = new BlockSurface(this);
 #endif
@@ -64,7 +64,7 @@ namespace TiaMcp.Adapters
             public ProjectBase CurrentProject => services.Borrow();
         }
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         public VersionControlSurface VersionControl { get; }
         public BlockSurface PlcBlocks { get; }
 

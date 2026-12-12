@@ -142,7 +142,7 @@ namespace Siemens.Engineering.VersionControl
             return mapping;
         }
     }
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
     public sealed class MappedObject
     {
         internal Exportable Target = null!;
@@ -165,7 +165,7 @@ namespace Siemens.Engineering.VersionControl
 #endif
     public sealed class Workspace
     {
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         public MappedObjectComposition MappedObjects { get; } = new();
         internal string ExportFormat = "xml";
         internal Action<IEngineeringObject>? QueryFormats;

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <OutputType>Exe</OutputType>
     <PlatformTarget>x64</PlatformTarget>
-    <DefineConstants>$(DefineConstants);STUDIO_VCI;TIA_ADAPTER_INTERNAL_VERSIONING</DefineConstants>
+    <DefineConstants>$(DefineConstants);OPENNESS_VCI;TIA_ADAPTER_INTERNAL_VERSIONING</DefineConstants>
     <TiaPublicApiRoot Condition="'$(TiaPublicApiRoot)' == ''">$(MSBuildThisFileDirectory)../../../sdk</TiaPublicApiRoot>
     <VciExceptionSdkDir>$(TiaPublicApiRoot)/TIA_V17_PublicAPI/V17</VciExceptionSdkDir>
     <VciExceptionSdkDir Condition="Exists('$(SiemensEngineeringDirectory)/Siemens.Engineering.dll')">$(SiemensEngineeringDirectory)</VciExceptionSdkDir>

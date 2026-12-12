@@ -1,5 +1,5 @@
 #nullable enable
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using System;
 using System.IO;
 using TiaMcp.Adapters.Contracts;

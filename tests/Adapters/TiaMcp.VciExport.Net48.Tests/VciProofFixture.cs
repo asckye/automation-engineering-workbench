@@ -1,4 +1,4 @@
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
 using System;
 using System.Collections.Generic;
 using System.IO;

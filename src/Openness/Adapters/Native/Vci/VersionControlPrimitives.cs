@@ -1,5 +1,5 @@
 #nullable disable
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using System.Collections.Generic;
 using System;
 using TiaMcp.Adapters.Native.Vci;
@@ -12,14 +12,14 @@ using global::Siemens.Engineering.SW.Blocks;
 using global::Siemens.Engineering.SW.Tags;
 using global::Siemens.Engineering.SW.Types;
 using global::Siemens.Engineering.VersionControl;
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
 using MappedObject = global::Siemens.Engineering.VersionControl.WorkspaceMapping;
 #endif
 #endif
 
 namespace TiaOpenness.Openness
 {
-#if STUDIO_VCI
+#if OPENNESS_VCI
     // Raw VCI operations used by the version-control adapter. This layer has no session,
     // response envelope, retry, exception translation, filtering or thread dispatch.
     public static class VersionControlPrimitives
@@ -40,7 +40,7 @@ namespace TiaOpenness.Openness
         public static PlcTagTableUserGroupComposition TagTableGroups(PlcTagTableGroup group) => group.Groups;
         public static PlcTypeComposition Types(PlcTypeGroup group) => group.Types;
         public static PlcTypeUserGroupComposition TypeGroups(PlcTypeGroup group) => group.Groups;
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         public static Workspace Create(WorkspaceComposition workspaces, string name) => workspaces.Create(name);
         public static void SetRoot(Workspace workspace, DirectoryInfo directory) => workspace.RootPath = directory;
 #else
@@ -58,7 +58,7 @@ namespace TiaOpenness.Openness
             }
         }
 
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
         internal static FileInfo MappingFile(string root, MappedObject mapped) =>
             TiaMcp.Adapters.Contracts.VciWorkspaceLayout.LegacyMappingFile(root, mapped.RelativeWorkspacePath);
 
@@ -104,7 +104,7 @@ namespace TiaOpenness.Openness
             return proof.Matches && proof.Sha256 == proof.CurrentHash();
         }
 
-#if !STUDIO_VCI_INITIAL
+#if !OPENNESS_VCI_INITIAL
         // Keep a proven XML file read-locked through connection. Other formats can have companion files;
         // their existing contents cannot be established by the official SimaticML comparison.
         internal static FileStream OpenConnectTarget(string root, string stem, string format, IEngineeringObject target)
@@ -140,7 +140,7 @@ namespace TiaOpenness.Openness
         }
 #endif
 
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         internal static bool RepairMissingFile(string root, MappedObject mapped, System.Action<FileInfo> written, Action issued = null)
         {
             var file = TryMappingFile(root, mapped);
@@ -178,7 +178,7 @@ namespace TiaOpenness.Openness
         public static IndividualObjectCompareResult ReadStatus(MappedObject mapped, out string refreshMessage)
         {
             refreshMessage = null;
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             return mapped.GetStatus();
 #else
             var service = mapped.GetService<IndividualObjectSynchronizationStatus>();
@@ -206,7 +206,7 @@ namespace TiaOpenness.Openness
         }
 
         internal const string DisconnectedMapping = "mapping no longer connected to an existing object";
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
         internal static bool DisposedStatus(System.Exception error)
         {
             if (error.InnerException != null && TiaMcp.Adapters.Contracts.NativeRefusalProbe.UncertainConnection(error.InnerException)) return false;
@@ -219,14 +219,14 @@ namespace TiaOpenness.Openness
 
         public static void Synchronize(MappedObject mapped, SynchronizationMode mode)
         {
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             mapped.Synchronize(mode);
 #else
             mapped.GetService<IndividualObjectSynchronizationStatus>().Synchronize(mode);
 #endif
         }
 
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         public static WorkspaceSequence Enumerate(WorkspaceComposition source) => new WorkspaceSequence(source);
 
         // Keep the composition's typed GetEnumerator dispatch; no eager read or buffering.

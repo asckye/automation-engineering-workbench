@@ -1,9 +1,9 @@
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using System;
 using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
 using PortVci = TiaOpenness.Openness.VersionControlPrimitives;
 #else
 using PortVci = TiaMcp.Adapters.Native.Vci.LegacyVciPortPrimitives;

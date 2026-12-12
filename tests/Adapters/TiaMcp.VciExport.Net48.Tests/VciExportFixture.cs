@@ -32,7 +32,7 @@ internal static class VciExportFixture
         {
             File.WriteAllText(Path.Combine(root.FullName, stem + ".xml"), xml);
             var block = new PlcBlock { Name = stem };
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             workspace.ConnectObject(block, root, stem == "MappedByStem" ? stem : stem + ".xml", "S7DCL");
 #else
             var mapping = new WorkspaceMapping(workspace, stem + ".xml", block);
@@ -56,7 +56,7 @@ internal static class VciExportFixture
         // Keep the individual mapping paths readable while the workspace reports a malformed root.
         workspace.RootPath = root;
         var reported = new Workspace(root);
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         reported.MappedObjects.AddRange(workspace.MappedObjects);
 #else
         reported.Mappings.AddRange(workspace.Mappings);
@@ -71,7 +71,7 @@ internal static class VciExportFixture
             ["mapped"] = mapped, ["twenty"] = twenty, ["many"] = many, ["unavailable"] = unavailable,
             ["invalidCharacter"] = InvalidRoot("bad|root"), ["midPathColon"] = InvalidRoot("bad:root")
         };
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         reported.RootPath = root;
         reported.MappedObjects[0].FileNameWithoutExtension = "Bad|Stem";
         cases["invalidMapping"] = adapter.GetVersionControlStatus(changedOnly: false);
@@ -92,7 +92,7 @@ internal static class VciExportFixture
 
     internal static object Run(DirectoryInfo parent, bool refreshesKnownState)
     {
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
         const string typeXml = "<Document><SW.Types.PlcStruct ID=\"0\"><AttributeList><Name>MCP_RC_B</Name>"
             + "</AttributeList></SW.Types.PlcStruct></Document>";
 #endif
@@ -101,10 +101,10 @@ internal static class VciExportFixture
             "syncRefused", "nativeSuccess", "repair", "repairRefused", "reuse", "newStatusRefused", "seedDisposed", "seedAbort", "seedConnection",
             "seedNonrecoverable", "sameName", "differentXml", "mixed-reuse", "rc7-comment", "rc7-member", "rc7-after-preview",
             "rc7-reconnect", "rc7-sidecar", "rc7-after-create", "rc7-inconsistent", "rc7-fallback-differs", "catch-prior", "unlisted-status", "duplicate-status"
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
             , "multipleDisconnected", "manyDisconnected"
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             , "container-format-refusal", "leaf-format-refusal", "ungrouped-format-refusal", "disconnected-status"
 #endif
         })
@@ -124,7 +124,7 @@ internal static class VciExportFixture
             var block = new PlcBlock { Name = scenario.StartsWith("rc7-", StringComparison.Ordinal) ? "MCP_RC_FC5" : "MCP_RC_FC" };
             if (scenario == "rc7-member") block.Name = "MCP_RC_DB5";
             plc.BlockGroup.Blocks.Add(block);
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             if (scenario.EndsWith("-format-refusal", StringComparison.Ordinal))
             {
                 if (scenario == "ungrouped-format-refusal")
@@ -152,7 +152,7 @@ internal static class VciExportFixture
 
                 bool lookupFailed = false;
                 void RefuseLookup() { lookupFailed = true; throw refusal; }
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 workspace.MappedObjects.BeforeLookup = RefuseLookup;
 #else
                 workspace.Mappings.BeforeLookup = RefuseLookup;
@@ -166,7 +166,7 @@ internal static class VciExportFixture
             if (scenario == "duplicate-status")
             {
                 File.WriteAllText(file, xml);
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 string stem = Path.GetFileNameWithoutExtension(file);
                 var stale = workspace.ConnectObject(block, root, stem, "xml");
                 stale.Status.ReadError = new ObjectDisposedException(nameof(MappedObject));
@@ -187,7 +187,7 @@ internal static class VciExportFixture
             {
                 string stem = Path.GetFileNameWithoutExtension(file);
                 File.WriteAllText(file, xml);
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 workspace.ConnectObject(block, root, stem, "SimaticML");
 #else
                 var listed = new WorkspaceMapping(workspace, stem + ".xml", block);
@@ -243,7 +243,7 @@ internal static class VciExportFixture
                 File.WriteAllText(file, xml);
                 string otherXml = xml.Replace("MCP_RC_FC", "NewFC");
                 plc.BlockGroup.Blocks.Add(new PlcBlock { Name = "NewFC", Write = (target, _) => File.WriteAllText(target.FullName, otherXml) });
-#if !STUDIO_VCI_INITIAL
+#if !OPENNESS_VCI_INITIAL
                 workspace.Mappings.InitialState = CompareState.Unknown;
                 workspace.Mappings.WriteOnSync = target => File.WriteAllText(target.FullName, otherXml);
 #endif
@@ -256,7 +256,7 @@ internal static class VciExportFixture
             workspace.Mappings.RefuseCreate = scenario is "createRefused" or "lookupRefused";
             workspace.Mappings.RefuseLookupAfterCreate = scenario == "lookupRefused";
             workspace.Mappings.RefuseSync = scenario == "syncRefused";
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
             if (scenario == "disconnected-status")
             {
                 var disposed = workspace.ConnectObject(block, root, "Motor", "xml");
@@ -289,7 +289,7 @@ internal static class VciExportFixture
                 continue;
             }
 #else
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
             if (scenario == "repairRefused")
             {
                 var mapping = new WorkspaceMapping(workspace, "MCP_RC_PLC_MCP_RC_FC.xml", block);
@@ -338,7 +338,7 @@ internal static class VciExportFixture
 #endif
             if (scenario.StartsWith("rc7-", StringComparison.Ordinal))
             {
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 workspace.ExportFormat = "SimaticML";
 #endif
                 string marker = scenario == "rc7-member" ? "other content" : "vci7 prewritten";
@@ -349,7 +349,7 @@ internal static class VciExportFixture
                 {
                     // The official export is semantically equal. Reusing it must preserve the operator's bytes, including the BOM.
                     File.WriteAllText(file, xml, new System.Text.UTF8Encoding(true));
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                     workspace.ConnectObject(new PlcBlock(), root, Path.GetFileNameWithoutExtension(file), "xml");
 #else
                     var stale = new WorkspaceMapping(workspace, Path.GetFileName(file));
@@ -359,7 +359,7 @@ internal static class VciExportFixture
                     workspace.Calls.Clear();
                 }
                 if (scenario is "rc7-comment" or "rc7-member" or "rc7-fallback-differs") File.WriteAllText(file, edited);
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                 if (scenario == "rc7-member")
                 {
                     var stale = new WorkspaceMapping(workspace, Path.GetFileName(file));
@@ -374,7 +374,7 @@ internal static class VciExportFixture
                     plc.BlockGroup.Blocks.Add(new PlcBlock { Name = "MCP_RC_FB", Write = (target, _) => File.WriteAllText(target.FullName, fb) });
                 }
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
                 if (scenario == "rc7-sidecar")
                 {
                     workspace.ExportFormat = "SIMATIC SD";
@@ -395,7 +395,7 @@ internal static class VciExportFixture
                     commentAfterCreate = scenario == "rc7-after-create" && File.Exists(file) && File.ReadAllText(file) == edited });
                 continue;
             }
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
             if (scenario is "multipleDisconnected" or "manyDisconnected")
             {
                 int count = scenario == "multipleDisconnected" ? 2 : 32;
@@ -442,7 +442,7 @@ internal static class VciExportFixture
                 states = workspace.Mappings.Select(m => m.Status.Calls).ToArray(),
                 contents = File.Exists(file) ? File.ReadAllText(file) : null });
         }
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
         replies.Add("proof", VciProofFixture.Run(parent));
         replies.Add("sequences", VciProofFixture.ProofAfterOtherOperations(parent));
         replies.Add("invalidPaths", VciProofFixture.UncheckableFiles(parent, true));

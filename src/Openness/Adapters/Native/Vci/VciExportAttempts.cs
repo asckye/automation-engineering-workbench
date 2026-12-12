@@ -24,7 +24,7 @@ internal sealed class VciExportAttempts
             writtenAfterFailure.Add(new HmiObject { ["fileName"] = file.Name, ["mappingState"] = state });
     }
 
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
     private readonly List<string> disconnectedFileReasons = new();
 
     internal string RecordDisconnectedFile(string fileName, string difference)
@@ -39,7 +39,7 @@ internal sealed class VciExportAttempts
 
     internal void AddFileEvidence(IDictionary<string, object?> meta)
     {
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
         if (disconnectedFileReasons.Count > 0)
             meta["disconnectedFileReason"] = string.Join(" ", NativeFailureText.BoundedLines(disconnectedFileReasons, NativeFailureText.WithoutLocalPaths));
 #endif

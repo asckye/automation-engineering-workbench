@@ -130,9 +130,9 @@ internal static class AdapterSourceClosureTests
             check(!Paths("ProjectReference").Any(path=>path.Contains("TiaOpenness.Core",StringComparison.Ordinal)
                 || path.Contains("TiaOpenness.Contracts",StringComparison.Ordinal)),"Studio native code does not depend on legacy host/JSON contracts: "+release);
             var defines=result.RootElement.GetProperty("Properties").GetProperty("DefineConstants").GetString()!.Split(';');
-            check(defines.Contains("STUDIO_VCI")==!new[]{"14sp1","15.1"}.Contains(key),"Studio VCI release support: "+release);
-            check(defines.Contains("STUDIO_VCI_INITIAL")==new[]{"16","17"}.Contains(key),"Studio initial VCI support: "+release);
-            check(defines.Contains("STUDIO_VCI_MODERN")==new[]{"20","21"}.Contains(key),"Studio modern VCI support: "+release);
+            check(defines.Contains("OPENNESS_VCI")==!new[]{"14sp1","15.1"}.Contains(key),"Studio VCI release support: "+release);
+            check(defines.Contains("OPENNESS_VCI_INITIAL")==new[]{"16","17"}.Contains(key),"Studio initial VCI support: "+release);
+            check(defines.Contains("OPENNESS_VCI_MODERN")==new[]{"20","21"}.Contains(key),"Studio modern VCI support: "+release);
             check(expected.SetEquals(sources),"Evaluated adapter inventory matches explicit allowlist: "+release);
             check(sources.Length==sources.Distinct(comparer).Count(),"Evaluated adapter inventory has no duplicates: "+release);
             foreach(var source in expected)

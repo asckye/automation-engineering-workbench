@@ -1,4 +1,4 @@
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using Siemens.Engineering;
 using Siemens.Engineering.HW;
 using Siemens.Engineering.HW.Features;
@@ -15,10 +15,10 @@ using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Hmi;
 using NativeVci = TiaOpenness.Openness.VersionControlPrimitives;
-#if !STUDIO_VCI_MODERN
+#if !OPENNESS_VCI_MODERN
 using MappedObject = Siemens.Engineering.VersionControl.WorkspaceMapping;
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
 using PortVci = TiaOpenness.Openness.VersionControlPrimitives;
 #else
 using PortVci = TiaMcp.Adapters.Native.Vci.LegacyVciPortPrimitives;
@@ -196,7 +196,7 @@ namespace TiaMcp.Adapters.Native.Vci
             int mapped = 0, reused = 0, failed = 0;
             bool MayHaveChanged() => (!dryRun && mapped > 0) || attempts.FilesWritten > 0 || attempts.MappedAfterFailure > 0 || attempts.Unconfirmed > 0;
             var lines = new List<string>();
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
             int willCompare = 0;
             var plannedFiles = new HmiArray();
             var plannedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -302,7 +302,7 @@ namespace TiaMcp.Adapters.Native.Vci
                         Note(node);
                         string targetStem = Path.Combine(wsRootPath, flatName);
                         bool reuse = false;
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                         FileInfo file;
                         bool collision;
                         try
@@ -355,7 +355,7 @@ namespace TiaMcp.Adapters.Native.Vci
                                 lines.Add(node.Label + " | would create a duplicate mapping | file=" + duplicate);
                             mapped++;
                             lines.Add(node.Label + " | would map | format=" + fmt +
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                                       " | file=" + file.FullName);
 #else
                                       " | dir=<root> | file=" + flatName + (reuse ? " | existing XML content verified; would reuse" : ""));
@@ -366,7 +366,7 @@ namespace TiaMcp.Adapters.Native.Vci
                             void Connect() => PortVci.Export(ws, node.Obj, VciExportPolicy.RootDirectory(), flatName, fmt);
                             bool Lookup() { ws = ReAcquire(); return PortVci.Find(PortVci.MappedObjects(ws), node.Obj) != null; }
                             void Report(string detail) => lines.Add(node.Label + " | " + detail);
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                             bool MatchesExisting()
                             {
                                 if (NativeVci.MatchesExisting(wsRootPath, file, node.Obj, out string difference))
@@ -465,7 +465,7 @@ namespace TiaMcp.Adapters.Native.Vci
                             ["mayHaveChanged"] = MayHaveChanged(), ["writeOutcomeUnknown"] = attempts.Unconfirmed > 0
                     },
                 };
-#if STUDIO_VCI_INITIAL
+#if OPENNESS_VCI_INITIAL
                 if (dryRun)
                 {
                     result.Meta["plannedFiles"] = plannedFiles;

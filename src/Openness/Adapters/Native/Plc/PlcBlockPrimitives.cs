@@ -14,12 +14,12 @@ using Siemens.Engineering.SW.Types;
 #if PLC_SAFETY
 using Siemens.Engineering.Safety;
 #endif
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
 using Siemens.Engineering.CrossReference;
 using Siemens.Engineering.Online;
 using Siemens.Engineering.SW.ExternalSources;
 #endif
-#if PLC_WATCH_READ || STUDIO_VCI_MODERN
+#if PLC_WATCH_READ || OPENNESS_VCI_MODERN
 using Siemens.Engineering.SW.WatchAndForceTables;
 #endif
 
@@ -62,7 +62,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public static int ErrorCount(CompilerResultMessage value) => value.ErrorCount;
         public static int WarningCount(CompilerResultMessage value) => value.WarningCount;
         public static DateTime DateTime(CompilerResultMessage value) => value.DateTime;
-#if PLC_WATCH_READ || STUDIO_VCI_MODERN
+#if PLC_WATCH_READ || OPENNESS_VCI_MODERN
         public static int Count(PlcWatchTableComposition value) => value.Count;
         public static PlcForceTableComposition ForceTables(PlcWatchAndForceTableGroup value) => value.ForceTables;
 #endif
@@ -72,7 +72,7 @@ namespace TiaMcp.Adapters.Native.Plc
         public static void Login(SafetyAdministration value, SecureString password) => value.LoginToSafetyOfflineProgram(password);
 #endif
 
-#if STUDIO_VCI_MODERN
+#if OPENNESS_VCI_MODERN
         public static PlcBlockComposition BlocksOrNull(PlcBlockGroup value) => value?.Blocks;
         public static IEngineeringObject Parent(PlcBlock value) => value.Parent;
         public static string Name(PlcTypeGroup value) => value.Name;

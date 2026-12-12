@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <DefineConstants>$(DefineConstants);STUDIO_VCI_INITIAL</DefineConstants>
+    <DefineConstants>$(DefineConstants);OPENNESS_VCI_INITIAL</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../TiaMcp.VciExport.Net48.Tests/*.cs" />

@@ -1,5 +1,5 @@
 #nullable disable
-#if STUDIO_VCI && !STUDIO_VCI_MODERN
+#if OPENNESS_VCI && !OPENNESS_VCI_MODERN
 using System;
 using System.Collections.Generic;
 using System.Linq;

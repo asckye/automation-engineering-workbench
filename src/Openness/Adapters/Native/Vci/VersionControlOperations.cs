@@ -1,6 +1,6 @@
 using System;
 using TiaMcp.Adapters.Contracts;
-#if STUDIO_VCI
+#if OPENNESS_VCI
 using TiaMcp.Adapters.Native.Vci;
 #endif
 
@@ -8,7 +8,7 @@ namespace TiaMcp.Adapters;
 
 public sealed partial class VersionControlOperations
 {
-#if STUDIO_VCI
+#if OPENNESS_VCI
     private VersionControlAdapter? versionControl;
     private VersionControlAdapter VersionControl => versionControl ??= new VersionControlAdapter(() => project);
 
@@ -19,7 +19,7 @@ public sealed partial class VersionControlOperations
         Check();
         if (request.DryRun != dryRun)
             throw new ArgumentException("Conflicting VCI preview mode.");
-#if STUDIO_VCI
+#if OPENNESS_VCI
         var reply = request.Operation switch
         {
             "ListVersionControlWorkspaces" => VersionControl.GetVersionControlWorkspaces(),
