@@ -6,7 +6,7 @@
 
 ## 1 范围与依据
 
-- 适用范围：`src/Workbench/App`（`TiaOpenness.exe`，WPF，.NET 10，`net10.0-windows`）的全部界面：主窗口、侧边栏、标题栏与状态栏、7 个活动页和设置弹窗、确认面板与对话框、提示条、toast 与系统通知、`--mock` 离线演示。测试在 `tests/Studio/TiaOpenness.Gui.Tests`。
+- 适用范围：`src/Workbench/App`（`TiaOpenness.exe`，WPF，.NET 10，`net10.0-windows`）的全部界面：主窗口、侧边栏、标题栏与状态栏、7 个活动页和设置弹窗、确认面板与对话框、提示条、toast 与系统通知、`--mock` 离线演示。测试在 `tests/Workbench/TiaOpenness.Gui.Tests`。
 - 活动栏、标题栏、状态栏、页面顺序与令牌见 [ADR 0036](decisions/0036-workbench-final-ide-layout.md)。主题与双强调色遵循 [ADR 0035](decisions/0035-workbench-native-ide-dual-accent.md)（原生桌面 IDE 外框、冷调浅色 / 午夜板岩深色、精密钴蓝与西门子青碧双强调色），通用规则见《工程开发规范》通用规范[第 21 节 界面设计](https://github.com/asckye/engineering-standards/blob/v2.0/general/21-ui.md#ui)和[桌面界面](https://github.com/asckye/engineering-standards/blob/v2.0/desktop/ui.md)。基础语义令牌结构、无障碍与审批红线沿用 [ADR 0028](decisions/0028-workbench-visual-design-eplanmcp.md)（C1–C17 中未被 0035 取代的部分）。
 
 冲突时按下列顺序取上位：
@@ -105,7 +105,7 @@ token 名称取自设计系统与 [ADR 0035](decisions/0035-workbench-native-ide
 
 半透明背景、分隔线与遮罩按各自表面合成。对比度测试按最终设计的颜色和透明度计算期望值。
 
-五套令牌、品牌渐变与实际表面的组合由 [ThemeSurfaceTests](../../tests/Studio/TiaOpenness.Gui.Tests/ThemeSurfaceTests.cs) 和 [AccessibilityTests](../../tests/Studio/TiaOpenness.Gui.Tests/AccessibilityTests.cs) 验证。
+五套令牌、品牌渐变与实际表面的组合由 [ThemeSurfaceTests](../../tests/Workbench/TiaOpenness.Gui.Tests/ThemeSurfaceTests.cs) 和 [AccessibilityTests](../../tests/Workbench/TiaOpenness.Gui.Tests/AccessibilityTests.cs) 验证。
 
 ### 2.2 字体
 

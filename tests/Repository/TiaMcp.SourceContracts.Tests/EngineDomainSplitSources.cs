@@ -726,7 +726,7 @@ public sealed class EngineDomainSplitSources
         }
         const string expected = "domains.Steps.hmiReadFault = null; _hmiTokenGeneration = Guid.NewGuid().ToString(\"N\");";
         Assert.Equal(expected, Body(Native("Hmi/HmiOperations.Ports.cs")));
-        Assert.Equal(expected, Body(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
+        Assert.Equal(expected, Body(File.ReadAllText(Path.Combine(Root, "tests", "Openness", "TiaMcp.Adapters.Contracts.Tests",
             "WorkerFamilyStandIns.cs"))));
         Assert.Contains("if (sessionContext.HasObservers) sessionContext.ResetObservers();\n            else domains.Hmi.ResetReadFaultAndToken();\n",
             Native("Session/AdapterRoot.ProjectSelection.cs").Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
@@ -746,7 +746,7 @@ public sealed class EngineDomainSplitSources
         const string expected = "internal string DefaultUnifiedHmiToken(string scope, Dictionary<string, object?> content) => "
             + "HmiContentTokenPolicy.Compute(_hmiTokenGeneration, scope, content, EngineeringPlcSession.SerializeEvidence);";
         Assert.Equal(expected, Member(Native("Hmi/UnifiedHmiHardware.cs")));
-        Assert.Equal(expected, Member(File.ReadAllText(Path.Combine(Root, "tests", "Adapters", "TiaMcp.Adapters.Contracts.Tests",
+        Assert.Equal(expected, Member(File.ReadAllText(Path.Combine(Root, "tests", "Openness", "TiaMcp.Adapters.Contracts.Tests",
             "WorkerFamilyStandIns.cs"))));
     }
 

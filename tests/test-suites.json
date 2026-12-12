@@ -1,6 +1,6 @@
 {
   "operator-host": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 68,
     "maximumSkipped": 0,
     "arguments": [
@@ -21,13 +21,13 @@
     }
   },
   "generation-planning": {
-    "project": "tests/Generation/TiaMcp.Generation.Planning.Tests/TiaMcp.Generation.Planning.Tests.csproj",
+    "project": "tests/Core/TiaMcp.Generation.Planning.Tests/TiaMcp.Generation.Planning.Tests.csproj",
     "minimumPassed": 260,
     "maximumSkipped": 0,
     "arguments": []
   },
   "generation-model": {
-    "project": "tests/Generation/TiaMcp.Generation.Tests/TiaMcp.Generation.Tests.csproj",
+    "project": "tests/Core/TiaMcp.Generation.Tests/TiaMcp.Generation.Tests.csproj",
     "minimumPassed": 329,
     "maximumSkipped": 0,
     "arguments": []
@@ -38,20 +38,20 @@
     "maximumSkipped": 0,
     "arguments": []
   },
-  "kept-code": {
-    "project": "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj",
+  "offline": {
+    "project": "tests/Openness/TiaMcp.Offline.Tests/TiaMcp.Offline.Tests.csproj",
     "minimumPassed": 5162,
     "maximumSkipped": 0,
     "arguments": []
   },
   "version-policy": {
-    "project": "tests/FoundationHost/TiaMcp.Engine.VersionPolicy.Tests/TiaMcp.Engine.VersionPolicy.Tests.csproj",
+    "project": "tests/Host/TiaMcp.VersionPolicy.Tests/TiaMcp.VersionPolicy.Tests.csproj",
     "minimumPassed": 10,
     "maximumSkipped": 0,
     "arguments": []
   },
   "write-guard": {
-    "project": "tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
+    "project": "tests/Tooling/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
     "minimumPassed": 8,
     "maximumSkipped": 0,
     "arguments": [
@@ -60,7 +60,7 @@
     ]
   },
   "crash-evidence": {
-    "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+    "project": "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 7,
     "maximumSkipped": 0,
     "arguments": [
@@ -69,7 +69,7 @@
     ]
   },
   "updater": {
-    "project": "tests/Updater/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
+    "project": "tests/Tooling/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj",
     "minimumPassed": 49,
     "maximumSkipped": 0,
     "arguments": [],
@@ -87,7 +87,7 @@
     }
   },
   "foundation": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 27866,
     "maximumSkipped": 1,
     "arguments": [
@@ -108,7 +108,7 @@
     }
   },
   "foundation-api": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 28902,
     "maximumSkipped": 1,
     "arguments": [
@@ -129,43 +129,43 @@
     }
   },
   "software-read": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.SoftwareRead.Tests/TiaMcp.FoundationHost.SoftwareRead.Tests.csproj",
     "minimumPassed": 258,
     "maximumSkipped": 0,
     "arguments": []
   },
   "special-export-shape": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.SpecialExportShape.Tests/TiaMcp.FoundationHost.SpecialExportShape.Tests.csproj",
     "minimumPassed": 12,
     "maximumSkipped": 0,
     "arguments": []
   },
   "device-add": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.DeviceAdd.Tests/TiaMcp.FoundationHost.DeviceAdd.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.DeviceAdd.Tests/TiaMcp.FoundationHost.DeviceAdd.Tests.csproj",
     "minimumPassed": 116,
     "maximumSkipped": 0,
     "arguments": []
   },
   "hardware-catalog": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.HardwareCatalog.Tests/TiaMcp.FoundationHost.HardwareCatalog.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.HardwareCatalog.Tests/TiaMcp.FoundationHost.HardwareCatalog.Tests.csproj",
     "minimumPassed": 57,
     "maximumSkipped": 0,
     "arguments": []
   },
   "diagnostic-membership": {
-    "project": "tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests/TiaMcp.Engine.DiagnosticMembership.Tests.csproj",
+    "project": "tests/Openness/TiaMcp.DiagnosticMembership.Tests/TiaMcp.DiagnosticMembership.Tests.csproj",
     "minimumPassed": 10,
     "maximumSkipped": 0,
     "arguments": []
   },
   "prompt-registration": {
-    "project": "tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests/TiaMcp.Engine.PromptRegistration.Tests.csproj",
+    "project": "tests/Host/TiaMcp.PromptRegistration.Tests/TiaMcp.PromptRegistration.Tests.csproj",
     "minimumPassed": 195,
     "maximumSkipped": 0,
     "arguments": []
   },
   "adapter-contracts": {
-    "project": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
+    "project": "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj",
     "minimumPassed": 1901,
     "maximumSkipped": 0,
     "arguments": [],
@@ -183,32 +183,32 @@
     }
   },
   "adapter-diagnostics": {
-    "project": "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
+    "project": "tests/Openness/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj",
     "minimumPassed": 166,
     "maximumSkipped": 0,
     "arguments": []
   },
-  "engine-harness": {
-    "project": "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj",
+  "harness": {
+    "project": "tests/Host/TiaMcp.Harness.Tests/TiaMcp.Harness.Tests.csproj",
     "minimumPassed": 7377,
     "maximumSkipped": 0,
     "arguments": [],
     "publicApiRoot": true
   },
   "worker-channel": {
-    "project": "tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj",
+    "project": "tests/Channels/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj",
     "minimumPassed": 275,
     "maximumSkipped": 0,
     "arguments": []
   },
   "tool-pipeline": {
-    "project": "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj",
+    "project": "tests/Host/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj",
     "minimumPassed": 1883,
     "maximumSkipped": 0,
     "arguments": []
   },
   "shared-session": {
-    "project": "tests/FoundationHost/TiaMcp.SharedSession.Tests/TiaMcp.SharedSession.Tests.csproj",
+    "project": "tests/Host/TiaMcp.SharedSession.Tests/TiaMcp.SharedSession.Tests.csproj",
     "minimumPassed": 6,
     "maximumSkipped": 0,
     "arguments": [],
@@ -217,7 +217,7 @@
     ]
   },
   "shared-pipeline": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 6,
     "maximumSkipped": 0,
     "arguments": [
@@ -226,7 +226,7 @@
     ]
   },
   "worker-robustness": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 570,
     "maximumSkipped": 0,
     "arguments": [
@@ -235,7 +235,7 @@
     ]
   },
   "shared-lifecycle": {
-    "project": "tests/FoundationHost/TiaMcp.SharedSession.Tests/TiaMcp.SharedSession.Tests.csproj",
+    "project": "tests/Host/TiaMcp.SharedSession.Tests/TiaMcp.SharedSession.Tests.csproj",
     "minimumPassed": 6,
     "maximumSkipped": 0,
     "arguments": [
@@ -248,12 +248,12 @@
   },
   "source-contracts": {
     "project": "tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj",
-    "minimumPassed": 567,
+    "minimumPassed": 583,
     "maximumSkipped": 0,
     "arguments": []
   },
   "workbench-control-protocol": {
-    "project": "tests/Shared/TiaMcp.WorkbenchControl.Tests/TiaMcp.WorkbenchControl.Tests.csproj",
+    "project": "tests/Core/TiaMcp.WorkbenchControl.Tests/TiaMcp.WorkbenchControl.Tests.csproj",
     "minimumPassed": 114,
     "maximumSkipped": 0,
     "arguments": [],
@@ -271,7 +271,7 @@
     }
   },
   "workbench-control": {
-    "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+    "project": "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 182,
     "maximumSkipped": 0,
     "arguments": [
@@ -280,7 +280,7 @@
     ]
   },
   "workbench-control-host": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 98,
     "maximumSkipped": 0,
     "arguments": [
@@ -301,7 +301,7 @@
     }
   },
   "mcp-panel": {
-    "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+    "project": "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 48,
     "maximumSkipped": 0,
     "arguments": [
@@ -310,7 +310,7 @@
     ]
   },
   "workbench-vci-prefill": {
-    "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+    "project": "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 63,
     "maximumSkipped": 0,
     "arguments": [
@@ -319,7 +319,7 @@
     ]
   },
   "plugin-launcher": {
-    "project": "tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
+    "project": "tests/Tooling/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
     "minimumPassed": 34,
     "maximumSkipped": 0,
     "arguments": [
@@ -328,7 +328,7 @@
     ]
   },
   "plc-exchange-worker-v20": {
-    "project": "tests/FoundationHost/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj",
+    "project": "tests/Host/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj",
     "minimumPassed": 128,
     "maximumSkipped": 0,
     "arguments": [
@@ -337,7 +337,7 @@
     "publicApiRoot": true
   },
   "plc-exchange-worker-v21": {
-    "project": "tests/FoundationHost/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj",
+    "project": "tests/Host/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj",
     "minimumPassed": 128,
     "maximumSkipped": 0,
     "arguments": [
@@ -346,7 +346,7 @@
     "publicApiRoot": true
   },
   "shared-lifecycle-plc": {
-    "project": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+    "project": "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
     "minimumPassed": 46,
     "maximumSkipped": 0,
     "arguments": [
@@ -355,25 +355,25 @@
     ]
   },
   "worker-progress-foundation": {
-    "project": "tests/WorkerChannel/TiaMcp.FoundationProgress.Tests/TiaMcp.FoundationProgress.Tests.csproj",
+    "project": "tests/Channels/TiaMcp.FoundationProgress.Tests/TiaMcp.FoundationProgress.Tests.csproj",
     "minimumPassed": 3,
     "maximumSkipped": 0,
     "arguments": []
   },
-  "studio-core": {
-    "project": "tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
+  "workbench-core": {
+    "project": "tests/Workbench/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj",
     "minimumPassed": 557,
     "maximumSkipped": 0,
     "arguments": []
   },
-  "studio-gui": {
-    "project": "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+  "workbench-gui": {
+    "project": "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
     "minimumPassed": 2900,
     "maximumSkipped": 4,
     "arguments": []
   },
   "configuration-page": {
-    "project": "tests/Studio/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj",
+    "project": "tests/Workbench/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj",
     "minimumPassed": 517,
     "maximumSkipped": 0,
     "arguments": []

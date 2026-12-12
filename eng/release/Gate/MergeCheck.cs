@@ -12,8 +12,8 @@ namespace TiaMcp.ReleaseTool;
 internal static partial class MergeCheck
 {
     private static readonly object TransportFallbackGate = new();
-    internal const string ConfigurationProject = "tests/Studio/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj";
-    internal const string DiagnosticsProject = "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/TiaMcp.Engine.Diagnostics.Tests.csproj";
+    internal const string ConfigurationProject = "tests/Workbench/TiaOpenness.Configuration.Tests/TiaOpenness.Configuration.Tests.csproj";
+    internal const string DiagnosticsProject = "tests/Openness/TiaMcp.NativeCallDiagnostics.Tests/TiaMcp.NativeCallDiagnostics.Tests.csproj";
     internal sealed record Evaluation(string[] Inputs, string[] Projects);
     internal sealed record Job(string Name, string Executable, string[] Arguments, bool Serial = false, bool PostSuite = false, bool Isolated = false);
     internal sealed class Plan
@@ -29,9 +29,9 @@ internal static partial class MergeCheck
 
     internal const string SourceHostProject = "src/Host/FoundationHost/TiaMcp.FoundationHost.csproj";
     internal const string TransportFixtureProject = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj";
-    internal const string ApiCompileProject = "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj";
-    internal const string AdapterDiagnosticsProject = "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
-    internal const string EngineHarnessProject = "tests/FoundationHost/TiaMcp.Engine.Harness.Tests/TiaMcp.Engine.Harness.Tests.csproj";
+    internal const string ApiCompileProject = "tests/Openness/TiaMcp.Adapters.ApiCompileChecks/TiaMcp.Adapters.ApiCompileChecks.csproj";
+    internal const string AdapterDiagnosticsProject = "tests/Openness/TiaMcp.Adapters.Diagnostics.Tests/TiaMcp.Adapters.Diagnostics.Tests.csproj";
+    internal const string EngineHarnessProject = "tests/Host/TiaMcp.Harness.Tests/TiaMcp.Harness.Tests.csproj";
     internal const string CampaignProgram = "eng/scripts/checks/Test-CampaignInputs.cs";
 
     internal sealed record BuildProject(string Path, string? Properties = null);
@@ -309,7 +309,9 @@ internal static partial class MergeCheck
             var result = Check(job); return new(job.Name, result.ExitCode, result.StandardOutput, result.StandardError);
         }))).ToList();
         var suites = new JsonObject();
-        foreach (var name in plan.Suites.Keys.Where(name => !plan.Derived.ContainsKey(name) && name is not ("foundation-api" or "updater" or "studio-gui"))) suites[name] = catalog[name]!.DeepClone();
+        foreach (var name in plan.Suites.Keys
+            .Where(name => !plan.Derived.ContainsKey(name) && name is not ("foundation-api" or "updater" or "workbench-gui")))
+            suites[name] = catalog[name]!.DeepClone();
         var priority = new List<(string Name, Func<PipelineResult> Run)>();
         if (plan.Suites.ContainsKey("foundation-api")) priority.Add(("foundation-api", () =>
         {
@@ -337,15 +339,15 @@ internal static partial class MergeCheck
             return Timed(name, () => process(exe, args, cwd, env));
         };
         var postSuite = new List<(string Name, Func<PipelineResult> Run)>();
-        if (plan.Suites.ContainsKey("studio-gui"))
+        if (plan.Suites.ContainsKey("workbench-gui"))
         {
             // One shard plan: the layout shards run in the suite pool, the input shard stays a post-suite job, and one merge
             // over every shard TRX applies the registered gate after the input shard.
-            var guiOptions = Options.Parse(["-Suite=studio-gui", "-Shards=4",
+            var guiOptions = Options.Parse(["-Suite=workbench-gui", "-Shards=4",
                 "-MaxParallelism=" + Math.Min(4, parallelism).ToString(CultureInfo.InvariantCulture), "-NoBuild",
-                "-Dotnet=" + dotnet, "-ResultsDirectory=" + Path.Combine(suiteOutput, "studio-gui"),
+                "-Dotnet=" + dotnet, "-ResultsDirectory=" + Path.Combine(suiteOutput, "workbench-gui"),
                 "-TimingHistory=" + TimingHistory(root, git)], Program.BooleanOptions);
-            var gui = PlainShards.Plan(root, guiOptions, catalog, "studio-gui", (exe, args, cwd, env) =>
+            var gui = PlainShards.Plan(root, guiOptions, catalog, "workbench-gui", (exe, args, cwd, env) =>
             {
                 ConfigureTests(env!);
                 env!["RestoreConfigFile"] = nuget;
@@ -355,18 +357,18 @@ internal static partial class MergeCheck
                 env["TIA_MCP_PRODUCTION_RELEASE"] = null;
                 env["TIA_MCP_BUILD_CACHE_DISABLED"] = null;
                 ReleaseSuiteStage.ConfigureStudio(env!, api);
-                return Timed("studio-gui-shard-" + env!["TIA_MCP_TEST_SHARD_INDEX"], () => process(exe, args, cwd, env));
+                return Timed("workbench-gui-shard-" + env!["TIA_MCP_TEST_SHARD_INDEX"], () => process(exe, args, cwd, env));
             });
             var layout = new ConcurrentBag<PipelineResult>();
             priority.AddRange(gui.Ordinary.Select(job => (job.Name, (Func<PipelineResult>)(() =>
             {
                 var row = job.Run(); layout.Add(row); return row;
             }))));
-            postSuite.Add(("studio-gui", () =>
+            postSuite.Add(("workbench-gui", () =>
             {
-                var result = Timed("studio-gui", () => PlainShards.Finish(gui, layout.Concat(PlainShards.RunLanes(gui.Directory, 1, [],
+                var result = Timed("workbench-gui", () => PlainShards.Finish(gui, layout.Concat(PlainShards.RunLanes(gui.Directory, 1, [],
                     gui.SensitiveZero, gui.SensitiveOne, sensitiveFirst: true))));
-                return new("studio-gui", result.ExitCode, result.StandardOutput, result.StandardError);
+                return new("workbench-gui", result.ExitCode, result.StandardOutput, result.StandardError);
             }));
         }
         postSuite.AddRange(plan.Checks.Where(job => job.PostSuite && !BuildFree(job)).Select(job => (job.Name, (Func<PipelineResult>)(() =>

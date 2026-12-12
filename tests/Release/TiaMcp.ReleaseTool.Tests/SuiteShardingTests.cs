@@ -30,8 +30,8 @@ public sealed class SuiteShardingTests
         for (int index = 0; index < 20; index++) history["T:Layout.Case" + index] = 60;
         const string cls = "TiaOpenness.Gui.Tests.ApprovalPageTests";
         foreach (string method in TimeSensitiveTests.Methods[cls]) history["T:" + cls + "." + method] = 60;
-        tree.Write("history/studio-gui.json", JsonSerializer.Serialize(history));
-        var plan = SuiteCosts.Prepare("studio-gui", Path.Combine(tree.Root, "results"), Path.Combine(tree.Root, "history"),
+        tree.Write("history/workbench-gui.json", JsonSerializer.Serialize(history));
+        var plan = SuiteCosts.Prepare("workbench-gui", Path.Combine(tree.Root, "results"), Path.Combine(tree.Root, "history"),
             null, 4, reserveSensitive: true, fixedShards: 4);
         Assert.Equal(4, plan.Costs.Length);
         Assert.Equal(new[] { 0 }, plan.SensitivePartitions);

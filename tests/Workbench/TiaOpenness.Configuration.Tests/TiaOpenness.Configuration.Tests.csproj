@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>TiaOpenness.Configuration.Tests</RootNamespace>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>TiaOpenness.Gui.Configuration.Tests</StartupObject>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Workbench/App/TiaOpenness.Gui.csproj" />
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" />
+  </ItemGroup>
+  <!-- xUnit packages and IsTestProject come from tests/Workbench/Directory.Build.props; only the check-row sources are linked here. -->
+  <ItemGroup>
+    <Compile Include="../../Shared/CheckSuite.cs" Link="Shared/CheckSuite.cs" />
+    <Compile Include="../../Shared/CheckTheory.cs" Link="Shared/CheckTheory.cs" />
+    <Compile Include="../../Shared/XunitDefaults.cs" Link="Shared/XunitDefaults.cs" />
+  </ItemGroup>
+</Project>

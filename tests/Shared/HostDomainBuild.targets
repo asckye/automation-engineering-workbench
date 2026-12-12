@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup>
-    <ProjectReference Include="$(MSBuildThisFileDirectory)../FoundationHost/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj"
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Host/TiaMcp.ToolPipeline.Tests/TiaMcp.ToolPipeline.Tests.csproj"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
   </ItemGroup>

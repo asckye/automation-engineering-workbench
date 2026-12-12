@@ -11,7 +11,7 @@ internal delegate CommandResult SuiteProcess(string executable, IEnumerable<stri
 
 internal static class DotnetSuites
 {
-    internal static readonly string[] OfflineSuites = ["kept-code"];
+    internal static readonly string[] OfflineSuites = ["offline"];
 
     private static readonly XNamespace Ns = "http://microsoft.com/schemas/VisualStudio/TeamTest/2010";
 

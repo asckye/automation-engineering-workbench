@@ -202,7 +202,7 @@ results and failures with direct engine calls. The same suite is compiled for al
 release feature sets. Contract checks retain the 208 golden JSON cases and reject native/JSON
 references and non-contract facet parameter/return types.
 
-The fifth fake-SDK project is `TiaMcp.Engine.DiagnosticMembership.Tests`; it links the full
+The fifth fake-SDK project is `TiaMcp.DiagnosticMembership.Tests`; it links the full
 engine's `Siemens/Openness.cs`, so it has no Foundation path to update. Worker isolation lives
 at `src/Openness/Adapters/build/Test-WorkerIsolation.cs` (there is no checks-directory copy) and has
 no old Foundation source path. Its selection checks now require exactly the selected adapter

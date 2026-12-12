@@ -12,8 +12,8 @@ internal static class DerivedSuiteGates
     {
         ["foundation"] = "foundation-api", ["worker-robustness"] = "foundation-api",
         ["workbench-control-host"] = "foundation-api", ["shared-pipeline"] = "foundation-api", ["shared-lifecycle-plc"] = "foundation-api",
-        ["workbench-control"] = "studio-gui", ["mcp-panel"] = "studio-gui",
-        ["workbench-vci-prefill"] = "studio-gui", ["crash-evidence"] = "studio-gui",
+        ["workbench-control"] = "workbench-gui", ["mcp-panel"] = "workbench-gui",
+        ["workbench-vci-prefill"] = "workbench-gui", ["crash-evidence"] = "workbench-gui",
         ["shared-lifecycle"] = "shared-session",
     };
 

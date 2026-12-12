@@ -188,7 +188,7 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("workbench-control", "studio-gui")]
+    [InlineData("workbench-control", "workbench-gui")]
     [InlineData("foundation", "foundation-api")]
     public void CountOnlyChangeOnADerivedSubsetRunsItThroughItsSuperset(string subset, string superset)
     {
@@ -200,7 +200,7 @@ public sealed partial class MergeCheckTests
         Assert.Contains(reason, plan.Suites[superset]);
         Assert.Contains(reason, plan.Suites[subset]);
         Assert.Equal(superset, plan.Derived[subset]);
-        Assert.DoesNotContain("kept-code", plan.Suites.Keys);
+        Assert.DoesNotContain("offline", plan.Suites.Keys);
     }
 
     [Fact]

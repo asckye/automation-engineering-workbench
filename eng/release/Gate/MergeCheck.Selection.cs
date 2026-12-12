@@ -97,7 +97,7 @@ internal static partial class MergeCheck
     private static bool WidePath(string path) => path is "Directory.Packages.props" or "global.json" or "NuGet.Config" or ".editorconfig" or "Version.props" or "tests/test-suites.json"
         || !path.Contains('/') && (path.StartsWith("Directory.Build.", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("TiaPortalOpenness", StringComparison.OrdinalIgnoreCase) && path.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
-        || Under(path, "tests/Shared") || Under(path, "eng/common")
+        || Under(path, "tests/Shared") || Under(path, "tests/Core/TiaMcp.WorkbenchControl.Tests") || Under(path, "eng/common")
         || Under(path, "src/Core/Shared") && !path[16..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase)
         || Under(path, "eng/msbuild") && !path[12..].Contains('/') && path.EndsWith(".props", StringComparison.OrdinalIgnoreCase);
 
@@ -254,9 +254,10 @@ internal static partial class MergeCheck
         }
         Suite("source-contracts", "non-docs change");
         if (!plan.Wide && WorkerChange(false, changes)) Suite("adapter-diagnostics", string.Join(", ", changes));
-        if (!plan.Wide && (WorkerChange(false, changes) || EngineHarnessChange(changes))) Suite("engine-harness", string.Join(", ", changes));
+        if (!plan.Wide && (WorkerChange(false, changes) || EngineHarnessChange(changes))) Suite("harness", string.Join(", ", changes));
         if (!plan.Wide)
-            foreach (var name in plan.Suites.Keys.Where(name => name == "studio-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "studio-gui").ToArray())
+            foreach (var name in plan.Suites.Keys
+                .Where(name => name == "workbench-gui" || DerivedSuiteGates.Supersets.GetValueOrDefault(name) == "workbench-gui").ToArray())
                 if (plan.Suites[name].All(path => Under(path, "src/Host/FoundationHost") || Under(path, "src/Core/Logic"))) plan.Suites.Remove(name);
         foreach (var name in plan.Suites.Keys.ToArray())
             foreach (var companion in DotnetSuites.WithCompanions([name], catalog))
@@ -272,7 +273,7 @@ internal static partial class MergeCheck
             bool variant = DotnetSuites.BuildArguments(catalog[name]!["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())).Any();
             foreach (var path in reasons) Reason(plan.Builds, variant ? "variant:" + name : catalog[name]!["project"]!.GetValue<string>(), path);
         }
-        foreach (var name in plan.Suites.Keys.Where(name => name is "foundation-api" or "adapter-diagnostics" or "engine-harness"
+        foreach (var name in plan.Suites.Keys.Where(name => name is "foundation-api" or "adapter-diagnostics" or "harness"
             || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal)))
             foreach (var path in plan.Suites[name]) Reason(plan.Builds, "eight-release-table", path);
         foreach (var program in filePrograms.Where(program => plan.Wide || changes.Contains(program, StringComparer.OrdinalIgnoreCase)))
@@ -282,8 +283,8 @@ internal static partial class MergeCheck
         return plan;
     }
 
-    private static bool IsAdapterSuite(string name) => name is "foundation-api" or "adapter-contracts" or "kept-code" or "adapter-diagnostics"
-        or "engine-harness"
+    private static bool IsAdapterSuite(string name) => name is "foundation-api" or "adapter-contracts" or "offline" or "adapter-diagnostics"
+        or "harness"
         || name.StartsWith("plc-exchange-worker-", StringComparison.Ordinal);
 
     internal static string Describe(Plan plan, IEnumerable<PrepareBuild.Project>? table = null) => string.Join('\n',

@@ -188,16 +188,16 @@ public sealed class PrepSlimTests
     {
         var catalog = new JsonObject { ["adapter-diagnostics"] = new JsonObject
             { ["project"] = MergeCheck.AdapterDiagnosticsProject, ["arguments"] = new JsonArray() },
-            ["engine-harness"] = new JsonObject { ["project"] = MergeCheck.EngineHarnessProject, ["arguments"] = new JsonArray() } };
+            ["harness"] = new JsonObject { ["project"] = MergeCheck.EngineHarnessProject, ["arguments"] = new JsonArray() } };
         var plan = MergeCheck.Select([path], false, catalog,
             new Dictionary<string, HashSet<string>> { ["worker-channel"] = new() { path } },
             (_, _) => false, [], "dotnet", "python", "sdk", "output");
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.ApiCompileProject));
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.AdapterDiagnosticsProject));
         Assert.Equal(selected, plan.Suites.ContainsKey("adapter-diagnostics"));
-        // Native.Tests now build as references of the engine-harness suite, whose rows replace the native-safety jobs.
+        // Native.Tests now build as references of the harness suite, whose rows replace the native-safety jobs.
         Assert.Equal(selected, plan.Builds.ContainsKey(MergeCheck.EngineHarnessProject));
-        Assert.Equal(selected, plan.Suites.ContainsKey("engine-harness"));
+        Assert.Equal(selected, plan.Suites.ContainsKey("harness"));
         foreach (var key in new[] { "20", "21" })
         {
             Assert.DoesNotContain(plan.Checks, job => job.Name == "native-safety-v" + key + "-plc");

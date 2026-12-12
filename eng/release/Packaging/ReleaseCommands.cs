@@ -44,7 +44,7 @@ internal static partial class ReleaseCommands
 
     private static int GenerateAppIcon(Options options)
     {
-        const string tool = "tests/Studio/TiaOpenness.Gui.Tests/Tooling/AppIconGenerator.cs";
+        const string tool = "tests/Workbench/TiaOpenness.Gui.Tests/Tooling/AppIconGenerator.cs";
         // Use the repository compiler settings without importing the GUI test runner into the stand-alone tool.
         string[] args = ["run", "--file", tool, "-p:TargetFramework=net10.0-windows", "-p:UseWPF=true", "-p:PublishAot=false",
             "-p:DirectoryBuildPropsPath=" + Path.Combine(Root, "Directory.Build.props"), "--", Root];

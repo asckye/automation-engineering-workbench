@@ -278,7 +278,7 @@ public sealed class ReviewAutomationTests
         using var tree = new StaticTree();
         const string report = """
             {"version":1,"sources":["https://api.nuget.org/v3/index.json"],
-            "projects":[{"path":"tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj","frameworks":[{"framework":"net48",
+            "projects":[{"path":"tests/Host/TiaMcp.Harness/TiaMcp.Harness.csproj","frameworks":[{"framework":"net48",
             "transitivePackages":[{"id":"Microsoft.Bcl.Memory","resolvedVersion":"9.0.5","vulnerabilities":[{"severity":"High",
             "advisoryurl":"https://github.com/advisories/GHSA-73j8-2gch-69rq"}]}]}]}]}
             """;

@@ -87,19 +87,19 @@ public sealed class TestAliasSources
         // Product: TiaMcp.PlcSimAdvanced recompiles ResponseMeta and related types that the worker also compiles (ARCH-TAIL-1).
         "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj|plcsim|TiaMcp.PlcSimAdvanced",
         // One test talks to several builds of the engine slice that each define the same types.
-        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|caxfixture|TiaMcp.CaxTransfer.Fixture",
-        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|legacycax|TiaMcp.CaxLegacy.Fixture",
-        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
-        "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|unifiedworkerfixture|TiaMcp.UnifiedWorker.Fixture",
+        "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|caxfixture|TiaMcp.CaxTransfer.Fixture",
+        "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|legacycax|TiaMcp.CaxLegacy.Fixture",
+        "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj|unifiedworkerfixture|TiaMcp.UnifiedWorker.Fixture",
         // The real SDK's exception types next to the project's stand-ins.
-        "tests/Adapters/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj|vciSdk|Siemens.Engineering",
-        "tests/KeptCode/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        "tests/Openness/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj|vciSdk|Siemens.Engineering",
+        "tests/Openness/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
         // FoundationHost.Tests uses fixture builds next to the host. enginefixture is the offline fixture's own partial McpServer, which
         // cannot be replaced by a reference to the real ToolPipeline without changing the class under test.
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|adaptertests|TiaMcp.Adapters.Contracts.Tests",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|enginefixture|TiaMcp.Offline.Fixtures",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
-        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|validationfixture|TiaMcp.UnifiedWorker.Fixture",
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|adaptertests|TiaMcp.Adapters.Contracts.Tests",
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|enginefixture|TiaMcp.Offline.Fixtures",
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|validationfixture|TiaMcp.UnifiedWorker.Fixture",
     ];
 
     // Ratchet: source files per alias measured on 2026-12-10 (34 test files, 2 product files). A count may fall, never rise.
@@ -113,10 +113,11 @@ public sealed class TestAliasSources
     // Only tests/Shared holds helper folders; the other two roots exempt their own loose files, not their sub-folders.
     private static readonly string[] SharedTestRoots = ["tests/Shared"];
 
-    private static readonly string[] LooseTestRoots = ["tests/Studio", "tests/FoundationHost/TiaMcp.Engine.Native.Tests"];
+    private static readonly string[] LooseTestRoots = ["tests/Workbench", "tests/Openness/TiaMcp.Adapters.Native.Tests"];
 
     private static readonly string[] RetiredTestFolders =
-        ["tests/FoundationHost/TiaMcp.Engine.Tests", "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests", "tests/FoundationHost/Windows"];
+        ["tests/Host/TiaMcp.Engine.Tests", "tests/Host/TiaMcp.Engine.PlcExchange.Tests", "tests/Host/Windows",
+            "tests/FoundationHost/TiaMcp.Engine.Tests", "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests", "tests/FoundationHost/Windows"];
 
     private static readonly Regex ExternAlias = new(@"^[ \t]*extern[ \t]+alias[ \t]+(\w+)[ \t]*;", RegexOptions.Multiline | RegexOptions.CultureInvariant);
 

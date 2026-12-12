@@ -44,7 +44,24 @@ internal static class RepositoryChecks
         ("src/OnlineChannels", "src/Channels/OnlineChannels"), ("src/Updater", "src/Tooling/Updater"),
         ("src/Tools/PluginLauncher", "src/Tooling/PluginLauncher"), ("src/Tools/WriteGuard", "src/Tooling/WriteGuard"),
         ("src/Adapters", "src/Openness/Adapters"), ("src/Adapters.Contracts", "src/Openness/Adapters.Contracts"),
-        ("src/PlcWorker", "src/Openness/PlcWorker"), ("src/FoundationHost", "src/Host/FoundationHost"), ("src/ToolPipeline", "src/Host/ToolPipeline")];
+        ("src/PlcWorker", "src/Openness/PlcWorker"), ("src/FoundationHost", "src/Host/FoundationHost"), ("src/ToolPipeline", "src/Host/ToolPipeline"),
+        ("tests/FoundationHost/TiaMcp.Engine.DiagnosticMembership.Tests", "tests/Openness/TiaMcp.DiagnosticMembership.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests", "tests/Host/TiaMcp.PromptRegistration.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.VersionPolicy.Tests", "tests/Host/TiaMcp.VersionPolicy.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests", "tests/Openness/TiaMcp.NativeCallDiagnostics.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks", "tests/Openness/TiaMcp.Adapters.ApiCompileChecks"),
+        ("tests/FoundationHost/TiaMcp.Engine.Harness.Tests", "tests/Host/TiaMcp.Harness.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.Native.Tests/V20/TiaMcp.Engine.Native.Tests.V20.csproj",
+            "tests/Openness/TiaMcp.Adapters.Native.Tests/V20/TiaMcp.Adapters.Native.Tests.V20.csproj"),
+        ("tests/FoundationHost/TiaMcp.Engine.Native.Tests/V21/TiaMcp.Engine.Native.Tests.V21.csproj",
+            "tests/Openness/TiaMcp.Adapters.Native.Tests/V21/TiaMcp.Adapters.Native.Tests.V21.csproj"),
+        ("tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/Openness/TiaMcp.Adapters.Native.Tests"),
+        ("tests/FoundationHost/TiaMcp.Engine.Harness", "tests/Host/TiaMcp.Harness"),
+        ("tests/Shared/TiaMcp.WorkbenchControl.Tests", "tests/Core/TiaMcp.WorkbenchControl.Tests"),
+        ("tests/KeptCode/TiaMcp.KeptCode.Tests", "tests/Openness/TiaMcp.Offline.Tests"), ("tests/FoundationHost", "tests/Host"),
+        ("tests/WorkerChannel", "tests/Channels"), ("tests/Generation", "tests/Core"), ("tests/Adapters", "tests/Openness"),
+        ("tests/KeptCode", "tests/Openness"), ("tests/Updater", "tests/Tooling"), ("tests/Studio", "tests/Workbench"),
+        ("tests/Tools", "tests/Tooling")];
     private static string ArchivedCheckoutPath(string root, string path)
     {
         if (!Within(root, path)) return path;

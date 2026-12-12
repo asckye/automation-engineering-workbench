@@ -8,7 +8,7 @@
 
 维护者于 2026-11-16 决定：新增源码行不得超过 160 字符；修改行只有在超过 160 字符，且旧行未超限或比旧行更长时才失败。同一差异块的新旧行数相等时按位置配对，否则每个新行与该块最长的删除行比较；没有删除行时按新增行处理。每次 `merge-check` 运行 `wrap-long-lines -Check -Base master`（指定 `-Base` 时复用该基准），只检查相对 merge-base 的新增、修改行，包括未跟踪源码，纯重命名不计入。对改动的文件运行 `dotnet run --project eng/release -- wrap-long-lines -Path <file>` 整理长行；生成文件和源码表格不计入门禁；行级例外只在内存中格式化后仍有超限片段，且这些片段均属于格式器报告的保留例外时豁免，命令输出列出排除范围，日志位于 `bin-build/merge-check/suites/pipeline/`。
 
-合并门 `merge-check` 使用普通 `dotnet build` 和 `dotnet test` 构建、测试受影响的项目，再检查生成内容和仓库规则。2026-12-02 至 12-10 通过的宽范围合并门中位数 1374 秒（约 23 分钟）；2026-12-11 在 master `befcf0f0e` 上 `-All` 实测 1220 秒，其中构建 115 秒、套件阶段 972 秒（`foundation-api` 577 秒）、套件后的 `studio-gui` 395 秒（输入分片 235 秒）。从仓库根目录运行以下命令。
+合并门 `merge-check` 使用普通 `dotnet build` 和 `dotnet test` 构建、测试受影响的项目，再检查生成内容和仓库规则。2026-12-02 至 12-10 通过的宽范围合并门中位数 1374 秒（约 23 分钟）；2026-12-11 在 master `befcf0f0e` 上 `-All` 实测 1220 秒，其中构建 115 秒、套件阶段 972 秒（`foundation-api` 577 秒）、套件后的 `workbench-gui` 395 秒（输入分片 235 秒）。从仓库根目录运行以下命令。
 
 ```powershell
 dotnet run --project eng/release -- merge-check
@@ -28,7 +28,7 @@ MSBuild 项目求值、worker 隔离和适配器验证每次调用限时 5 分�
 
 不需要构建产物的检查与还原、构建同时启动：`check-repository -NoBinaries`、`wrap-long-lines -Check`、`check-loosening`、`check-dead-tool-references`、`generate-tool-counts -Check` 及计划选中的其他生成器 `-Check`（含 `generate-real-machine-status`），最多 4 个同时运行，套件阶段不再重复运行；构建阶段抛出异常时也先等这些检查结束，再以 `build-stage` 失败停止并记录。构建阶段结束后，若这些检查之一失败，或 `restore`、`build`、`restore-table`、`build-Adapter`、`build-Worker`、PLC 夹具还原与构建、文件程序构建失败，合并门不再启动套件和套件后作业，直接列出失败作业、日志路径及日志末尾，把本轮连同失败作业名写入 `merge-check-runs.jsonl` 并返回失败。所有计划（含 `-All`）都如此，没有关闭开关；通过的合并门耗时不变。
 
-构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池，`studio-gui` 的三个布局分片紧随其后入池。池结束后执行独占作业，再让 GUI 输入分片与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `studio-gui` 及其派生套件以及会显示配置窗口的 `configuration-page` 执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。合并门中 `studio-gui` 只做一次分片计划：三个布局分片在套件池中运行，鼠标和焦点敏感的输入分片作为套件后作业独占运行（2026-12-11 起布局先于输入，顺序与此前相反），输入分片结束后对四个 TRX 做一次合并与门槛判定并记录一次计时；布局分片失败仍算 `studio-gui` 失败。单独运行 `test-suites -Suite studio-gui` 时仍先独占运行输入分片，再并行运行布局分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
+构建完成后，适配器输入、worker 隔离与 updater 并行执行，随后单独执行原生诊断，避免其 Python 进程与 updater 的捆绑进程探测重叠。全部结束后启动套件池，Foundation 优先入池，`workbench-gui` 的三个布局分片紧随其后入池。池结束后执行独占作业，再让 GUI 输入分片与两组传输检查并行。GUI 使用四个分片进程，每个测试进程在当前窗口站中新建的独立桌面运行，子进程继承该桌面，不与用户桌面争抢键盘焦点。普通 `workbench-gui` 及其派生套件以及会显示配置窗口的 `configuration-page` 执行也使用这一启动器；日志中的 `DESKTOP` 行记录桌面路径。创建桌面失败时作业直接失败，不回退到用户桌面；成功、失败及超时均清理本次进程树后关闭桌面。合并门中 `workbench-gui` 只做一次分片计划：三个布局分片在套件池中运行，鼠标和焦点敏感的输入分片作为套件后作业独占运行（2026-12-11 起布局先于输入，顺序与此前相反），输入分片结束后对四个 TRX 做一次合并与门槛判定并记录一次计时；布局分片失败仍算 `workbench-gui` 失败。单独运行 `test-suites -Suite workbench-gui` 时仍先独占运行输入分片，再并行运行布局分片，敏感分片失败后仍完整运行并汇总普通分片，Foundation 等其他套件的各通道继续并发。每个进程使用独立的 TEMP、数据根和审批配置，管道名称从分片独立的设置路径派生。GUI 合并后的 TRX 保留注册总数门槛及四个派生子集自己的门槛。日志、各作业耗时和带开始、结束偏移的 `timeline.tsv` 写在 `bin-build/merge-check/`，耗时随改动范围和主机负载变化。传输检查始终使用 `full` 档，每组最多并行检查 8 个版本，各版本先完成 stdio 再进入 HTTP。GUI 和各组传输的并发上限还受合并门的 `-MaxParallelism` 限制（设为 1 时串行检查），传输脚本单独调用时默认仍为 4。
 
 任一传输检查出现 WinError 10055 时，本轮失败并写入主 checkout 的 `bin-build/transport-parallelism-4.txt`。主 checkout 与共享计时历史使用同一个 `git rev-parse --path-format=absolute --git-common-dir` 定位结果，后续所有 worktree 的合并门将两组传输检查各限制为最多 4 个版本。该标记独立于任务 worktree 及每轮重建的日志目录。标记生效且本轮选择传输检查时，合并门输出一行提示，列出标记的完整路径及清除方式。维护者审查 socket 证据后，可删除提示中的文件以恢复 8 个版本。
 
@@ -41,11 +41,11 @@ Windows CI 的 `foundation-suites` 作业运行 `operator-host`、`updater`、`s
 实现代理只构建受影响的 Debug 项目并运行涉及的测试类；例如把 `<测试类全名>` 替换为实际改动的类名：
 
 ```powershell
-dotnet build tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug
-dotnet test tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug --no-build --filter "FullyQualifiedName~<测试类全名>"
+dotnet build tests/Channels/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug
+dotnet test tests/Channels/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj -c Debug --no-build --filter "FullyQualifiedName~<测试类全名>"
 ```
 
-主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。适配器诊断与配置页面的检查已是注册套件 `adapter-diagnostics`、`configuration-page`，Engine harness 的断言模式与 V20/V21 原生安全自检是注册套件 `engine-harness`，Foundation host 的领域形状模式是 `tool-pipeline` 中的行，每项检查对应 TRX 中的一个用例；其余未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`，`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
+主导代理在主机运行 `merge-check`、`prepare`、解决方案构建和注册套件；注册套件的正式运行使用 `test-suites -Suite <名称>`，保留注册的参数、平台差异、最低通过数和最大跳过数。适配器诊断与配置页面的检查已是注册套件 `adapter-diagnostics`、`configuration-page`，Engine harness 的断言模式与 V20/V21 原生安全自检是注册套件 `harness`，Foundation host 的领域形状模式是 `tool-pipeline` 中的行，每项检查对应 TRX 中的一个用例；其余未迁移的控制台工程使用 `dotnet run --project <工程> -c Release`，`dotnet test` 不执行其控制台断言。需要 Siemens 程序集的单工程构建传入该版 `-p:SiemensEngineeringDirectory=<绝对路径>`；不要给八版工程统一传入某一版 SDK。
 
 ## 自动审查检查
 
@@ -106,7 +106,7 @@ dotnet run --project eng/release -- check-loosening -Base master -RecordApproval
 - Git 识别出的限额源文件重命名同时按旧路径和新路径检查。未注册 gate 项目内部移动检查文件仍可能报告删除，交主导审查者判断。
 - 非测试文件删除、拆分文件，以及从 `MergeCheck.cs` 或 `PrepareChecks.cs` 计划中删掉作业不保证检出。初始化 profile 核对不证明全仓源码都已构建，主导审查者仍须提供完整构建报告。
 
-`PlcWorker` 不在解决方案中，缺少发布键时不能直接恢复；其依赖通过 `Logic` 和 `KeptCode.Tests` 扫描。合并门不联网，CI 在每次推送 master、每周及手动触发时扫描，但不阻塞合并；完整 `prepare` 的新扫描负责发布阻塞。规则编译开销由主机测量，不增加计时门槛。
+`PlcWorker` 不在解决方案中，缺少发布键时不能直接恢复；其依赖通过 `Logic` 和 `Offline.Tests` 扫描。合并门不联网，CI 在每次推送 master、每周及手动触发时扫描，但不阻塞合并；完整 `prepare` 的新扫描负责发布阻塞。规则编译开销由主机测量，不增加计时门槛。
 
 ## 质量评分
 
@@ -143,7 +143,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
 | `release-tool` | 883 | 0 |
-| `kept-code` | 5,162 | 0 |
+| `offline` | 5,162 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
 | `crash-evidence` | 7 | 0 |
@@ -158,14 +158,14 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `prompt-registration` | 195 | 0 |
 | `adapter-contracts` | 1,901 | 0 |
 | `adapter-diagnostics` | 166 | 0 |
-| `engine-harness` | 7,377 | 0 |
+| `harness` | 7,377 | 0 |
 | `worker-channel` | 275 | 0 |
 | `tool-pipeline` | 1,883 | 0 |
 | `shared-session` | 6 | 0 |
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 567 | 0 |
+| `source-contracts` | 583 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |
@@ -176,8 +176,8 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `plc-exchange-worker-v21` | 128 | 0 |
 | `shared-lifecycle-plc` | 46 | 0 |
 | `worker-progress-foundation` | 3 | 0 |
-| `studio-core` | 557 | 0 |
-| `studio-gui` | 2,900 | 4 |
+| `workbench-core` | 557 | 0 |
+| `workbench-gui` | 2,900 | 4 |
 | `configuration-page` | 517 | 0 |
 
 ### 保留检查的执行位置
@@ -190,7 +190,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | 原生边界 | 八版适配器的 weaver 校验；`native-mcp-session-self-test` 至少 8 项，`nativelifecycle-self-test` 至少 1 项（必须大于 0），保留现有判定 |
 | 合并门：适配器输入与 worker 隔离 | `src/Openness/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
 | 合并门：原生诊断夹具 | `Test-NativeDiagnostics.py --fixture <诊断测试程序>`：行为检查至少 36 项、拒绝检查至少 5 项，`nativeTiaExecuted` 必须为 false |
-| 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `engine-harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `engine-harness` |
+| 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `harness` |
 | 合并门：传输与行为 | `foundation-transport`、`foundation-transport-plc` 在套件之后运行，使用源码宿主、独立数据目录和 V20/V21 SDK worker 夹具。FoundationHost、ToolPipeline、WorkerChannel、PlcWorker、Shared、传输脚本或夹具变更，以及宽范围计划时选择；HTTP 使用本机回环合成服务 |
 | 合并门：工作台配置与生态 | `configuration-page` 注册套件（含原 `--bundle-tests-only` 的捆绑配置检查）按注册表门槛判定，不低于原控制台下限 157 项；`Test-V21Ecosystem.py --self-test` 保留解码器、PDF 及伴随 PLC Tools 依赖 |
 | 契约与交付字节 | 八版 `Snapshot-ToolContracts.py` 实际捕获后比较工具定义；核对测试过的 `runtime/` 与 ZIP 中的文件一致，包括随包更新器 |
@@ -226,7 +226,7 @@ dotnet run --project eng/release -- generate-tool-usage
 dotnet run --project eng/release -- generate-tool-counts
 ```
 
-各生成器的 `-Check` 逐字节检查。迁移表使用 `generate-release-migration`。工具定义有意改变时，用正式捕获命令生成新契约并逐项审查差异；不手改哈希。规划 golden 需要更新时先运行上述两个生成器，设置 `TIA_MCP_UPDATE_GOLDEN=1`，直接运行 `dotnet test tests/Generation/TiaMcp.Generation.Planning.Tests -c Debug --filter FullyQualifiedName~Golden`。每个重生成用例写完计划和 SCL 后都会报错，提示 golden 已重生成。审查 [Golden 目录](../../tests/Generation/TiaMcp.Generation.Planning.Tests/Golden)的字节差异，清除变量，再运行 `test-suites -Suite generation-planning` 验证。设置该变量期间，`test-suites`、`merge-check` 和 `prepare` 均会拒绝启动。
+各生成器的 `-Check` 逐字节检查。迁移表使用 `generate-release-migration`。工具定义有意改变时，用正式捕获命令生成新契约并逐项审查差异；不手改哈希。规划 golden 需要更新时先运行上述两个生成器，设置 `TIA_MCP_UPDATE_GOLDEN=1`，直接运行 `dotnet test tests/Core/TiaMcp.Generation.Planning.Tests -c Debug --filter FullyQualifiedName~Golden`。每个重生成用例写完计划和 SCL 后都会报错，提示 golden 已重生成。审查 [Golden 目录](../../tests/Core/TiaMcp.Generation.Planning.Tests/Golden)的字节差异，清除变量，再运行 `test-suites -Suite generation-planning` 验证。设置该变量期间，`test-suites`、`merge-check` 和 `prepare` 均会拒绝启动。
 
 ### 工具契约兼容检查
 

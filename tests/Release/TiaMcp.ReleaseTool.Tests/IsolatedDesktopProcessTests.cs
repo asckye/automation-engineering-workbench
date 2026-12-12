@@ -15,9 +15,9 @@ public sealed class IsolatedDesktopProcessTests
     private static string FixtureAssembly => typeof(IsolatedDesktopProcessTests).Assembly.Location;
     private sealed record Probe(string Desktop, int Pid, string[] Arguments, string? Marker);
 
-    public static IEnumerable<object[]> SuiteNames() => new[] { "studio-gui", "configuration-page" }
-        .Concat(DerivedSuiteGates.Supersets.Where(pair => pair.Value == "studio-gui").Select(pair => pair.Key))
-        .Select(name => new object[] { name, true }).Concat(new[] { "studio-core", "foundation-api", "updater", "studio-gui-copy" }
+    public static IEnumerable<object[]> SuiteNames() => new[] { "workbench-gui", "configuration-page" }
+        .Concat(DerivedSuiteGates.Supersets.Where(pair => pair.Value == "workbench-gui").Select(pair => pair.Key))
+        .Select(name => new object[] { name, true }).Concat(new[] { "workbench-core", "foundation-api", "updater", "workbench-gui-copy" }
             .Select(name => new object[] { name, false }));
 
     [Theory]
@@ -65,7 +65,7 @@ public sealed class IsolatedDesktopProcessTests
         using var tree = new StaticTree();
         var report = Path.Combine(tree.Root, "报告 with spaces.json");
         string[] arguments = ["", "space value", "a\"b", "trailing\\", "你好\\\"quoted"];
-        var environment = GuiTestDesktop.EnvironmentFor("studio-gui", null)!;
+        var environment = GuiTestDesktop.EnvironmentFor("workbench-gui", null)!;
         string name = environment[GuiTestDesktop.EnvironmentKey]!;
         var log = Path.Combine(tree.Root, "output.log");
         var result = ProcessRunner.Run(Fixture, [FixtureAssembly, "--desktop-parent", report, "orphan", exitCode.ToString(), .. arguments], tree.Root,
@@ -166,7 +166,7 @@ public sealed class IsolatedDesktopProcessTests
         if (!OperatingSystem.IsWindows()) { AssertWindowsRequired(); return; }
         using var tree = new StaticTree();
         var report = Path.Combine(tree.Root, "waiting.json");
-        string name = GuiTestDesktop.EnvironmentFor("studio-gui", null)![GuiTestDesktop.EnvironmentKey]!;
+        string name = GuiTestDesktop.EnvironmentFor("workbench-gui", null)![GuiTestDesktop.EnvironmentKey]!;
         var start = new ProcessStartInfo(Fixture) { WorkingDirectory = tree.Root };
         foreach (var arg in new[] { FixtureAssembly, "--desktop-parent", report, "wait", "0" }) start.ArgumentList.Add(arg);
         using (var child = IsolatedDesktopProcess.Start(start, name))
@@ -186,7 +186,7 @@ public sealed class IsolatedDesktopProcessTests
     {
         if (!OperatingSystem.IsWindows()) { AssertWindowsRequired(); return; }
         using var tree = new StaticTree();
-        var environment = GuiTestDesktop.EnvironmentFor("studio-gui", null)!;
+        var environment = GuiTestDesktop.EnvironmentFor("workbench-gui", null)!;
         var error = Assert.Throws<ReleaseException>(() => ProcessRunner.Run(Fixture,
             [FixtureAssembly, "--desktop-parent", Path.Combine(tree.Root, "timeout.json"), "wait", "0"], tree.Root, environment, timeoutMilliseconds: 0));
         Assert.Contains("timed out after 0 ms", error.Message);
@@ -200,7 +200,7 @@ public sealed class IsolatedDesktopProcessTests
         using var tree = new StaticTree();
         var report = Path.Combine(tree.Root, "must-not-exist.json");
         var suite = new JsonObject { ["project"] = "fixture.csproj", ["arguments"] = new JsonArray(), ["minimumPassed"] = 1, ["maximumSkipped"] = 0 };
-        var result = DotnetSuites.RunSuite(tree.Root, "studio-gui", suite, tree.Root, process: (_, _, root, environment) =>
+        var result = DotnetSuites.RunSuite(tree.Root, "workbench-gui", suite, tree.Root, process: (_, _, root, environment) =>
         {
             environment![GuiTestDesktop.EnvironmentKey] = "invalid\\desktop";
             return ProcessRunner.Run(Fixture, [FixtureAssembly, "--desktop-parent", report, "orphan", "0"], root, environment);
@@ -209,7 +209,7 @@ public sealed class IsolatedDesktopProcessTests
         Assert.Contains("Cannot create isolated GUI test desktop", result.StandardOutput);
         Assert.Contains("No interactive-desktop fallback", result.StandardOutput);
         Assert.False(File.Exists(report));
-        Assert.Contains("Cannot create isolated GUI test desktop", File.ReadAllText(Path.Combine(tree.Root, "studio-gui.json")));
+        Assert.Contains("Cannot create isolated GUI test desktop", File.ReadAllText(Path.Combine(tree.Root, "workbench-gui.json")));
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public sealed class IsolatedDesktopProcessTests
     {
         if (!OperatingSystem.IsWindows()) { AssertWindowsRequired(); return; }
         using var tree = new StaticTree();
-        var environment = GuiTestDesktop.EnvironmentFor("studio-gui", null)!;
+        var environment = GuiTestDesktop.EnvironmentFor("workbench-gui", null)!;
         var error = Assert.Throws<ReleaseException>(() => ProcessRunner.Run(Path.Combine(tree.Root, "missing.exe"), [], tree.Root, environment));
         Assert.Contains("Cannot start GUI tests on isolated desktop", error.Message);
         AssertDesktopClosed(environment[GuiTestDesktop.EnvironmentKey]!);
@@ -230,7 +230,7 @@ public sealed class IsolatedDesktopProcessTests
         using var tree = new StaticTree();
         var names = await Task.WhenAll(Enumerable.Range(0, 2).Select(index => Task.Run(() =>
         {
-            var environment = GuiTestDesktop.EnvironmentFor("studio-gui", null)!;
+            var environment = GuiTestDesktop.EnvironmentFor("workbench-gui", null)!;
             string name = environment[GuiTestDesktop.EnvironmentKey]!;
             string report = Path.Combine(tree.Root, index + ".json");
             var result = ProcessRunner.Run(Fixture, [FixtureAssembly, "--desktop-parent", report, "orphan", "0"], tree.Root,
@@ -257,7 +257,7 @@ public sealed class IsolatedDesktopProcessTests
         using var release = new EventWaitHandle(false, EventResetMode.ManualReset, scope + ".release");
         using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, scope + ".ready");
         using var start = new Barrier(2);
-        var environment = GuiTestDesktop.EnvironmentFor("studio-gui", null)!;
+        var environment = GuiTestDesktop.EnvironmentFor("workbench-gui", null)!;
         var managed = Task.Run(() =>
         {
             Assert.True(start.SignalAndWait(TestDeadlines.Hang));
@@ -327,7 +327,7 @@ public sealed class IsolatedDesktopProcessTests
         if (args[0] == "--desktop-run")
         {
             var result = ProcessRunner.Run(args[1], args.Skip(2), Repository.FindRoot(AppContext.BaseDirectory),
-                GuiTestDesktop.EnvironmentFor("studio-gui", null), forwardOutput: true);
+                GuiTestDesktop.EnvironmentFor("workbench-gui", null), forwardOutput: true);
             Console.WriteLine(result.StandardOutput.Split('\n')[0]);
             return result.ExitCode;
         }

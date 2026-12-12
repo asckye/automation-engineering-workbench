@@ -112,7 +112,7 @@ public sealed class HistoricalNamespaceSources
     {
         foreach (var release in new[] { "v20", "v21" })
         {
-            var golden = File.ReadAllText(Path.Combine(Root, "tests/FoundationHost/TiaMcp.Engine.Harness/Golden/response-bytes-" + release + ".txt"));
+            var golden = File.ReadAllText(Path.Combine(Root, "tests/Host/TiaMcp.Harness/Golden/response-bytes-" + release + ".txt"));
             Assert.Contains("\"error\":\"TiaMcpServer.Siemens.PortalException: synthetic portal failure\"", golden);
         }
         var source = File.ReadAllText(Path.Combine(Root, "src/Openness/Adapters.Contracts/Legacy/PortalException.cs"));

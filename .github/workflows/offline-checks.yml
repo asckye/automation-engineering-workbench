@@ -26,7 +26,7 @@ jobs:
       - name: TRX gate self-checks
         run: dotnet run --project eng/release -- test-suites -SelfTest
       - name: Offline regression, generation basic package and MCP SDK version policy
-        run: dotnet run --project eng/release -- test-suites -Shards 4 -MaxParallelism 4 -Suite kept-code -Suite version-policy -Suite generation-model -Suite generation-planning -Suite workbench-control-protocol
+        run: dotnet run --project eng/release -- test-suites -Shards 4 -MaxParallelism 4 -Suite offline -Suite version-policy -Suite generation-model -Suite generation-planning -Suite workbench-control-protocol
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
@@ -104,9 +104,9 @@ jobs:
       - name: Build Studio
         run: dotnet build src/Workbench/App/TiaOpenness.Gui.csproj -c Release --nologo
       - name: Studio client functional tests
-        run: dotnet run --project eng/release -- test-suites -Suite studio-core -Shards 1 -ResultsDirectory bin-build/ci-test-results
+        run: dotnet run --project eng/release -- test-suites -Suite workbench-core -Shards 1 -ResultsDirectory bin-build/ci-test-results
       - name: Studio WPF functional tests
-        run: dotnet run --project eng/release -- test-suites -Suite studio-gui -Shards 1 -ResultsDirectory bin-build/ci-test-results
+        run: dotnet run --project eng/release -- test-suites -Suite workbench-gui -Shards 1 -ResultsDirectory bin-build/ci-test-results
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:

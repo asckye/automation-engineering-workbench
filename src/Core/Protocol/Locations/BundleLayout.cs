@@ -78,7 +78,7 @@ namespace TiaMcp.Core.Protocol.Locations
         public static string WorkbenchControlImagePath(string root, string baseDirectory)
         {
             foreach (var configuration in new[] { "Release", "Debug" })
-                foreach (var anchor in new[] { "src/Host/FoundationHost/bin/", "tests/FoundationHost/TiaMcp.FoundationHost.Tests/bin/", "tests/FoundationHost/TiaMcp.Engine.Tests/bin/" })
+                foreach (var anchor in new[] { "src/Host/FoundationHost/bin/", "tests/Host/TiaMcp.FoundationHost.Tests/bin/" })
                     if (SameRoot(FromAnchor(new DirectoryInfo(Path.GetFullPath(baseDirectory)), anchor + configuration + "/net10.0"), root))
                         return Combine(root, "src/Workbench/App/bin/" + configuration + "/net10.0-windows/TiaOpenness.exe");
             return Combine(root, "runtime/studio/TiaOpenness.exe");
@@ -241,9 +241,8 @@ namespace TiaMcp.Core.Protocol.Locations
                         "src/Host/FoundationHost/bin/" + configuration + "/net10.0");
                     if (foundationRoot != null) return foundationRoot;
                     foreach (var harness in new[] {
-                        "tests/FoundationHost/TiaMcp.Engine.Harness/bin/" + configuration + "/net48",
-                        "tests/FoundationHost/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0",
-                        "tests/FoundationHost/TiaMcp.Engine.Tests/bin/" + configuration + "/net10.0" })
+                        "tests/Host/TiaMcp.Harness/bin/" + configuration + "/net48",
+                        "tests/Host/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" })
                     {
                         var harnessRoot = FromAnchor(directory, harness);
                         if (harnessRoot != null) return harnessRoot;
@@ -367,7 +366,7 @@ namespace TiaMcp.Core.Protocol.Locations
             if (root != null) return root;
             foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
             {
-                root = FromAnchor(output, "tests/Studio/" + harness + "/bin/" + configuration + "/net10.0-windows");
+                root = FromAnchor(output, "tests/Workbench/" + harness + "/bin/" + configuration + "/net10.0-windows");
                 if (root != null) return root;
             }
             return null;

@@ -2,7 +2,7 @@
 
 日常连接配置使用根目录 `TiaOpenness.exe`。下列脚本面向维护、诊断或 CLI 用户；示例从仓库根目录执行。
 
-独立开发者工具使用相邻的 .NET 10 C# file-based app：`dotnet run <path.cs> -- <args>`。需要反射 net48 worker 程序集的检查由 `tests/FoundationHost/TiaMcp.Engine.Harness` 承载，调用形如 `TiaMcp.Engine.Harness.exe <worker.exe> <mode> <args>`。
+独立开发者工具使用相邻的 .NET 10 C# file-based app：`dotnet run <path.cs> -- <args>`。需要反射 net48 worker 程序集的检查由 `tests/Host/TiaMcp.Harness` 承载，调用形如 `TiaMcp.Harness.exe <worker.exe> <mode> <args>`。
 
 | 分类 | 入口 | 用途 |
 |---|---|---|
@@ -14,9 +14,9 @@
 | 检查 | `dotnet run --project eng/release -- check-dead-tool-references` | 工具描述死引用检查 |
 | 检查 | [Test-ResourceDiscovery.py](checks/Test-ResourceDiscovery.py) | 实际 EXE 发现协议，发布链执行；需相应环境或测试 harness |
 | 检查 | [Test-FoundationTransport.py](checks/Test-FoundationTransport.py) | 本地 worker 故障恢复、分页与宿主退出；使用测试宿主，不连接 TIA |
-| 检查 | [Test-DownloadRouteSelection.cs](https://github.com/asckye/automation-engineering-workbench/blob/ab5a89af/scripts/checks/Test-DownloadRouteSelection.cs)、[Test-MatchPlcName.cs](checks/Test-MatchPlcName.cs) | 路由与名称匹配回归；可用 `-SourceOnly` 编译生产成员，否则转到 net48 TiaMcp.Engine.Harness 反射引擎 |
+| 检查 | [Test-DownloadRouteSelection.cs](https://github.com/asckye/automation-engineering-workbench/blob/ab5a89af/scripts/checks/Test-DownloadRouteSelection.cs)、[Test-MatchPlcName.cs](checks/Test-MatchPlcName.cs) | 路由与名称匹配回归；可用 `-SourceOnly` 编译生产成员，否则转到 net48 TiaMcp.Harness 反射引擎 |
 | 检查 | [Test-AdapterInputs.cs](../../src/Openness/Adapters/build/Test-AdapterInputs.cs)、[Test-WorkerIsolation.cs](../../src/Openness/Adapters/build/Test-WorkerIsolation.cs) | C# file-based app：适配器输入选择与八版 worker 隔离证据 |
-| 检查 | [TiaMcp.ShippedTools.Tests](../../tests/Tools/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj) | Claude Code 写保护钩子的拒绝/放行/审计及真实 stdin/stdout 自检；由 prepare 调用 |
+| 检查 | [TiaMcp.ShippedTools.Tests](../../tests/Tooling/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj) | Claude Code 写保护钩子的拒绝/放行/审计及真实 stdin/stdout 自检；由 prepare 调用 |
 | 生成 | `dotnet run --project eng/release -- generate-catalogs` / `generate-tool-usage` / `generate-release-migration` / `generate-tool-counts` / `audit-tool-usage` / `audit-version-tools` | 产品目录、嵌入用法、迁移表、八版真实 MCP 检索与按版本 API 对照；生成器支持 `-Check` |
 | 生成 | `dotnet run --project eng/release -- generate-tool-capability-matrix` | 从 manifest/tools-list.json 按大类→域生成工具矩阵，支持 `-ToolsList`、`-OutFile` 和 `-Check`（prepare 进程内调用） |
 | 历史诊断（Q2 退役） | [Audit-OpennessCoverage.cs](https://github.com/asckye/automation-engineering-workbench/blob/ab5a89af/scripts/diagnostics/Audit-OpennessCoverage.cs) | 逐成员对照官方 PublicAPI XML 与引擎源码，保留的 V21 词法诊断；当前八版报告由 audit-version-tools 生成，不用旧词法计数覆盖当前报告 |

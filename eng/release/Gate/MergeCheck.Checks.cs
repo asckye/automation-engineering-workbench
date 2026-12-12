@@ -55,7 +55,7 @@ internal static partial class MergeCheck
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
             Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
             plan.Checks.Add(new("native-diagnostics", python, ["eng/scripts/checks/Test-NativeDiagnostics.py", "--fixture",
-                "tests/FoundationHost/TiaMcp.Engine.Diagnostics.Tests/bin/Release/net48/TiaMcp.Engine.Diagnostics.Tests.exe",
+                "tests/Openness/TiaMcp.NativeCallDiagnostics.Tests/bin/Release/net48/TiaMcp.NativeCallDiagnostics.Tests.exe",
                 "--weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll", "--output", Path.Combine(output, "native-diagnostics")], true));
         }
     }
@@ -125,7 +125,7 @@ internal static partial class MergeCheck
         if (!worker) return;
         Reason(plan.Builds, ApiCompileProject, reason);
         Reason(plan.Builds, "campaign-file-program", reason);
-        // The V20/V21 native safety self-tests run as labeled rows of the engine-harness suite, which builds Native.Tests.
+        // The V20/V21 native safety self-tests run as labeled rows of the harness suite, which builds Native.Tests.
         foreach (var key in new[] { "20", "21" })
         {
             Py("usage-v" + key + "-plc", "Test-ToolUsage.py", false, "--foundation-host", host,
@@ -138,10 +138,10 @@ internal static partial class MergeCheck
         }
     }
 
-    // The engine harness, its host domain helper and the native safety programs select the engine-harness suite.
+    // The engine harness, its host domain helper and the native safety programs select the harness suite.
     internal static bool EngineHarnessChange(string[] changes) => changes.Any(path =>
-        new[] { "tests/FoundationHost/TiaMcp.Engine.Harness", "tests/FoundationHost/TiaMcp.Engine.Harness.Tests" }.Any(dir => Under(path, dir))
-        || path == "tests/FoundationHost/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs");
+        new[] { "tests/Host/TiaMcp.Harness", "tests/Host/TiaMcp.Harness.Tests" }.Any(dir => Under(path, dir))
+        || path == "tests/Host/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs");
 
     // src/Core as it was before Logic and Shared moved under it: those two select only through their own former src/Logic and src/Shared entries.
     private static bool CoreInput(string path) => Under(path, "src/Core") && !Under(path, "src/Core/Logic") && !Under(path, "src/Core/Shared");
@@ -150,14 +150,14 @@ internal static partial class MergeCheck
     internal static readonly string[] FormerSharedSources = [ToolUsageGenerator.Output, "src/Core/Logic/ModelContextProtocol/ToolUsageCatalog.cs",
         "src/Workbench/Core/Environment/WindowsFirewallRule.cs"];
 
-    // Worker inputs select the worker checks and the adapter-diagnostics and engine-harness suites (both read the eight-release table).
+    // Worker inputs select the worker checks and the adapter-diagnostics and harness suites (both read the eight-release table).
     internal static bool WorkerChange(bool wide, string[] changes) => wide || changes.Any(path =>
         new[] { "src/Openness/PlcWorker", "src/Channels/WorkerChannel", "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Host/ToolPipeline",
             "src/Host/FoundationHost",
             "src/Core/Shared", "src/Host", "eng/msbuild", "content/reference/tool-catalog", "content/reference/tool-examples",
                 "eng/native-call-weaver",
-            "tests/FoundationHost/TiaMcp.Engine.Native.Tests", "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks",
-            "tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
+            "tests/Openness/TiaMcp.Adapters.Native.Tests", "tests/Openness/TiaMcp.Adapters.ApiCompileChecks",
+            "tests/Openness/TiaMcp.Adapters.Diagnostics.Tests" }.Any(dir => Under(path, dir))
         || CoreInput(path)
         || FormerSharedSources.Contains(path)
         || path is "eng/scripts/checks/Test-ToolUsage.py" or "eng/scripts/checks/tool_usage_checks.py"

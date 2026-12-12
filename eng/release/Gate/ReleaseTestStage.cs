@@ -29,7 +29,7 @@ internal static class ReleaseTestSelection
 // outputs; registrations sharing an assembly still own one serial test lane.
 internal static class ReleaseSuiteStage
 {
-    internal static readonly string[] StudioSuites = ["studio-core", "studio-gui"];
+    internal static readonly string[] StudioSuites = ["workbench-core", "workbench-gui"];
 
     internal static void ConfigureStudio(IDictionary<string, string?> environment, string api)
     {
@@ -178,7 +178,7 @@ internal static class ReleaseSuiteStage
                 Math.Max(1, Math.Min(parallelism, Environment.ProcessorCount)), continueOnFailure: true))
                 if (result.ExitCode != 0) failures.TryAdd(result.Name, result.StandardOutput + result.StandardError);
         }
-        var ordinary = groups.Select(group => group.Where(name => name is not ("studio-gui" or "updater")).ToArray()).Where(group => group.Length != 0);
+        var ordinary = groups.Select(group => group.Where(name => name is not ("workbench-gui" or "updater")).ToArray()).Where(group => group.Length != 0);
         var parallelJobs = (priorityJobs ?? []).Select(job => (job.Name, (Func<PipelineResult>)(() => Record(job.Name, job.Run))))
             .Concat(ordinary.Select(group => (group[0], (Func<PipelineResult>)(() => RunGroup(group)))))
             .Concat((additionalJobs ?? [])
@@ -199,8 +199,8 @@ internal static class ReleaseSuiteStage
         foreach (var job in exclusive)
             Record(job.Name, job.Run);
         if (catalog.ContainsKey("updater")) RunGroup(["updater"]);
-        var post = (catalog.ContainsKey("studio-gui")
-                ? new[] { (Name: "studio-gui", Run: (Func<PipelineResult>)(() => RunGroup(["studio-gui"]))) } : [])
+        var post = (catalog.ContainsKey("workbench-gui")
+                ? new[] { (Name: "workbench-gui", Run: (Func<PipelineResult>)(() => RunGroup(["workbench-gui"]))) } : [])
             .Concat((postSuiteJobs ?? []).Select(job => (job.Name, (Func<PipelineResult>)(() => Record(job.Name, job.Run))))).ToArray();
         RunParallel(post, Path.Combine(output, "post-suites"));
         if (!failures.IsEmpty) throw new ReleaseException("Release test stage failed: " + string.Join(", ", failures.Keys.Order(StringComparer.Ordinal)) +

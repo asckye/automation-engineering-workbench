@@ -691,7 +691,7 @@ stdout 只输出一份信封 JSON，诊断写 stderr；用户要求的人类可�
 | 对话框 | 八版确认默认依次选 Cancel、Abort、No、NoToAll；仅含 Ok 的确认在记录后确认，Notification 在记录后设为已处理。未回答的确认即时返回 `in-progress`，`running.dialog` 保留去敏文字与报告时间；`running.window` 只读观察主窗口是否禁用及可见顶层窗口标题，忙碌答复和工作台显示这些信息 |
 | 超时 | 默认 120 秒，worker 代次首次附着 300 秒，编译、下载上传、导入导出、归档和库更新 300 秒；可用 `--worker-timeout-config` 或 `TIA_MCP_WORKER_TIMEOUTS` 覆盖（`WorkerTimeoutPolicy`，[ADR 0008](decisions/0008-worker-timeouts-and-faults.md)） |
 
-[worker-channel 套件](../../tests/WorkerChannel/TiaMcp.WorkerChannel.Tests/README.md)覆盖双端状态机与独立进程故障，`TiaMcp.WorkerChannel.TransportFixture` 提供协议替身；这些证据不替代原生行为验收。
+[worker-channel 套件](../../tests/Channels/TiaMcp.WorkerChannel.Tests/README.md)覆盖双端状态机与独立进程故障，`TiaMcp.WorkerChannel.TransportFixture` 提供协议替身；这些证据不替代原生行为验收。
 
 ## 6 MCP 工具设计规则
 

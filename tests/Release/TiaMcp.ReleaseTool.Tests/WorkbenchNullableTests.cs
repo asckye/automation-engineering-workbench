@@ -7,7 +7,7 @@ using Xunit;
 namespace TiaMcp.ReleaseTool.Tests;
 
 // ARCH-3A-2: the workbench product projects analyse nullability and fail the build on it. The launcher is compiled by csc
-// with /langversion:5 and has no project, so it is outside this contract; tests/Studio imports the props but keeps its own setting.
+// with /langversion:5 and has no project, so it is outside this contract; tests/Workbench imports the props but keeps its own setting.
 public sealed class WorkbenchNullableTests
 {
     private static string Workbench => Path.Combine(Repository.FindRoot(), "src", "Workbench");

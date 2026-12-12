@@ -14,7 +14,7 @@ public sealed class GuiSchedulingContracts
     public void EveryGuiInputMethodUsesTheSerialReservedLane()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string directory = Path.Combine(root, "tests/Studio/TiaOpenness.Gui.Tests");
+        string directory = Path.Combine(root, "tests/Workbench/TiaOpenness.Gui.Tests");
         var checkedMethods = FindInputTests(ProjectSources(directory));
         foreach (string name in checkedMethods)
         {
@@ -156,10 +156,10 @@ public sealed class GuiSchedulingContracts
     public void Project_sources_include_partial_files_helpers_and_linked_tests()
     {
         string root = Repository.FindRoot(AppContext.BaseDirectory);
-        string directory = Path.Combine(root, "tests/Studio/TiaOpenness.Gui.Tests");
+        string directory = Path.Combine(root, "tests/Workbench/TiaOpenness.Gui.Tests");
         string[] sources = ProjectSources(directory).ToArray();
         Assert.Contains(File.ReadAllText(Path.Combine(directory, "UnifiedDesktopTests.Menu.cs")), sources);
         Assert.Contains(File.ReadAllText(Path.Combine(directory, "WpfContext.cs")), sources);
-        Assert.Contains(File.ReadAllText(Path.Combine(root, "tests/KeptCode/TiaMcp.KeptCode.Tests/DataLocationsTests.cs")), sources);
+        Assert.Contains(File.ReadAllText(Path.Combine(root, "tests/Openness/TiaMcp.Offline.Tests/DataLocationsTests.cs")), sources);
     }
 }

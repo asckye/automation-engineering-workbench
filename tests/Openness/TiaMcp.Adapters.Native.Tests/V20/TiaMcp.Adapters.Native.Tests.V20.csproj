@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TiaMajor>20</TiaMajor>
+    <SiemensBaseAssembly>Siemens.Engineering</SiemensBaseAssembly>
+    <DefineConstants>$(DefineConstants);TIA_V20</DefineConstants>
+    <AssemblyName>TiaMcp.Adapters.Native.Tests.V20</AssemblyName>
+    <RootNamespace>TiaMcp.Engine.Native.Tests.V20</RootNamespace>
+  </PropertyGroup>
+  <Import Project="../NativeTests.props" />
+</Project>

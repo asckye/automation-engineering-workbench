@@ -138,7 +138,7 @@ public sealed class ReadOnlySourceContracts
     [Fact]
     public void PlcExchangeReferencesRemoveVariantOutputProperties()
     {
-        var project = XDocument.Load(Path.Combine(Root, "tests/FoundationHost/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj"));
+        var project = XDocument.Load(Path.Combine(Root, "tests/Host/TiaMcp.PlcExchange.Tests/TiaMcp.PlcExchange.Tests.csproj"));
         var references = project.Descendants("ItemGroup").Elements("ProjectReference").ToArray();
         Assert.Equal(2, references.Length);
         Assert.All(references, reference => Assert.Equal(new[] { "EngineRelease", "OutputPath", "_CommandLineDefinedOutputPath", "IntermediateOutputPath" },

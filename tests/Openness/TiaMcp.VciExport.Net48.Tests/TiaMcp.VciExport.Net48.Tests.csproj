@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <DefineConstants>$(DefineConstants);OPENNESS_VCI;TIA_ADAPTER_INTERNAL_VERSIONING</DefineConstants>
+    <TiaPublicApiRoot Condition="'$(TiaPublicApiRoot)' == ''">$(MSBuildThisFileDirectory)../../../sdk</TiaPublicApiRoot>
+    <VciExceptionSdkDir>$(TiaPublicApiRoot)/TIA_V17_PublicAPI/V17</VciExceptionSdkDir>
+    <VciExceptionSdkDir Condition="Exists('$(SiemensEngineeringDirectory)/Siemens.Engineering.dll')">$(SiemensEngineeringDirectory)</VciExceptionSdkDir>
+    <VciExceptionSdk>$(VciExceptionSdkDir)/Siemens.Engineering.dll</VciExceptionSdk>
+  </PropertyGroup>
+  <!-- Only the fixture compiler needs to distinguish real SDK exceptions from the stand-ins. -->
+  <Target Name="SelectVciExceptionTypes" BeforeTargets="CoreCompile" Condition="Exists('$(VciExceptionSdk)')">
+    <PropertyGroup><DefineConstants>$(DefineConstants);VCI_SDK_EXCEPTIONS</DefineConstants></PropertyGroup>
+  </Target>
+  <ItemGroup Condition="Exists('$(VciExceptionSdk)')">
+    <Reference Include="Siemens.Engineering" HintPath="$(VciExceptionSdk)" Aliases="vciSdk" Private="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Portal/Dto.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Portal/Enums.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Portal/VersionControl.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
+    <PackageReference Include="System.Text.Json" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/ResponseClock.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VersionControlPrimitives.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/LegacyVciPortPrimitives.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VersionControlAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VersionControlAdapter.Connect.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciExportPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Candidates/CandidateImportFiles.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Candidates/CandidateObservations.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Candidates/CandidateContracts.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/PlcExchange/PlcImportOptionPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Releases/OpennessApi.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Releases/ReleaseRange.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciContentProof.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciStoredEqual.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VersionControlAdapter.Policy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciSyncAttempts.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciExportAttempts.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Vci/VciSyncTarget.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Common/NativeFailureText.cs" />
+    <Compile Include="../../../src/Core/Security/SensitiveNames.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Common/NativeRefusalProbe.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Hmi/HmiReadPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Releases/OpennessAssemblyNames.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Common/AdapterPreconditionException.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Vci/VersionControlContracts.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Vci/VciWorkspaceLayout.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Common/IWorkerOperationReply.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Legacy/LegacyResponseMetadata.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Legacy/PortalErrorCode.cs" />
+    <Compile Include="../../../src/Openness/Adapters.Contracts/Legacy/PortalException.cs" />
+    <None Include="../../Host/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FC.xml" Link="MCP_RC_FC.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../content/reference/tool-examples/languages/FC_Add_SD.s7dcl" Link="FC_Add_SD.s7dcl" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

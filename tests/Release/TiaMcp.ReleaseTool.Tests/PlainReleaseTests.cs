@@ -26,14 +26,14 @@ public sealed class PlainReleaseTests
     public void GuiShardCountIncludesTheInputLaneAndSingleShardCiRemainsSerial(int shards, int parallelism)
     {
         using var tree = new StaticTree();
-        var suite = new JsonObject { ["project"] = "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+        var suite = new JsonObject { ["project"] = "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
             ["arguments"] = new JsonArray(), ["minimumPassed"] = 100, ["maximumSkipped"] = 0 };
-        var options = Options.Parse(["-Suite=studio-gui", "-Shards=" + shards, "-MaxParallelism=" + parallelism,
+        var options = Options.Parse(["-Suite=workbench-gui", "-Shards=" + shards, "-MaxParallelism=" + parallelism,
             "-ResultsDirectory=" + tree.Root], Program.BooleanOptions);
         using var overlap = new Barrier(parallelism == 1 ? 1 : Math.Max(1, shards - 1));
         using var input = new Barrier(1);
         int calls = 0, active = 0;
-        var result = PlainShards.Run(tree.Root, options, new JsonObject { ["studio-gui"] = suite }, (_, arguments, _, env) =>
+        var result = PlainShards.Run(tree.Root, options, new JsonObject { ["workbench-gui"] = suite }, (_, arguments, _, env) =>
         {
             Assert.Equal(shards.ToString(), env!["TIA_MCP_TEST_SHARD_COUNT"]);
             Assert.Equal(shards == 1 ? null : "1", env["TIA_MCP_TEST_RESERVE_SENSITIVE_SHARD"]);
@@ -42,7 +42,7 @@ public sealed class PlainReleaseTests
             if (parallelism == 1) Assert.Equal(1, running);
             bool sensitive = shards > 1 && env["TIA_MCP_TEST_SHARD_INDEX"] == (shards - 1).ToString();
             Assert.True((sensitive ? input : overlap).SignalAndWait(TestDeadlines.Hang));
-            WriteShardTrx(arguments, env, "studio-gui");
+            WriteShardTrx(arguments, env, "workbench-gui");
             Interlocked.Increment(ref calls);
             Interlocked.Decrement(ref active);
             return new(0, "passed", "");
@@ -59,9 +59,9 @@ public sealed class PlainReleaseTests
     public async Task GuiInputFinishesAloneBeforeOrdinaryShardsEvenAfterFailure(int parallelism, bool fail)
     {
         using var tree = new StaticTree();
-        var suite = new JsonObject { ["project"] = "tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
+        var suite = new JsonObject { ["project"] = "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj",
             ["arguments"] = new JsonArray(), ["minimumPassed"] = 100, ["maximumSkipped"] = 0 };
-        var options = Options.Parse(["-Suite=studio-gui", "-Shards=4", "-MaxParallelism=" + parallelism,
+        var options = Options.Parse(["-Suite=workbench-gui", "-Shards=4", "-MaxParallelism=" + parallelism,
             "-ResultsDirectory=" + tree.Root], Program.BooleanOptions);
         using var sensitiveStarted = new ManualResetEventSlim();
         using var releaseSensitive = new ManualResetEventSlim();
@@ -70,7 +70,7 @@ public sealed class PlainReleaseTests
         using var ordinaryOverlap = new Barrier(parallelism == 1 ? 1 : 3);
         int calls = 0;
         var running = Task.Run(() => PlainShards.Run(tree.Root, options,
-            new JsonObject { ["studio-gui"] = suite }, (_, arguments, _, env) =>
+            new JsonObject { ["workbench-gui"] = suite }, (_, arguments, _, env) =>
             {
                 int index = int.Parse(env!["TIA_MCP_TEST_SHARD_INDEX"]!);
                 bool sensitive = index == 3;
@@ -88,7 +88,7 @@ public sealed class PlainReleaseTests
                         Assert.True(ordinaryOverlap.SignalAndWait(TestDeadlines.Hang));
                     }
                     bool failed = fail && index is 0 or 3;
-                    WriteShardTrx(arguments, env, "studio-gui", failed);
+                    WriteShardTrx(arguments, env, "workbench-gui", failed);
                     Interlocked.Increment(ref calls);
                     return new(failed ? 1 : 0, "", failed ? "fixture shard " + index : "");
                 }
@@ -108,13 +108,13 @@ public sealed class PlainReleaseTests
         Assert.True(ordinaryStarted.IsSet);
         Assert.Equal(4, calls);
         Assert.Equal(fail ? 1 : 0, result.ExitCode);
-        var counts = DotnetSuites.ReadTrx(Path.Combine(tree.Root, "studio-gui.trx")).Counts;
+        var counts = DotnetSuites.ReadTrx(Path.Combine(tree.Root, "workbench-gui.trx")).Counts;
         Assert.Equal(400, (int?)counts["passed"]);
         Assert.Equal(fail ? 2 : 0, (int?)counts["failed"]);
         if (fail)
         {
-            Assert.Contains("studio-gui-shard-3", result.StandardError);
-            Assert.Contains("studio-gui-shard-0", result.StandardError);
+            Assert.Contains("workbench-gui-shard-3", result.StandardError);
+            Assert.Contains("workbench-gui-shard-0", result.StandardError);
         }
     }
 
@@ -122,7 +122,7 @@ public sealed class PlainReleaseTests
     public async Task FoundationOrdinaryAndBothSensitiveLanesStillOverlap()
     {
         using var tree = new StaticTree();
-        var suite = new JsonObject { ["project"] = "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
+        var suite = new JsonObject { ["project"] = "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj",
             ["arguments"] = new JsonArray(), ["minimumPassed"] = 100, ["maximumSkipped"] = 0 };
         var options = Options.Parse(["-Suite=foundation-api", "-Shards=4", "-MaxParallelism=3",
             "-ResultsDirectory=" + tree.Root], Program.BooleanOptions);
@@ -169,8 +169,8 @@ public sealed class PlainReleaseTests
     }
 
     [Theory]
-    [InlineData("tests/Studio/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj")]
-    [InlineData("tests/Studio/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj")]
+    [InlineData("tests/Workbench/TiaOpenness.Core.Tests/TiaOpenness.Core.Tests.csproj")]
+    [InlineData("tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj")]
     public void StudioShardsLeaveBundleSelectionToTheFixture(string project)
     {
         using var tree = new StaticTree();

@@ -45,8 +45,8 @@ __pycache__/
 /TiaOpenness.exe
 
 # Per-release compile-only foundation outputs; never distribute Siemens references.
-/tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/bin/
-/tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/bin/
+/tests/Openness/TiaMcp.Adapters.ApiCompileChecks/bin/
+/tests/Openness/TiaMcp.Adapters.Diagnostics.Tests/bin/
 /src/Openness/PlcWorker/bin/
 /src/Openness/Adapters/bin/
 

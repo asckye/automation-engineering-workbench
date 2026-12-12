@@ -39,6 +39,6 @@ Capture all eight releases from built products, compare with the baseline and
 review every difference before replacing it.
 
 Per-tool response snapshots are retired. The Studio reader retains frozen real
-MCP envelopes in `tests/Studio/V4RealEnvelopes.json`; these are reader fixtures,
+MCP envelopes in `tests/Workbench/V4RealEnvelopes.json`; these are reader fixtures,
 not generated release evidence. V3 contract and response archives remain in
 `manifest/history/contracts-v3` with their original provenance and hashes.

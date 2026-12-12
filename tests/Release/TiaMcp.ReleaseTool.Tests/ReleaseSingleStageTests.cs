@@ -15,7 +15,7 @@ public sealed class ReleaseSingleStageTests
     public void GuiAndPostSuiteJobsOverlapAfterTheUpdater()
     {
         using var tree = new StaticTree();
-        var catalog = new JsonObject { ["updater"] = Suite("updater.csproj", 1, 0), ["studio-gui"] = Suite("gui.csproj", 1, 0) };
+        var catalog = new JsonObject { ["updater"] = Suite("updater.csproj", 1, 0), ["workbench-gui"] = Suite("gui.csproj", 1, 0) };
         using var overlap = new Barrier(2);
         int active = 0, updaterFinished = 0;
         CommandResult Process(string _, IEnumerable<string> arguments, string root, IDictionary<string, string?>? env)
@@ -154,7 +154,7 @@ public sealed class ReleaseSingleStageTests
         var catalog = new JsonObject
         {
             ["first"] = Suite("shared.csproj", 1, 0), ["second"] = Suite("shared.csproj", 1, 0),
-            ["independent"] = Suite("other.csproj", 1, 0), ["studio-gui"] = Suite("gui.csproj", 1, 0)
+            ["independent"] = Suite("other.csproj", 1, 0), ["workbench-gui"] = Suite("gui.csproj", 1, 0)
         };
         using var simultaneous = new Barrier(2);
         var order = new ConcurrentQueue<string>();
@@ -186,7 +186,7 @@ public sealed class ReleaseSingleStageTests
             try
             {
                 if (name is "first" or "independent") Assert.True(simultaneous.SignalAndWait(TestDeadlines.Hang));
-                if (name == "studio-gui") Assert.Equal(1, count);
+                if (name == "workbench-gui") Assert.Equal(1, count);
                 order.Enqueue("test:" + name);
                 WriteTrx(args, 1, 0);
             }
@@ -205,7 +205,7 @@ public sealed class ReleaseSingleStageTests
         Assert.Equal(4, roots.Distinct().Count());
         var events = order.ToArray();
         Assert.True(Array.IndexOf(events, "test:first") < Array.IndexOf(events, "test:second"));
-        Assert.Equal("test:studio-gui", events[^1]);
+        Assert.Equal("test:workbench-gui", events[^1]);
         Assert.Contains("extra", events);
         Assert.Equal(1, events.Count(value => value == "build:shared"));
     }
@@ -214,7 +214,7 @@ public sealed class ReleaseSingleStageTests
     public void UpdaterGuiAndSpecialHarnessJobsRunAloneAfterThePool()
     {
         using var tree = new StaticTree();
-        var catalog = new JsonObject { ["updater"] = Suite("updater.csproj", 1, 0), ["studio-gui"] = Suite("gui.csproj", 1, 0) };
+        var catalog = new JsonObject { ["updater"] = Suite("updater.csproj", 1, 0), ["workbench-gui"] = Suite("gui.csproj", 1, 0) };
         using var ordinaryStarted = new ManualResetEventSlim();
         var active = 0;
         var order = new List<string>();
@@ -239,10 +239,10 @@ public sealed class ReleaseSingleStageTests
                 Assert.Equal(0, Volatile.Read(ref active)); order.Add("harness");
                 return new("harness", 0, "passed", "");
             })]);
-        Assert.Equal(new[] { "reader", "harness", "updater", "studio-gui" }, order);
+        Assert.Equal(new[] { "reader", "harness", "updater", "workbench-gui" }, order);
         order.Clear();
         ReleaseSuiteStage.Run(tree.Root, catalog, Path.Combine(tree.Root, "solo-results"), tree.Root, "dotnet", null, 2, Process);
-        Assert.Equal(new[] { "updater", "studio-gui" }, order);
+        Assert.Equal(new[] { "updater", "workbench-gui" }, order);
     }
 
     [Fact]
@@ -304,7 +304,7 @@ public sealed class ReleaseSingleStageTests
     public void FoundationUsesOneExclusiveShardedJobAndNoIndependentSubsetProcesses()
     {
         using var tree = new StaticTree();
-        var catalog = new JsonObject { ["ordinary"] = Suite("ordinary.csproj", 1, 0), ["studio-gui"] = Suite("gui.csproj", 1, 0) };
+        var catalog = new JsonObject { ["ordinary"] = Suite("ordinary.csproj", 1, 0), ["workbench-gui"] = Suite("gui.csproj", 1, 0) };
         foreach (var name in ReleaseFoundationStage.Names) catalog[name] = Suite("Foundation.csproj", 1, 0);
         var events = new List<string>();
         CommandResult Process(string _, IEnumerable<string> arguments, string root, IDictionary<string, string?>? environment)
@@ -321,7 +321,7 @@ public sealed class ReleaseSingleStageTests
                 events.Add("sharded-foundation-api");
                 return ReleaseFoundationStage.Names.ToDictionary(name => name, _ => new CommandResult(0, "passed", ""));
             });
-        Assert.Equal(new[] { "ordinary", "sharded-foundation-api", "studio-gui" }, events);
+        Assert.Equal(new[] { "ordinary", "sharded-foundation-api", "workbench-gui" }, events);
         Assert.All(ReleaseFoundationStage.Names, name => Assert.Equal(0, results[name].ExitCode));
     }
 
@@ -408,7 +408,7 @@ public sealed class ReleaseSingleStageTests
         using var tree = new StaticTree();
         var events = new List<string>();
         var catalog = new JsonObject { ["first"] = Suite("shared.csproj", 1, 0), ["second"] = Suite("shared.csproj", 1, 0),
-            ["updater"] = Suite("updater.csproj", 1, 0), ["studio-gui"] = Suite("gui.csproj", 1, 0) };
+            ["updater"] = Suite("updater.csproj", 1, 0), ["workbench-gui"] = Suite("gui.csproj", 1, 0) };
         CommandResult Process(string _, IEnumerable<string> arguments, string root, IDictionary<string, string?>? environment)
         {
             var args = arguments.ToArray();
@@ -426,7 +426,8 @@ public sealed class ReleaseSingleStageTests
             additionalJobs: [Job("pool-failed", true), Job("pool-later", false)],
             exclusiveJobs: [Job("exclusive-failed", true), Job("exclusive-later", false)],
             postSuiteJobs: [Job("post-failed", true), Job("post-later", false)]));
-        Assert.Equal(new[] { "first", "second", "pool-failed", "pool-later", "exclusive-failed", "exclusive-later", "updater", "studio-gui", "post-failed", "post-later" }, events);
+        Assert.Equal(new[] { "first", "second", "pool-failed", "pool-later", "exclusive-failed", "exclusive-later", "updater", "workbench-gui",
+            "post-failed", "post-later" }, events);
         foreach (var name in new[] { "first", "pool-failed", "exclusive-failed", "post-failed" }) Assert.Contains(name, error.Message);
     }
 

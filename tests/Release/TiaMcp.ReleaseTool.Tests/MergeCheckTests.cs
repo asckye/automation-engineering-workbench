@@ -23,10 +23,10 @@ public sealed partial class MergeCheckTests
         var registrations = DotnetSuites.LoadCatalog(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json"), StaticCheckVectorTests.Root);
         string[] derived = ["crash-evidence", "mcp-panel", "workbench-control", "workbench-vci-prefill"];
         var catalog = new JsonObject();
-        foreach (string name in derived.Prepend("studio-gui")) catalog[name] = registrations[name]!.DeepClone();
+        foreach (string name in derived.Prepend("workbench-gui")) catalog[name] = registrations[name]!.DeepClone();
         int Minimum(string name) => (int)catalog[name]!["minimumPassed"]!;
-        // Four shards of Layout rows alone reach the studio-gui minimum, so only the derived suites decide the "minimum" case.
-        int layout = (Minimum("studio-gui") + 3) / 4;
+        // Four shards of Layout rows alone reach the workbench-gui minimum, so only the derived suites decide the "minimum" case.
+        int layout = (Minimum("workbench-gui") + 3) / 4;
         catalog["ordinary"] = Suite("tests/ordinary.csproj");
         catalog["updater"] = Suite("tests/updater.csproj");
         foreach (string project in catalog.Select(pair => (string)pair.Value!["project"]!).Distinct())
@@ -37,7 +37,7 @@ public sealed partial class MergeCheckTests
         // The three layout shards and the ordinary suite share the suite pool; none finishes unless all four run at once.
         using var layoutBesideOrdinary = new Barrier(4);
         int updaterFinished = 0, ordinaryFinished = 0, layoutFinished = 0, guiCalls = 0;
-        var mergedTrx = Path.Combine(tree.Root, "bin-build/merge-check/suites/studio-gui/studio-gui.trx");
+        var mergedTrx = Path.Combine(tree.Root, "bin-build/merge-check/suites/workbench-gui/workbench-gui.trx");
         var environments = new ConcurrentBag<string>();
         CommandResult Process(string exe, IEnumerable<string> arguments, string root, IDictionary<string, string?>? env)
         {
@@ -70,7 +70,7 @@ public sealed partial class MergeCheckTests
                         Assert.True(transportsEntered.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
                     }
                     else Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
-                    string path = Path.Combine(directory, "studio-gui.trx");
+                    string path = Path.Combine(directory, "workbench-gui.trx");
                     var classes = Enumerable.Repeat("Layout", layout);
                     if (env["TIA_MCP_TEST_SHARD_INDEX"] == "3") classes = classes
                         .Concat(Enumerable.Repeat("CrashEvidencePortTests", Minimum("crash-evidence")))
@@ -133,15 +133,15 @@ public sealed partial class MergeCheckTests
         Assert.True(File.Exists(Path.Combine(tree.Root, "bin-build/merge-check/suites/pipeline/wrap-long-lines.log")));
         Assert.Equal(4, guiCalls); Assert.Equal(4, environments.Distinct().Count());
         var output = Path.Combine(tree.Root, "bin-build/merge-check/suites");
-        Assert.True(File.Exists(Path.Combine(output, "studio-gui/studio-gui.trx")));
-        foreach (string name in derived.Prepend("studio-gui"))
+        Assert.True(File.Exists(Path.Combine(output, "workbench-gui/workbench-gui.trx")));
+        foreach (string name in derived.Prepend("workbench-gui"))
         {
             var report = JsonNode.Parse(File.ReadAllText(Path.Combine(output, name, name + ".json")))!;
             Assert.Equal((int)catalog[name]!["minimumPassed"]!, (int)report["minimumPassed"]!);
             Assert.Equal((int)catalog[name]!["maximumSkipped"]!, (int)report["maximumSkipped"]!);
-            if (name != "studio-gui") Assert.Equal("studio-gui", (string?)report["derivedFrom"]);
+            if (name != "workbench-gui") Assert.Equal("workbench-gui", (string?)report["derivedFrom"]);
             else Assert.Equal(4, report["shards"]!.AsArray().Count);
-            bool failed = failure == "skip" && name == "studio-gui" || failure == "minimum" && name == "workbench-control";
+            bool failed = failure == "skip" && name == "workbench-gui" || failure == "minimum" && name == "workbench-control";
             Assert.Equal(failed, report["errors"]!.AsArray().Count > 0);
         }
     }
@@ -170,13 +170,13 @@ public sealed partial class MergeCheckTests
     private static JsonObject Catalog() => new()
     {
         ["foundation-api"] = Suite("tests/foundation.csproj"), ["foundation"] = Suite("tests/foundation.csproj", "--filter", "FullyQualifiedName~Foundation"),
-        ["studio-gui"] = Suite("tests/gui.csproj"), ["workbench-control"] = Suite("tests/gui.csproj", "--filter", "FullyQualifiedName~Control"),
-        ["studio-core"] = Suite("tests/core.csproj"), ["adapter-contracts"] = Suite("tests/adapter.csproj"),
-        ["kept-code"] = Suite("tests/kept.csproj"), ["plc-exchange-worker-v20"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=20"),
+        ["workbench-gui"] = Suite("tests/gui.csproj"), ["workbench-control"] = Suite("tests/gui.csproj", "--filter", "FullyQualifiedName~Control"),
+        ["workbench-core"] = Suite("tests/core.csproj"), ["adapter-contracts"] = Suite("tests/adapter.csproj"),
+        ["offline"] = Suite("tests/kept.csproj"), ["plc-exchange-worker-v20"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=20"),
         ["plc-exchange-worker-v21"] = Suite("tests/plc.csproj", "-p:TiaReleaseKey=21"),
         ["source-contracts"] = Suite("tests/source.csproj"), ["release-tool"] = Suite("tests/release.csproj"),
         ["configuration-page"] = Suite(MergeCheck.ConfigurationProject), ["adapter-diagnostics"] = Suite(MergeCheck.AdapterDiagnosticsProject),
-        ["engine-harness"] = Suite(MergeCheck.EngineHarnessProject)
+        ["harness"] = Suite(MergeCheck.EngineHarnessProject)
     };
 
     private static MergeCheck.Plan Select(string[] paths, JsonObject? catalog = null,
@@ -190,7 +190,7 @@ public sealed partial class MergeCheckTests
     [InlineData("eng/msbuild/CodeAnalysis.props", true)]
     [InlineData("eng/release/Packaging/PrepareContents.cs", true)]
     [InlineData("eng/release/TrendNotice.cs", false)]
-    [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/TestApproval.cs", false)]
+    [InlineData("tests/Host/TiaMcp.Harness/TestApproval.cs", false)]
     [InlineData("eng/scripts/checks/Test-ReleaseApprovalGate.py", false)]
     [InlineData("eng/scripts/checks/Test-ResourceDiscovery.py", false)]
     [InlineData("eng/release/ApprovalChecks.cs", true)]
@@ -341,7 +341,7 @@ public sealed partial class MergeCheckTests
         var plan = Select([path]);
         Assert.True(plan.Table);
         Assert.Equal(wide, plan.Wide);
-        foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
+        foreach (var name in new[] { "foundation-api", "adapter-contracts", "offline", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
             Assert.Contains(name, plan.Suites.Keys);
         foreach (var key in new[] { "20", "21" }) Assert.Contains(plan.Checks, job => job.Name == "approval-v" + key + "-host");
     }
@@ -893,8 +893,8 @@ public sealed partial class MergeCheckTests
         var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
         Assert.False(plan.Wide);
         Assert.Contains("foundation-api", plan.Suites.Keys);
-        // The native safety self-tests are labeled rows of the engine-harness suite, selected wherever the native jobs were.
-        Assert.Contains("engine-harness", plan.Suites.Keys);
+        // The native safety self-tests are labeled rows of the harness suite, selected wherever the native jobs were.
+        Assert.Contains("harness", plan.Suites.Keys);
         Assert.Contains(MergeCheck.EngineHarnessProject, plan.Builds.Keys);
         Assert.True(plan.Table);
         foreach (var key in new[] { "20", "21" })
@@ -915,8 +915,8 @@ public sealed partial class MergeCheckTests
         var plan = Select([path], closures: new() { ["foundation-api"] = new() { path } });
         Assert.False(plan.Wide);
         Assert.Contains("foundation-api", plan.Suites.Keys);
-        // The worker inputs also select the engine-harness suite; src/Core/Logic did not.
-        Assert.Equal(shared, plan.Suites.ContainsKey("engine-harness"));
+        // The worker inputs also select the harness suite; src/Core/Logic did not.
+        Assert.Equal(shared, plan.Suites.ContainsKey("harness"));
         // Neither folder selected the adapter input checks (only the other src/Core folders do).
         Assert.DoesNotContain(plan.Checks, job => job.Name is "adapter-inputs" or "worker-isolation");
         string[] workerAndTransport = ["foundation-transport", "foundation-transport-plc", "stdio-framing",
@@ -970,6 +970,65 @@ public sealed partial class MergeCheckTests
         Assert.Equal(transport, plan.Builds.ContainsKey(MergeCheck.TransportFixtureProject));
     }
 
+    // E-SEL for ARCH-6E-3a: the test folders mirror the source folders. Each row is a file whose former path selected exactly these suites,
+    // builds and checks on the base commit (measured with MergeCheck.Select, only the suites whose project directory holds the file compile it).
+    // The suite keys follow the D-E2 renames (studio-gui is workbench-gui). None of the rows selects the adapter, worker or transport jobs.
+    private static (MergeCheck.Plan Plan, JsonObject Catalog) SelectWithRegisteredCatalog(string path)
+    {
+        var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json")))!.AsObject();
+        var closures = new Dictionary<string, HashSet<string>>();
+        foreach (var suite in catalog)
+        {
+            var directory = Path.GetDirectoryName(suite.Value!["project"]!.GetValue<string>())!.Replace((char)92, '/');
+            closures[suite.Key] = path.StartsWith(directory + "/", StringComparison.Ordinal) ? new() { path } : new();
+        }
+        return (Select([path], catalog, closures), catalog);
+    }
+
+    [Theory]
+    [InlineData("tests/Channels/TiaMcp.WorkerChannel.Tests/CallRunningTests.cs", "source-contracts,worker-channel", false,
+        "tests/Channels/TiaMcp.WorkerChannel.Tests/TiaMcp.WorkerChannel.Tests.csproj")]
+    [InlineData("tests/Core/TiaMcp.Generation.Tests/BasicPackageModelTests.cs", "generation-model,source-contracts", false,
+        "tests/Core/TiaMcp.Generation.Tests/TiaMcp.Generation.Tests.csproj")]
+    [InlineData("tests/Host/TiaMcp.FoundationHost.Tests/Adapters/AdapterLatchTests.cs",
+        "foundation,foundation-api,operator-host,shared-lifecycle-plc,shared-pipeline,source-contracts,workbench-control-host,worker-robustness", true,
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj")]
+    [InlineData("tests/Openness/TiaMcp.Adapters.Contracts.Tests/AdapterContractTests.cs", "adapter-contracts,source-contracts", false,
+        "tests/Openness/TiaMcp.Adapters.Contracts.Tests/TiaMcp.Adapters.Contracts.Tests.csproj")]
+    [InlineData("tests/Tooling/TiaMcp.Updater.Tests/InstallRootLayoutTests.cs", "source-contracts,updater", false,
+        "tests/Tooling/TiaMcp.Updater.Tests/TiaMcp.Updater.Tests.csproj")]
+    [InlineData("tests/Workbench/TiaOpenness.Gui.Tests/AccessibilityTests.cs",
+        "crash-evidence,mcp-panel,source-contracts,workbench-control,workbench-gui,workbench-vci-prefill", false,
+        "tests/Workbench/TiaOpenness.Gui.Tests/TiaOpenness.Gui.Tests.csproj")]
+    public void MirroredTestFoldersSelectWhatTheirFormerFoldersSelected(string path, string suites, bool table, string project)
+    {
+        var (plan, catalog) = SelectWithRegisteredCatalog(path);
+        Assert.False(plan.Wide);
+        Assert.Equal(table, plan.Table);
+        Assert.Equal(suites.Split(','), plan.Suites.Keys.Order(StringComparer.Ordinal));
+        Assert.True(plan.Builds.ContainsKey(project));
+        Assert.True(plan.Builds.ContainsKey("tests/Repository/TiaMcp.SourceContracts.Tests/TiaMcp.SourceContracts.Tests.csproj"));
+        Assert.Equal(table, plan.Builds.ContainsKey("eight-release-table"));
+        foreach (var name in new[] { "adapter-inputs", "worker-isolation", "native-diagnostics", "foundation-transport", "stdio-framing" })
+            Assert.DoesNotContain(plan.Checks, job => job.Name == name);
+        Assert.DoesNotContain(MergeCheck.TransportFixtureProject, plan.Builds.Keys);
+        Assert.DoesNotContain(MergeCheck.DiagnosticsProject, plan.Builds.Keys);
+        Assert.NotEmpty(catalog);
+    }
+
+    // The former tests/Shared/TiaMcp.WorkbenchControl.Tests was a wide path (tests/Shared); it keeps selecting everything at its new place.
+    // Another project of the same first-level folder (tests/Core) must stay narrow.
+    [Theory]
+    [InlineData("tests/Core/TiaMcp.WorkbenchControl.Tests/ActorTests.cs", true)]
+    [InlineData("tests/Core/TiaMcp.Generation.Tests/BasicPackageModelTests.cs", false)]
+    [InlineData("tests/Core/TiaMcp.Generation.Planning.Tests/BasicPackageFixture.cs", false)]
+    public void OnlyTheWorkbenchControlTestProjectStaysWideUnderCore(string path, bool wide)
+    {
+        var (plan, _) = SelectWithRegisteredCatalog(path);
+        Assert.Equal(wide, plan.Wide);
+        Assert.Equal(wide, plan.Suites.ContainsKey("release-tool"));
+    }
+
     // E-SEL for ARCH-TAIL-1b: a file moved out of src/Shared (now src/Core/Shared) selects at least the checks its old path selected.
     [Theory]
     [InlineData(ToolUsageGenerator.Output, "src/Core/Shared/ToolUsageData.json")]
@@ -992,16 +1051,16 @@ public sealed partial class MergeCheckTests
     }
 
     [Theory]
-    [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness/SafetyShapeChecks.cs")]
-    [InlineData("tests/FoundationHost/TiaMcp.Engine.Harness.Tests/EngineHarnessChecks.cs")]
-    [InlineData("tests/FoundationHost/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs")]
-    [InlineData("tests/FoundationHost/TiaMcp.Engine.Native.Tests/Program.cs")]
+    [InlineData("tests/Host/TiaMcp.Harness/SafetyShapeChecks.cs")]
+    [InlineData("tests/Host/TiaMcp.Harness.Tests/EngineHarnessChecks.cs")]
+    [InlineData("tests/Host/TiaMcp.ToolPipeline.Tests/DomainShapeProgram.cs")]
+    [InlineData("tests/Openness/TiaMcp.Adapters.Native.Tests/Program.cs")]
     public void HarnessAndNativeSafetyInputsRunTheEngineHarnessSuiteOnTheEightReleaseTable(string path)
     {
-        // Mapped to another suite only: the explicit harness rule, not the project closure, selects engine-harness.
+        // Mapped to another suite only: the explicit harness rule, not the project closure, selects harness.
         var plan = Select([path], closures: new() { ["source-contracts"] = new() { path } });
         Assert.False(plan.Wide);
-        Assert.Contains("engine-harness", plan.Suites.Keys);
+        Assert.Contains("harness", plan.Suites.Keys);
         Assert.True(plan.Table);
         Assert.Contains(MergeCheck.EngineHarnessProject, plan.Builds.Keys);
         Assert.DoesNotContain(plan.Checks, job => job.Name.StartsWith("native-safety-", StringComparison.Ordinal));
@@ -1012,9 +1071,9 @@ public sealed partial class MergeCheckTests
     public void EngineHarnessClosureImpliesTheEightReleaseTable()
     {
         const string path = "src/Core/Logic/x.cs";
-        var plan = Select([path], closures: new() { ["engine-harness"] = new() { path } });
+        var plan = Select([path], closures: new() { ["harness"] = new() { path } });
         Assert.False(plan.Wide);
-        Assert.Contains("engine-harness", plan.Suites.Keys);
+        Assert.Contains("harness", plan.Suites.Keys);
         Assert.Contains(path, plan.Builds["eight-release-table"]);
     }
 
@@ -1028,7 +1087,7 @@ public sealed partial class MergeCheckTests
         var plan = Select([path]);
         Assert.True(plan.Table);
         Assert.False(plan.Wide);
-        foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" }) Assert.Contains(name, plan.Suites.Keys);
+        foreach (var name in new[] { "foundation-api", "adapter-contracts", "offline", "plc-exchange-worker-v20", "plc-exchange-worker-v21" }) Assert.Contains(name, plan.Suites.Keys);
         Assert.Contains(MergeCheck.ConfigurationProject, Select([path], closures: new() { ["configuration-page"] = new() { path } }).Builds.Keys);
         Assert.Equal(path.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal), plan.Builds.ContainsKey(MergeCheck.DiagnosticsProject));
     }
@@ -1038,7 +1097,7 @@ public sealed partial class MergeCheckTests
     [InlineData("src/Openness/Adapters/Native/x.cs")]
     [InlineData("src/Openness/Adapters/Diagnostics/x.cs")]
     [InlineData("eng/msbuild/TiaReleases.props")]
-    [InlineData("tests/Adapters/TiaMcp.Adapters.Diagnostics.Tests/x.cs")]
+    [InlineData("tests/Openness/TiaMcp.Adapters.Diagnostics.Tests/x.cs")]
     public void WorkerAndMatrixInputsRunAdapterDiagnosticsOnTheEightReleaseTable(string path)
     {
         var plan = Select([path], closures: new() { ["adapter-diagnostics"] = new() { path } });
@@ -1060,7 +1119,7 @@ public sealed partial class MergeCheckTests
 
     [Theory]
     [InlineData("src/Workbench/App/x.cs", false)]
-    [InlineData("tests/Studio/TiaOpenness.Configuration.Tests/Tests.cs", false)]
+    [InlineData("tests/Workbench/TiaOpenness.Configuration.Tests/Tests.cs", false)]
     [InlineData("tests/Shared/new.cs", true)]
     public void ConfigurationPageRunsAsTheRegisteredSuiteNotAConsoleJob(string path, bool wide)
     {
@@ -1080,7 +1139,7 @@ public sealed partial class MergeCheckTests
         var plan = Select([path]);
         Assert.True(plan.Table);
         Assert.False(plan.Wide);
-        foreach (var name in new[] { "foundation-api", "adapter-contracts", "kept-code", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
+        foreach (var name in new[] { "foundation-api", "adapter-contracts", "offline", "plc-exchange-worker-v20", "plc-exchange-worker-v21" })
             Assert.Contains(name, plan.Suites.Keys);
         Assert.Contains(MergeCheck.DiagnosticsProject, plan.Builds.Keys);
         Assert.Contains("eng/native-call-weaver/NativeCallWeaver.csproj", plan.Builds.Keys);
@@ -1106,7 +1165,7 @@ public sealed partial class MergeCheckTests
         var plan = Select(["named-source.cs"], mentions: (name, _) => name == "named-source.cs");
         Assert.True(plan.Wide);
         Assert.Equal(Catalog().Count, plan.Suites.Count);
-        Assert.Contains("kept-code", plan.Suites.Keys);
+        Assert.Contains("offline", plan.Suites.Keys);
     }
 
     [Fact]
@@ -1133,10 +1192,10 @@ public sealed partial class MergeCheckTests
     [InlineData("content/reference/x", true)]
     public void D1OnlyDropsGuiForExclusivelyHostOrLogicReasons(string path, bool gui)
     {
-        var closures = new Dictionary<string, HashSet<string>> { ["studio-gui"] = new() { "src/Core/Logic/a.cs", path },
+        var closures = new Dictionary<string, HashSet<string>> { ["workbench-gui"] = new() { "src/Core/Logic/a.cs", path },
             ["workbench-control"] = new() { "src/Core/Logic/a.cs", path } };
         var plan = Select(["src/Core/Logic/a.cs", path], closures: closures);
-        Assert.Equal(gui, plan.Suites.ContainsKey("studio-gui"));
+        Assert.Equal(gui, plan.Suites.ContainsKey("workbench-gui"));
         Assert.Equal(gui, plan.Suites.ContainsKey("workbench-control"));
     }
 
@@ -1147,7 +1206,7 @@ public sealed partial class MergeCheckTests
         catalog["release-tool"]!["companions"] = new JsonArray("workbench-control");
         var plan = Select(["eng/release/New.cs"], catalog);
         Assert.Contains("workbench-control", plan.Suites.Keys);
-        Assert.DoesNotContain("studio-gui", plan.Suites.Keys);
+        Assert.DoesNotContain("workbench-gui", plan.Suites.Keys);
         Assert.DoesNotContain("workbench-control", plan.Derived.Keys);
         Assert.Equal("FullyQualifiedName~Control", (string?)catalog["workbench-control"]!["arguments"]![1]);
     }
@@ -1254,8 +1313,8 @@ public sealed partial class MergeCheckTests
     public void NativeSafetyCountIsTheEngineHarnessSuiteFloor()
     {
         // The console COMPLETE regex is gone: each release's 25 labeled self-test rows (plus a row proving COMPLETE equals them)
-        // are TRX rows of the registered engine-harness suite, which allows no skipped row.
-        var registered = JsonNode.Parse(File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json")))!["engine-harness"]!;
+        // are TRX rows of the registered harness suite, which allows no skipped row.
+        var registered = JsonNode.Parse(File.ReadAllText(Path.Combine(StaticCheckVectorTests.Root, "tests/test-suites.json")))!["harness"]!;
         Assert.Equal(MergeCheck.EngineHarnessProject, (string)registered["project"]!);
         Assert.True((int)registered["minimumPassed"]! >= 2 * 25 && (int)registered["maximumSkipped"]! == 0 && (bool)registered["publicApiRoot"]!);
         using var tree = new StaticTree();

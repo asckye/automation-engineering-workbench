@@ -129,7 +129,7 @@ public class DotnetSuitesTests
         var windows = DotnetSuites.LoadCatalog(Path.Combine(root, "tests/test-suites.json"), root, "windows");
         var linux = DotnetSuites.LoadCatalog(Path.Combine(root, "tests/test-suites.json"), root, "linux");
         var features = TiaFeatures.ProjectCases(root);
-        Assert.Equal(new[] { "kept-code" }, DotnetSuites.OfflineSuites);
+        Assert.Equal(new[] { "offline" }, DotnetSuites.OfflineSuites);
         foreach (var name in DotnetSuites.OfflineSuites)
         {
             int Minimum(JsonObject catalog, string name) => catalog[name]!["minimumPassed"]!.GetValue<int>();
@@ -141,7 +141,7 @@ public class DotnetSuitesTests
             Assert.Contains(features, row => row.Project == (string?)windows[name]!["project"] &&
                 row.Properties.GetValueOrDefault("DefineConstants") == null);
         }
-        Assert.True(TimeSensitiveTests.ReserveShard((string)windows["kept-code"]!["project"]!));
+        Assert.True(TimeSensitiveTests.ReserveShard((string)windows["offline"]!["project"]!));
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public class DotnetSuitesTests
         var identities = cases.Select(row => (row.Project,
             Properties: string.Join("\0", row.Properties.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "\0" + p.Value)))).ToArray();
         Assert.Equal(identities.Length, identities.Distinct().Count());
-        const string project = "tests/KeptCode/TiaMcp.KeptCode.Tests/TiaMcp.KeptCode.Tests.csproj";
+        const string project = "tests/Openness/TiaMcp.Offline.Tests/TiaMcp.Offline.Tests.csproj";
         Assert.Single(cases, row => row.Project == project && row.Properties.Count == 0);
         Assert.DoesNotContain(cases, row => row.Project == project && row.Properties.GetValueOrDefault("DefineConstants") == "TIA_V20");
     }
@@ -203,8 +203,8 @@ public class DotnetSuitesTests
     {
         Assert.Contains("test-suites", CommandLine.Commands);
         Assert.DoesNotContain("host-parity", CommandLine.Commands);
-        var options = Options.Parse(["--suite", "kept-code", "-Suite", "version-policy", "--no-restore", "--dotnet-arg=--no-build", "--results-directory", "results"], new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "NoRestore" });
-        Assert.Equal(new[] { "kept-code", "version-policy" }, options.All("Suite"));
+        var options = Options.Parse(["--suite", "offline", "-Suite", "version-policy", "--no-restore", "--dotnet-arg=--no-build", "--results-directory", "results"], new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "NoRestore" });
+        Assert.Equal(new[] { "offline", "version-policy" }, options.All("Suite"));
         Assert.True(options.Has("NoRestore"));
         Assert.Equal("--no-build", options.Get("DotnetArg"));
         Assert.Equal("results", options.Get("ResultsDirectory"));

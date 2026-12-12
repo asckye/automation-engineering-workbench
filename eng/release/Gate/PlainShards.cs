@@ -40,7 +40,7 @@ internal static class PlainShards
             var shards = Plan(root, options, catalog, name, process);
             // Retain the input lane's serial order; each GUI process receives its own desktop.
             var rows = RunLanes(shards.Directory, shards.Parallelism, shards.Ordinary, shards.SensitiveZero, shards.SensitiveOne,
-                sensitiveFirst: name == "studio-gui");
+                sensitiveFirst: name == "workbench-gui");
             var finished = Finish(shards, rows);
             if (finished.StandardOutput.Length != 0) messages.Add(finished.StandardOutput);
             if (finished.ExitCode != 0) failures.Add(finished.StandardError);
@@ -58,7 +58,7 @@ internal static class PlainShards
         var history = Path.GetFullPath(options.Get("TimingHistory", Path.Combine(root, "bin-build/check-timings")));
         var api = PublicApiRoot(name, suite, options);
         var shards = suite["minimumPassed"]!.GetValue<int>() >= 100 ? FastSuites.Positive(options, "Shards", 8) : 1;
-        bool studioGui = name == "studio-gui";
+        bool studioGui = name == "workbench-gui";
         bool reserve = TimeSensitiveTests.ReserveShard(unit.Project) && (!studioGui || shards > 1);
         var plan = SuiteCosts.Prepare(name, directory, history, null, shards,
             reserve, reserve ? TimeSensitiveTests.ReservedShardCount(unit.Project) : 1,

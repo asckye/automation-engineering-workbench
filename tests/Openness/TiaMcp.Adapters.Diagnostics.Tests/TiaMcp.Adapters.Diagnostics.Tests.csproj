@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Shared/Xunit.props" />
+  <PropertyGroup>
+    <RootNamespace>TiaMcp.Adapters.Diagnostics.Tests</RootNamespace>
+    <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);JOURNAL_ADAPTER</DefineConstants>
+    <AssemblyName>TiaMcp.Adapters.Diagnostics.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="System.Text.Json" />
+    <Compile Include="../TiaMcp.NativeCallDiagnostics.Tests/InvocationJournalGoldenTests.cs" Link="InvocationJournalGoldenTests.cs" />
+    <Compile Include="AdapterDiagnosticsChecks.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/WorkerOperations.cs" Link="WorkerOperations.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Diagnostics/InvocationJournal.cs" Link="InvocationJournal.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.Journal.cs" Link="NativeCallDiagnostics.cs" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../../../src/Openness/Adapters/Diagnostics/NativeCallDiagnostics.cs" Link="Shared/NativeCallDiagnostics.Shared.cs" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Core/Logic/TiaMcp.Logic.csproj" GlobalPropertiesToRemove="BaseIntermediateOutputPath;MSBuildProjectExtensionsPath" />
+  </ItemGroup>
+  <ItemGroup><Compile Include="../../../src/Core/Shared/InvocationJournal.cs" Link="Shared/InvocationJournal.cs" /></ItemGroup>
+</Project>

@@ -158,7 +158,7 @@ public sealed class StaticPolicyTests
         tree.Write("tests/unit/unit.csproj", "<Project />");
         tree.Write("tests/test-suites.json", new JsonObject
         {
-            ["kept-code"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
+            ["offline"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
         }.ToJsonString());
         foreach (var row in TiaReleaseMatrix.Projects(tree.Root).Where(row => row.Kind == "Adapter")) tree.Write(row.Path, "<Project />");
         Assert.Equal(8, TiaFeatures.ProjectCases(tree.Root).Count(row => row.Project.StartsWith("src/Openness/Adapters/", StringComparison.Ordinal)));
@@ -190,7 +190,7 @@ public sealed class StaticPolicyTests
         tree.Write("tests/unit/unit.csproj", "<Project />");
         tree.Write("tests/test-suites.json", new JsonObject
         {
-            ["kept-code"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
+            ["offline"] = new JsonObject { ["project"] = "tests/unit/unit.csproj", ["arguments"] = new JsonArray() }
         }.ToJsonString());
         // Seven adapter rows (one removed), or two rows with one key (one re-keyed).
         var traversal = Path.Combine(tree.Root, TiaReleaseMatrix.TraversalPath);
@@ -224,7 +224,7 @@ public sealed class StaticPolicyTests
         var suites = new JsonObject
         {
             ["offline"] = new JsonObject { ["project"] = project, ["arguments"] = new JsonArray() },
-            ["kept-code"] = new JsonObject { ["project"] = project, ["arguments"] = new JsonArray("-p:DefineConstants=TIA_V20") }
+            ["offline"] = new JsonObject { ["project"] = project, ["arguments"] = new JsonArray("-p:DefineConstants=TIA_V20") }
         };
         tree.Write("tests/test-suites.json", suites.ToJsonString());
         var actual = TiaFeatures.ProjectCases(tree.Root);

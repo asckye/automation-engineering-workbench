@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>TiaOpenness.Core.Tests</RootNamespace><TargetFramework>net10.0-windows</TargetFramework><Nullable>annotations</Nullable></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Workbench/Core/TiaOpenness.Core.csproj" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Newtonsoft.Json" /></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="BridgeJsonGolden.json" /></ItemGroup>
+  <ItemGroup><Compile Include="../../Openness/TiaMcp.Offline.Tests/BundleLayoutTests.cs" Link="BundleLayoutTests.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../V4Fixtures.cs" Link="V4Fixtures.cs" />
+    <Compile Include="../../Shared/Redaction/RedactionGolden.cs" Link="Shared/RedactionGolden.cs" />
+    <EmbeddedResource Include="../V4Supplemental.json" Link="V4Supplemental.json" />
+    <EmbeddedResource Include="../V4RealEnvelopes.json" Link="V4RealEnvelopes.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Core/Shared/InvocationJournal.cs" Link="Journal/InvocationJournal.Shared.cs" />
+    <Compile Include="../../../src/Host/ToolPipeline/ModelContextProtocol/InvocationJournal.cs" Link="Journal/InvocationJournal.cs" />
+    <Compile Include="../../../src/Core/Logic/ModelContextProtocol/PortalFailureClassifier.cs" Link="Journal/PortalFailureClassifier.cs" />
+    <Compile Include="../../../src/Core/Shared/ProcessLossPolicy.cs" Link="Shared/ProcessLossPolicy.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/ShardFramework.cs" Link="Shared/ShardFramework.cs" />
+    <Compile Include="../../Shared/TimeSensitiveTests.cs" Link="Shared/TimeSensitiveTests.cs" />
+    <Compile Include="../../Shared/TestDeadlines.cs" Link="Shared/TestDeadlines.cs" />
+    <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">
+      <_Parameter1>TiaMcp.Engine.Tests.Shared.ShardFramework</_Parameter1>
+      <_Parameter2>$(AssemblyName)</_Parameter2>
+    </AssemblyAttribute>
+    <Compile Include="../../Shared/XunitDefaults.cs" Link="Shared/XunitDefaults.cs" />
+  </ItemGroup>
+</Project>

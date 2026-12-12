@@ -8,7 +8,7 @@ namespace TiaMcp.SourceContracts.Tests;
 // ARCH-5D-1: the host tests use the host assemblies instead of re-compiling their sources, so no test needs an alias for them.
 public sealed class HostTestAliasSources
 {
-    private const string HostTests = "tests/FoundationHost/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj";
+    private const string HostTests = "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj";
     private static readonly string Root = Repository.FindRoot(AppContext.BaseDirectory);
     private static readonly Regex HostAlias = new(@"\b(toolpipeline|foundationhost)\b", RegexOptions.CultureInvariant);
 
@@ -65,5 +65,7 @@ public sealed class HostTestAliasSources
     {
         Assert.False(Directory.Exists(Path.Combine(Root, "tests/FoundationHost/Windows")));
         Assert.False(Directory.Exists(Path.Combine(Root, "tests/FoundationHost/TiaMcp.Engine.PlcExchange.Tests")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "tests/Host/Windows")));
+        Assert.False(Directory.Exists(Path.Combine(Root, "tests/Host/TiaMcp.Engine.PlcExchange.Tests")));
     }
 }

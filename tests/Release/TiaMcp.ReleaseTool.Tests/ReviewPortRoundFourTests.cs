@@ -51,7 +51,7 @@ public sealed class ReviewPortRoundFourTests
     [Theory]
     [InlineData("eng/release/baselines/tia-feature-expectations.json")]
     [InlineData("manifest/contracts/v4/baseline/21.json")]
-    [InlineData("tests/Generation/Planning/Golden/example.json")]
+    [InlineData("tests/Core/Planning/Golden/example.json")]
     public void RegeneratedFilesAreReportedWithoutBlocking(string path)
     {
         using var tree = new StaticTree();

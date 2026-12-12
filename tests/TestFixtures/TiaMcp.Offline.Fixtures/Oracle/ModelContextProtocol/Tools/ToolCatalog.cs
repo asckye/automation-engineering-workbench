@@ -19,7 +19,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     internal sealed class ToolCatalog : IToolCatalogView
     {
         // Reviewed registration metadata avoids loading unrelated embedded SDK/model types.
-        // TiaMcp.Engine.Harness compares this roster with the attributed types in the built assembly.
+        // TiaMcp.Harness compares this roster with the attributed types in the built assembly.
         internal static readonly string[] ToolTypeNames = {
             "AddressesTools",
             "AlarmsTools",

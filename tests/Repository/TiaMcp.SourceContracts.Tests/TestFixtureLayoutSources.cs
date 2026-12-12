@@ -20,10 +20,16 @@ public sealed class TestFixtureLayoutSources
     {
         Assert.Empty(Files("tests/Fixtures", "*.csproj"));
         Assert.Empty(Files("tests/Tools/PluginHostFixture", "*.csproj"));
+        Assert.Empty(Files("tests/Tooling/PluginHostFixture", "*.csproj"));
         Assert.DoesNotContain(Files("tests/WorkerChannel", "*Fixture*.csproj"), path => path.Split('/').Length == 4);
+        Assert.DoesNotContain(Files("tests/Channels", "*Fixture*.csproj"), path => path.Split('/').Length == 4);
         Assert.Empty(Files("tests/FoundationHost", "FakeApi.csproj"));
+        Assert.Empty(Files("tests/Host", "FakeApi.csproj"));
         foreach (var name in new[] { "Fixture", "OptionalDependency" })
+        {
             Assert.Empty(Files("tests/FoundationHost/TiaMcp.Engine.PromptRegistration.Tests", name + ".csproj"));
+            Assert.Empty(Files("tests/Host/TiaMcp.PromptRegistration.Tests", name + ".csproj"));
+        }
     }
 
     [Fact]

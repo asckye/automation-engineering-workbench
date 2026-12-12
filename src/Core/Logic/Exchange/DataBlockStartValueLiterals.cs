@@ -12,7 +12,7 @@ namespace TiaMcp.Logic.Exchange
         // Siemens STEP 7 online help: "Constants" and "Elementary data types" (TIA Portal V21).
         // SimaticML StartValue is text, not an XML number: SDK SW.InterfaceSections_v3/v5.xsd, StartValue_T.
         // Local export-layout examples: content/templates/plc/block-xml/DB_HMI_Interface.xml (false, 10, 100.0)
-        // and tests/KeptCode/TiaMcp.KeptCode.Tests/Fixtures/PlcRender/Catalog/Primer.xml (T#2s).
+        // and tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Catalog/Primer.xml (T#2s).
         // Keep the template's evidenced radix; never infer radix or silently round Excel's numeric text.
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         private static readonly Dictionary<string, (decimal Min, decimal Max)> Integers =

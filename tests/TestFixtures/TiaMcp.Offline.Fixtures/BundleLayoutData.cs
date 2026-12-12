@@ -17,9 +17,8 @@ namespace TiaMcp.Core.Protocol.Tests
                 foreach (string output in new[] { "bin", "bin-v20" })
                     yield return new object[] { "src/Engine/" + output + "/" + configuration + "/net48" };
                 yield return new object[] { "src/Host/FoundationHost/bin/" + configuration + "/net10.0" };
-                yield return new object[] { "tests/FoundationHost/TiaMcp.Engine.Harness/bin/" + configuration + "/net48" };
-                yield return new object[] { "tests/FoundationHost/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" };
-                yield return new object[] { "tests/FoundationHost/TiaMcp.Engine.Tests/bin/" + configuration + "/net10.0" };
+                yield return new object[] { "tests/Host/TiaMcp.Harness/bin/" + configuration + "/net48" };
+                yield return new object[] { "tests/Host/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" };
                 yield return new object[] { "src/Workbench/App/bin/" + configuration + "/net10.0-windows" };
             }
             yield return new object[] { "runtime/studio" };

@@ -234,7 +234,7 @@ internal sealed class PrepareBuild
 
     private void TestProducers()
     {
-        Build("tests/FoundationHost/TiaMcp.Engine.Harness/TiaMcp.Engine.Harness.csproj", "harness");
+        Build("tests/Host/TiaMcp.Harness/TiaMcp.Harness.csproj", "harness");
         var fixtures = new List<Project>();
         foreach (var unit in PlcWorkerFixtures.Builds(["20", "21"]))
         {

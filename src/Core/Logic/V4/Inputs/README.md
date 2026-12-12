@@ -47,7 +47,7 @@ a dictionary. Input errors do not echo JSON, values, keys or parser diagnostics.
 
 Retained source paths above are under `src/Core/Logic/Siemens`, `src/Core/Logic/Runtime`,
 `src/Core/Shared` and `src/Openness/Adapters/Native`. Historical engine paths refer to commit
-`ab5a89af`; Q2 removes those engine-only subjects. KeptCode tests retain the
+`ab5a89af`; Q2 removes those engine-only subjects. Offline tests retain the
 executable legacy samples and their source citations.
 
 `InputBudget` bounds raw text length **before parsing**, and also measures characters

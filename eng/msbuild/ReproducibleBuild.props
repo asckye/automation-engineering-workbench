@@ -10,7 +10,7 @@
     <_TiaReproRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))</_TiaReproRoot>
     <!-- Also maps CallerFilePath literals and generated assembly/PDB source names.
          Keep the longest (repository) prefix first when CLI temp is inside it. -->
-    <TiaBuildPathBound Condition="'$(MSBuildProjectName)' == 'TiaMcp.Engine.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.FoundationHost.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.Generation.Planning.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.KeptCode.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.WorkerChannel.Tests' or '$(MSBuildProjectName)' == 'TiaOpenness.Core.Tests' or '$(MSBuildProjectName)' == 'TiaOpenness.Gui.Tests'">true</TiaBuildPathBound>
+    <TiaBuildPathBound Condition="'$(MSBuildProjectName)' == 'TiaMcp.FoundationHost.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.Generation.Planning.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.Offline.Tests' or '$(MSBuildProjectName)' == 'TiaMcp.WorkerChannel.Tests' or '$(MSBuildProjectName)' == 'TiaOpenness.Core.Tests' or '$(MSBuildProjectName)' == 'TiaOpenness.Gui.Tests'">true</TiaBuildPathBound>
     <!-- These source-checkout tests intentionally resolve files through CallerFilePath.
          EmbeddedPath refuses their cache population; retain their existing semantics. -->
     <PathMap Condition="'$(TiaBuildPathBound)' != 'true'">$(_TiaReproRoot)=/_/repo,$(MSBuildToolsPath)=/_/sdk,$(PathMap)</PathMap>

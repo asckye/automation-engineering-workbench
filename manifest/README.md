@@ -16,4 +16,4 @@
 
 文档改动不会改变引擎的构建日期或测试记录。编译输入和运行文件变化应重新运行对应构建流程；使用[验证指南](../docs/manuals/validation.md)检查实际文件，不手工改哈希来掩盖差异。原生未执行项保持 NOT RUN。
 
-`prepare` 在暂存目录生成 `manifest/multi-version-build.json` 的 `{files}` 安装清单，包含路径和 SHA-256。该清单不再作为源码构建记录跟踪。当前契约检查保留八版 baseline；Studio 读取器使用 `tests/Studio/V4RealEnvelopes.json` 的冻结真实响应夹具。
+`prepare` 在暂存目录生成 `manifest/multi-version-build.json` 的 `{files}` 安装清单，包含路径和 SHA-256。该清单不再作为源码构建记录跟踪。当前契约检查保留八版 baseline；Studio 读取器使用 `tests/Workbench/V4RealEnvelopes.json` 的冻结真实响应夹具。

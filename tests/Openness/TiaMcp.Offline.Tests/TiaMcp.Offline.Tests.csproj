@@ -1,0 +1,122 @@
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="DefineConstants">
+  <Import Project="../../Shared/Xunit.props" />
+  <Import Project="../../TestFixtures/TiaMcp.Offline.Fixtures/OfflineFixtureSources.props" />
+  <Import Project="../../Shared/HostDomainBuild.targets" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);TIA_ADAPTER_INTERNAL_VERSIONING</DefineConstants>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>TiaMcp.Engine.Tests</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures/VerifiedImport/*.xml" LogicalName="VerifiedImport.%(Filename)%(Extension)" />
+    <!-- generate.cs is a file-based program with top-level statements, not test source. -->
+    <Compile Remove="Fixtures/PlcRender/**" />
+    <Compile Include="../../Shared/SourceFamily.cs" Link="Shared/SourceFamily.cs" />
+    <Compile Include="../../Shared/Redaction/RedactionGolden.cs" Link="Shared/RedactionGolden.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedScreenItemLogic.cs" />
+    <Compile Include="../../Shared/ServedToolOperations.cs" Link="ServedToolOperations.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Engineering/EngineeringWriteJournal.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareScalarEvidence.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedScreenItemsAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedEngineeringAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/AlarmWorkbookReadback.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedUiModelLogic.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedMultilingualText.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedHmiAccess.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiExactAccess.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedHmiExactAccess.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiEventAccess.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiExchangePolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Reflection/PropertyPathReader.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Policy/OpennessReleaseContract.cs" />
+
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcSoftwareValues.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedCodecs.cs" />
+    <Compile Include="../../../src/Tooling/Updater/UpdaterText.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/MigrationRead.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/MigrationReadAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/GraphicSelectionAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedGraphicSelection.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedNativeRead.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedTagDefinitions.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedScriptAccess.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedGlobalScriptEdit.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedScriptFileCodec.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/NativeExportCapture.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwarePath.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Libraries/LibraryPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcGroupCreation.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareAddressingPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/MigrationPages.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiPortService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiExchangeResponses.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiExchangeService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiTagDeletionService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiExchangeTools.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiExchangeContract.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/UnifiedHmiContract.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/UnifiedHmiPortService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/UnifiedPortService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/GlobalScriptEditService.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/UnifiedScreenItemsService.cs" />
+    <PackageReference Include="Esprima" />
+    <PackageReference Include="YamlDotNet" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/Oracle/**/*.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/ToolBridgeFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/InfrastructureContractsTestsFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/HardwareContractsTestsFixture.cs" />
+    <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/OptionalPackageContractsTestsFixture.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiSnapshot.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiReadSafety.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiScalar.Values.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiScalar.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiTagDeletion.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiValueTypes.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiValues.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/IUnifiedSession.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedCrossReferences.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedObjectAddress.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedEventsAdapter.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedEventOperations.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedRequestScalar.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedRequestValues.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcCrossReferencePolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcFoundationPolicy.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcGroupOperations.cs" />
+    <Compile Include="../../../src/Host/ToolPipeline/Siemens/ProjectSecurityLogic.cs" />
+    <Compile Include="../../../src/Host/ToolPipeline/Siemens/SecurityDeepLogic.cs" />
+    <Compile Include="../../../src/Core/Logic/Siemens/StartdriveLogic.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedChannel.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedAdapter.cs" />
+    <Compile Include="../../../src/Channels/OnlineChannels/Simulation/PlcSimAdvancedValueAdmission.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/CompilerDiagnostics.cs" />
+    <Compile Include="../../../src/Host/Tools/Hardware/DeviceServiceObjectRules.cs" />
+    <Compile Include="../../../src/Host/Tools/Hardware/HardwareUtilityRules.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/HmiTagDeletionTools.cs" />
+    <Compile Include="../../../src/Core/Shared/ImportDependencyPlanner.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/MotionProDiagClassicHmiLogic.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/PlcVerifiedImport.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/PlcVerifiedImportBridge.cs" />
+    <Compile Include="../../../src/Host/Pipeline/ProgressHeartbeat.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedHmiPropertyAdmission.cs" />
+    <Compile Include="../../../src/Core/Shared/UnifiedHmiPropertyPolicy.cs" />
+    <Compile Include="../../../src/Host/Tools/Hmi/UnifiedScreenItemsTools.cs" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.cs" />
+    <Compile Include="../../../src/Tooling/Updater/UpdaterModels.cs" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.Release.cs" />
+    <Compile Include="../../../src/Tooling/Updater/Updater.Files.cs" />
+    <EmbeddedResource Include="../../../src/Tooling/Updater/UpdaterMessages.resx" LogicalName="TiaMcp.Updater.UpdaterMessages.resources" />
+    <EmbeddedResource Include="ArgumentRulesCharacterization.json" LogicalName="ArgumentRulesCharacterization.json" />
+    <EmbeddedResource Include="../../Host/TiaMcp.Harness/Golden/response-bytes-v20.txt" LogicalName="ResponseGolden.v20.txt" />
+    <EmbeddedResource Include="../../Host/TiaMcp.Harness/Golden/response-bytes-v21.txt" LogicalName="ResponseGolden.v21.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
+    <Compile Include="../../Shared/FixtureExit.cs" Link="Shared/FixtureExit.cs" />
+  </ItemGroup>
+</Project>

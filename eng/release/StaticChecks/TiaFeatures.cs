@@ -29,7 +29,7 @@ internal static class TiaFeatures
             throw new ReleaseException(TiaReleaseMatrix.TraversalPath + " must list each adapter project as its adapter rows: " + string.Join(", ", unlisted));
         foreach (var row in adapters) Add(Path.Combine(root, row.Path), new() { ["TiaReleaseKey"] = row.Key });
         foreach (var name in new[] { "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj",
-            "tests/FoundationHost/TiaMcp.Engine.ApiCompileChecks/TiaMcp.Engine.ApiCompileChecks.csproj" })
+            "tests/Openness/TiaMcp.Adapters.ApiCompileChecks/TiaMcp.Adapters.ApiCompileChecks.csproj" })
             foreach (var release in Releases) Add(Path.Combine(root, name), new() { ["TiaReleaseKey"] = release });
         foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tests"), "*.csproj", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
