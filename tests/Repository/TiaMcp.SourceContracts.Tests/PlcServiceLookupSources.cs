@@ -14,7 +14,7 @@ public sealed class PlcServiceLookupSources
         Assert.Contains("return HmiExchangePolicy.UnifiedDesignSummary(screenName, writeResults, screenWriteCount, changed.Count, failed.Count);", source);
         int screen = source.IndexOf("ApplyJsonProperties(screen, screenProps", StringComparison.Ordinal);
         int count = source.IndexOf("screenWriteCount = writeResults.Count;", screen, StringComparison.Ordinal);
-        Assert.True(screen >= 0 && count > screen && count < source.IndexOf("var itemArray", screen, StringComparison.Ordinal));
+        Assert.True(screen >= 0 && count > screen && count < source.IndexOf("for (var index = 0; index < itemNodes.Count; index++)", screen, StringComparison.Ordinal));
     }
 
     private static string Read(string path) => Regex.Replace(
