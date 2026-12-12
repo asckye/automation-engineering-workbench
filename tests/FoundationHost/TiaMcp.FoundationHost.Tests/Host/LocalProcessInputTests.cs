@@ -167,9 +167,10 @@ public sealed class LocalProcessInputTests
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    [System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
     private static extern IntPtr GetStdHandle(int handle);
 
-    private static string Fixture =>Path.ChangeExtension(typeof(LocalProcessInputTests).Assembly.Location, ".exe");
+    private static string Fixture => Path.ChangeExtension(typeof(LocalProcessInputTests).Assembly.Location, ".exe");
 
     private static string TempDirectory()
     {

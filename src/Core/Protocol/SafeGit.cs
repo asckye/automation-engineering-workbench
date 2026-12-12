@@ -453,7 +453,7 @@ namespace TiaMcp.Core.Protocol
             private string Scratch()
             {
                 if (scratch != null) return scratch;
-                scratch = Path.Combine(Path.GetTempPath(), "safegit-" + Guid.NewGuid().ToString("N"));
+                scratch = Path.Combine(Locations.DataLocations.Current.SystemTempDirectory, "safegit-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(scratch);
                 // No repository is discovered from the empty folder, so Git reads only the named file.
                 environment = new Dictionary<string, string> { ["GIT_CEILING_DIRECTORIES"] = Path.GetDirectoryName(scratch)! };
@@ -480,7 +480,7 @@ namespace TiaMcp.Core.Protocol
         private static string Home()
         {
             string? home = System.Environment.GetEnvironmentVariable("HOME");
-            return string.IsNullOrEmpty(home) ? System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile) : home!;
+            return string.IsNullOrEmpty(home) ? Locations.DataLocations.UserProfileDirectory : home!;
         }
 
         // Git's C quoting in alternates: "..." with \\, \", \a \b \f \n \r \t \v and three-digit octal bytes.
