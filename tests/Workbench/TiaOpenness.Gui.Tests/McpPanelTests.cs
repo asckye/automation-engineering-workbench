@@ -573,9 +573,12 @@ public sealed class McpPanelTests(WpfContext wpf)
         {
             Assert.Contains("\"schemaVersion\": 4", model!.LastEnvelope);
             Assert.DoesNotContain("fixture refusal", model.LastEnvelope);
-            Assert.Equal(action == "Connect", model.VersionControl.VcRefresh.CanExecute(null));
-            Assert.False(model.VersionControl.VcPush.CanExecute(null)); Assert.False(model.VersionControl.VcPull.CanExecute(null));
-            Assert.DoesNotContain(host.Calls, call => call.Name.Contains("VersionControl"));
+            bool attached = action == "Connect";
+            Assert.Equal(attached, model.VersionControl.VcRefresh.CanExecute(null));
+            // Attaching binds the project, so version control is loaded at once; the other page commands never read it.
+            Assert.Equal(attached, model.VersionControl.VcPush.CanExecute(null)); Assert.Equal(attached, model.VersionControl.VcPull.CanExecute(null));
+            if (attached) Assert.Contains(host.Calls, call => call.Name == "GetVersionControlStatus");
+            else Assert.DoesNotContain(host.Calls, call => call.Name.Contains("VersionControl"));
             model.Dispose();
         });
     }

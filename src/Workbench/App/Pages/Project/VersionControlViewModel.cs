@@ -292,6 +292,16 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
     /// </summary>
     public Task VcRefreshAsync() => RefreshWorkspaceAsync(requested: true);
 
+    /// <summary>
+    /// Loads the panel for a newly bound project, the way Refresh does but without a toast. The previous project's
+    /// workspaces and any refresh still reading them are dropped first; with no readable binding no call is made.
+    /// </summary>
+    internal Task LoadForProjectAsync()
+    {
+        ClearPresentation();
+        return _client.CanRead ? RefreshWorkspaceAsync(requested: false) : Task.CompletedTask;
+    }
+
     private Task? _refresh;
     private int _projectGeneration;
     internal Task RefreshWorkspaceAsync(bool requested)

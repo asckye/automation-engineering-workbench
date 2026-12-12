@@ -136,6 +136,23 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
     private async Task LoadProjectAsync(string projectName)
     {
         await Engineering.LoadDevicesAsync(projectName);
+        await LoadVersionControlAsync();
+    }
+
+    private string? _versionControlBinding;
+
+    /// <summary>
+    /// Reads version control once per bound project, so the page shows support and status without pressing Refresh.
+    /// The UI open and the shared-state notice that follows it name the same binding and read it only once.
+    /// </summary>
+    private Task LoadVersionControlAsync()
+    {
+        // IProjectClient exposes no shared binding; only the MCP client has the session state that names it.
+        if (_client is not McpProjectClient project || !VersionControlPageVisible) return Task.CompletedTask;
+        string binding = project.Session.SessionKey + ":" + project.Session.State?["binding"]?["bindingEpoch"] + ":" + Session.OpenProjectFile;
+        if (binding == _versionControlBinding) return Task.CompletedTask;
+        _versionControlBinding = binding;
+        return VersionControl.LoadForProjectAsync();
     }
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
@@ -146,6 +163,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
             if (Session.LostConnection) Engineering.CaptureSnapshot(Session.OpenProjectFile);
             Engineering.ClearPresentation();
             VersionControl.ClearPresentation();
+            _versionControlBinding = null;
         }
         if (e.PropertyName == nameof(SessionViewModel.OpenProjectFile) && Session.OpenProjectFile != Engineering.Snapshot?.File
             || e.PropertyName == nameof(SessionViewModel.IsConnected) && Session.IsConnected) Engineering.ClearSnapshot();

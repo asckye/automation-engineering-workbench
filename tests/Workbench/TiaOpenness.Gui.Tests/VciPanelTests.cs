@@ -3,6 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -598,4 +600,87 @@ public sealed class VciPanelTests(WpfContext wpf)
         }
         finally { window.Close(); }
     });
+
+    private static int VciStatusReads(McpOperatorFixture host)
+    {
+        lock (host.Calls) return host.Calls.Count(call => call.Name == "GetVersionControlStatus");
+    }
+
+    private async Task Settle(MainViewModel model, Func<bool> done)
+    {
+        using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
+        while (!wpf.Run(() => { WpfContext.Drain(); return !model.Busy && done(); })) await Task.Delay(10, deadline.Token);
+    }
+
+    [Fact]
+    public async Task Binding_switching_and_closing_the_shared_project_load_and_clear_version_control_without_refresh()
+    {
+        await using var host = new McpOperatorFixture(); host.BindProject();
+        await using var client = host.Client(); await client.AttachAsync(Assert.Single(await client.DiscoverAsync(host.Host.ReleaseKey)));
+        MainViewModel model = wpf.Run(() => new MainViewModel(new McpProjectClient(client), new FakeDialogService()));
+        try
+        {
+            wpf.Run(() =>
+            {
+                WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot()));
+                var vc = model.VersionControl;
+                Assert.True(vc.VcSupported); Assert.Equal("git", Assert.Single(vc.Workspaces).Name);
+                Assert.True(vc.HasStatus); Assert.Equal("Main", Assert.Single(vc.VcStatusItems).Name);
+                // The same binding again is already current: no second read.
+                WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot()));
+            });
+            Assert.Equal(1, VciStatusReads(host));
+
+            // The AI binds another project in the shared session: the page follows it.
+            await host.Notify(s => s["binding"] = new JsonObject { ["processId"] = 123, ["projectFile"] = @"D:\fixture\Other.ap19", ["bindingEpoch"] = 2 });
+            await Settle(model, () => model.Session.OpenProjectFile == @"D:\fixture\Other.ap19" && VciStatusReads(host) == 2);
+            wpf.Run(() => { Assert.True(model.VersionControl.VcSupported); Assert.Single(model.VersionControl.VcStatusItems); });
+
+            // Closing the project clears the page without asking the worker again.
+            int vciCalls; lock (host.Calls) vciCalls = host.Calls.Count(call => call.Name.Contains("VersionControl"));
+            await host.Notify(s => s["binding"] = null);
+            await Settle(model, () => model.Session.ProjectName.Length == 0);
+            wpf.Run(() =>
+            {
+                Assert.False(model.VersionControl.VcSupported); Assert.Empty(model.VersionControl.Workspaces);
+                Assert.Empty(model.VersionControl.VcStatusItems);
+            });
+            lock (host.Calls) Assert.Equal(vciCalls, host.Calls.Count(call => call.Name.Contains("VersionControl")));
+        }
+        finally { wpf.Run(model.Dispose); }
+    }
+
+    [Fact]
+    public async Task Attaching_from_the_workbench_loads_version_control_once_and_no_project_reads_nothing()
+    {
+        await using var host = new McpOperatorFixture();
+        await using var client = host.Client(); await client.AttachAsync(Assert.Single(await client.DiscoverAsync(host.Host.ReleaseKey)));
+        MainViewModel model = wpf.Run(() => new MainViewModel(new McpProjectClient(client), new FakeDialogService()));
+        try
+        {
+            wpf.Run(() =>
+            {
+                WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot()));
+                Assert.False(model.VersionControl.VcSupported);
+            });
+            lock (host.Calls) Assert.DoesNotContain(host.Calls, call => call.Name.Contains("VersionControl"));
+
+            wpf.Run(() =>
+            {
+                model.Session.ProjectPath = @"D:\fixture\Line.ap19";
+                Assert.True(model.Session.Connect.CanExecute(null)); model.Session.Connect.Execute(null);
+            });
+            // The attach loads the project, and the shared-state notice of the same binding follows it.
+            await Settle(model, () => !model.Session.Connect.IsRunning && model.VersionControl.HasStatus);
+            await Settle(model, () => true);
+            wpf.Run(() =>
+            {
+                Assert.Equal(@"D:\fixture\Line.ap19", model.Session.OpenProjectFile);
+                Assert.True(model.VersionControl.VcSupported); Assert.Equal("git", Assert.Single(model.VersionControl.Workspaces).Name);
+                Assert.Equal("Main", Assert.Single(model.VersionControl.VcStatusItems).Name);
+            });
+            Assert.Equal(1, VciStatusReads(host));
+        }
+        finally { wpf.Run(model.Dispose); }
+    }
 }
