@@ -21,6 +21,7 @@
     <Compile Include="../../../src/Openness/Adapters/Native/Libraries/LibraryPolicy.cs" Link="LibraryPolicy.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcMotionPolicy.cs" Link="PlcMotionPolicy.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/ClassicHmiLogic.cs" Link="ClassicHmiLogic.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/ClassicHmiFoldersLogic.cs" Link="ClassicHmiFoldersLogic.cs" />
     <Compile Include="../TiaMcp.Harness/HarnessAssemblies.cs;../TiaMcp.Harness/EngineSurface.cs;
                       ../TiaMcp.Harness/DomainShapeChecks.cs;../TiaMcp.Harness/HardwareContractsTests.cs;
                       ../TiaMcp.Harness/CfcShapeChecks.cs;../TiaMcp.Harness/HardwareNetworkShapeChecks.cs;

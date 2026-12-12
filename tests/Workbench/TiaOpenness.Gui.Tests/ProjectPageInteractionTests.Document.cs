@@ -25,7 +25,7 @@ public sealed partial class ProjectPageInteractionTests
             const string summary = "── 程序段 2 · N2-并联  [LAD]\n   #OUT_OR ( )  ⇐  (#A + #B)\n";
             var client = new FakeProjectClient { NetworkSource = File.ReadAllText(file), LogicHandler = (_, _) => Task.FromResult(summary) };
             client.Blocks.Single().ProgrammingLanguage = "LAD";
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var editor = model.Engineering;
             WpfContext.Complete(editor.LoadDevicesAsync("Line"));
             editor.FocusedBlock = editor.Blocks.Single();
@@ -223,7 +223,7 @@ public sealed partial class ProjectPageInteractionTests
         {
             var pending = new TaskCompletionSource<string>();
             var client = new FakeProjectClient { LogicHandler = (_, _) => pending.Task };
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             WpfContext.Complete(model.Engineering.LoadDevicesAsync("Line"));
             var editor = model.Engineering;
             editor.FocusedBlock = editor.Blocks.Single();
@@ -360,7 +360,7 @@ public sealed partial class ProjectPageInteractionTests
             var client = new FakeProjectClient { NetworkSource = "<Document><SW.Blocks.CompileUnit><FlgNet>",
                 LogicHandler = (_, _) => Task.FromResult(summary) };
             client.Blocks.Single().ProgrammingLanguage = "LAD";
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var editor = model.Engineering;
             WpfContext.Complete(editor.LoadDevicesAsync("Line"));
             editor.FocusedBlock = editor.Blocks.Single();

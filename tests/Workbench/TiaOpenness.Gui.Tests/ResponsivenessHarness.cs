@@ -54,9 +54,10 @@ public sealed class ResponsivenessHarness(WpfContext wpf)
                 notifications++;
                 if (string.IsNullOrEmpty(e.PropertyName)) fullRefreshes++;
                 // Simulate binding getters without generating 5000 visual elements.
-                if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(model.Calls))
-                { _ = model.Calls; _ = model.CallsEmpty; _ = model.CallsCount; _ = model.SelectedCall; }
-                if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(model.AuditRows)) _ = model.AuditRows;
+                if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(model.CollaborationPage.Calls))
+                { _ = model.CollaborationPage.Calls; _ = model.CollaborationPage.CallsEmpty; _ = model.CollaborationPage.CallsCount;
+                _ = model.CollaborationPage.SelectedCall; }
+                if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(model.AuditPage.AuditRows)) _ = model.AuditPage.AuditRows;
             };
         });
         try

@@ -437,7 +437,7 @@ public sealed partial class ProjectPageInteractionTests
                 model.Engineering.FocusedBlock = block;
                 UnifiedDesktopTests.ClickControl(button);
                 Assert.Equal("Approvals", window.CurrentPage);
-                Assert.Equal(match.Id, window.Features.SelectedRequest!.Request.Id);
+                Assert.Equal(match.Id, window.Features.CollaborationPage.SelectedRequest!.Request.Id);
                 Assert.Equal(2, approvals.PendingCount);
                 window.Navigate("Engineering");
                 approvals.Transition(match.Id, ApprovalState.TimedOut);
@@ -454,7 +454,8 @@ public sealed partial class ProjectPageInteractionTests
     {
         wpf.Run(() =>
         {
-            using var model = new MainViewModel(new FakeProjectClient(), new FakeDialogService(), offlineDemo: true) { SelectedReleaseKey = release };
+            var fake = new FakeProjectClient();
+            using var model = new MainViewModel(fake, new FakeDialogService(), offlineDemo: true, versionControl: fake) { SelectedReleaseKey = release };
             Assert.False(model.VersionControlPageVisible);
             Assert.False(model.ShowVersionControlReleaseNote);
         });

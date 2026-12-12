@@ -45,7 +45,7 @@ public sealed class McpPanelTests(WpfContext wpf)
         string file = new string('W', 60) + ".ap21";
         var project = new ProjectInfo { Name = Path.GetFileNameWithoutExtension(file), Path = @"D:\fixture\" + file };
         var client = new FakeProjectClient { AttachedProject = project };
-        var model = new MainViewModel(client, new FakeDialogService()) { SelectedReleaseKey = "21" };
+        var model = new MainViewModel(client, new FakeDialogService(), versionControl: client) { SelectedReleaseKey = "21" };
         model.Session.Connect.Execute(null);
         var window = new MainWindow(model, false);
         try
@@ -424,7 +424,7 @@ public sealed class McpPanelTests(WpfContext wpf)
             var row = Assert.Single(approvals.Requests); Assert.Equal("workbench", row.Actor); Assert.NotNull(row.OperatorCallId);
             Assert.Equal(ApprovalState.Pending, row.State);
             Assert.Equal(Visibility.Visible, ((FrameworkElement)window!.FindName("ApprovalsContent")).Visibility);
-            window.Features.Decide(Assert.Single(window.Features.Requests), approve);
+            window.Features.CollaborationPage.Decide(Assert.Single(window.Features.CollaborationPage.Requests), approve);
             host.Approval.SetResult(approve);
         });
         using var deadline = new CancellationTokenSource(TestDeadlines.Hang);

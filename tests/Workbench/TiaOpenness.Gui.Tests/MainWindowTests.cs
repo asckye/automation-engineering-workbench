@@ -394,7 +394,7 @@ public class MainWindowTests(WpfContext wpf)
                 Assert.Equal(Loc.Current.T("Shell.AuditHead", 1239), head.Tag);
                 UnifiedDesktopTests.ClickControl(window.AuditHeadButton);
                 Assert.Equal("Audit", window.CurrentPage);
-                WpfContext.Complete(window.Features.VerifyAsync());
+                WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
                 Assert.Equal("Audit #1239 ✓", head.Text);
                 Assert.Equal(Loc.Current.T("Shell.AuditHead", 1239) + " ✓", head.Tag);
                 audit.Events = audit.Events.Append(audit.Events[0] with { Index = 1240 }).ToArray();
@@ -402,7 +402,7 @@ public class MainWindowTests(WpfContext wpf)
                 Assert.Equal("Audit #1240", head.Text);
                 Assert.Equal(Loc.Current.T("Shell.AuditHead", 1240), head.Tag);
                 audit.Broken = true;
-                WpfContext.Complete(window.Features.VerifyAsync());
+                WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
                 Assert.Equal("Audit #1240", head.Text);
                 Assert.Equal(Loc.Current.T("Shell.AuditHead", 1240), head.Tag);
             }

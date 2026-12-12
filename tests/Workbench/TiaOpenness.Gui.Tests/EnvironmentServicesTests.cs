@@ -314,7 +314,7 @@ public sealed class EnvironmentServicesTests(WpfContext wpf)
         DiagnosticInput? activity = null;
         wpf.Run(() =>
         {
-            var model = new ViewModels.MainViewModel(new FakeProjectClient(), new FakeDialogService());
+            var model = FakeProjectClient.Model(new FakeDialogService());
             var window = new MainWindow(model, false);
             try
             {
@@ -519,7 +519,7 @@ public sealed class EnvironmentServicesTests(WpfContext wpf)
                 WpfContext.ShowWindow(window);
                 WpfContext.Complete(service.Completion);
                 var features = window.Features;
-                Assert.True(features.EnvironmentAttentionCount > 0);
+                Assert.True(features.CheckPage.EnvironmentAttentionCount > 0);
                 Assert.Equal(Visibility.Visible, window.EnvironmentCountBadge.Visibility);
                 doctor.Checks.Single(check => check.Id == "TIA-GROUP").Status = CheckStatus.Pass;
                 service.Recheck();
@@ -527,10 +527,10 @@ public sealed class EnvironmentServicesTests(WpfContext wpf)
                 window.UpdateLayout();
                 Assert.All(service.Findings.Where(f => f.Id != "confirmation"), f => Assert.Equal(EnvironmentFindingStatus.Pass, f.Status));
                 Assert.Equal(EnvironmentFindingStatus.Guidance, Assert.Single(service.Findings, f => f.Id == "confirmation").Status);
-                Assert.Equal(12, features.PassedChecks.Count);
-                Assert.Equal(Loc.Current.T("Env.AllPassedCount", 12), features.EnvironmentSummary);
-                Assert.Empty(features.FailedChecks);
-                Assert.Equal(0, features.EnvironmentAttentionCount);
+                Assert.Equal(12, features.CheckPage.PassedChecks.Count);
+                Assert.Equal(Loc.Current.T("Env.AllPassedCount", 12), features.CheckPage.EnvironmentSummary);
+                Assert.Empty(features.CheckPage.FailedChecks);
+                Assert.Equal(0, features.CheckPage.EnvironmentAttentionCount);
                 Assert.Equal(Visibility.Collapsed, window.EnvironmentCountBadge.Visibility);
                 var page = window.EnvironmentContent;
                 Assert.Equal("✓", page.SummaryGlyph.Text);

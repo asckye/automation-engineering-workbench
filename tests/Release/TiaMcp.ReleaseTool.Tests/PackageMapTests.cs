@@ -258,6 +258,25 @@ public sealed class PackageMapTests
     }
 
     [Fact]
+    public void Archived_links_to_deleted_logic_copies_resolve_to_the_surviving_owner()
+    {
+        using var tree = new StaticTree();
+        tree.Write(PackageMap.MapPath, Map(("content/templates/", "templates/")));
+        tree.Write("src/Openness/Adapters/Native/Hmi/HmiReadSafety.cs", "fixture");
+        tree.Write("src/Openness/Adapters.Contracts/PlcExchange/WatchTableImportValidation.cs", "fixture");
+        var archived = tree.Write("docs/archive/development/old.md", "fixture");
+        var developer = tree.Write("docs/standards/x.md", "fixture");
+        var map = PackageMap.Load(tree.Root);
+        Func<string, bool> delivered = _ => false;
+        foreach (var link in new[] { "../../../src/Logic/Siemens/Hmi/HmiReadSafety.cs", "../../../src/Logic/Siemens/WatchTableImportValidation.cs" })
+            Assert.Null(RepositoryChecks.LocalTarget(tree.Root, archived, link, map, delivered));
+        // The rows map these files only; the rest of the folder still follows src/Logic -> src/Core/Logic.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, archived, "../../../src/Logic/Siemens/WatchTableEntryXml.cs", map, delivered));
+        // Current documents link by today's checkout path only.
+        Assert.NotNull(RepositoryChecks.LocalTarget(tree.Root, developer, "../../src/Logic/Siemens/Hmi/HmiReadSafety.cs", map, delivered));
+    }
+
+    [Fact]
     public void Archived_documents_follow_the_source_folders_moved_under_openness_and_host()
     {
         using var tree = new StaticTree();

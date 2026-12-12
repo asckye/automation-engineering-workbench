@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 using TiaMcp.Logic.Siemens;
+using WatchTableEntryXml = TiaMcp.Adapters.Contracts.WatchTableEntryXml;
 
 namespace TiaMcp.Offline.Tests
 {
@@ -89,9 +90,9 @@ namespace TiaMcp.Offline.Tests
 
             // 2.7.49 watch/force entries: absolute addresses go to Address, symbols to Name (PlcTableCommentEntryComposition.Create() + SetAttribute).
             foreach (var abs in new[] { "%M0.0", "%DB1.DBX0.0", "M0.0", "DB1.DBW0", "I0.0", "Q4.7", "IW64", "PIW256", "db500.dbd4", "MB10" })
-                check(PlcBlockServicesLogic.WatchEntryAddressAttribute(abs) == "Address", "watch entry: absolute address " + abs);
+                check(WatchTableEntryXml.AttributeFor(abs) == "Address", "watch entry: absolute address " + abs);
             foreach (var sym in new[] { "\"MCP_Start\"", "MCP_Start", "\"MCP_DB\".Counter", "Motor.Run", "DB_Name", "" })
-                check(PlcBlockServicesLogic.WatchEntryAddressAttribute(sym) == "Name", "watch entry: symbol " + sym);
+                check(WatchTableEntryXml.AttributeFor(sym) == "Name", "watch entry: symbol " + sym);
 
             // 2.7.50 watch table rows travel as SimaticML: symbols quoted per segment, upsert appends or updates, IDs stay unique (hex).
             check(WatchTableEntryXml.QuoteSymbol("MCP_Start") == "\"MCP_Start\"" && WatchTableEntryXml.QuoteSymbol("\"MCP_Start\"") == "\"MCP_Start\"", "watch xml: bare symbol quoted once");

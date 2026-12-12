@@ -25,7 +25,7 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
         {
             var client = Fixture();
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var window = new MainWindow(model, false, new Services.Stubs.ApprovalServiceStub());
             try
             {
@@ -51,7 +51,7 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
         {
             var client = Fixture();
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var window = new MainWindow(model, false, new Services.Stubs.ApprovalServiceStub());
             try
             {
@@ -89,7 +89,7 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
             (themes.Theme, themes.HighContrastOverride, themes.Accent, App.Settings.LeftPaneOpen) = (theme, contrast, AppAccent.Cobalt, true);
             var dialogs = new FakeDialogService();
             var client = Fixture();
-            var model = new MainViewModel(client, dialogs) { SelectedReleaseKey = "21" };
+            var model = new MainViewModel(client, dialogs, versionControl: client) { SelectedReleaseKey = "21" };
             var window = new MainWindow(model, false, new Services.Stubs.ApprovalServiceStub());
             try
             {
@@ -470,6 +470,8 @@ public sealed class ProjectStateRenderTests(WpfContext wpf)
     private static void OpenProject(MainViewModel model, MainWindow window)
     {
         model.Session.Connect.Execute(null);
+        // The workbench reads version control on demand; the fixture shows it as read after the project load.
+        WpfContext.Complete(model.VersionControl.RefreshWorkspaceAsync(requested: false));
         WpfContext.Drain();
         window.Navigate("Engineering");
     }

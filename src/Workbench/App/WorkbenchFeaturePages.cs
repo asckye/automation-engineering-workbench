@@ -39,7 +39,8 @@ public partial class MainWindow
         }
         if (notification != null) { _approvalNotification.Dispose(); _approvalNotification = notification; }
         FeaturePagesViewModel? previous = Features;
-        Features = new FeaturePagesViewModel(Approvals, journal, audit, environment, _diagnostics, now) { Release = _model.SelectedReleaseKey };
+        Features = new FeaturePagesViewModel(Approvals, journal, audit, environment, _diagnostics, now);
+        Features.CollaborationPage.Release = _model.SelectedReleaseKey;
         CallDetailContent.DataContext = ApprovalsContent.DataContext = Features.CollaborationPage;
         EnvironmentContent.DataContext = Features.CheckPage;
         AuditContent.DataContext = Features.AuditPage;

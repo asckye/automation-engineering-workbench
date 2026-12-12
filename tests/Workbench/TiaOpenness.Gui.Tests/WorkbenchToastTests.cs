@@ -87,7 +87,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
             }
             var client = new FakeProjectClient();
             // Never shown, like the windows the render tests host: it has no handle while closing.
-            var window = new MainWindow(new MainViewModel(client, new FakeDialogService()), false, new ThrowingApprovals());
+            var window = new MainWindow(new MainViewModel(client, new FakeDialogService(), versionControl: client), false, new ThrowingApprovals());
             string log = Path.Combine(Path.GetTempPath(), "tia-close-crash-" + Guid.NewGuid().ToString("N") + ".log");
             var previousLog = App.CrashLogOverride;
             window.Dispatcher.UnhandledException += OnUnhandled;
@@ -272,14 +272,14 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit { Broken = true },
                     new FeaturePageFixtures.Environment());
                 window.Navigate("Log");
-                WpfContext.Complete(window.Features.VerifyAsync());
+                WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
                 elapsed += TimeSpan.FromHours(1);
                 window.TickToast();
                 Assert.Equal(Visibility.Visible, window.Toast.Visibility);
                 Assert.Contains("#532", (string)window.ToastAction.Content);
                 UnifiedDesktopTests.ClickControl(window.ToastAction);
                 Assert.Equal("Audit", window.CurrentPage);
-                Assert.Equal(532, window.Features.SelectedAudit!.Record.Index);
+                Assert.Equal(532, window.Features.AuditPage.SelectedAudit!.Record.Index);
                 Assert.True(window.AuditContent.DetailsToggle.IsChecked);
             }
             finally { window.Close(); }
@@ -707,7 +707,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         {
             var client = new FakeProjectClient();
             var dialogs = new FakeDialogService { Result = DialogResult.OK, Files = ["block.xml"] };
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var engineering = model.Engineering;
             engineering.SelectedDevice = client.Devices[0];
             engineering.OutputDirectory = @"D:\fixture";
@@ -719,8 +719,8 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 {
                     case "Copy":
                     case "CopyError":
-                        window.Features.CopyText = _ => { if (operation == "CopyError") throw new InvalidOperationException("Clipboard busy"); };
-                        window.Features.Copy("fixture");
+                        window.Features.CheckPage.CopyText = _ => { if (operation == "CopyError") throw new InvalidOperationException("Clipboard busy"); };
+                        window.Features.CheckPage.Copy("fixture");
                         expected = operation == "Copy" ? Loc.Current["Toast.Copied"] : "Clipboard busy";
                         break;
                     case "Compile": case "CompileError": case "CompileWarning":
@@ -833,7 +833,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient { LogicHandler = (_, _) => Task.FromResult(source) };
-            var model = new MainViewModel(client, new FakeDialogService());
+            var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var window = new MainWindow(model, false);
             try
             {
@@ -863,7 +863,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var feedback = new List<FeatureFeedback>();
             model.Activity.Feedback += (_, message) => feedback.Add(message);
             var vc = model.VersionControl;
@@ -893,7 +893,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            var model = new MainViewModel(client, new FakeDialogService());
+            var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var vc = model.VersionControl;
             WpfContext.Complete(vc.VcRefreshAsync());
             var window = new MainWindow(model, false);
@@ -1176,12 +1176,12 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 switch (site)
                 {
                     case "verify": case "broken-audit":
-                        WpfContext.Complete(window.Features.VerifyAsync());
-                        expected = window.Features.VerificationText;
+                        WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
+                        expected = window.Features.AuditPage.VerificationText;
                         Assert.Null(window.AuditContent.FindName("VerificationBanner"));
                         break;
                     case "export-diagnostics": case "failed-diagnostics":
-                        window.Features.Export();
+                        window.Features.CheckPage.Export();
                         if (site == "export-diagnostics") diagnostics.Complete();
                         else diagnostics.Progress = new(DiagnosticState.Idle, LocalizedText.Literal("Archive failed"));
                         WpfContext.Drain();
@@ -1189,7 +1189,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                         break;
                     case "log-copy":
                         window.Navigate("Log"); window.UpdateLayout();
-                        window.Features.CopyText = _ => { };
+                        window.Features.CheckPage.CopyText = _ => { };
                         UnifiedDesktopTests.ClickControl(window.LogContent.MoreActions);
                         Assert.True(window.LogContent.MoreActions.ContextMenu.IsOpen);
                         window.LogContent.CopyLogButton.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -1206,7 +1206,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                         var result = site switch { "environment-ok" => CheckStatus.Pass, "environment-warning" => CheckStatus.Warn, _ => CheckStatus.Fail };
                         environment.Complete([group with { Rows = [group.Rows[0] with { Status = result }] }]);
                         WpfContext.Drain();
-                        expected = window.Features.EnvironmentSummary; break;
+                        expected = window.Features.CheckPage.EnvironmentSummary; break;
                     case "save-settings": case "save-settings-error":
                         window.Navigate("Settings");
                         WpfContext.Complete(window.SettingsContent.SaveApproval(() =>
@@ -1221,7 +1221,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                         UnifiedDesktopTests.ClickControl(window.SettingsContent.OpenConfig);
                         expected = Loc.Current.T("Settings.PathMissing", missing); break;
                     case "retention":
-                        WpfContext.Complete(window.Features.SetRetentionAsync(20, true));
+                        WpfContext.Complete(window.Features.AuditPage.SetRetentionAsync(20, true));
                         Assert.Equal(20, audit.FileSizeMb);
                         expected = Loc.Current["Toast.Saved"]; break;
                     case "csv": case "csv-error":
@@ -1328,7 +1328,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 window
                     .ConfigureFeaturePages(journal, new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment(), now: () => FeaturePageFixtures.Now);
                 window.Navigate("Log");
-                window.Features.Search = "keep-my-filter";
+                window.Features.CollaborationPage.Search = "keep-my-filter";
                 Assert.Equal(Visibility.Collapsed, window.Toast.Visibility);
                 var call = journal.Calls[0] with
                 {
@@ -1342,8 +1342,8 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                 Assert.Contains(call.Tool, window.ToastMessage.Text);
                 UnifiedDesktopTests.ClickControl(window.ToastAction);
                 Assert.Equal("Calls", window.CurrentPage);
-                Assert.Equal(call.JournalKey, window.Features.SelectedCall?.Record.JournalKey);
-                Assert.Equal("keep-my-filter", window.Features.Search);
+                Assert.Equal(call.JournalKey, window.Features.CollaborationPage.SelectedCall?.Record.JournalKey);
+                Assert.Equal("keep-my-filter", window.Features.CollaborationPage.Search);
                 Assert.Equal(Visibility.Collapsed, window.Toast.Visibility);
             }
             finally { window.Close(); }

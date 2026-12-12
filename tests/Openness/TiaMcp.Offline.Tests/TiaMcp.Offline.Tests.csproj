@@ -73,6 +73,7 @@
     <Compile Include="../../TestFixtures/TiaMcp.Offline.Fixtures/OptionalPackageContractsTestsFixture.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiSnapshot.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiReadSafety.cs" />
+    <Compile Include="../../../src/Openness/Adapters/Native/Hmi/ClassicHmiFoldersLogic.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiScalar.Values.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiScalar.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiTagDeletion.cs" />

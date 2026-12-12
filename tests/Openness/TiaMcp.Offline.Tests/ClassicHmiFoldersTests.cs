@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
+using ClassicHmiFoldersLogic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 
 namespace TiaMcp.Offline.Tests
 {

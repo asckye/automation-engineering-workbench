@@ -9,9 +9,9 @@ namespace TiaOpenness.Gui.ViewModels;
 /// <summary>
 /// Composes the Collaboration, Audit and Check page view models over one <see cref="FeaturePageHost"/> and runs the
 /// operations that span pages (visibility, lifetime). It holds no state of its own: every field is a page view model.
-/// Members below the page operations only forward to a page; property changes of every page are raised here too.
+/// Property changes of every page are raised here too.
 /// </summary>
-public sealed partial class FeaturePagesViewModel : ObservableObject, IDisposable
+public sealed class FeaturePagesViewModel : ObservableObject, IDisposable
 {
     public FeaturePagesViewModel(IApprovalService approvals, ICallJournalService journal, IAuditLogService audit,
         IEnvironmentCheckService environment, IDiagnosticBundleService diagnostics, Func<DateTimeOffset>? now = null)

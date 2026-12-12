@@ -73,7 +73,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         OpenProject = client is McpProjectClient
             ? new McpPanelCommand(OpenProjectAsync, () => !_activity.Busy && ProjectPath.Length > 0)
             : new AsyncCommand(OpenProjectAsync, () => !_activity.Busy && ProjectPath.Length > 0);
-        _client.Exited += OnBridgeExited;
+        _client.Exited += OnSessionExited;
         _activity.PropertyChanged += OnActivityChanged;
         Loc.Current.LanguageChanged += OnLanguageChanged;
     }
@@ -310,7 +310,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     /// </param>
     private async Task<bool> ConnectCoreAsync(bool adoptOpenProject, int? processId = null)
     {
-        EnsureBridge();
+        EnsureSession();
         if (_client is McpProjectClient project) project.ExpectedProjectFile = ProjectPath;
         SessionState state;
         int? selectedPid = processId;
@@ -355,7 +355,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
 
     private async Task OpenProjectAsync() => await _activity.Guarded("Status.OpeningProject", async () =>
     {
-        EnsureBridge();
+        EnsureSession();
 
         // Opening implies connecting, the way `tia devices --project ...` does on the command
         // line. Leaving the ordering to the operator only ever produced "Not connected. Call
@@ -378,7 +378,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     /// Starts or attaches the session on first use rather than at construction, so the window opens even
     /// when the session cannot start and the error lands in the log instead of a startup crash.
     /// </summary>
-    public void EnsureBridge()
+    public void EnsureSession()
     {
         if (_started && _client.IsRunning)
         {
@@ -390,7 +390,6 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         _started = true;
         Raise(nameof(CanSelectRelease));
         if (_client is McpProjectClient project) _activity.AppendLocalized("Session.Attached", project.Session.SessionKey);
-        else _activity.AppendLocalized("Log.BridgeStarted", UseMock ? "mock" : "openness");
     }
 
     public void BrowseProject()
@@ -414,16 +413,15 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         if (ProjectPath.Length > 0) await OpenProjectAsync();
     }
 
-    private void OnBridgeExited(object? sender, EventArgs e)
+    private void OnSessionExited(object? sender, EventArgs e)
     {
         if (!_dispatcher.CheckAccess())
-        { _dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnBridgeExited(sender, e))); return; }
+        { _dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnSessionExited(sender, e))); return; }
         if (_disposed) return;
         if (_client is McpProjectClient && _client.IsRunning) return;
         IsConnected = false;
         ClearProcessList();
         if (_client is McpProjectClient) _activity.AppendLocalized("Session.Detached");
-        else _activity.AppendLocalized("Log.BridgeExited");
     }
 
     private void OnActivityChanged(object? sender, PropertyChangedEventArgs e)
@@ -450,7 +448,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _disposed = true;
-        _client.Exited -= OnBridgeExited;
+        _client.Exited -= OnSessionExited;
         _activity.PropertyChanged -= OnActivityChanged;
         Loc.Current.LanguageChanged -= OnLanguageChanged;
     }

@@ -412,7 +412,7 @@ public sealed class WorkbenchFontStyleTests(WpfContext wpf)
                                 Path.Combine(output, page + "-" + suffix + ".png"), width, height);
                         }
                         window.Navigate("Calls");
-                        window.Features.OpenCall(window.Features.Calls.Single(call => call.Tool == "ExportBlock"));
+                        window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls.Single(call => call.Tool == "ExportBlock"));
                         Layout(host, width, height);
                         var detail = (DependencyObject)window.FindName("CallDetailContent");
                         AssertSingleLine(Descendants<TextBlock>(detail).Single(text => text.Text == Loc.Current["Calls.Target"]), suffix);

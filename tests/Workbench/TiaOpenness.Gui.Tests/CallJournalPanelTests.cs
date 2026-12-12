@@ -53,10 +53,10 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 Assert.Same(view.ResultFilter, Keyboard.FocusedElement);
                 Assert.Equal(0, view.ResultFilter.SelectedIndex);
                 view.ResultFilter.SelectedValue = CallResult.LimitedSuccess;
-                Assert.Equal(CallResult.LimitedSuccess, window.Features.ResultFilter);
+                Assert.Equal(CallResult.LimitedSuccess, window.Features.CollaborationPage.ResultFilter);
                 CheckLabel(2);
                 view.ResultFilter.SelectedIndex = 0;
-                Assert.Null(window.Features.ResultFilter);
+                Assert.Null(window.Features.CollaborationPage.ResultFilter);
                 CheckLabel(1);
                 Assert.True(view.ResultFilter.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next)));
                 Assert.Same(view.ReleaseFilter, Keyboard.FocusedElement);
@@ -71,7 +71,7 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 Assert.False(view.FilterPopup.IsOpen);
                 Assert.Same(view.FilterToggle, Keyboard.FocusedElement);
                 CheckLabel(2);
-                window.Features.ReleaseOnly = window.Features.AiOnly = false;
+                window.Features.CollaborationPage.ReleaseOnly = window.Features.CollaborationPage.AiOnly = false;
                 CheckLabel(0);
             }
             finally { window.Close(); }
@@ -97,13 +97,13 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 Assert.True(view.FilterPopup.IsOpen);
                 Assert.Equal(Loc.Current["Calls.AllResults"], Assert.IsType<ComboBoxItem>(view.ResultFilter.SelectedItem).Content);
                 Assert.True(view.FailFilter.IsChecked);
-                Assert.True(window.Features.FailOnly);
+                Assert.True(window.Features.CollaborationPage.FailOnly);
 
                 view.ResultFilter.SelectedValue = CallResult.Unknown;
                 WpfContext.Drain();
-                Assert.Equal(CallResult.Unknown, window.Features.ResultFilter);
+                Assert.Equal(CallResult.Unknown, window.Features.CollaborationPage.ResultFilter);
                 Assert.False(view.FailFilter.IsChecked);
-                Assert.False(window.Features.FailOnly);
+                Assert.False(window.Features.CollaborationPage.FailOnly);
             }
             finally { window.Close(); }
         });
@@ -150,59 +150,60 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
                 File.WriteAllLines(path, [Row("GetPlcBlockInfo", "succeeded", "read-only", "complete")]);
                 using var journal = new CallJournalService("16", root.FullName, root.FullName, false);
                 using var model = Model(FeaturePageFixtures.Approvals(false), journal);
-                model.FailOnly = true;
+                model.CollaborationPage.FailOnly = true;
                 foreach (string tool in new[] { "ListPortalProcessProjects", "GetSessionState" })
                 {
                     File.AppendAllLines(path, [Row(tool, "succeeded", "read-only", "partial")]);
                     journal.Refresh(); WpfContext.Drain();
-                    Assert.Equal(0, model.CallStatFailed);
-                    Assert.Empty(model.Calls);
+                    Assert.Equal(0, model.CollaborationPage.CallStatFailed);
+                    Assert.Empty(model.CollaborationPage.Calls);
                 }
                 File.AppendAllLines(path, [
                     Row("ReadFailure", "read-failed", "read-only", "none"),
                     Row("WriteFailure", "failed", "completed", "none")
                 ]);
                 journal.Refresh(); WpfContext.Drain();
-                Assert.Equal(2, model.CallStatFailed);
-                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
+                Assert.Equal(2, model.CollaborationPage.CallStatFailed);
+                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.CollaborationPage.Calls.Select(c => c.Tool).Order());
                 File.AppendAllLines(path, [
                     Row("PartialBatch", "partial", "partial", "partial"),
                     Row("UnknownOutcome", "unknown", "unknown", "unknown")
                 ]);
                 journal.Refresh(); WpfContext.Drain();
-                Assert.Equal(4, model.CallStatFailed);
-                Assert.Equal(2, model.FailedCount);
-                Assert.Equal(1, model.UnknownCount);
-                Assert.Equal(new[] { "PartialBatch", "ReadFailure", "UnknownOutcome", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
-                model.ResultFilter = CallResult.Failed;
-                Assert.False(model.FailOnly);
-                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.Calls.Select(c => c.Tool).Order());
-                model.FailOnly = true;
-                Assert.Null(model.ResultFilter);
-                Assert.False(model.AllCalls);
-                Assert.Equal(4, model.Calls.Count);
-                model.ResultFilter = CallResult.Success;
-                Assert.False(model.FailOnly);
-                Assert.Equal(3, model.SuccessCount);
-                Assert.Equal(3, model.Calls.Count);
-                model.ResultFilter = CallResult.LimitedSuccess;
-                Assert.Equal(2, model.LimitedCount);
-                Assert.Equal(2, model.Calls.Count);
-                Assert.All(model.Calls, row =>
+                Assert.Equal(4, model.CollaborationPage.CallStatFailed);
+                Assert.Equal(2, model.CollaborationPage.FailedCount);
+                Assert.Equal(1, model.CollaborationPage.UnknownCount);
+                Assert.Equal(new[] { "PartialBatch", "ReadFailure", "UnknownOutcome", "WriteFailure" },
+                    model.CollaborationPage.Calls.Select(c => c.Tool).Order());
+                model.CollaborationPage.ResultFilter = CallResult.Failed;
+                Assert.False(model.CollaborationPage.FailOnly);
+                Assert.Equal(new[] { "ReadFailure", "WriteFailure" }, model.CollaborationPage.Calls.Select(c => c.Tool).Order());
+                model.CollaborationPage.FailOnly = true;
+                Assert.Null(model.CollaborationPage.ResultFilter);
+                Assert.False(model.CollaborationPage.AllCalls);
+                Assert.Equal(4, model.CollaborationPage.Calls.Count);
+                model.CollaborationPage.ResultFilter = CallResult.Success;
+                Assert.False(model.CollaborationPage.FailOnly);
+                Assert.Equal(3, model.CollaborationPage.SuccessCount);
+                Assert.Equal(3, model.CollaborationPage.Calls.Count);
+                model.CollaborationPage.ResultFilter = CallResult.LimitedSuccess;
+                Assert.Equal(2, model.CollaborationPage.LimitedCount);
+                Assert.Equal(2, model.CollaborationPage.Calls.Count);
+                Assert.All(model.CollaborationPage.Calls, row =>
                 {
                     Assert.Equal("成功（信息有限）", row.Result);
                     Assert.Equal(FeatureTone.Success, row.Tone);
                     Assert.Equal("succeeded", row.Record.Outcome);
                     Assert.Equal("partial", row.Record.Completeness);
                 });
-                model.ResultFilter = CallResult.Partial;
-                Assert.Equal(1, model.PartialCount);
-                Assert.Equal("PartialBatch", Assert.Single(model.Calls).Tool);
-                model.ResultFilter = CallResult.Unknown;
-                Assert.Equal("UnknownOutcome", Assert.Single(model.Calls).Tool);
-                model.ClearCallFilters();
-                Assert.True(model.AllCalls);
-                Assert.Equal(7, model.Calls.Count);
+                model.CollaborationPage.ResultFilter = CallResult.Partial;
+                Assert.Equal(1, model.CollaborationPage.PartialCount);
+                Assert.Equal("PartialBatch", Assert.Single(model.CollaborationPage.Calls).Tool);
+                model.CollaborationPage.ResultFilter = CallResult.Unknown;
+                Assert.Equal("UnknownOutcome", Assert.Single(model.CollaborationPage.Calls).Tool);
+                model.CollaborationPage.ClearCallFilters();
+                Assert.True(model.CollaborationPage.AllCalls);
+                Assert.Equal(7, model.CollaborationPage.Calls.Count);
             }
             finally { root.Delete(true); }
         });
@@ -216,14 +217,15 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             var approvals = FeaturePageFixtures.Approvals(false);
             var journal = new FeaturePageFixtures.Journal(); journal.Replace(journal.Calls.Where(c => c.Result != CallResult.Pending).ToArray());
             using var model = Model(approvals, journal);
-            model.ToggleFollow(); approvals.Receive(FeaturePageFixtures.Request("fresh")); WpfContext.Drain();
-            Assert.True(model.Calls[0].Pending); Assert.Equal("fresh", model.Calls[0].Record.RequestId);
-            model.WriteOnly = true; Assert.Single(model.Calls);
-            model.FailOnly = true; Assert.Empty(model.Calls);
-            model.WriteOnly = false; Assert.Single(model.Calls);
-            model.FailOnly = false; model.ReleaseOnly = true; model.Release = "21"; Assert.Empty(model.Calls);
-            model.Release = "14sp1"; Assert.Equal(4, model.Calls.Count);
-            approvals.Deny("fresh"); WpfContext.Drain(); Assert.Equal(3, model.Calls.Count);
+            model.CollaborationPage.ToggleFollow(); approvals.Receive(FeaturePageFixtures.Request("fresh")); WpfContext.Drain();
+            Assert.True(model.CollaborationPage.Calls[0].Pending); Assert.Equal("fresh", model.CollaborationPage.Calls[0].Record.RequestId);
+            model.CollaborationPage.WriteOnly = true; Assert.Single(model.CollaborationPage.Calls);
+            model.CollaborationPage.FailOnly = true; Assert.Empty(model.CollaborationPage.Calls);
+            model.CollaborationPage.WriteOnly = false; Assert.Single(model.CollaborationPage.Calls);
+            model.CollaborationPage.FailOnly = false; model.CollaborationPage.ReleaseOnly = true; model.CollaborationPage.Release = "21";
+            Assert.Empty(model.CollaborationPage.Calls);
+            model.CollaborationPage.Release = "14sp1"; Assert.Equal(4, model.CollaborationPage.Calls.Count);
+            approvals.Deny("fresh"); WpfContext.Drain(); Assert.Equal(3, model.CollaborationPage.Calls.Count);
         });
     }
 
@@ -303,19 +305,19 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             approvals.Receive(FeaturePageFixtures.Request("existing"));
             approvals.Receive(FeaturePageFixtures.Request("new"));
             WpfContext.Drain();
-            Assert.Equal("Approvals (2)", model.ApprovalsTabLabel);
-            Assert.Equal("AI calls (2)", model.CallsTabLabel);
+            Assert.Equal("Approvals (2)", model.CollaborationPage.ApprovalsTabLabel);
+            Assert.Equal("AI calls (2)", model.CollaborationPage.CallsTabLabel);
             journal.Replace([journal.Calls[0], journal.Calls[0] with { RequestId = "third", JournalKey = "third" }]);
             WpfContext.Drain();
-            Assert.Equal("AI calls (3)", model.CallsTabLabel);
+            Assert.Equal("AI calls (3)", model.CollaborationPage.CallsTabLabel);
             model.SetVisibility(true, false, false);
-            model.Search = "Conveyor_Line_04";
-            Assert.All(model.Calls, c => Assert.Contains("Conveyor_Line_04", c.Target, StringComparison.OrdinalIgnoreCase));
-            Assert.NotEmpty(model.Calls);
-            Assert.Equal("Claude Code (unverified)", model.Requests[0].UnverifiedClient);
-            model.Search = "no matches";
-            Assert.Empty(model.Calls);
-            Assert.Equal("AI calls (3)", model.CallsTabLabel);
+            model.CollaborationPage.Search = "Conveyor_Line_04";
+            Assert.All(model.CollaborationPage.Calls, c => Assert.Contains("Conveyor_Line_04", c.Target, StringComparison.OrdinalIgnoreCase));
+            Assert.NotEmpty(model.CollaborationPage.Calls);
+            Assert.Equal("Claude Code (unverified)", model.CollaborationPage.Requests[0].UnverifiedClient);
+            model.CollaborationPage.Search = "no matches";
+            Assert.Empty(model.CollaborationPage.Calls);
+            Assert.Equal("AI calls (3)", model.CollaborationPage.CallsTabLabel);
         });
     }
 
@@ -335,23 +337,23 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             var audit = new FeaturePageFixtures.Audit { Events = [other, rows[1], rows[0]] };
             using var model = new FeaturePagesViewModel(FeaturePageFixtures.Approvals(), new FeaturePageFixtures.Journal(),
                 audit, new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics());
-            Assert.Equal(2, model.AuditRows[0].Record.Index);
+            Assert.Equal(2, model.AuditPage.AuditRows[0].Record.Index);
             string hash = TiaMcp.Core.Protocol.Audit.AuditLog.Hash(current);
             foreach (string query in new[] { " #2 ", "finishfixture", hash[^16..], "OK" })
             {
-                model.AuditSearch = query;
-                var row = Assert.Single(model.AuditRows);
-                Assert.Same(row, model.SelectedAudit);
+                model.AuditPage.AuditSearch = query;
+                var row = Assert.Single(model.AuditPage.AuditRows);
+                Assert.Same(row, model.AuditPage.SelectedAudit);
                 Assert.Equal(hash, row.Hash);
                 Assert.Equal(TiaMcp.Core.Protocol.Audit.AuditLog.Hash(previous), row.PreviousHash);
             }
-            model.AuditSearch = "nothing matches";
-            Assert.True(model.AuditEmpty);
-            Assert.Null(model.SelectedAudit);
-            Assert.Equal("No matching audit records.", model.AuditEmptyText);
+            model.AuditPage.AuditSearch = "nothing matches";
+            Assert.True(model.AuditPage.AuditEmpty);
+            Assert.Null(model.AuditPage.SelectedAudit);
+            Assert.Equal("No matching audit records.", model.AuditPage.AuditEmptyText);
             audit.Events = [other, rows[1]];
-            model.AuditSearch = "#2";
-            Assert.Equal("—", Assert.Single(model.AuditRows).PreviousHash);
+            model.AuditPage.AuditSearch = "#2";
+            Assert.Equal("—", Assert.Single(model.AuditPage.AuditRows).PreviousHash);
         });
     }
 
@@ -387,8 +389,9 @@ public sealed class CallJournalPanelTests(WpfContext wpf)
             var second = first with { Host = "other", JournalKey = "host-two", ResultJson = "{\"value\":42}" };
             journal.Replace([first, second]);
             using var model = Model(journal: journal);
-            model.OpenCall(model.Calls.Single(c => c.Host.StartsWith("other", StringComparison.Ordinal)));
-            Assert.Equal("host-two", model.SelectedCall!.Record.JournalKey); Assert.Contains("42", model.SelectedCall.ResultJson);
+            model.CollaborationPage.OpenCall(model.CollaborationPage.Calls.Single(c => c.Host.StartsWith("other", StringComparison.Ordinal)));
+            Assert.Equal("host-two", model.CollaborationPage.SelectedCall!.Record.JournalKey);
+            Assert.Contains("42", model.CollaborationPage.SelectedCall.ResultJson);
         });
     }
 }

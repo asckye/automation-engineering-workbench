@@ -49,7 +49,7 @@ public sealed class WorkbenchRenderTests(WpfContext wpf)
                     + "20:50:27   Loaded V14sp1 service config\n20:50:27   Update check · 3.3.0 is latest (api)\n", clients);
                 var approvals = FeaturePageFixtures.Approvals(state.Pending);
                 approvals.Enabled = !state.Pending;
-                var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: approvals, preview: preview);
+                var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: approvals, preview: preview);
                 try
                 {
                     // Measure the MCP page before navigating to each shell page for the final capture.
@@ -97,8 +97,8 @@ public sealed class WorkbenchRenderTests(WpfContext wpf)
                     window.Navigate("Calls"); host.UpdateLayout();
                     var callsCount = DesktopCapture.Descendants<Border>(window.CallsContent).Single(b => b.Name == "CallsCountBadge");
                     Assert.Equal(Visibility.Visible, callsCount.Visibility);
-                    Assert.Equal(window.Features.CallStatTotal.ToString(), Assert.IsType<TextBlock>(callsCount.Child).Text);
-                    Assert.Equal(window.Features.CallStatTotal, callsCount.Tag);
+                    Assert.Equal(window.Features.CollaborationPage.CallStatTotal.ToString(), Assert.IsType<TextBlock>(callsCount.Child).Text);
+                    Assert.Equal(window.Features.CollaborationPage.CallStatTotal, callsCount.Tag);
                     window.Navigate("Mcp"); host.UpdateLayout();
                     var clientPane = (FrameworkElement)window.Configuration.Clients.FindName("ClientPane");
                     if (state.Page == "Mcp")
@@ -211,7 +211,7 @@ public sealed class WorkbenchRenderTests(WpfContext wpf)
                     using var trace = new BindingPathTests.BindingTrace();
                     var previous = ThemeManager.Current.Theme;
                     ThemeManager.Current.Theme = theme;
-                    var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false);
+                    var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false);
                     try
                     {
                         window.Navigate("Calls");

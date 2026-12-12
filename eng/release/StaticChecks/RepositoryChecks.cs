@@ -41,7 +41,10 @@ internal static class RepositoryChecks
     internal static readonly (string Old, string New)[] ArchivedCheckoutMoves = [("scripts/checks", "eng/scripts/checks"),
         ("scripts/diagnostics", "eng/scripts/diagnostics"), ("scripts/README.md", "eng/scripts/README.md"),
         ("scripts/mcp_results.py", "eng/scripts/mcp_results.py"), ("Version.props", "eng/msbuild/Version.props"),
-        ("src/Logic", "src/Core/Logic"), ("src/Shared", "src/Core/Shared"), ("src/WorkerChannel", "src/Channels/WorkerChannel"),
+        // ARCH-TAIL-1h: the deleted Logic copies resolve to the surviving owner (before the src/Logic folder row).
+        ("src/Logic/Siemens/Hmi/HmiReadSafety.cs", "src/Openness/Adapters/Native/Hmi/HmiReadSafety.cs"),
+        ("src/Logic/Siemens/WatchTableImportValidation.cs", "src/Openness/Adapters.Contracts/PlcExchange/WatchTableImportValidation.cs"),
+        ("src/Logic", "src/Core/Logic"),("src/Shared", "src/Core/Shared"), ("src/WorkerChannel", "src/Channels/WorkerChannel"),
         ("src/OnlineChannels", "src/Channels/OnlineChannels"), ("src/Updater", "src/Tooling/Updater"),
         ("src/Tools/PluginLauncher", "src/Tooling/PluginLauncher"), ("src/Tools/WriteGuard", "src/Tooling/WriteGuard"),
         ("src/Adapters", "src/Openness/Adapters"), ("src/Adapters.Contracts", "src/Openness/Adapters.Contracts"),

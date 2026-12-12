@@ -25,7 +25,7 @@ namespace TiaMcp.Logic.Siemens
             try { return read(); }
             catch (Exception ex)
             {
-                if (HmiReadSafety.ConnectionUnavailable(ex))
+                if (TiaMcp.Adapters.Contracts.HmiReadPolicy.ConnectionUnavailable(ex))
                     throw new PortalException(PortalErrorCode.OpennessError,
                         $"PLC listing connection unavailable at '{path}' ({ex.GetType().Name}): {ex.Message}. No retry was attempted.", null, ex);
                 failures.Add(new JsonObject { ["path"] = path, ["exceptionType"] = ex.GetType().FullName, ["message"] = ex.Message });

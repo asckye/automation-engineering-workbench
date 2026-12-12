@@ -37,16 +37,6 @@ namespace TiaMcp.Adapters.Contracts.Candidates
         public bool IsGroup { get; set; }
     }
 
-    public interface IDeviceCreationAdapter
-    {
-        public CandidateIdentity ReadIdentity();
-        public IReadOnlyList<DeviceCatalogEntry> ReadCatalog(string typeIdentifier);
-        public IReadOnlyList<DeviceInventoryItem> ReadInventory();
-        public string RootId { get; }
-        public void BeforeCreate();
-        public DeviceInventoryItem Create(string typeIdentifier, string deviceName);
-    }
-
     public sealed class PlcImportRequest
     {
         public string SoftwarePath { get; set; } = "";

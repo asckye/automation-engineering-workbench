@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using TiaOpenness.Contracts.Models;
 using TiaOpenness.Contracts.Rpc;
 using TiaOpenness.Gui.Services;
+using TiaOpenness.Gui.ViewModels;
 
 namespace TiaOpenness.Gui.Tests;
 
@@ -47,14 +48,22 @@ internal sealed class FakeDialogService : IDialogService
     public bool ReviewLibrarySave(LibrarySaveReview review) => ReviewAnswer(review);
 }
 
-internal sealed class FakeProjectClient : IProjectClient, IWorkbenchClient
+internal sealed class FakeProjectClient : IProjectClient, IVersionControlClient
 {
+    /// <summary>A workbench over a new fake that also serves as its version-control client.</summary>
+    internal static MainViewModel Model(IDialogService dialogs)
+    {
+        var client = new FakeProjectClient();
+        return new MainViewModel(client, dialogs, versionControl: client);
+    }
     public sealed record Invocation(string Name, object?[] Arguments);
     public List<Invocation> Calls { get; } = [];
     public bool IsRunning { get; private set; }
     public bool IsMock { get; private set; }
     public bool Disposed { get; private set; }
     public bool VcSupported { get; set; } = true;
+    public bool CanRead => true;
+    public bool CanWrite => true;
     public ProjectInfo? AttachedProject { get; set; }
     public Exception? ImportError { get; set; }
     public List<InspectionFinding> Findings { get; } = [];

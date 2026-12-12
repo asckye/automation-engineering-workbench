@@ -388,7 +388,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
                 Assert.Equal(Visibility.Visible, window.SettingsOverlay.Visibility);
                 Assert.Same(window.SettingsContent.AppearanceSection, Keyboard.FocusedElement);
                 window.Navigate("Calls");
-                window.Features.OpenCall(window.Features.Calls[0]); WpfContext.Drain();
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]); WpfContext.Drain();
                 Assert.True(AutomationProperties.GetIsDialog((UIElement)window.FindName("DrawerOverlay")));
                 Assert.Same(window.FindName("DrawerTitle"), Keyboard.FocusedElement);
                 using var dialog = new DialogScope(new WorkbenchMessageBox("fixture", "fixture", MessageBoxButton.YesNoCancel, MessageBoxImage.Warning));
@@ -418,7 +418,7 @@ public sealed class AccessibilityTests(WpfContext wpf)
                 Assert.Equal(Visibility.Collapsed, ((Grid)window.FindName("DrawerOverlay")).Visibility);
                 window.Navigate("Calls");
                 var callTrigger = (RadioButton)window.FindName("RailAgent"); callTrigger.Focus();
-                window.Features.OpenCall(window.Features.Calls[0]); WpfContext.Drain();
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]); WpfContext.Drain();
                 var drawer = (Grid)window.FindName("DrawerOverlay");
                 Assert.Equal(KeyboardNavigationMode.Cycle, KeyboardNavigation.GetTabNavigation(drawer));
                 Assert.False(((FrameworkElement)window.FindName("CallsContent")).IsEnabled);

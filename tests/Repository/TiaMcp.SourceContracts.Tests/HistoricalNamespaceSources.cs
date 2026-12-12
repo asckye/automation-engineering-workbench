@@ -361,7 +361,6 @@ public sealed class HistoricalNamespaceSources
     [InlineData("eng/common/TiaMcp.BuildCommon/ReleaseToolFamilies.cs", "ReleaseToolFamilies")]
     [InlineData("eng/common/TiaMcp.BuildCommon/AdapterSourceList.cs", "AdapterSourceList")]
     [InlineData("src/Host/FoundationHost/SharedReleaseHost.cs", "SharedReleaseHost")]
-    [InlineData("src/Workbench/App/Services/IWorkbenchClient.cs", "IWorkbenchClient")]
     [InlineData("src/Workbench/Core/HostToolResult.cs", "HostToolResult")]
     [InlineData("src/Workbench/App/Localization/ToolResultText.cs", "ToolResultText")]
     [InlineData("src/Openness/Adapters/Native/Session/AdapterRoot.cs", "AdapterRoot")]

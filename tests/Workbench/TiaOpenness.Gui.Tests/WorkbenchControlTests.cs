@@ -54,7 +54,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
         ControlInputGuard? input = null, Func<TimeSpan>? toastClock = null, bool designWidth = false)
     {
         var client = new FakeProjectClient { AttachedProject = new() { Name = "Line", Path = Project } };
-        var model = new MainViewModel(client, new FakeDialogService()) { SelectedReleaseKey = "21" };
+        var model = new MainViewModel(client, new FakeDialogService(), versionControl: client) { SelectedReleaseKey = "21" };
         if (connected) model.Session.Connect.Execute(null);
         var window = new MainWindow(model, false, new ApprovalServiceStub(), new FeaturePageFixtures.Diagnostics(), toastClock: toastClock);
         // Functional/queue tests use an idle source and fixed screen position, independent of desktop input.
@@ -229,7 +229,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
             try
             {
                 if (guard == "modal") window.OpenSettings();
-                if (guard == "confirm") window.Features.OpenCall(window.Features.Calls[0]);
+                if (guard == "confirm") window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]);
                 if (guard == "human") { window.ControlGuard = new(); window.ControlGuard.HumanInput(); }
                 if (guard == "busy") busy = model.Activity.Guarded("Status.ReadingBlocks", () => finish.Task);
                 Assert.Equal(guard switch { "human" => "workbench-user-active", "busy" => "workbench-busy", _ => "workbench-modal-open" },
@@ -255,7 +255,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
             var (window, _, client) = Window();
             try
             {
-                if (page == "CallDetail") window.Features.OpenCall(window.Features.Calls[0]);
+                if (page == "CallDetail") window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]);
                 else window.Navigate(page);
                 Assert.Equal("workbench-modal-open", window.ApplyControl(Request((WorkbenchControlOperation)operation)).Refusal?.Condition);
                 Assert.Equal(WorkbenchControlStatus.Done, window.ApplyControl(Request(WorkbenchControlOperation.ReadState)).Status);
@@ -447,7 +447,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
             {
                 ((ApprovalServiceStub)window.Approvals).Receive(FeaturePageFixtures.Request(CallId) with { Deadline = DateTimeOffset.UtcNow.AddSeconds(120) });
                 Assert.Equal("approval-pending", window.ApplyControl(Request(WorkbenchControlOperation.DisplayCall)).Refusal?.Condition);
-                Assert.Null(window.Features.SelectedCall); Assert.Empty(client.Calls);
+                Assert.Null(window.Features.CollaborationPage.SelectedCall); Assert.Empty(client.Calls);
             }
             finally { window.Close(); }
         });
@@ -851,7 +851,7 @@ public sealed partial class WorkbenchControlTests(WpfContext wpf)
                     Risk = destructive ? Services.ApprovalRisk.Destructive : Services.ApprovalRisk.Write };
                 ((ApprovalServiceStub)window.Approvals).Receive(pending);
                 Assert.Equal(WorkbenchControlStatus.Done, window.ApplyControl(Request()).Status);
-                window.Features.OpenApprovals(); WpfContext.Drain(); window.UpdateLayout();
+                window.Features.CollaborationPage.OpenApprovals(); WpfContext.Drain(); window.UpdateLayout();
                 var button = Descendants<Button>(window).First(item => item.Name == name);
                 if (name == "ConfirmDestructive")
                 {

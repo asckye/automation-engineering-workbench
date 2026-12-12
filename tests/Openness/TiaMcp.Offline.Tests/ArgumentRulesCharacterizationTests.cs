@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
+using ClassicHmiFoldersLogic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 using TiaMcp.ToolPipeline.Siemens;
 
 namespace TiaMcp.Offline.Tests

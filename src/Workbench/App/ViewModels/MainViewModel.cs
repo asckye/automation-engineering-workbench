@@ -31,13 +31,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
         Activity = new WorkbenchActivity();
         Engineering = new EngineeringViewModel(client, dialogs, Activity);
         Session = new SessionViewModel(client, dialogs, Activity, LoadProjectAsync);
+        // ConnectProjectToWorkspace matches deviceFilter against the device name, never the software path in DeviceInfo.Id.
         VersionControl = versionControl != null ? new VersionControlViewModel(versionControl, dialogs, Activity,
                 () => Engineering.SelectedDevice?.Name, () => SelectedReleaseKey)
             : client is McpProjectClient vcProject
             ? new VersionControlViewModel(new McpVersionControlClient(vcProject), dialogs, Activity, () => null)
-            : client is IWorkbenchClient studio ? new VersionControlViewModel(studio, dialogs, Activity,
-                () => { if (!client.IsRunning) client.Start(false, SelectedReleaseKey); }, () => Engineering.SelectedDevice?.Id,
-                releaseKey: () => SelectedReleaseKey)
             : throw new ArgumentException("The Workbench project client must be the MCP operator client.", nameof(client));
         if (client is McpProjectClient project)
         {
@@ -47,7 +45,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
         }
         Session.PropertyChanged += OnSessionChanged;
         Activity.PropertyChanged += OnActivityChanged;
-        _client.Log += OnBridgeLog;
+        _client.Log += OnClientLog;
         _client.Progress += OnBridgeProgress;
     }
 
@@ -138,8 +136,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
     private async Task LoadProjectAsync(string projectName)
     {
         await Engineering.LoadDevicesAsync(projectName);
-        // Populate VCI up front, including its unsupported state, after loading the blocks.
-        if (_client is IWorkbenchClient) await VersionControl.RefreshWorkspaceAsync(requested: false);
     }
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
@@ -167,7 +163,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
         if (e.PropertyName == nameof(WorkbenchActivity.Busy)) { Raise(nameof(Busy)); VersionControl.RefreshCommands(); }
     }
 
-    private void OnBridgeLog(object? sender, BridgeLogEventArgs e) => Activity.Append((_client is McpProjectClient ? "MCP: " : "bridge: ") + e.Line);
+    private void OnClientLog(object? sender, BridgeLogEventArgs e) => Activity.Append("MCP: " + e.Line);
     private void OnBridgeProgress(object? sender, ProgressEventArgs e) => Activity.OnProgress(e.Progress);
 
     /// <summary>Applies the initial view, then lets the session handle mock/project startup.</summary>
@@ -191,7 +187,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
     {
         Session.PropertyChanged -= OnSessionChanged;
         Activity.PropertyChanged -= OnActivityChanged;
-        _client.Log -= OnBridgeLog;
+        _client.Log -= OnClientLog;
         _client.Progress -= OnBridgeProgress;
         Session.Dispose();
         Engineering.Dispose();

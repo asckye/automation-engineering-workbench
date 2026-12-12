@@ -85,7 +85,7 @@ public sealed partial class ProjectPageInteractionTests
                 Screens = ["Overview"], Units = [new("Motion", "Cell.Motion", ["Main"])] };
             client.Devices.Add(new() { Id = "HMI", Name = "Panel", Category = "Hmi" });
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var window = new MainWindow(model, false);
             try
             {
@@ -125,7 +125,7 @@ public sealed partial class ProjectPageInteractionTests
     {
         var client = new FakeProjectClient { AttachedProject = new ProjectInfo { Name = "Line", Path = @"D:\Line.ap21" } };
         client.Devices.Add(new() { Id = "PLC_2", Name = "PLC_2", Category = "Plc" });
-        var model = new MainViewModel(client, new FakeDialogService());
+        var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
         var window = new MainWindow(model, false) { Width = 1366, Height = 860 };
         model.SelectedReleaseKey = "21";
         model.Session.Connect.Execute(null);
@@ -299,7 +299,7 @@ public sealed partial class ProjectPageInteractionTests
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var finish = new TaskCompletionSource();
             var connecting = model.Activity.Guarded("Status.Connecting", async () =>
             {

@@ -61,7 +61,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var service = FeaturePageFixtures.Approvals(false);
-            var model = new MainViewModel(new FakeProjectClient(), new FakeDialogService());
+            var model = FakeProjectClient.Model(new FakeDialogService());
             var window = new MainWindow(model, false, service, new FeaturePageFixtures.Diagnostics());
             try
             {
@@ -74,7 +74,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                     Assert.Same(window.ToastDot.FindResource(key), window.ToastDot.Fill);
                 }
 
-                window.Features.Export();
+                window.Features.CheckPage.Export();
                 AssertDot("Primer.accent");
                 UnifiedDesktopTests.ClickControl(window.ToastClose);
                 service.Receive(FeaturePageFixtures.Request());
@@ -82,8 +82,8 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 Assert.Equal(Visibility.Visible, window.PendingBadge.Visibility);
                 Assert.Equal(Visibility.Collapsed, window.Toast.Visibility);
                 window.Navigate("Approvals");
-                var request = Assert.Single(window.Features.Requests);
-                window.Features.Decide(request, true);
+                var request = Assert.Single(window.Features.CollaborationPage.Requests);
+                window.Features.CollaborationPage.Decide(request, true);
                 WpfContext.Drain();
                 void AssertRowStatus(ApprovalRow decided, string expected)
                 {
@@ -102,7 +102,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 AssertRowStatus(request, approved);
                 Assert.Equal(Loc.Current["Approval.Executing"], request.FeedKind);
                 Assert.Equal(Visibility.Collapsed, window.Toast.Visibility);
-                window.Features.Decide(request, true);
+                window.Features.CollaborationPage.Decide(request, true);
                 WpfContext.Drain();
                 Assert.Equal(Loc.Current["Approval.NoLongerPending"], System.Windows.Automation.AutomationProperties.GetItemStatus(window.ApprovalsContent));
                 AssertRowStatus(request, Loc.Current["Approval.NoLongerPending"]);
@@ -116,10 +116,10 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 finally { Loc.Current.Language = language; }
                 Assert.True(service.Transition(request.Request.Id, ApprovalState.Completed));
                 service.Receive(FeaturePageFixtures.Request("next")); WpfContext.Drain();
-                var next = window.Features.SelectedRequest!;
+                var next = window.Features.CollaborationPage.SelectedRequest!;
                 Assert.Equal("next", next.Request.Id);
                 AssertRowStatus(request, Loc.Current["Approval.NoLongerPending"]);
-                window.Features.Decide(next, false); WpfContext.Drain();
+                window.Features.CollaborationPage.Decide(next, false); WpfContext.Drain();
                 AssertRowStatus(next, Loc.Current.T("Approval.RejectedRequest", next.Request.Id));
                 window.ApprovalsContent.RequestList.SelectedItem = request; WpfContext.Drain();
                 Assert.Equal("", next.DecisionMessage);
@@ -131,12 +131,12 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 Assert.Equal(Loc.Current["Shell.PageUnavailable"], window.ToastTitle.Text);
                 AssertDot("Primer.warn");
                 UnifiedDesktopTests.ClickControl(window.ToastClose);
-                window.Features.Run(() => throw new InvalidOperationException("fixture failure"));
+                window.Features.CheckPage.Run(() => throw new InvalidOperationException("fixture failure"));
                 Assert.Equal("fixture failure", window.ToastMessage.Text);
                 AssertDot("Ant.colorError");
                 UnifiedDesktopTests.ClickControl(window.ToastClose);
 
-                window.Features.Export();
+                window.Features.CheckPage.Export();
                 AssertDot("Primer.accent");
                 UnifiedDesktopTests.ClickControl(window.ToastClose);
                 var done = new TaskCompletionSource();
@@ -315,7 +315,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 Assert.Equal(Loc.Current["Shell.GroupLogon"], window.ToastTitle.Text);
                 UnifiedDesktopTests.ClickControl(window.ToastAction);
                 Assert.True(window.RailEnvironment.IsChecked);
-                Assert.Same(membership, window.Features.SelectedEnvironment!.Check);
+                Assert.Same(membership, window.Features.CheckPage.SelectedEnvironment!.Check);
                 Replace(membership with { }, port, firewall);
                 Assert.Equal(Loc.Current["Shell.GroupLogon"], window.ToastTitle.Text);
                 UnifiedDesktopTests.ClickControl(window.ToastClose);
@@ -402,7 +402,7 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 var host = WorkbenchRenderTests.CreateHost(window, width, height);
                 client.CompileResult = new() { State = "Warning", WarningCount = 1 };
                 model.Engineering.Compile.Execute(null);
-                WpfContext.Complete(window.Features.VerifyAsync());
+                WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
                 window.BlocksContent.LocateControlBlock(model.Engineering.Blocks[1]);
                 client.LogicHandler = (_, _) => Task.FromResult("VAR_INPUT\n    Start : Bool;\nEND_VAR\nBEGIN\n    #Running := #Start;\nEND_FUNCTION_BLOCK");
                 WpfContext.Complete(model.Engineering.ReadFocusedBlockAsync());
@@ -507,7 +507,8 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 UnifiedDesktopTests.ClickControl((RadioButton)ProjectPageTestSupport.Find(window, "TagsTab")); Capture("project-tags");
                 window.Navigate("VersionControl"); Capture("project-vci");
                 window.Navigate("Approvals"); Capture("agent-approvals");
-                window.Features.HandledRequests = true; Capture("agent-approvals-history"); window.Features.HandledRequests = false;
+                window.Features.CollaborationPage.HandledRequests = true; Capture("agent-approvals-history");
+                window.Features.CollaborationPage.HandledRequests = false;
                 Assert.True(window.LeftPaneToggle.IsEnabled);
                 Assert.Equal(width == 1024 ? 214 : 268, window.ApprovalsContent.RequestListPane.ActualWidth);
                 window.Navigate("Calls"); Capture("agent-calls");
@@ -520,12 +521,12 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                     {
                         using var finish = new System.Threading.ManualResetEventSlim();
                         audit.BeforeVerify = finish.Wait;
-                        var verifying = window.Features.VerifyAsync();
-                        try { Assert.True(window.Features.Verifying); Capture("audit-verifying"); }
+                        var verifying = window.Features.AuditPage.VerifyAsync();
+                        try { Assert.True(window.Features.AuditPage.Verifying); Capture("audit-verifying"); }
                         finally { finish.Set(); WpfContext.Complete(verifying); audit.BeforeVerify = null; }
                         ClearFeedback(); Capture("audit-ok");
-                        audit.Broken = true; WpfContext.Complete(window.Features.VerifyAsync()); ClearFeedback(); Capture("audit-broken");
-                        audit.Broken = false; WpfContext.Complete(window.Features.VerifyAsync()); ClearFeedback();
+                        audit.Broken = true; WpfContext.Complete(window.Features.AuditPage.VerifyAsync()); ClearFeedback(); Capture("audit-broken");
+                        audit.Broken = false; WpfContext.Complete(window.Features.AuditPage.VerifyAsync()); ClearFeedback();
                     }
                     if (page == "Environment")
                     {
@@ -559,27 +560,27 @@ public sealed partial class WorkbenchShellDesignTests(WpfContext wpf)
                 Capture("agent-approvals-empty");
                 service.Receive(FeaturePageFixtures.Request("review-first"));
                 service.Receive(FeaturePageFixtures.Request("review-next")); WpfContext.Drain();
-                var decided = window.Features.Requests.Single(row => row.Request.Id == "review-first");
-                var following = window.Features.Requests.Single(row => row.Request.Id == "review-next");
-                window.Features.Decide(decided, true); WpfContext.Drain(); Capture("approval-approved");
-                window.Features.Decide(decided, true); WpfContext.Drain(); Capture("approval-warning");
+                var decided = window.Features.CollaborationPage.Requests.Single(row => row.Request.Id == "review-first");
+                var following = window.Features.CollaborationPage.Requests.Single(row => row.Request.Id == "review-next");
+                window.Features.CollaborationPage.Decide(decided, true); WpfContext.Drain(); Capture("approval-approved");
+                window.Features.CollaborationPage.Decide(decided, true); WpfContext.Drain(); Capture("approval-warning");
                 Assert.True(service.Transition(decided.Request.Id, ApprovalState.Executing));
                 Assert.True(service.Transition(decided.Request.Id, ApprovalState.Completed));
-                window.Features.Decide(following, false); WpfContext.Drain(); Capture("approval-denied");
+                window.Features.CollaborationPage.Decide(following, false); WpfContext.Drain(); Capture("approval-denied");
                 var calls = journal.Calls;
                 journal.Replace([]); window.Navigate("Calls"); Capture("agent-calls-empty"); journal.Replace(calls);
                 var events = audit.Events;
                 audit.Events = []; window.Navigate("Audit"); Capture("audit-empty"); audit.Events = events;
-                WpfContext.Complete(window.Features.VerifyAsync()); ClearFeedback();
+                WpfContext.Complete(window.Features.AuditPage.VerifyAsync()); ClearFeedback();
                 model.Activity.ClearLog(); window.Navigate("Log"); Capture("logs-empty");
                 window.Navigate("Approvals");
                 var request = FeaturePageFixtures.Request("shell-delete") with { Risk = ApprovalRisk.Destructive };
                 service.Receive(request); WpfContext.Drain();
-                window.Features.SelectedRequest = window.Features.Requests.Single(row => row.Request.Id == request.Id);
+                window.Features.CollaborationPage.SelectedRequest = window.Features.CollaborationPage.Requests.Single(row => row.Request.Id == request.Id);
                 host.UpdateLayout();
                 ClearFeedback();
                 Assert.Equal(Visibility.Collapsed, window.Toast.Visibility);
-                window.Features.Export();
+                window.Features.CheckPage.Export();
                 Assert.Equal(Visibility.Visible, window.Toast.Visibility);
                 Capture("toast");
                 UnifiedDesktopTests.ClickControl(window.ToastClose);

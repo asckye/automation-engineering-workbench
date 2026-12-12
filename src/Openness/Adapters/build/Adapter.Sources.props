@@ -102,7 +102,6 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiScalar.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiScalar.Values.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiDynamic.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiAccessPrimitives.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExactAccess.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
@@ -154,7 +153,6 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedGraphicSelection.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedNativeRead.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedObjectAddress.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedPrimitiveBridge.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedCrossReferences.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/UnifiedRuntimeSettingsAccess.cs" />
@@ -320,7 +318,6 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchExport.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImport.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportRecovery.cs" />
-    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportRunner.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcImportAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcBatchImportPolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Plc/PlcImportTargetState.cs" />

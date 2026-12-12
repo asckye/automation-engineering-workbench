@@ -166,7 +166,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var engineering = model.Engineering;
             engineering.SelectedDevice = client.Devices[0];
             Assert.Null(engineering.TagCount);
@@ -203,7 +203,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
             client.Devices.Add(new() { Id = "PLC_2", Name = "PLC_2", Category = "Plc" });
             client.Blocks[0].FolderPath = "Motion";
             client.Tags.Add(new() { Name = "Ready", TableName = "Inputs", DataType = "Bool", LogicalAddress = "%I0.0" });
-            var model = new MainViewModel(client, new FakeDialogService());
+            var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var window = new MainWindow(model, false);
             try
             {
@@ -340,7 +340,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
         {
             var client = new FakeProjectClient { AttachedProject = new ProjectInfo { Name = "Line", Path = @"D:\Line.ap21" } };
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var window = new MainWindow(model, false);
             try
             {
@@ -428,7 +428,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
                     "Project.OpenConnect", "Common.Reload", "Pages.ViewLadder", "Pages.Options", "Pages.Disconnect"];
                 Assert.Equal(expected.Select(key => Loc.Current[key]), menuButton.ContextMenu.Items.OfType<MenuItem>().Select(item => item.Header));
                 menuButton.ContextMenu.IsOpen = false;
-                Assert.True(window.Features.EnvironmentNeedsAction);
+                Assert.True(window.Features.CheckPage.EnvironmentNeedsAction);
                 Assert.False(window.RailEnvironment.IsChecked);
                 var options = window.OperationsContent.Options;
                 options.Show("Project");
@@ -436,7 +436,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
                 WpfContext.Drain();
                 var item = options.RunEnvironmentItem;
                 Assert.Equal(Visibility.Visible, item.Visibility);
-                Assert.Equal(window.Features.EnvironmentAttention, item.ToolTip);
+                Assert.Equal(window.Features.CheckPage.EnvironmentAttention, item.ToolTip);
                 Assert.True(item.IsEnabled);
                 UnifiedDesktopTests.ClickControl(item);
                 Assert.True(((RadioButton)window.FindName("RailEnvironment")).IsChecked);
@@ -468,7 +468,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            var model = new MainViewModel(client, new FakeDialogService());
+            var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var window = new MainWindow(model, false);
             try
             {
@@ -490,7 +490,7 @@ public sealed partial class ProjectPageInteractionTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient { AttachedProject = new ProjectInfo { Name = "Line", Path = @"D:\Line.ap21" } };
-            var model = new MainViewModel(client, new FakeDialogService());
+            var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var window = new MainWindow(model, false);
             try
             {

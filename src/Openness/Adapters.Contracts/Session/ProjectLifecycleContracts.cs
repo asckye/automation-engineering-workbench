@@ -31,16 +31,6 @@ public sealed class ProjectRetrieveRequest
     public string UmacUserType { get; set; } = "";
 }
 
-public sealed class ProjectSaveCopyResult : IWorkerOperationReply
-{
-    public string Message { get; set; } = "";
-    public string PreviousProjectFile { get; set; } = "";
-    public string NewProjectFile { get; set; } = "";
-    public Dictionary<string, object?> Meta { get; set; } = new Dictionary<string, object?>();
-    public bool MayHaveChanged => true;
-    public bool OutcomeUnknown { get; set; }
-}
-
 // The scaffold orchestrator keeps its JSON and response types in Shared. Each
 // primitive borrows the same worker session and the existing family implementation.
 public sealed class ProjectScaffoldPrimitive

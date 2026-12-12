@@ -51,10 +51,12 @@ internal static class ProjectPageTestSupport
             CompareState = i is 1 or 4 or 5 or 3 ? VcCompareState.Unequal : VcCompareState.Equal,
         });
         configure?.Invoke(client);
-        var model = new MainViewModel(client, new FakeDialogService()) { SelectedReleaseKey = release };
+        var model = new MainViewModel(client, new FakeDialogService(), versionControl: client) { SelectedReleaseKey = release };
         if (connected)
         {
             model.Session.Connect.Execute(null);
+            // The workbench reads version control on demand; the fixture shows it as read after the project load.
+            WpfContext.Complete(model.VersionControl.RefreshWorkspaceAsync(requested: false));
             foreach (int i in new[] { 0, 1, 3 }) model.Engineering.Blocks[i].Selected = true;
             model.Engineering.OutputDirectory = @"D:\Exports";
             model.VersionControl.VcDiffLines.Clear();

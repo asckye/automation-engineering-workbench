@@ -44,9 +44,9 @@ public sealed class ResponsivenessTests(WpfContext wpf)
             for (int i = 0; i < 100; i++) approvals.Refresh();
             Assert.Equal(0, notifications);
             using var model = Model(new FeaturePageFixtures.Journal());
-            var calls = model.Calls; var row = calls[0]; string json = row.Parameters;
-            Assert.Same(calls, model.Calls); Assert.Same(row, model.Calls[0]); Assert.Same(json, row.Parameters);
-            string parameters = model.Requests[0].Parameters; Assert.Same(parameters, model.Requests[0].Parameters);
+            var calls = model.CollaborationPage.Calls; var row = calls[0]; string json = row.Parameters;
+            Assert.Same(calls, model.CollaborationPage.Calls); Assert.Same(row, model.CollaborationPage.Calls[0]); Assert.Same(json, row.Parameters);
+            string parameters = model.CollaborationPage.Requests[0].Parameters; Assert.Same(parameters, model.CollaborationPage.Requests[0].Parameters);
         });
     }
 
@@ -107,16 +107,16 @@ public sealed class ResponsivenessTests(WpfContext wpf)
             using var model = new FeaturePagesViewModel(approvals, journal, new FeaturePageFixtures.Audit(),
                 new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics(), () => FeaturePageFixtures.Now);
             int full = 0; model.PropertyChanged += (_, e) => { if (string.IsNullOrEmpty(e.PropertyName)) full++; };
-            var original = model.Calls.Single(c => c.Tool == "GetProjectInfo");
+            var original = model.CollaborationPage.Calls.Single(c => c.Tool == "GetProjectInfo");
             for (int i = 0; i < 20; i++) journal.Replace(journal.Calls.Select(c => c.Tool == "GetProjectInfo" ? c with { DurationMs = i } : c).ToArray());
             WpfContext.Drain();
             Assert.Equal(1, model.RefreshCount); Assert.Equal(0, full);
-            Assert.Same(original, model.Calls.Single(c => c.Tool == "GetProjectInfo")); Assert.Equal("19 ms", original.Duration);
-            model.OpenCall(original); model.SetVisibility(false, false, false);
+            Assert.Same(original, model.CollaborationPage.Calls.Single(c => c.Tool == "GetProjectInfo")); Assert.Equal("19 ms", original.Duration);
+            model.CollaborationPage.OpenCall(original); model.SetVisibility(false, false, false);
             journal.Replace([]); approvals.Receive(FeaturePageFixtures.Request("hidden-request"));
-            WpfContext.Drain(); Assert.Contains(original, model.Calls);
-            Assert.DoesNotContain(model.Calls, row => row.Record.RequestId == "hidden-request");
-            model.SetVisibility(true, false, false); Assert.DoesNotContain(original, model.Calls);
+            WpfContext.Drain(); Assert.Contains(original, model.CollaborationPage.Calls);
+            Assert.DoesNotContain(model.CollaborationPage.Calls, row => row.Record.RequestId == "hidden-request");
+            model.SetVisibility(true, false, false); Assert.DoesNotContain(original, model.CollaborationPage.Calls);
         });
     }
 
@@ -138,9 +138,9 @@ public sealed class ResponsivenessTests(WpfContext wpf)
             Assert.InRange(Descendants<ListBoxItem>(list).Count(), 1, 100);
             var scroll = Descendants<ScrollViewer>(list).Single(); scroll.ScrollToVerticalOffset(1500); Layout(host);
             double offset = scroll.VerticalOffset; Assert.True(offset > 0);
-            var rows = model.Calls.ToArray();
+            var rows = model.CollaborationPage.Calls.ToArray();
             journal.Replace(journal.Calls.Select((c, i) => i == 40 ? c with { DurationMs = 44 } : c).ToArray()); WpfContext.Drain(); Layout(host);
-            Assert.Equal(offset, scroll.VerticalOffset, 1); Assert.Same(rows[200], model.Calls[200]);
+            Assert.Equal(offset, scroll.VerticalOffset, 1); Assert.Same(rows[200], model.CollaborationPage.Calls[200]);
             foreach (FrameworkElement panel in new FrameworkElement[] { new Views.AuditLogView(), new Views.ApprovalsDrawer(), new Views.LogView() })
             {
                 var control = (ItemsControl)panel.FindName(panel is Views.AuditLogView ? "AuditList" : panel is Views.ApprovalsDrawer ? "RequestList" : "LogList");
@@ -216,7 +216,7 @@ public sealed class ResponsivenessTests(WpfContext wpf)
     {
         wpf.Run(() =>
         {
-            using var main = new MainViewModel(new FakeProjectClient(), new FakeDialogService());
+            using var main = FakeProjectClient.Model(new FakeDialogService());
             using var results = new Controls.ResultPresentation(main); int notifications = 0;
             main.Activity.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(WorkbenchActivity.Log)) notifications++; };
             var rows = results.LogRows;
@@ -270,11 +270,11 @@ public sealed class ResponsivenessTests(WpfContext wpf)
             new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics()));
         try
         {
-            Task verify = null!; wpf.Run(() => { verify = model.VerifyAsync(); });
+            Task verify = null!; wpf.Run(() => { verify = model.AuditPage.VerifyAsync(); });
             Assert.False(verify.IsCompleted); bool responsive = false; wpf.Run(() => responsive = true); Assert.True(responsive);
             lease.Dispose(); await verify.WaitAsync(TestDeadlines.Hang);
             using var settingLock = JournalFileLock.Acquire(retention + ".lock");
-            Task save = null!; wpf.Run(() => { save = model.SetRetentionAsync(128, true); });
+            Task save = null!; wpf.Run(() => { save = model.AuditPage.SetRetentionAsync(128, true); });
             wpf.Run(() => { }); Assert.False(save.IsCompleted); settingLock.Dispose(); await save.WaitAsync(TestDeadlines.Hang); Assert.Equal(128, service.FileSizeMb);
         }
         finally { wpf.Run(() => model.Dispose()); }

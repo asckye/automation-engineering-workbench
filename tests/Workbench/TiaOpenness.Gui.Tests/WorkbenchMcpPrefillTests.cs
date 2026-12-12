@@ -264,10 +264,10 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
                         Assert.Equal(Path.Combine(host.Root, "Main.xml"), (string?)c.Arguments["importPath"]);
                         Assert.True((bool?)c.Arguments["overwrite"]);
                     });
-                    var displayed = JsonNode.Parse(Assert.Single(window.Features.Requests).Parameters);
+                    var displayed = JsonNode.Parse(Assert.Single(window.Features.CollaborationPage.Requests).Parameters);
                     Assert.True(JsonNode.DeepEquals(calls[1].Arguments, displayed));
                 }
-                window.Features.Decide(Assert.Single(window.Features.Requests), true); host.Approval.SetResult(true);
+                window.Features.CollaborationPage.Decide(Assert.Single(window.Features.CollaborationPage.Requests), true); host.Approval.SetResult(true);
             });
             using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
             while (wpf.Run(() => command!.IsRunning)) await Task.Delay(10, deadline.Token);
@@ -282,7 +282,7 @@ public sealed class WorkbenchMcpPrefillTests(WpfContext wpf)
         var (window, _, studioClient) = WorkbenchControlTests.Window();
         try
         {
-            Assert.IsAssignableFrom<IWorkbenchClient>(studioClient);
+            Assert.IsType<FakeProjectClient>(studioClient);
             Assert.Equal("shared-mcp-session-required", window.ApplyControl(WorkbenchControlTests.Request(WorkbenchControlOperation.PrefillForm, Form(form))).Refusal?.Condition);
             Assert.Empty(studioClient.Calls);
         }

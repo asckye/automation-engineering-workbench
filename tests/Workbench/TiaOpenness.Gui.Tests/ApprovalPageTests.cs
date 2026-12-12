@@ -32,9 +32,9 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             using var fixture = new Fixture();
             Assert.True(fixture.Service.Approve("first"));
             Assert.True(fixture.Service.Transition("first", ApprovalState.TargetRefused));
-            fixture.Model.HandledRequests = true;
+            fixture.Model.CollaborationPage.HandledRequests = true;
             WpfContext.Drain();
-            var row = Assert.Single(fixture.Model.VisibleRequests);
+            var row = Assert.Single(fixture.Model.CollaborationPage.VisibleRequests);
             Assert.Equal(expected, row.FeedKind);
             Assert.Equal(FeatureTone.Muted, row.Tone);
         });
@@ -91,7 +91,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
                 WpfContext.Drain();
                 Assert.False(window.SettingsOpen);
                 Assert.Equal("Approvals", window.CurrentPage);
-                Assert.Equal(request.Id, window.Features.SelectedRequest?.Request.Id);
+                Assert.Equal(request.Id, window.Features.CollaborationPage.SelectedRequest?.Request.Id);
                 var view = window.ApprovalsContent;
                 Assert.Same(view.RequestTitle, Keyboard.FocusedElement);
                 Assert.Equal(ApprovalState.Pending, Assert.Single(approvals.Requests).State);
@@ -134,9 +134,9 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             fixture.Service.Receive(FeaturePageFixtures.Request("host-card") with { ParametersJson = payload });
             WpfContext.Drain();
             fixture.View.FocusRequest("host-card");
-            fixture.Model.SelectedRequest!.JsonOpen = true;
+            fixture.Model.CollaborationPage.SelectedRequest!.JsonOpen = true;
             WpfContext.Drain();
-            string shown = fixture.Model.SelectedRequest.Parameters;
+            string shown = fixture.Model.CollaborationPage.SelectedRequest.Parameters;
             Assert.Contains(WorkbenchRenderFeaturePagesTests.Descendants<TextBlock>(fixture.View), block => block.Text == shown);
             Assert.Contains("西门", shown);
             Assert.Contains("••••", shown);
@@ -177,7 +177,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
                 ["before"] = "Door_Key := 1;", ["after"] = "Door_Key := 2;" };
             fixture.Service.Receive(FeaturePageFixtures.Request("older-host") with { ParametersJson = fields.ToJsonString() });
             WpfContext.Drain(); fixture.View.FocusRequest("older-host"); WpfContext.Drain();
-            var row = fixture.Model.SelectedRequest!;
+            var row = fixture.Model.CollaborationPage.SelectedRequest!;
             Assert.Equal("older-host", row.Request.Id);
             Assert.DoesNotContain("unfiltered-value", row.Parameters);
             args[credential] = "••••";
@@ -211,7 +211,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             using var fixture = new Fixture();
             var request = FeaturePageFixtures.Request("malformed") with { ParametersJson = payload };
             fixture.Service.Receive(request); WpfContext.Drain(); fixture.View.FocusRequest(request.Id);
-            var row = fixture.Model.SelectedRequest!;
+            var row = fixture.Model.CollaborationPage.SelectedRequest!;
             Assert.Equal(request.Id, row.Request.Id);
             Assert.Equal("••••", row.Parameters);
             Assert.Empty(row.SourceChanges);
@@ -259,7 +259,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             Assert.All(fixture.Service.Requests, row => Assert.Equal(ApprovalState.Pending, row.State));
             fixture.Now += TimeSpan.FromMilliseconds(1);
             Click(); WpfContext.Drain();
-            Assert.Equal("second", fixture.Model.SelectedRequest!.Request.Id);
+            Assert.Equal("second", fixture.Model.CollaborationPage.SelectedRequest!.Request.Id);
             Click();
             Assert.Equal(ApprovalState.Pending, fixture.Service.Requests[1].State);
             fixture.Now += TimeSpan.FromSeconds(1);
@@ -457,7 +457,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             document.PlanHash = TiaMcp.Logic.Generation.GenerationDocuments.PlanHash(plan);
             plan = TiaMcp.Logic.Generation.GenerationDocuments.Canonical(document);
             using var fixture = new Fixture(plan: plan);
-            var row = fixture.Model.SelectedRequest!;
+            var row = fixture.Model.CollaborationPage.SelectedRequest!;
             Assert.True(row.IsGenerationPlan); Assert.False(row.IsToolRequest);
             Assert.Equal(Visibility.Collapsed, ((ItemsControl)fixture.View.FindName("ToolOperations")).Visibility);
             var differences = row.GenerationDifferences.ToArray();
@@ -480,19 +480,19 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             fixture.Model.Feedback += (_, result) => feedback.Add(result.Message.Resolve());
             fixture.View.FocusRequest("first"); WpfContext.Drain();
             Assert.Same(fixture.View.FindName("RequestTitle"), Keyboard.FocusedElement);
-            Assert.DoesNotContain("fixture-private-key", fixture.Model.SelectedRequest!.Parameters);
+            Assert.DoesNotContain("fixture-private-key", fixture.Model.CollaborationPage.SelectedRequest!.Parameters);
             fixture.Service.Receive(FeaturePageFixtures.Request("second")); WpfContext.Drain();
             fixture.Now += TimeSpan.FromMilliseconds(500);
             UnifiedDesktopTests.ClickControl(fixture.Button("DenyRequest")); WpfContext.Drain();
             Assert.Equal(ApprovalState.Rejected, fixture.Service.Requests[0].State);
             Assert.Equal(ApprovalState.Pending, fixture.Service.Requests[1].State);
-            Assert.Equal("second", fixture.Model.SelectedRequest!.Request.Id);
+            Assert.Equal("second", fixture.Model.CollaborationPage.SelectedRequest!.Request.Id);
             Assert.Contains(Loc.Current["Approval.Rejected"], feedback.Single());
-            fixture.Model.HandledRequests = true;
-            Assert.Equal("first", Assert.Single(fixture.Model.VisibleRequests).Request.Id);
-            Assert.False(fixture.Model.SelectedRequest!.CanDecide);
-            fixture.Model.HandledRequests = false;
-            fixture.Model.Decide(fixture.Model.SelectedRequest!, true); WpfContext.Drain();
+            fixture.Model.CollaborationPage.HandledRequests = true;
+            Assert.Equal("first", Assert.Single(fixture.Model.CollaborationPage.VisibleRequests).Request.Id);
+            Assert.False(fixture.Model.CollaborationPage.SelectedRequest!.CanDecide);
+            fixture.Model.CollaborationPage.HandledRequests = false;
+            fixture.Model.CollaborationPage.Decide(fixture.Model.CollaborationPage.SelectedRequest!, true); WpfContext.Drain();
             Assert.Equal(Loc.Current.T("Approval.ApprovedRequest", "second"), feedback.Last());
         });
     }
@@ -509,17 +509,17 @@ public sealed class ApprovalPageTests(WpfContext wpf)
             AccessibleStatus.Announced += Announced;
             try
             {
-                var row = fixture.Model.SelectedRequest!;
+                var row = fixture.Model.CollaborationPage.SelectedRequest!;
                 foreach (int remaining in new[] { 90, 31, 30, 30, 29, 11, 10, 10, 9, 1 })
                 {
                     fixture.Now = row.Request.Deadline.AddSeconds(-remaining);
-                    fixture.Model.RefreshApprovalCountdowns(); WpfContext.Drain();
+                    fixture.Model.CollaborationPage.RefreshApprovalCountdowns(); WpfContext.Drain();
                     Assert.Equal(remaining < 30 ? FeatureTone.Warning : FeatureTone.Accent, row.CountdownTone);
                 }
                 Assert.Equal(new[] { Loc.Current.T("Approval.CountdownAnnouncement", 30), Loc.Current.T("Approval.CountdownAnnouncement", 10) }, announcements);
                 UnifiedDesktopTests.ClickControl(fixture.Button("ApproveRequest")); WpfContext.Drain();
                 fixture.Now = row.Request.Deadline;
-                fixture.Model.RefreshApprovalCountdowns(); WpfContext.Drain();
+                fixture.Model.CollaborationPage.RefreshApprovalCountdowns(); WpfContext.Drain();
                 Assert.Equal(ApprovalState.TimedOut, fixture.Service.Requests.Single().State);
                 Assert.False(fixture.Service.Approve("first"));
                 Assert.Equal(Visibility.Collapsed, ((Grid)fixture.View.FindName("ConfirmationSheet")).Visibility);
@@ -537,10 +537,10 @@ public sealed class ApprovalPageTests(WpfContext wpf)
         {
             using var fixture = new Fixture();
             var thresholds = new List<int>();
-            var row = fixture.Model.SelectedRequest!;
+            var row = fixture.Model.CollaborationPage.SelectedRequest!;
             row.CountdownThreshold += (_, threshold) => thresholds.Add(threshold);
             fixture.Now = row.Request.Deadline.AddSeconds(-remaining);
-            fixture.Model.RefreshApprovalCountdowns(); fixture.Model.RefreshApprovalCountdowns();
+            fixture.Model.CollaborationPage.RefreshApprovalCountdowns(); fixture.Model.CollaborationPage.RefreshApprovalCountdowns();
             Assert.Equal(new[] { expected }, thresholds);
         });
     }
@@ -587,7 +587,7 @@ public sealed class ApprovalPageTests(WpfContext wpf)
                         <= chip.TranslatePoint(new Point(), view).X);
                     var approve = (Button)view.FindName("ApproveRequest"); var reject = (Button)view.FindName("DenyRequest");
                     var selectedItem = (ListBoxItem)((ListBox)view.FindName("RequestList")).ItemContainerGenerator.ContainerFromIndex(0);
-                    Assert.Contains(window.Features.SelectedRequest!.Risk, AutomationProperties.GetName(selectedItem));
+                    Assert.Contains(window.Features.CollaborationPage.SelectedRequest!.Risk, AutomationProperties.GetName(selectedItem));
                     Assert.True(reject.TranslatePoint(new Point(), host).X + reject.ActualWidth <= approve.TranslatePoint(new Point(), host).X);
                     Assert.Equal(risk == ApprovalRisk.Destructive ? "Danger" : "", Ux.GetVariant(approve));
                     Assert.Same(Application.Current.FindResource(risk == ApprovalRisk.Destructive ? "Ant.colorErrorBorder" : "Primer.inputBorder"),

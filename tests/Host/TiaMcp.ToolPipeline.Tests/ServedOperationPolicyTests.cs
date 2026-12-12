@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Generation;
 using ClassicHmi = TiaMcp.Adapters.Native.Hmi.ClassicHmiLogic;
+using ClassicHmiFoldersLogic = TiaMcp.Adapters.Native.Hmi.ClassicHmiFoldersLogic;
 using HardwarePath = TiaMcp.Adapters.Hardware.HardwarePath;
 using LibraryPolicy = TiaMcp.Adapters.Libraries.LibraryPolicy;
 using HostTools = TiaMcp.ToolPipeline.ModelContextProtocol;

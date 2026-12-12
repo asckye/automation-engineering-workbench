@@ -89,7 +89,7 @@ public sealed class PortalProcessPickerTests(WpfContext wpf)
             var processes = Processes();
             var client = new FakeProjectClient { ConnectHandler = _ => Task.FromException<SessionState>(new PortalProcessSelectionRequiredException(processes)) };
             var dialogs = new FakeDialogService();
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             var messages = new List<FeatureFeedback>();
             model.Activity.Feedback += (_, message) => messages.Add(message);
             model.Session.ProjectPath = openProject ? @"D:\Other.ap21" : "";
@@ -121,7 +121,7 @@ public sealed class PortalProcessPickerTests(WpfContext wpf)
                     : Task.FromResult(new SessionState { Connected = true, OpennessVersion = "21.0" }),
             };
             var dialogs = new FakeDialogService { SelectedProcessId = 456 };
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             model.Session.Connect.Execute(null);
             Assert.Equal(!denied, model.Session.IsConnected);
             Assert.Single(dialogs.ProcessRequests);

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
+using HmiReadSafety = TiaMcp.Adapters.Native.Hmi.HmiReadSafety;
 
 namespace TiaMcp.Offline.Tests
 {

@@ -74,7 +74,7 @@ public sealed class LogPresentationTests(WpfContext wpf)
                 Assert.Equal(Visibility.Collapsed, view.ClearSearch.Visibility);
                 host.UpdateLayout();
                 string? copied = null;
-                window.Features.CopyText = value => copied = value;
+                window.Features.CheckPage.CopyText = value => copied = value;
                 var button = Assert.Single(WorkbenchRenderFeaturePagesTests.Descendants<Button>(view.LogList));
                 UnifiedDesktopTests.ClickControl(button);
                 Assert.Equal(row.Time + " WARN Header\n  detail", copied);

@@ -24,18 +24,18 @@ public sealed class FeaturePageTests(WpfContext wpf)
         {
             var audit = new FeaturePageFixtures.Audit { Broken = broken };
             using var model = Model(audit: audit);
-            WpfContext.Complete(model.VerifyAsync());
-            Assert.True(model.ShowVerification);
+            WpfContext.Complete(model.AuditPage.VerifyAsync());
+            Assert.True(model.AuditPage.ShowVerification);
             using var finish = new System.Threading.ManualResetEventSlim();
             audit.BeforeVerify = finish.Wait;
-            var running = model.VerifyAsync();
-            try { model.Verify(); }
+            var running = model.AuditPage.VerifyAsync();
+            try { model.AuditPage.Verify(); }
             finally { finish.Set(); WpfContext.Complete(running); }
-            Assert.True(model.VerificationCancelled);
-            Assert.False(model.ShowVerification);
-            Assert.False(model.HasVerification);
-            Assert.Equal(Loc.Current["Audit.NotVerified"], model.VerificationText);
-            Assert.DoesNotContain(model.AuditRows, row => row.Selected);
+            Assert.True(model.AuditPage.VerificationCancelled);
+            Assert.False(model.AuditPage.ShowVerification);
+            Assert.False(model.AuditPage.HasVerification);
+            Assert.Equal(Loc.Current["Audit.NotVerified"], model.AuditPage.VerificationText);
+            Assert.DoesNotContain(model.AuditPage.AuditRows, row => row.Selected);
         });
     }
 
@@ -47,27 +47,27 @@ public sealed class FeaturePageTests(WpfContext wpf)
             var environment = new FeaturePageFixtures.Environment();
             var audit = new FeaturePageFixtures.Audit();
             var diagnostics = new FeaturePageFixtures.Diagnostics();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, diagnostics: diagnostics);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, diagnostics: diagnostics);
             try
             {
                 window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), audit, environment);
                 var features = window.Features;
-                Assert.All(features.AttentionChecks, row => Assert.NotEqual(CheckStatus.Pass, row.Check.Status));
-                Assert.All(features.PassedChecks, row => Assert.Equal(CheckStatus.Pass, row.Check.Status));
-                features.SelectedEnvironment = features.AttentionChecks.Single(row => row.Check.Id == "membership");
+                Assert.All(features.CheckPage.AttentionChecks, row => Assert.NotEqual(CheckStatus.Pass, row.Check.Status));
+                Assert.All(features.CheckPage.PassedChecks, row => Assert.Equal(CheckStatus.Pass, row.Check.Status));
+                features.CheckPage.SelectedEnvironment = features.CheckPage.AttentionChecks.Single(row => row.Check.Id == "membership");
                 environment.Replace(environment.Groups.ToArray()); WpfContext.Drain();
-                Assert.Equal("membership", features.SelectedEnvironment!.Check.Id);
+                Assert.Equal("membership", features.CheckPage.SelectedEnvironment!.Check.Id);
                 window.Navigate("Log");
                 var log = (Views.LogView)window.FindName("LogContent");
                 var settings = (Views.SettingsView)window.FindName("SettingsContent");
                 var host = Detach(window); Layout(host);
                 UnifiedDesktopTests.ClickControl((Button)log.FindName("GenerateButton")); WpfContext.Drain();
-                Assert.True(features.DiagnosticRunning);
+                Assert.True(features.CheckPage.DiagnosticRunning);
                 Assert.Equal(Visibility.Visible, window.DiagnosticProgressCard.Visibility);
                 Assert.Equal(35, Assert.Single(Descendants<ProgressBar>(window.DiagnosticProgressCard)).Value);
                 Assert.False(((Button)log.FindName("GenerateButton")).IsEnabled);
                 diagnostics.Complete(); WpfContext.Drain();
-                Assert.True(features.DiagnosticDone);
+                Assert.True(features.CheckPage.DiagnosticDone);
                 Assert.Equal(Visibility.Collapsed, window.DiagnosticProgressCard.Visibility);
                 Assert.Equal(Loc.Current["Toast.Details"], window.ToastAction.Content);
                 Assert.Equal(Visibility.Visible, window.ToastSecondAction.Visibility);
@@ -75,9 +75,9 @@ public sealed class FeaturePageTests(WpfContext wpf)
                 UnifiedDesktopTests.ClickControl(window.ToastSecondAction);
                 Assert.Equal(1, diagnostics.OpenCount);
                 Assert.Null(log.FindName("Size50"));
-                WpfContext.Complete(features.SetRetentionAsync(50, true)); WpfContext.Drain();
+                WpfContext.Complete(features.AuditPage.SetRetentionAsync(50, true)); WpfContext.Drain();
                 Assert.True(((RadioButton)settings.FindName("Size50")).IsChecked);
-                WpfContext.Complete(features.SetRetentionAsync(10, false)); WpfContext.Drain();
+                WpfContext.Complete(features.AuditPage.SetRetentionAsync(10, false)); WpfContext.Drain();
                 Assert.True(((RadioButton)settings.FindName("Copies10")).IsChecked);
                 Assert.Same(Controls.WorkbenchCommands.ExportDiagnostics, window.EnvironmentContent.GenerateButton.Command);
                 Assert.Null(((Views.AuditLogView)window.FindName("AuditContent")).FindName("Size50"));
@@ -91,7 +91,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
     {
         wpf.Run(() =>
         {
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, FeaturePageFixtures.Approvals());
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, FeaturePageFixtures.Approvals());
             try
             {
                 window.Navigate("Calls"); var host = Detach(window); Layout(host);
@@ -179,15 +179,18 @@ public sealed class FeaturePageTests(WpfContext wpf)
         {
             var journal = new FeaturePageFixtures.Journal();
             using var model = Model(journal: journal);
-            Assert.True(model.Calls[0].Pending);
-            model.WriteOnly = true; Assert.Single(model.Calls);
-            model.FailOnly = true; Assert.Empty(model.Calls);
-            model.WriteOnly = false; Assert.Equal("ExportBlock", Assert.Single(model.Calls).Tool);
-            model.FailOnly = false; model.Search = "listplc"; Assert.Equal("ListPlcBlocks", Assert.Single(model.Calls).Tool);
-            model.Search = ""; model.ReleaseOnly = true; model.Release = "21"; Assert.Empty(model.Calls);
-            model.Release = "14sp1"; Assert.Equal(4, model.Calls.Count);
-            model.ToggleFollow(); journal.Replace([]); Assert.Equal(4, model.Calls.Count);
-            Assert.False(model.FollowLatest); model.ToggleFollow(); Assert.True(Assert.Single(model.Calls).Pending);
+            Assert.True(model.CollaborationPage.Calls[0].Pending);
+            model.CollaborationPage.WriteOnly = true; Assert.Single(model.CollaborationPage.Calls);
+            model.CollaborationPage.FailOnly = true; Assert.Empty(model.CollaborationPage.Calls);
+            model.CollaborationPage.WriteOnly = false; Assert.Equal("ExportBlock", Assert.Single(model.CollaborationPage.Calls).Tool);
+            model.CollaborationPage.FailOnly = false; model.CollaborationPage.Search = "listplc";
+            Assert.Equal("ListPlcBlocks", Assert.Single(model.CollaborationPage.Calls).Tool);
+            model.CollaborationPage.Search = ""; model.CollaborationPage.ReleaseOnly = true; model.CollaborationPage.Release = "21";
+            Assert.Empty(model.CollaborationPage.Calls);
+            model.CollaborationPage.Release = "14sp1"; Assert.Equal(4, model.CollaborationPage.Calls.Count);
+            model.CollaborationPage.ToggleFollow(); journal.Replace([]); Assert.Equal(4, model.CollaborationPage.Calls.Count);
+            Assert.False(model.CollaborationPage.FollowLatest); model.CollaborationPage.ToggleFollow();
+            Assert.True(Assert.Single(model.CollaborationPage.Calls).Pending);
         });
     }
 
@@ -200,10 +203,11 @@ public sealed class FeaturePageTests(WpfContext wpf)
         Assert.Equal("••••", FeatureJson.Redact("{broken secret"));
         wpf.Run(() =>
         {
-            using var model = Model(); string? copied = null; model.CopyText = text => copied = text;
-            model.Copy(model.ConnectionJson); Assert.DoesNotContain("fixture-private-key", copied!);
-            model.OpenCall(model.Calls.Single(c => c.Tool == "ExportBlock"));
-            model.Copy(model.SelectedCall!.Parameters); Assert.Contains("••••", copied!); Assert.DoesNotContain("fixture-private-key", copied!);
+            using var model = Model(); string? copied = null; model.CheckPage.CopyText = text => copied = text;
+            model.CheckPage.Copy(model.CollaborationPage.ConnectionJson); Assert.DoesNotContain("fixture-private-key", copied!);
+            model.CollaborationPage.OpenCall(model.CollaborationPage.Calls.Single(c => c.Tool == "ExportBlock"));
+            model.CheckPage.Copy(model.CollaborationPage.SelectedCall!.Parameters); Assert.Contains("••••", copied!);
+            Assert.DoesNotContain("fixture-private-key", copied!);
         });
     }
 
@@ -214,19 +218,21 @@ public sealed class FeaturePageTests(WpfContext wpf)
         {
             var audit = new FeaturePageFixtures.Audit();
             using var model = Model(audit: audit);
-            Assert.Equal(Loc.Current["Audit.NotVerified"], model.VerificationText);
-            WpfContext.Complete(model.VerifyAsync()); Assert.False(model.VerificationBroken); Assert.Equal(FeatureTone.Success, model.VerificationTone);
-            audit.Broken = true; WpfContext.Complete(model.VerifyAsync()); Assert.True(model.VerificationBroken);
-            Assert.Equal(532, model.JumpToBreak()!.Record.Index); Assert.Single(model.AuditRows, r => r.Selected);
-            WpfContext.Complete(model.SetRetentionAsync(50, true)); WpfContext.Complete(model.SetRetentionAsync(10, false)); Assert.Equal(50, audit.FileSizeMb); Assert.Equal(10, audit.Copies);
-            model.Run(audit.OpenFolder); Assert.Equal(1, audit.OpenCount);
+            Assert.Equal(Loc.Current["Audit.NotVerified"], model.AuditPage.VerificationText);
+            WpfContext.Complete(model.AuditPage.VerifyAsync()); Assert.False(model.AuditPage.VerificationBroken);
+            Assert.Equal(FeatureTone.Success, model.AuditPage.VerificationTone);
+            audit.Broken = true; WpfContext.Complete(model.AuditPage.VerifyAsync()); Assert.True(model.AuditPage.VerificationBroken);
+            Assert.Equal(532, model.AuditPage.JumpToBreak()!.Record.Index); Assert.Single(model.AuditPage.AuditRows, r => r.Selected);
+            WpfContext.Complete(model.AuditPage.SetRetentionAsync(50, true)); WpfContext.Complete(model.AuditPage.SetRetentionAsync(10, false));
+            Assert.Equal(50, audit.FileSizeMb); Assert.Equal(10, audit.Copies);
+            model.CheckPage.Run(audit.OpenFolder); Assert.Equal(1, audit.OpenCount);
             model.SetVisibility(false, false, false);
             audit.Events = [];
             model.SetVisibility(false, true, false);
-            Assert.False(model.ShowVerification);
-            Assert.False(model.CanVerify);
-            Assert.False(model.CanJumpToBreak);
-            Assert.Null(model.JumpToBreak());
+            Assert.False(model.AuditPage.ShowVerification);
+            Assert.False(model.AuditPage.CanVerify);
+            Assert.False(model.AuditPage.CanJumpToBreak);
+            Assert.Null(model.AuditPage.JumpToBreak());
         });
     }
 
@@ -243,8 +249,8 @@ public sealed class FeaturePageTests(WpfContext wpf)
             environment.Replace([new(LocalizedText.Literal("Environment"), [failed, passed, unknown])]);
             using var model = Model(environment: environment);
             string? copied = null;
-            model.CopyText = text => copied = text;
-            model.CopyEnvironmentSummary();
+            model.CheckPage.CopyText = text => copied = text;
+            model.CheckPage.CopyEnvironmentSummary();
             string Line(EnvironmentCheck check) => check.Name.Resolve() + " · " + check.Result.Resolve();
             Assert.EndsWith(string.Join("\n", Line(failed), "  worker.exe: no AllowList entry", "  registry entry missing",
                 Line(passed), Line(unknown), "  probe unavailable"), copied);
@@ -287,13 +293,15 @@ public sealed class FeaturePageTests(WpfContext wpf)
         {
             var environment = new FeaturePageFixtures.Environment(); var diagnostics = new FeaturePageFixtures.Diagnostics();
             using var model = Model(environment: environment, diagnostics: diagnostics);
-            Assert.Equal("3 项需要处理", model.EnvironmentSummary);
-            model.Run(environment.Recheck); model.Run(() => environment.Fix("membership")); Assert.Equal(1, environment.RecheckCount); Assert.Equal("membership", environment.FixedId);
-            Assert.True(model.DiagnosticIdle); model.Export(); Assert.True(model.DiagnosticRunning); Assert.False(model.DiagnosticCanStart); Assert.Equal(35, model.DiagnosticPercent);
-            diagnostics.Complete(); Assert.True(model.DiagnosticDone); Assert.EndsWith(".zip", model.DiagnosticPath);
+            Assert.Equal("3 项需要处理", model.CheckPage.EnvironmentSummary);
+            model.CheckPage.Run(environment.Recheck); model.CheckPage.Run(() => environment.Fix("membership")); Assert.Equal(1, environment.RecheckCount);
+            Assert.Equal("membership", environment.FixedId);
+            Assert.True(model.CheckPage.DiagnosticIdle); model.CheckPage.Export(); Assert.True(model.CheckPage.DiagnosticRunning);
+            Assert.False(model.CheckPage.DiagnosticCanStart); Assert.Equal(35, model.CheckPage.DiagnosticPercent);
+            diagnostics.Complete(); Assert.True(model.CheckPage.DiagnosticDone); Assert.EndsWith(".zip", model.CheckPage.DiagnosticPath);
             environment.Replace([new(LocalizedText.Literal("TIA Portal"), [new("x", CheckStatus.Unchecked, LocalizedText.Literal("TIA"), LocalizedText.Empty, LocalizedText.Empty, LocalizedText.Empty)])]);
-            Assert.Equal("未检查", model.EnvironmentSummary);
-            Loc.Current.Language = AppLanguage.English; Assert.Equal("Not checked", model.EnvironmentSummary);
+            Assert.Equal("未检查", model.CheckPage.EnvironmentSummary);
+            Loc.Current.Language = AppLanguage.English; Assert.Equal("Not checked", model.CheckPage.EnvironmentSummary);
         });
     }
 
@@ -304,20 +312,20 @@ public sealed class FeaturePageTests(WpfContext wpf)
         {
             using var trace = new BindingPathTests.BindingTrace();
             var approvals = FeaturePageFixtures.Approvals();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals);
             try
             {
                 window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment(), now: () => FeaturePageFixtures.Now);
-                string? copied = null; window.Features.CopyText = text => copied = text;
+                string? copied = null; window.Features.CheckPage.CopyText = text => copied = text;
                 window.Navigate("Calls"); var host = Detach(window); Layout(host);
                 var calls = (Views.AiCallsView)window.FindName("CallsContent");
                 UnifiedDesktopTests.ClickControl(Descendants<Button>(calls).Single(b => b.DataContext is CallRow c && c.Tool == "ExportBlock")); Layout(host);
                 Assert.Equal(Visibility.Visible, ((FrameworkElement)window.FindName("CallDetailContent")).Visibility);
                 UnifiedDesktopTests.ClickControl(Descendants<Button>((DependencyObject)window.FindName("CallDetailContent")).Single()); Assert.Contains("••••", copied!);
-                window.Features.OpenApprovals(); Layout(host);
+                window.Features.CollaborationPage.OpenApprovals(); Layout(host);
                 var drawer = (Views.ApprovalsDrawer)window.FindName("ApprovalsContent");
                 var parameters = Descendants<Expander>(drawer).Single(b => Equals(b.Header, Loc.Current["Approval.Parameters"]));
-                parameters.IsExpanded = true; Layout(host); Assert.True(window.Features.Requests[0].JsonOpen);
+                parameters.IsExpanded = true; Layout(host); Assert.True(window.Features.CollaborationPage.Requests[0].JsonOpen);
                 WpfContext.WaitForDecisionGuard(drawer);
                 UnifiedDesktopTests.ClickControl(Descendants<Button>(drawer).First(b => Equals(b.Content, Loc.Current["Approval.Deny"]))); Layout(host);
                 Assert.Equal(0, approvals.PendingCount); Assert.True(string.IsNullOrWhiteSpace(trace.Text), trace.Text);
@@ -332,7 +340,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var approvals = FeaturePageFixtures.Approvals(false); var notification = new FeaturePageFixtures.Notification();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals);
             window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment(), notification, () => FeaturePageFixtures.Now);
             try
             {
@@ -357,7 +365,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
                 Assert.Equal(System.Windows.Forms.ToolTipIcon.Warning, notification.Balloon.BalloonTipIcon);
                 notification.ClickBalloon(); WpfContext.Drain();
                 Assert.Equal(WindowState.Normal, window.WindowState);
-                Assert.Equal("minimized", window.Features.SelectedRequest?.Request.Id);
+                Assert.Equal("minimized", window.Features.CollaborationPage.SelectedRequest?.Request.Id);
                 Assert.True(approvals.Deny("normal")); WpfContext.Drain();
                 Assert.NotNull(notification.Balloon);
                 Assert.True(approvals.Deny("minimized")); WpfContext.Drain();
@@ -381,7 +389,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
     {
         MainWindow? window = null;
         var approvals = FeaturePageFixtures.Approvals(false);
-        wpf.Run(() => window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals));
+        wpf.Run(() => window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals));
         try
         {
             await Task.Run(() => approvals.Receive(FeaturePageFixtures.Request()));
@@ -405,19 +413,20 @@ public sealed class FeaturePageTests(WpfContext wpf)
             audit.Events = Enumerable.Range(0, 70).Select(i => new AuditEvent(600 - i, FeaturePageFixtures.Now,
                 AuditEventType.End, "record-" + i, "done", "abc123")).ToArray();
             var environment = new FeaturePageFixtures.Environment();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, diagnostics: diagnostics);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, diagnostics: diagnostics);
             try
             {
                 window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), audit, environment);
                 window.Navigate("Audit"); var host = Detach(window); Layout(host);
                 var view = (Views.AuditLogView)window.FindName("AuditContent");
-                UnifiedDesktopTests.ClickControl((Button)view.FindName("VerifyButton")); WpfContext.Complete(window.Features.VerifyAsync()); Layout(host);
+                UnifiedDesktopTests.ClickControl((Button)view.FindName("VerifyButton")); WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
+                Layout(host);
                 UnifiedDesktopTests.ClickControl((Button)view.FindName("JumpButton")); Layout(host);
                 Assert.True(Descendants<ScrollViewer>(view).First().VerticalOffset > 0);
-                Assert.Equal(532, Assert.Single(window.Features.AuditRows, r => r.Selected).Record.Index);
+                Assert.Equal(532, Assert.Single(window.Features.AuditPage.AuditRows, r => r.Selected).Record.Index);
                 window.Navigate("Environment"); Layout(host);
                 var envView = (Views.EnvironmentView)window.FindName("EnvironmentContent");
-                window.Features.SelectedEnvironment = window.Features.AttentionChecks.Single(row => row.Check.Id == "membership");
+                window.Features.CheckPage.SelectedEnvironment = window.Features.CheckPage.AttentionChecks.Single(row => row.Check.Id == "membership");
                 Layout(host);
                 var expander = Descendants<Expander>(envView).First(); expander.IsExpanded = true;
                 diagnostics.Export(); Layout(host); Assert.True(expander.IsExpanded); Assert.Contains(expander, Descendants<Expander>(envView));

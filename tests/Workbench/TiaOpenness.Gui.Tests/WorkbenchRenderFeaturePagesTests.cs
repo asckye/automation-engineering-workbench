@@ -60,7 +60,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(), environment);
                 window.Navigate("Environment"); WpfContext.ShowWindow(window); WpfContext.Drain(); window.UpdateLayout();
                 var doctor = window.EnvironmentContent;
-                Assert.Equal(FeatureTone.Error, window.Features.EnvironmentTone);
+                Assert.Equal(FeatureTone.Error, window.Features.CheckPage.EnvironmentTone);
                 Assert.Same(window.FindResource("Primer.EnvironmentVerdict"), doctor.SummaryChip.Style);
                 Assert.Same(window.FindResource("Ant.colorErrorBg"), doctor.SummaryChip.Background);
                 Assert.Equal("!", doctor.SummaryGlyph.Text);
@@ -85,14 +85,14 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 Assert.Equal(Loc.Current["Shell.ChangePort"], port.Content);
                 Assert.Equal(language == AppLanguage.English ? "Change port in MCP" : "前往 MCP 更改端口",
                     new System.Windows.Automation.Peers.ButtonAutomationPeer(port).GetName());
-                foreach (var row in window.Features.FailedChecks)
+                foreach (var row in window.Features.CheckPage.FailedChecks)
                 {
                     var name = Assert.Single(Descendants<TextBlock>(doctor.CheckList), text => text.IsVisible && text.Text == row.Name);
                     Assert.Equal(row.Name, name.ToolTip);
                     Assert.NotEqual(Loc.Current["Env.Failed"], row.Result);
                     Assert.Contains(Descendants<TextBlock>(doctor.CheckList), text => text.IsVisible && text.Text == row.Result);
                 }
-                Assert.Contains("8765", window.Features.FailedChecks.Single(row => row.Check.Id == "firewall").Result);
+                Assert.Contains("8765", window.Features.CheckPage.FailedChecks.Single(row => row.Check.Id == "firewall").Result);
                 Assert.Same(doctor.GenerateButton, Assert.Single(Descendants<Button>(doctor),
                     button => Equals(button.Content, Loc.Current["Env.ExportRedacted"])));
                 Assert.Same(Controls.WorkbenchCommands.ExportDiagnostics, doctor.GenerateButton.Command);
@@ -105,7 +105,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 Assert.True(export.IsVisible && export.IsEnabled);
                 Assert.Equal('G', char.ToUpperInvariant(Assert.Single(Descendants<AccessText>(export)).AccessKey));
                 System.Windows.Input.AccessKeyManager.ProcessKey(PresentationSource.FromVisual(export), "g", false);
-                Assert.True(window.Features.DiagnosticRunning);
+                Assert.True(window.Features.CheckPage.DiagnosticRunning);
             }
             finally { window.Close(); }
         });
@@ -127,7 +127,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     new FeaturePageFixtures.Environment { LastChecked = time });
                 string expected = time.ToString("T", CultureInfo.GetCultureInfo(appCulture));
                 Assert.NotEqual(time.ToString("T"), expected);
-                Assert.Equal(Loc.Current.T("Env.LastChecked", expected), window.Features.LastEnvironmentCheck);
+                Assert.Equal(Loc.Current.T("Env.LastChecked", expected), window.Features.CheckPage.LastEnvironmentCheck);
             }
             finally { CultureInfo.CurrentCulture = previous; window.Close(); }
         });
@@ -151,12 +151,12 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 WpfContext.Drain(); host.UpdateLayout();
                 var doctor = window.EnvironmentContent;
                 RemoteConfigurationTests.CheckPageColumns(doctor.DoctorScroll, doctor.SnapshotPane, host, width, 348);
-                var snapshot = window.Features.EnvironmentSnapshot;
+                var snapshot = window.Features.CheckPage.EnvironmentSnapshot;
                 Assert.Equal(5, snapshot.Count);
                 Assert.Contains(snapshot, row => row.Value == "V21 · MTA");
-                Assert.Contains(snapshot, row => row.Value == window.Features.EnvironmentRows.Single(check => check.Check.Id == "membership").Result);
-                Assert.Contains(snapshot, row => row.Value == window.Features.EnvironmentRows.Single(check => check.Check.Id == "runtime").Result);
-                Assert.Equal(Loc.Current["Env.NoCompletedCheck"], window.Features.LastEnvironmentCheck);
+                Assert.Contains(snapshot, row => row.Value == window.Features.CheckPage.EnvironmentRows.Single(check => check.Check.Id == "membership").Result);
+                Assert.Contains(snapshot, row => row.Value == window.Features.CheckPage.EnvironmentRows.Single(check => check.Check.Id == "runtime").Result);
+                Assert.Equal(Loc.Current["Env.NoCompletedCheck"], window.Features.CheckPage.LastEnvironmentCheck);
                 if (Environment.GetEnvironmentVariable("TIA_WORKBENCH_RENDER_DIR") is { } output)
                 {
                     var folder = Directory.CreateDirectory(Path.Combine(output, "b3"));
@@ -166,12 +166,12 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 environment.Replace([new(LocalizedText.Key("Env.Runtime"), [source with { Result = LocalizedText.Literal("token=synthetic-secret") }])]);
                 WpfContext.Drain();
                 string? copied = null;
-                window.Features.CopyText = value => copied = value;
+                window.Features.CheckPage.CopyText = value => copied = value;
                 UnifiedDesktopTests.ClickControl(doctor.CopySummary);
                 Assert.DoesNotContain("synthetic-secret", copied);
                 Assert.Contains(Core.Environment.DiagnosticRedactor.Mask, copied);
-                Assert.Contains(window.Features.EnvironmentSummary, copied);
-                Assert.All(window.Features.EnvironmentSnapshot, row => Assert.Contains(row.Value, copied));
+                Assert.Contains(window.Features.CheckPage.EnvironmentSummary, copied);
+                Assert.All(window.Features.CheckPage.EnvironmentSnapshot, row => Assert.Contains(row.Value, copied));
             }
             finally { window.Close(); ThemeManager.Current.Theme = theme; }
         });
@@ -260,16 +260,17 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 if (state == "approvals-empty-zh-light") journal.Replace(journal.Calls.Where(c => c.Result != Services.CallResult.Pending).ToArray());
                 var preview = new TiaOpenness.Gui.Configuration.ConfigurationPreview("14sp1", @"C:\Program Files\Siemens\Automation\Portal V14",
                     "192.168.86.131", false, false, false, "", "", []);
-                var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals, diagnostics, preview);
+                var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals, diagnostics, preview);
                 try
                 {
                     window.ConfigureFeaturePages(journal, audit, new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Notification(), () => FeaturePageFixtures.Now);
                     window.ShowConfiguration(false);
-                    if (page == "toast") window.Features.Export();
+                    if (page == "toast") window.Features.CheckPage.Export();
                     window.Navigate(state.StartsWith("audit", StringComparison.Ordinal) ? "Audit" : state.StartsWith("env", StringComparison.Ordinal) ? "Environment" : "Calls");
-                    if (state.StartsWith("audit", StringComparison.Ordinal)) WpfContext.Complete(window.Features.VerifyAsync());
-                    if (state.StartsWith("approvals", StringComparison.Ordinal)) window.Features.OpenApprovals();
-                    if (state.StartsWith("call-detail", StringComparison.Ordinal)) window.Features.OpenCall(window.Features.Calls.Single(c => c.Tool == "ExportBlock"));
+                    if (state.StartsWith("audit", StringComparison.Ordinal)) WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
+                    if (state.StartsWith("approvals", StringComparison.Ordinal)) window.Features.CollaborationPage.OpenApprovals();
+                    if (state.StartsWith("call-detail", StringComparison.Ordinal))
+                        window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls.Single(c => c.Tool == "ExportBlock"));
                     if (page == "confirm")
                     {
                         window.OpenSettings();
@@ -348,7 +349,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     CheckBar(calls, "Calls");
                     UnifiedDesktopTests.ClickControl(Pill(calls, "ApprovalHistory"));
                     Assert.Equal("Approvals", window.CurrentPage);
-                    Assert.True(window.Features.HistoryPageSelected);
+                    Assert.True(window.Features.CollaborationPage.HistoryPageSelected);
                     Assert.True(Pill(approvals, "ApprovalHistory").IsChecked);
                     UnifiedDesktopTests.ClickControl(Pill(approvals, "Calls"));
                     UnifiedDesktopTests.ClickControl(Pill(calls, "Approvals"));
@@ -360,7 +361,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     UnifiedDesktopTests.ClickControl(Pill(approvals, "Calls"));
                     Assert.Equal("Calls", window.CurrentPage);
                     Assert.False(Pill(calls, "Approvals").IsChecked);
-                    window.Features.OpenCall(window.Features.Calls.Single(c => c.Tool == "ExportBlock"));
+                    window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls.Single(c => c.Tool == "ExportBlock"));
                     host.UpdateLayout();
                     CheckBar(calls, "CallDetail");
 
@@ -439,7 +440,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 var host = WorkbenchRenderTests.CreateHost(window, 1259, 780);
                 var inspector = window.AuditContent.AuditInspector;
                 window.AuditContent.AuditList.SelectedIndex = 2;
-                var selected = window.Features.SelectedAudit;
+                var selected = window.Features.AuditPage.SelectedAudit;
                 Assert.NotNull(selected);
                 foreach (int width in new[] { 1259, 1260, 1259 })
                 {
@@ -449,7 +450,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     host.UpdateLayout();
                     WpfContext.Drain();
                     host.UpdateLayout();
-                    Assert.Same(selected, window.Features.SelectedAudit);
+                    Assert.Same(selected, window.Features.AuditPage.SelectedAudit);
                     Assert.Equal(1, Grid.GetColumn(inspector));
                     Assert.Equal(0, Grid.GetRow(inspector));
                     Assert.Equal(width == 1260 ? 320 : 280, inspector.ActualWidth);
@@ -593,8 +594,8 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
 
                 window.Navigate("Approvals");
                 Capture("agent-approvals");
-                Assert.Contains(window.Features.SelectedRequest!.SourceChanges, line => line.Sign == "+");
-                var selected = window.Features.SelectedRequest!;
+                Assert.Contains(window.Features.CollaborationPage.SelectedRequest!.SourceChanges, line => line.Sign == "+");
+                var selected = window.Features.CollaborationPage.SelectedRequest!;
                 Assert.Equal(Loc.Current.T("Approval.SourceChangeSummary", "+2", "−1"), selected.FeedSummary);
                 Assert.Contains(Descendants<TextBlock>(window.ApprovalsContent.RequestList), text => text.IsVisible && text.Text == selected.FeedSummary);
                 Assert.Equal(Loc.Current["Approval.WriteHint"], window.ApprovalsContent.DecisionHint.Text);
@@ -614,12 +615,12 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 var history = window.ApprovalsContent.HistoryList.Items.Cast<ApprovalRow>().ToArray();
                 Assert.Equal(5, history.Length);
                 window.ApprovalsContent.HistorySearch.Text = "previous-IMPORT";
-                Assert.Equal("previous-import", Assert.Single(window.Features.VisibleRequests).Request.Id);
+                Assert.Equal("previous-import", Assert.Single(window.Features.CollaborationPage.VisibleRequests).Request.Id);
                 window.ApprovalsContent.HistorySearch.Text = "no-such-record";
-                Assert.True(window.Features.RequestsEmpty);
+                Assert.True(window.Features.CollaborationPage.RequestsEmpty);
                 window.ApprovalsContent.HistorySearch.Clear();
                 WpfContext.Drain(); host.UpdateLayout();
-                Assert.Equal(5, window.Features.VisibleRequests.Count);
+                Assert.Equal(5, window.Features.CollaborationPage.VisibleRequests.Count);
                 var handled = Assert.Single(history, row => row.Request.Id == "previous-import");
                 Assert.Contains(history, row => !row.HasAuditDecision);
                 Assert.Equal("previous-import", handled.AuditDecision?.RequestId);
@@ -627,14 +628,14 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     .Single(b => Equals(b.CommandParameter, "Audit") && b.DataContext == handled);
                 UnifiedDesktopTests.ClickControl(auditLink);
                 Assert.Equal("Audit", window.CurrentPage);
-                Assert.Equal(handled.AuditDecision, window.Features.SelectedAudit?.Record);
+                Assert.Equal(handled.AuditDecision, window.Features.AuditPage.SelectedAudit?.Record);
                 window.Navigate("Approvals");
                 UnifiedDesktopTests.ClickControl(window.ApprovalsContent.HistoryTab);
                 WpfContext.Drain(); host.UpdateLayout();
                 var review = Descendants<Button>(window.ApprovalsContent.HistoryList)
                     .Single(button => button.DataContext == handled && Equals(button.Content, handled.HistoryTools));
                 UnifiedDesktopTests.ClickControl(review);
-                Assert.True(window.Features.HistoryDetailOpen);
+                Assert.True(window.Features.CollaborationPage.HistoryDetailOpen);
                 Capture("agent-approvals-history-detail");
                 var historyList = window.ApprovalsContent.HistoryList;
                 var historyScroll = Descendants<ScrollViewer>(historyList).Single(scroll => scroll.TemplatedParent == historyList);
@@ -649,7 +650,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 Assert.Equal(0, window.ApprovalsContent.DetailColumn.TranslatePoint(new Point(), window.ApprovalsContent.DetailViewport).X);
                 Assert.False(window.ApprovalsContent.DecisionArea.IsVisible);
                 UnifiedDesktopTests.ClickControl(window.ApprovalsContent.HistoryTab);
-                Assert.True(window.Features.ShowHistoryTable);
+                Assert.True(window.Features.CollaborationPage.ShowHistoryTable);
                 UnifiedDesktopTests.ClickControl(window.ApprovalsContent.PendingTab);
 
                 host.UpdateLayout();
@@ -668,7 +669,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 if (width == 1366) Assert.Equal(268, window.ApprovalsContent.RequestListPane.ActualWidth);
                 Assert.True(approvals.Deny(import.Id));
                 WpfContext.Drain();
-                var destructive = window.Features.SelectedRequest!;
+                var destructive = window.Features.CollaborationPage.SelectedRequest!;
                 Assert.Empty(destructive.SourceChanges);
                 Assert.Equal("PLC_1 → 192.0.2.10", destructive.FeedSummary);
                 Assert.Equal(Loc.Current["Approval.OnlineHint"], destructive.DecisionHint);
@@ -689,7 +690,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 UnifiedDesktopTests.ClickControl(window.ApprovalsContent.CancelDestructive);
 
                 window.Navigate("Calls");
-                window.Features.OpenCall(window.Features.Calls.Single(row => row.Tool == "ExportBlock"));
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls.Single(row => row.Tool == "ExportBlock"));
                 Capture("agent-calls");
                 CheckJournalSelection(window.CallsContent.CallList);
                 var failedChip = Descendants<Border>(window.CallsContent.CallList).Single(border =>
@@ -734,7 +735,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 Assert.NotEmpty(window.EnvironmentContent.PassedList.Items);
                 RemoteConfigurationTests.CheckPageColumns(window.EnvironmentContent.DoctorScroll, window.EnvironmentContent.SnapshotPane, host, width, 348);
                 window.Navigate("Audit");
-                Assert.Equal(64, window.Features.SelectedAudit!.Hash.Length);
+                Assert.Equal(64, window.Features.AuditPage.SelectedAudit!.Hash.Length);
                 Capture("audit");
                 CheckJournalSelection(window.AuditContent.AuditList);
                 model.Activity.ClearLog();
@@ -819,7 +820,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 Assert.True(settingsView.Copies3.IsChecked);
                 Assert.Equal(Loc.Current["Settings.GenerateZip"], settingsView.SettingsGenerateButton.Content);
                 var copied = new List<string>();
-                window.Features.CopyText = copied.Add;
+                window.Features.CheckPage.CopyText = copied.Add;
                 foreach (var button in new[] { settingsView.CopyConfig, settingsView.CopyLog, settingsView.CopyData, settingsView.CopyExports })
                     UnifiedDesktopTests.ClickControl(button);
                 string[] expectedPaths = [settingsView.ConfigPath.Text, settingsView.LogPath.Text, settingsView.DataPath.Text, settingsView.ExportsPath.Text];
@@ -828,7 +829,8 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                     Assert.Equal(Loc.Current["Settings.StorageOpenFolder"], folder.Content);
                 var retentionToggle = Descendants<ToggleButton>(settingsView.RetentionDetails).Single();
                 UnifiedDesktopTests.ClickControl(retentionToggle); WpfContext.Drain(); host.UpdateLayout();
-                Assert.Contains(Descendants<TextBlock>(settingsView.RetentionDetails), text => text.IsVisible && text.Text == window.Features.Coverage);
+                Assert.Contains(Descendants<TextBlock>(settingsView.RetentionDetails),
+                    text => text.IsVisible && text.Text == window.Features.AuditPage.Coverage);
                 UnifiedDesktopTests.ClickControl(retentionToggle);
                 window.Navigate("Log");
                 int logCount = model.Activity.Entries.Count;
@@ -850,7 +852,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 var historyAction = Descendants<Button>(window.ApprovalsContent.EmptyRequests).Single();
                 Assert.True(historyAction.IsEnabled);
                 UnifiedDesktopTests.ClickControl(historyAction);
-                Assert.True(window.Features.HandledRequests);
+                Assert.True(window.Features.CollaborationPage.HandledRequests);
                 journal.Replace([]);
                 window.Navigate("Calls"); Capture("agent-calls-empty");
                 Assert.True(window.CallsContent.EmptyCalls.IsVisible);
@@ -859,11 +861,12 @@ public sealed partial class WorkbenchRenderFeaturePagesTests(WpfContext wpf)
                 CaptureAuditVerification(window, journal, environment, Capture);
                 window.Navigate("Settings"); settingsView.ShowSection("Service");
                 UnifiedDesktopTests.ClickControl(settingsView.SettingsGenerateButton); WpfContext.Drain();
-                Assert.True(window.Features.DiagnosticRunning);
+                Assert.True(window.Features.CheckPage.DiagnosticRunning);
                 Assert.False(settingsView.SettingsGenerateButton.IsEnabled);
                 Assert.IsType<FeaturePageFixtures.Diagnostics>(window.Features.Diagnostics).Complete(); WpfContext.Drain();
-                Assert.True(window.Features.DiagnosticDone);
-                Assert.Contains(Descendants<TextBlock>(settingsView.StorageTools), text => text.IsVisible && text.Text == window.Features.DiagnosticPath);
+                Assert.True(window.Features.CheckPage.DiagnosticDone);
+                Assert.Contains(Descendants<TextBlock>(settingsView.StorageTools),
+                    text => text.IsVisible && text.Text == window.Features.CheckPage.DiagnosticPath);
                 Assert.True(string.IsNullOrWhiteSpace(trace.Text), trace.Text);
             }
             finally

@@ -143,7 +143,7 @@ public sealed partial class WorkbenchControlOverlayTests(WpfContext wpf)
                 window.OperationsContent.ShowProjectOptions();
                 Check(window.OperationsContent);
                 window.Navigate("Calls");
-                window.Features.OpenCall(window.Features.Calls[0]);
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]);
                 Check(window.DrawerOverlay);
                 window.Navigate("Approvals");
                 ((ApprovalServiceStub)window.Approvals).Receive(FeaturePageFixtures.Request(CallId) with { Risk = ApprovalRisk.Destructive,
@@ -258,7 +258,7 @@ public sealed partial class WorkbenchControlOverlayTests(WpfContext wpf)
             {
                 window.Width = window.Root.Width = 1360;
                 window.Navigate("Calls"); WpfContext.Drain();
-                window.Features.OpenCall(window.Features.Calls[0]); WpfContext.Drain();
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]); WpfContext.Drain();
                 Assert.True(window.DockedInspector.IsVisible);
                 window.OpenSettings(); WpfContext.Drain();
                 window.Width = window.Root.Width = 1024; WpfContext.Drain(); window.UpdateLayout();
@@ -438,7 +438,7 @@ public sealed partial class WorkbenchControlOverlayTests(WpfContext wpf)
                 window.Width = 1200;
                 window.UpdateLayout();
                 window.Navigate("Calls");
-                var call = window.Features.Calls[0];
+                var call = window.Features.CollaborationPage.Calls[0];
                 window.Navigate(page);
                 var options = page switch
                 {
@@ -449,7 +449,7 @@ public sealed partial class WorkbenchControlOverlayTests(WpfContext wpf)
                 options.Show(section);
                 WpfContext.Drain();
                 Assert.True(options.OptionsOverlay.IsVisible);
-                window.Features.OpenCall(call);
+                window.Features.CollaborationPage.OpenCall(call);
                 WpfContext.Drain();
                 Assert.False(options.IsOpen);
                 Assert.True(window.DrawerOverlay.IsVisible);

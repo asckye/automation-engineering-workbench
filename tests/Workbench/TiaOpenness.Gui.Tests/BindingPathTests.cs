@@ -88,7 +88,7 @@ public sealed class BindingPathTests(WpfContext wpf, ITestOutputHelper output)
                 new MappedObjectInfo { Name = "Protected", FilePath = "Protected.xml", FileFormat = "SimaticML", CompareState = VcCompareState.WorkspaceFileMissing },
             });
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs);
+            var model = new MainViewModel(client, dialogs, versionControl: client);
             var window = new MainWindow(model, false);
             var root = (FrameworkElement)window.Content;
             window.Content = null;
@@ -103,6 +103,7 @@ public sealed class BindingPathTests(WpfContext wpf, ITestOutputHelper output)
 
                 model.Session.ProjectPath = @"D:\fixture\Line.ap21";
                 model.Session.OpenProject.Execute(null); // Synchronous fake replies populate all three children.
+                WpfContext.Complete(model.VersionControl.RefreshWorkspaceAsync(requested: false)); // Read on demand.
                 Assert.True(model.Session.IsConnected);
                 Assert.False(model.Busy);
                 Assert.Equal(2, model.Engineering.Blocks.Count);

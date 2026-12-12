@@ -30,10 +30,6 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
     private string _newWorkspaceFolder = string.Empty;
     private readonly Func<string?>? _releaseKey;
 
-    public VersionControlViewModel(IWorkbenchClient client, IDialogService dialogs, WorkbenchActivity activity,
-        Action ensureBridge, Func<string?> selectedDeviceId, bool legacyAccess = true, Func<string?>? releaseKey = null)
-        : this(new LegacyVersionControlClient(client, ensureBridge, legacyAccess), dialogs, activity, selectedDeviceId, releaseKey) { }
-
     public VersionControlViewModel(IVersionControlClient client, IDialogService dialogs, WorkbenchActivity activity, Func<string?> selectedDeviceId,
         Func<string?>? releaseKey = null)
     {

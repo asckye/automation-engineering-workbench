@@ -47,7 +47,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         {
             var client = new FakeProjectClient();
             var dialogs = new FakeDialogService { Result = result };
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             SelectDevice(model, client);
             Execute(model.Engineering.Save);
             Assert.Equal((Loc.Current["Dialog.Save.Text"], Loc.Current["Dialog.Save.Caption"],
@@ -76,7 +76,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
             var client = new FakeProjectClient();
             string[] files = [@"D:\input\First.xml", @"D:\input\Second.scl"];
             var dialogs = new FakeDialogService { Result = result, Files = files };
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             SelectDevice(model, client);
             Execute(model.Engineering.Import);
             Assert.Equal((Loc.Current["Dialog.Import.Title"], Loc.Current["Dialog.Import.Filter"], true), Assert.Single(dialogs.FileRequests));
@@ -97,7 +97,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         {
             var client = new FakeProjectClient();
             var dialogs = new FakeDialogService();
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             SelectDevice(model, client);
             Execute(model.Engineering.Import);
             Assert.Empty(dialogs.Messages);
@@ -119,7 +119,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         {
             var client = new FakeProjectClient();
             var dialogs = new FakeDialogService { Result = result };
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             Execute(model.VersionControl.VcRefresh);
             client.Calls.Clear();
             model.VersionControl.VcDryRun = dryRun;
@@ -143,14 +143,15 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient { AttachedProject = new() { Name = "Attached", Path = @"D:\Attached.ap21" } };
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             model.SelectedReleaseKey = "15.1";
             model.Session.Headless = true;
             model.Session.ProjectPath = @"D:\Requested.ap15_1";
             Execute(attach ? model.Session.Connect : model.Session.OpenProject);
             var expected = new List<string> { "Start", "Connect" };
             if (!attach) expected.Add("OpenProject");
-            expected.AddRange(["Devices", "Blocks", "VcSupported", "Workspaces", "VcStatus"]);
+            // Loading the project reads devices and blocks only; version control is read on demand.
+            expected.AddRange(["Devices", "Blocks"]);
             Assert.Equal(expected, client.Calls.Select(c => c.Name));
             Call(client.Calls[0], "Start", false, "15.1");
             Call(client.Calls[1], "Connect", false);
@@ -173,7 +174,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var engineering = model.Engineering;
             Assert.False(engineering.Export.CanExecute(null));
             Assert.False(engineering.Save.CanExecute(null));
@@ -207,7 +208,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var vc = model.VersionControl;
             Assert.False(vc.VcMap.CanExecute(null));
             Execute(vc.VcRefresh);
@@ -222,7 +223,8 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
                 call => Call(call, "Workspaces"),
                 call => Call(call, "VcStatus", "git", true));
             Assert.Equal("second", vc.SelectedWorkspace!.Name);
-            model.Engineering.SelectedDevice = new DeviceInfo { Id = "PLC_2", Name = "PLC_2", Category = "Plc" };
+            // Id is the software path; the mapping filter is the device name.
+            model.Engineering.SelectedDevice = new DeviceInfo { Id = "PLC_2/PLC_2_Software", Name = "PLC_2", Category = "Plc" };
             vc.VcDryRun = dryRun;
             vc.VcShowAll = true;
             client.Calls.Clear();
@@ -245,10 +247,11 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         wpf.Run(() =>
         {
             var client = new FakeProjectClient { VcSupported = false };
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             var vc = model.VersionControl;
             Execute(vc.VcRefresh);
-            Assert.Equal(new[] { "Start", "VcSupported" }, client.Calls.Select(c => c.Name));
+            // Version control does not start the project session.
+            Assert.Equal(new[] { "VcSupported" }, client.Calls.Select(c => c.Name));
             Assert.False(vc.VcPull.CanExecute(null));
             client.VcSupported = true;
             client.StatusItems.Add(new() { Name = "Main", FilePath = "Main.xml" });
@@ -270,7 +273,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         {
             var dialogs = new FakeDialogService { Files = [@"D:\Line.ap21"], Folder = @"D:\folder" };
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, dialogs);
+            using var model = new MainViewModel(client, dialogs, versionControl: client);
             model.Session.BrowseProject();
             model.Engineering.BrowseOutput();
             model.VersionControl.BrowseWorkspaceFolder();
@@ -293,7 +296,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
     {
         var client = new FakeProjectClient();
         MainViewModel model = wpf.Run(() => new MainViewModel(client, new FakeDialogService
-            { Files = ["bad.xml"], Result = DialogResult.Yes }));
+            { Files = ["bad.xml"], Result = DialogResult.Yes }, versionControl: client));
         try
         {
             var gate = new TaskCompletionSource();
@@ -321,7 +324,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
                 Assert.Contains("fixture failure", model.Activity.Log);
                 Assert.False(model.Busy);
                 client.EmitLog("reader line");
-                Assert.Contains("bridge: reader line", model.Activity.Log);
+                Assert.Contains("MCP: reader line", model.Activity.Log);
                 Execute(model.Session.Connect);
                 client.Exit();
                 Assert.False(model.Session.IsConnected);
@@ -337,7 +340,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
         wpf.RunWithLanguage(AppLanguage.English, () =>
         {
             var client = new FakeProjectClient();
-            using var model = new MainViewModel(client, new FakeDialogService());
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client);
             using var results = new ResultPresentation(model);
             SelectDevice(model, client);
             model.Engineering.SelectAll(true);
@@ -357,7 +360,7 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
     [Fact]
     public async Task Mock_startup_composes_all_three_presentation_children()
     {
-        MainViewModel model = wpf.Run(() => new MainViewModel(new FakeProjectClient(), new FakeDialogService()));
+        MainViewModel model = wpf.Run(() => FakeProjectClient.Model(new FakeDialogService()));
         try
         {
             await wpf.Run(() => model.ApplyStartupAsync(["--mock", "--project", @"D:\fixture\Line.ap21", "--tab", "vc"]));
@@ -369,9 +372,12 @@ public sealed class WorkbenchViewModelTests(WpfContext wpf)
                 Assert.Equal(@"D:\fixture\Line.ap21", model.Session.ProjectPath);
                 Assert.NotEmpty(model.Engineering.Devices);
                 Assert.NotEmpty(model.Engineering.Blocks);
-                Assert.True(model.VersionControl.VcSupported);
+                // Version control is read on demand, not by the startup.
+                Assert.False(model.VersionControl.VcSupported);
                 Assert.False(model.Busy);
             });
+            await wpf.Run(() => model.VersionControl.VcRefreshAsync());
+            wpf.Run(() => Assert.True(model.VersionControl.VcSupported));
         }
         finally { wpf.Run(model.Dispose); }
     }

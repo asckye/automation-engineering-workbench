@@ -41,7 +41,7 @@ public sealed partial class WorkbenchRenderFeaturePagesTests
                 double before = TextX();
                 if (auditPage)
                 {
-                    WpfContext.Complete(window.Features.VerifyAsync());
+                    WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
                     Assert.True(((ViewModels.AuditRow)list.Items[index]).Selected);
                 }
                 else list.SelectedIndex = index;
@@ -119,26 +119,26 @@ public sealed partial class WorkbenchRenderFeaturePagesTests
         window.Navigate("Audit");
         using var finish = new ManualResetEventSlim();
         service.BeforeVerify = finish.Wait;
-        var verifying = window.Features.VerifyAsync();
+        var verifying = window.Features.AuditPage.VerifyAsync();
         try
         {
-            Assert.True(window.Features.Verifying);
+            Assert.True(window.Features.AuditPage.Verifying);
             Assert.True(window.AuditContent.VerifyButton.IsEnabled);
             Assert.Equal(Localization.Loc.Current["Audit.CancelVerify"], window.AuditContent.VerifyButton.Content);
             Assert.Equal(2, window.AuditContent.VerifyProgress.Height);
             capture("audit-verifying");
             UnifiedDesktopTests.ClickControl(window.AuditContent.VerifyButton);
-            Assert.True(window.Features.VerificationCancelling);
+            Assert.True(window.Features.AuditPage.VerificationCancelling);
             Assert.False(window.AuditContent.VerifyButton.IsEnabled);
-            Assert.Equal(Localization.Loc.Current["Audit.Cancelling"], window.Features.ChainLabel);
-            Assert.Equal(window.Features.ChainLabel, window.AuditContent.VerifyButton.Content);
+            Assert.Equal(Localization.Loc.Current["Audit.Cancelling"], window.Features.AuditPage.ChainLabel);
+            Assert.Equal(window.Features.AuditPage.ChainLabel, window.AuditContent.VerifyButton.Content);
         }
         finally { finish.Set(); WpfContext.Complete(verifying); service.BeforeVerify = null; }
-        Assert.True(window.Features.VerificationCancelled);
-        Assert.False(window.Features.Verifying);
-        Assert.False(window.Features.HasVerification);
+        Assert.True(window.Features.AuditPage.VerificationCancelled);
+        Assert.False(window.Features.AuditPage.Verifying);
+        Assert.False(window.Features.AuditPage.HasVerification);
         Assert.Equal(Localization.Loc.Current["Audit.Cancelled"], window.ToastMessage.Text);
-        Assert.Equal(Localization.Loc.Current["Audit.Cancelled"], window.Features.ChainLabel);
+        Assert.Equal(Localization.Loc.Current["Audit.Cancelled"], window.Features.AuditPage.ChainLabel);
         using var fixture = new SafetySettingsServiceTests.Fixture();
         fixture.Audit.Append("request", "verification-fixture", "engine", "21", "WriteFixture");
         fixture.Audit.Approval("verification-fixture", "engine", "21", "WriteFixture", "granted");
@@ -152,9 +152,9 @@ public sealed partial class WorkbenchRenderFeaturePagesTests
             window.ConfigureFeaturePages(journal, audit, environment, now: () => FeaturePageFixtures.Now);
         }
         OpenChain();
-        WpfContext.Complete(window.Features.VerifyAsync());
-        Assert.True(window.Features.ShowVerification);
-        Assert.False(window.Features.VerificationBroken);
+        WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
+        Assert.True(window.Features.AuditPage.ShowVerification);
+        Assert.False(window.Features.AuditPage.VerificationBroken);
         capture("audit-ok");
         string file = Directory.GetFiles(directory, "audit-*.jsonl").Single();
         var lines = File.ReadAllLines(file);
@@ -163,23 +163,23 @@ public sealed partial class WorkbenchRenderFeaturePagesTests
         lines[2] = changed.ToJsonString();
         File.WriteAllLines(file, lines);
         OpenChain();
-        WpfContext.Complete(window.Features.VerifyAsync());
-        Assert.True(window.Features.VerificationBroken);
-        Assert.Equal(3, Assert.Single(window.Features.AuditRows, row => row.Selected).Record.Index);
+        WpfContext.Complete(window.Features.AuditPage.VerifyAsync());
+        Assert.True(window.Features.AuditPage.VerificationBroken);
+        Assert.Equal(3, Assert.Single(window.Features.AuditPage.AuditRows, row => row.Selected).Record.Index);
         UnifiedDesktopTests.ClickControl(window.AuditContent.JumpButton);
-        Assert.Equal(window.Features.BreakIndex, window.Features.SelectedAudit?.Record.Index);
-        Assert.True(window.Features.SelectedAudit!.HasMismatchedLink);
+        Assert.Equal(window.Features.AuditPage.BreakIndex, window.Features.AuditPage.SelectedAudit?.Record.Index);
+        Assert.True(window.Features.AuditPage.SelectedAudit!.HasMismatchedLink);
         Assert.Equal(Localization.Loc.Current["Audit.CloseDetails"],
             System.Windows.Automation.AutomationProperties.GetName(window.AuditContent.DetailsToggle));
         Assert.Same(window.FindResource("Primer.accent"), window.AuditContent.HashText.Foreground);
         Assert.Same(window.FindResource("Primer.diffGreen"), window.AuditContent.ExpectedHashText.Foreground);
         Assert.Equal(Localization.Loc.Current["Audit.ExpectedHash"], window.AuditContent.ExpectedHashLabel.Text);
-        Assert.Equal(window.Features.SelectedAudit.Record.RecordedPreviousHash, window.AuditContent.PreviousHashText.Text);
+        Assert.Equal(window.Features.AuditPage.SelectedAudit.Record.RecordedPreviousHash, window.AuditContent.PreviousHashText.Text);
         capture("audit-broken");
         service.Events = [];
         window.ConfigureFeaturePages(journal, service, environment, now: () => FeaturePageFixtures.Now);
         capture("audit-empty");
-        Assert.True(window.Features.AuditEmpty);
+        Assert.True(window.Features.AuditPage.AuditEmpty);
         Assert.False(window.AuditContent.VerifyButton.IsEnabled);
     }
 }

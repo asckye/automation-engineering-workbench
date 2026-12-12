@@ -29,21 +29,23 @@ public sealed class ActorDisplayTests(WpfContext wpf)
                     template with { RequestId = "legacy", JournalKey = "legacy", Actor = null }]);
                 var audit = new FeaturePageFixtures.Audit { Events = [new AuditEvent(1, FeaturePageFixtures.Now, AuditEventType.End, "SaveProject", "succeeded", "hash") { Actor = "workbench" }] };
                 using var model = new FeaturePagesViewModel(approvals, journal, audit, new FeaturePageFixtures.Environment(), new FeaturePageFixtures.Diagnostics(), () => FeaturePageFixtures.Now);
-                Assert.Equal(human, model.Calls.Single(r => r.Record.RequestId == "human").Actor);
-                Assert.Equal("AI", model.Calls.Single(r => r.Record.RequestId == "ai").Actor);
-                Assert.Equal(unrecorded, model.Calls.Single(r => r.Record.RequestId == "legacy").Actor);
-                Assert.Equal(human, Assert.Single(model.AuditRows).Actor);
+                Assert.Equal(human, model.CollaborationPage.Calls.Single(r => r.Record.RequestId == "human").Actor);
+                Assert.Equal("AI", model.CollaborationPage.Calls.Single(r => r.Record.RequestId == "ai").Actor);
+                Assert.Equal(unrecorded, model.CollaborationPage.Calls.Single(r => r.Record.RequestId == "legacy").Actor);
+                Assert.Equal(human, Assert.Single(model.AuditPage.AuditRows).Actor);
                 approvals.Receive(FeaturePageFixtures.Request("panel") with { Actor = "workbench" }); WpfContext.Drain();
-                var approval = Assert.Single(model.Requests); Assert.Equal(human, approval.Actor); Assert.Equal(client, approval.Client);
-                Assert.Contains(client, model.PendingSummary);
-                model.ToggleFollow(); model.HumanOnly = true; Assert.Equal(2, model.Calls.Count); Assert.True(model.Calls[0].Pending);
-                model.AiOnly = true; Assert.False(model.HumanOnly); Assert.Equal("ai", Assert.Single(model.Calls).Record.RequestId);
-                model.AiOnly = false; Assert.Equal(4, model.Calls.Count);
-                var previousAuditRow = Assert.Single(model.AuditRows);
+                var approval = Assert.Single(model.CollaborationPage.Requests); Assert.Equal(human, approval.Actor); Assert.Equal(client, approval.Client);
+                Assert.Contains(client, model.CollaborationPage.PendingSummary);
+                model.CollaborationPage.ToggleFollow(); model.CollaborationPage.HumanOnly = true; Assert.Equal(2, model.CollaborationPage.Calls.Count);
+                Assert.True(model.CollaborationPage.Calls[0].Pending);
+                model.CollaborationPage.AiOnly = true; Assert.False(model.CollaborationPage.HumanOnly);
+                Assert.Equal("ai", Assert.Single(model.CollaborationPage.Calls).Record.RequestId);
+                model.CollaborationPage.AiOnly = false; Assert.Equal(4, model.CollaborationPage.Calls.Count);
+                var previousAuditRow = Assert.Single(model.AuditPage.AuditRows);
                 Loc.Current.Language = language == AppLanguage.English ? AppLanguage.Chinese : AppLanguage.English; WpfContext.Drain();
                 Assert.NotEqual(human, approval.Actor); Assert.NotEqual(client, approval.Client);
-                Assert.NotEqual(human, Assert.Single(model.AuditRows).Actor);
-                Assert.NotSame(previousAuditRow, Assert.Single(model.AuditRows));
+                Assert.NotEqual(human, Assert.Single(model.AuditPage.AuditRows).Actor);
+                Assert.NotSame(previousAuditRow, Assert.Single(model.AuditPage.AuditRows));
             }
             finally { Loc.Current.Language = previous; }
         });

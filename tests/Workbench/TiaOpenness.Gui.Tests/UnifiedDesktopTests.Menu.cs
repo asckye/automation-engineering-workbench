@@ -70,7 +70,7 @@ public sealed partial class UnifiedDesktopTests
             string root = Directory.CreateDirectory(Path.Combine(McpOperatorFixture.RepositoryRoot, "bin-build", "approval-chip", id)).FullName;
             string policy = Path.Combine(root, "approval.settings");
             var approvals = new ApprovalService(policy, "tia-gui-chip-" + id, new TiaMcp.Core.Protocol.Audit.AuditLog(Path.Combine(root, "audit")));
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals, toastClock: () => TimeSpan.Zero);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals, toastClock: () => TimeSpan.Zero);
             try
             {
                 window.ShowConfiguration(false);
@@ -652,7 +652,7 @@ public sealed partial class UnifiedDesktopTests
         wpf.Run(() =>
         {
             var diagnostics = new FeaturePageFixtures.Diagnostics();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: new Services.Stubs.ApprovalServiceStub(), diagnostics: diagnostics);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: new Services.Stubs.ApprovalServiceStub(), diagnostics: diagnostics);
             try
             {
                 window.OpenSettings();
@@ -669,9 +669,9 @@ public sealed partial class UnifiedDesktopTests
                 ClickApprovalControl((RadioButton)settings.FindName("ApprovalOn"), window.Approvals, nameof(window.Approvals.Enabled));
                 Assert.True(window.Approvals.Enabled);
                 Assert.Null(window.FindName("ExportDiagnostics"));
-                window.Features.Export();
+                window.Features.CheckPage.Export();
                 Assert.Equal(DiagnosticState.Running, diagnostics.Progress.State);
-                Assert.True(window.Features.DiagnosticRunning);
+                Assert.True(window.Features.CheckPage.DiagnosticRunning);
             }
             finally { window.Close(); }
         });
@@ -683,13 +683,13 @@ public sealed partial class UnifiedDesktopTests
         wpf.Run(() =>
         {
             var earlierApproval = new Stubs.ApprovalServiceStub { TimeoutSeconds = 300 };
-            var earlier = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: earlierApproval);
+            var earlier = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: earlierApproval);
             MainWindow? later = null;
             try
             {
                 var first = (TiaOpenness.Gui.Views.SettingsView)earlier.FindName("SettingsContent");
                 Assert.True(((RadioButton)first.FindName("Timeout300")).IsChecked);
-                later = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: new Stubs.ApprovalServiceStub());
+                later = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: new Stubs.ApprovalServiceStub());
                 var second = (TiaOpenness.Gui.Views.SettingsView)later.FindName("SettingsContent");
                 Assert.True(((RadioButton)second.FindName("Timeout120")).IsChecked);
                 Assert.True(((RadioButton)first.FindName("Timeout300")).IsChecked);
@@ -708,7 +708,7 @@ public sealed partial class UnifiedDesktopTests
         wpf.Run(() =>
         {
             using var approvals = new DelayedApprovalService();
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: approvals);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: approvals);
             try
             {
                 var settings = (TiaOpenness.Gui.Views.SettingsView)window.FindName("SettingsContent");

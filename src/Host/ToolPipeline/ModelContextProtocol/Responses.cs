@@ -236,14 +236,6 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public IEnumerable<string>? Items { get; set; }
     }
 
-    public class ResponseTempExport : ResponseMessage
-    {
-        public string? TempDir { get; set; }
-        public IEnumerable<string>? Paths { get; set; }
-    }
-
-
-
     public class ResponseNetworkInfo : ResponseMessage
     {
         public string? DeviceItemName { get; set; }

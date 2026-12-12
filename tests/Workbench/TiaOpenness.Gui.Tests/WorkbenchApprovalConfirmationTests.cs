@@ -20,7 +20,7 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
             string settings = System.IO.Path.Combine(System.IO.Path.GetTempPath(), name + ".settings");
             using var owner = new Services.ApprovalService(settings, name);
             using var other = new Services.ApprovalService(settings, name);
-            var window = new MainWindow(new MainViewModel(new FakeProjectClient(), new FakeDialogService()), false, approvals: other);
+            var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals: other);
             try
             {
                 window.Navigate("Approvals");
@@ -210,6 +210,6 @@ public sealed class WorkbenchApprovalConfirmationTests(WpfContext wpf)
         });
     }
 
-    private static MainWindow CreateWindow() => new(new MainViewModel(new FakeProjectClient(), new FakeDialogService()),
+    private static MainWindow CreateWindow() => new(FakeProjectClient.Model(new FakeDialogService()),
         false, approvals: new ApprovalServiceStub());
 }

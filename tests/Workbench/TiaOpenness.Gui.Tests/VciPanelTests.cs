@@ -29,7 +29,7 @@ public sealed class VciPanelTests(WpfContext wpf)
             bool interrupted = true;
             client.SyncHandler = (direction, preview) => Task.FromResult(new SyncResult {
                 Direction = direction, DryRun = preview, Synchronized = 1, ComparisonInterrupted = interrupted, DataComplete = !interrupted });
-            using var model = new MainViewModel(client, new FakeDialogService()) { SelectedReleaseKey = "17" };
+            using var model = new MainViewModel(client, new FakeDialogService(), versionControl: client) { SelectedReleaseKey = "17" };
             model.Session.Connect.Execute(null);
             var vc = model.VersionControl;
             WpfContext.Complete(vc.VcRefreshAsync());
@@ -72,7 +72,8 @@ public sealed class VciPanelTests(WpfContext wpf)
                 }
                 return Task.FromResult(result);
             };
-            using var model = new MainViewModel(client, new FakeDialogService { Result = DialogResult.OK }) { SelectedReleaseKey = "21" };
+            using var model = new MainViewModel(client, new FakeDialogService { Result = DialogResult.OK },
+                versionControl: client) { SelectedReleaseKey = "21" };
             model.Session.Connect.Execute(null);
             var vc = model.VersionControl;
             WpfContext.Complete(vc.VcRefreshAsync());
@@ -114,7 +115,7 @@ public sealed class VciPanelTests(WpfContext wpf)
                     new SyncItem { Name = "Main", Outcome = dryRun ? "would sync WorkspaceToProject" : "synchronized" }]
             });
             var dialogs = new FakeDialogService();
-            using var model = new MainViewModel(client, dialogs) { SelectedReleaseKey = release };
+            using var model = new MainViewModel(client, dialogs, versionControl: client) { SelectedReleaseKey = release };
             model.Session.Connect.Execute(null);
             WpfContext.Complete(model.VersionControl.VcRefreshAsync());
             model.VersionControl.VcDryRun = false;
@@ -237,7 +238,7 @@ public sealed class VciPanelTests(WpfContext wpf)
         {
             var client = new FakeProjectClient { AttachedProject = new ProjectInfo { Name = "Line", Path = @"D:\Line.ap21" } };
             var dialogs = new FakeDialogService();
-            var model = new MainViewModel(client, dialogs) { SelectedReleaseKey = "21" };
+            var model = new MainViewModel(client, dialogs, versionControl: client) { SelectedReleaseKey = "21" };
             var window = new MainWindow(model, false);
             try
             {

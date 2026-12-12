@@ -107,7 +107,7 @@ public sealed class WorkbenchControlLoadTests(WpfContext wpf)
             var (window, _, _) = Window();
             try
             {
-                if (page == "CallDetail") window.Features.OpenCall(window.Features.Calls[0]);
+                if (page == "CallDetail") window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]);
                 else window.Navigate(page);
                 WpfContext.Drain();
                 var state = window.ApplyControl(Request(WorkbenchControlOperation.ReadState));
@@ -139,7 +139,7 @@ public sealed class WorkbenchControlLoadTests(WpfContext wpf)
                 Assert.Equal(Visibility.Collapsed, window.DrawerOverlay.Visibility);
                 Assert.Equal("Log", window.CurrentPage);
                 window.Navigate("Calls");
-                window.Features.OpenCall(window.Features.Calls[0]);
+                window.Features.CollaborationPage.OpenCall(window.Features.CollaborationPage.Calls[0]);
                 Assert.Equal("workbench-modal-open", window.ApplyControl(Request()).Refusal?.Condition);
                 Assert.Empty(client.Calls);
             }

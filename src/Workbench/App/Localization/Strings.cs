@@ -617,8 +617,6 @@ internal static partial class Strings
                                        "已同步 {0} 个,失败 {1} 个,{2} 个已一致。"),
 
         // ---- log lines -------------------------------------------------------------
-        ("Log.BridgeStarted",          "bridge started ({0}).", "bridge 已启动({0})。"),
-        ("Log.BridgeExited",           "bridge process exited.", "bridge 进程已退出。"),
         ("Log.Attached",               "attached to an open project: {0}", "已附加到打开的项目:{0}"),
         ("Log.Opened",                 "opened {0} ({1})", "已打开 {0}({1})"),
         ("Log.DeviceCount",            "{0} device(s).", "共 {0} 个设备。"),
