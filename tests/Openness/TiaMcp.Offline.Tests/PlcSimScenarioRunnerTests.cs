@@ -7,7 +7,7 @@ using Xunit;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class PlcSimScenarioRunnerTests
     {

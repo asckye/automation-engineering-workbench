@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Contracts;
 using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class CallerInputFilesTests : IDisposable
     {
@@ -276,7 +276,7 @@ namespace TiaMcp.Engine.Tests
         [Fact]
         public void Alarm_readback_compares_worksheet_data_and_ignores_package_timestamps()
         {
-            var repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+            var repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
             var source = Path.Combine(repo, "tests", "Host", "TiaMcp.ToolPipeline.Tests", "Fixtures", "TableExchange", "inline-text.xlsx");
             var file = Path.Combine(root, "alarm-readback.xlsx");
             File.Copy(source, file);

@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using MotionLogic = TiaMcp.ToolPipeline.Siemens.MotionProDiagClassicHmiLogic;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 4 sub-batch 3 (2.7.36) pure logic: the Connect(Channel) target of ManageMotionAxis (channelType / channelIoType /
     // channelNumber on a device item) and the per-aspect overload catalog it extends.

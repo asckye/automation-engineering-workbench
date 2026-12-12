@@ -4,7 +4,7 @@ using System.Linq;
 using TiaMcp.Logic.ModelContextProtocol;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class LadTextReadbackRegressionTests
 {
@@ -15,7 +15,7 @@ public sealed class LadTextReadbackRegressionTests
     [Fact]
     public void Receive_branches_keep_the_shared_length_condition_and_only_gate_the_top_move()
     {
-        string root = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string xml = File.ReadAllText(Path.Combine(root, "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/ReceiveBranches.xml"));
         string text = LadTextRenderer.Render(xml);
         string[] branches = text.Split('\n').Where(line => line.StartsWith("   当 [(#Length > 0)", StringComparison.Ordinal)).ToArray();

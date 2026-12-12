@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Text.Json.Nodes;
 using System.Collections.Concurrent;
 using System.Xml.Linq;

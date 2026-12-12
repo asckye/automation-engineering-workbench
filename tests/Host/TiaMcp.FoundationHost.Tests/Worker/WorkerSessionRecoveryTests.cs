@@ -79,7 +79,7 @@ public sealed class WorkerSessionRecoveryTests
     [Fact]
     public void Lease_disposal_records_failed_shutdown_without_throwing_or_releasing_uncertain_ownership()
     {
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string root = Path.Combine(repository, "bin-build", "fix-r1-dispose-" + Guid.NewGuid().ToString("N"));
         int disposals = 0;
         using var lease = new FoundationProcessLease(() => root, _ => ChannelResponse.Success("{}"), () => true, () => false, () => true,
@@ -136,7 +136,7 @@ public sealed class WorkerSessionRecoveryTests
         internal readonly WorkerSessionOutcomeState Outcome = new();
         internal readonly WorkerSessionRecovery Recovery;
         internal readonly FoundationProcessLease Lease;
-        internal readonly string Root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        internal readonly string Root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "refactor", "session-recovery-" + Guid.NewGuid().ToString("N"));
         internal int Calls, Invalidations, Disposals, Refreshes, Clears;
         internal bool Attached, Detached;

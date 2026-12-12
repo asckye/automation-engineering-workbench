@@ -498,7 +498,7 @@ public sealed class WorkerFacadeApiMetadataChecks
             && (method.Attributes & MethodAttributes.MemberAccessMask) == MethodAttributes.Public);
     }
 
-    private static string Root => TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+    private static string Root => TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
 
     private static string Name(MetadataReader reader, EntityHandle handle, ISignatureTypeProvider<string, object?> types) => handle.Kind switch
     {

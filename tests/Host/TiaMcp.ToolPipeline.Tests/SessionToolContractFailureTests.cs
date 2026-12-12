@@ -3,7 +3,7 @@ using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class SessionToolContractFailureTests
 {

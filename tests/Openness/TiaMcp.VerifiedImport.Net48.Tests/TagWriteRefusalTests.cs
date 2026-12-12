@@ -3,7 +3,7 @@ using Siemens.Engineering.SW.Tags;
 using TiaMcp.Adapters.Native.Plc;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.VerifiedImport.Net48.Tests;
 
 public sealed class TagWriteRefusalTests
 {

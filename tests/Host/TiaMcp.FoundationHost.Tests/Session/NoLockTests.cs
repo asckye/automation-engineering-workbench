@@ -238,7 +238,7 @@ public sealed class NoLockTests
         var tool = Tool(worker, "21", "ExportPlcBlocks");
         var args = new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "", ["exportPath"] = Path.GetTempPath(),
             ["dryRun"] = false, ["confirm"] = true, ["expectedProjectFile"] = worker.Project, ["expectedInventoryHash"] = new string('a', 64) };
-        using var deadline = new CancellationTokenSource(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        using var deadline = new CancellationTokenSource(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         var first = tool.InvokeAsync(Request("ExportPlcBlocks", args), deadline.Token).AsTask();
         await entered.Task.WaitAsync(deadline.Token);
         var second = tool.InvokeAsync(Request("ExportPlcBlocks", args), deadline.Token).AsTask();
@@ -424,9 +424,9 @@ public sealed class NoLockTests
     [Theory, MemberData(nameof(Releases))]
     public async Task Answered_unknown_keeps_the_worker_running(string release)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture(
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false };
         var error = await Assert.ThrowsAsync<WorkerOperationException>(() => worker.Call("FixtureAnsweredUnknown", new(), CancellationToken.None));
@@ -441,9 +441,9 @@ public sealed class NoLockTests
     [Theory, InlineData("20"), InlineData("21")]
     public async Task Document_import_unknown_crosses_the_process_channel_without_promotion(string release)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture(
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false };
         var raw = await worker.Call("FixtureDocumentImportUnknown", new(), CancellationToken.None);
@@ -457,9 +457,9 @@ public sealed class NoLockTests
     [Theory, MemberData(nameof(Releases))]
     public async Task Restart_and_rebind_to_the_same_project_keeps_unsettled_and_save_warns(string release)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture(
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
         // This fixture invokes Foundation tools directly, outside a shared ToolHostPipeline session.
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false, SharedSession = false };
@@ -493,9 +493,9 @@ public sealed class NoLockTests
     [Theory, MemberData(nameof(Releases))]
     public async Task Answered_status_error_does_not_latch_a_worker_fault(string release)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture(
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
         using var worker = new WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true) { Bundled = false };
         await worker.Call("FixtureFailNextStatus", new() { ["successfulStatusReadsBeforeFailure"] = worker.SharedSession ? 1 : 0 }, CancellationToken.None);
@@ -509,11 +509,11 @@ public sealed class NoLockTests
     [Theory, MemberData(nameof(Releases))]
     public async Task Cold_status_start_failure_allows_start_after_the_prerequisite_is_fixed(string release)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture(
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture(
             "TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"),
             "offline fixture identity");
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor");
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor");
         string api = Path.Combine(root, "cold-status-" + Guid.NewGuid().ToString("N"));
         try
         {

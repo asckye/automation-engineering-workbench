@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Deep library family pure logic (selection / scope parsing, mode catalogs, request gating, GUID parsing, archive names)
     // plus the 2.7.31 disposed-object classifier of HmiReadSafety.

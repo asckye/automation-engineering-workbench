@@ -15,7 +15,7 @@ using TiaMcp.Core.Security;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class WriteRollbackTests(ITestOutputHelper output)
 {
@@ -443,7 +443,8 @@ public sealed class WriteRollbackTests(ITestOutputHelper output)
     {
         string xml = (string)typeof(PlcEditingTests).GetField("Xml", BindingFlags.NonPublic | BindingFlags.Static)!.GetRawConstantValue()!;
         string directory = Path
-            .Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor", "verified-import-" + Guid.NewGuid().ToString("N"));
+            .Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor",
+                "verified-import-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         try
         {
@@ -464,7 +465,7 @@ public sealed class WriteRollbackTests(ITestOutputHelper output)
         }
         finally
         {
-            string expected = Path.GetFullPath(Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build")) + Path
+            string expected = Path.GetFullPath(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build")) + Path
                 .DirectorySeparatorChar;
             Assert.StartsWith(expected, Path.GetFullPath(directory), StringComparison.OrdinalIgnoreCase);
             Directory.Delete(directory, true);

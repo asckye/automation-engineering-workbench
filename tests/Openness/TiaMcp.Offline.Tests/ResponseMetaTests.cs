@@ -14,7 +14,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class ResponseMetaTests
     {

@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -149,7 +149,7 @@ public sealed class SessionStateTests
     public async Task Real_worker_status_shape_drives_host_planning_and_operator_binding(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = true };
         await worker.Call("Attach", new JsonObject { ["processId"] = Environment.ProcessId }, CancellationToken.None);
         var services = FoundationHostPorts.CreateServices(worker, release, () => new JsonObject { ["ready"] = true }, AppContext.BaseDirectory);
@@ -166,7 +166,7 @@ public sealed class SessionStateTests
         Assert.Equal((int?)canonical["processId"], (int?)panel["binding"]?["processId"]);
         Assert.True(JsonNode.DeepEquals(status["sessionState"], panel["sessionState"]));
 
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "des1-planning-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "des1-planning-" + Guid.NewGuid().ToString("N"));
         var planner = new PlanningFixture(release);
         planner.Machine.Target.Project.ProjectIdentity = (string)canonical["projectPath"]!;
         var session = new GenerationSession(() => root, (name, _, _) => Host.V4Result(name, name switch {
@@ -194,7 +194,7 @@ public sealed class SessionStateTests
         }
         finally
         {
-            Assert.StartsWith(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build") + Path.DirectorySeparatorChar,
+            Assert.StartsWith(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build") + Path.DirectorySeparatorChar,
                 Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase);
             if (Directory.Exists(root)) Directory.Delete(root, true);
         }

@@ -16,7 +16,7 @@ public sealed class B4HostPortsTests
     [Fact]
     public void Source_catalog_registers_every_served_table_parameter_and_current_binding_description()
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var registrations = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content", "reference", "tool-catalog", "host-source.json")))!
             ["registrations"]!;
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
@@ -50,7 +50,7 @@ public sealed class B4HostPortsTests
         using var worker = new WatchPlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Path.Combine(root, "bin-build", "force-export-" + Guid.NewGuid().ToString("N"));
         string output = Path.Combine(directory, "Group", "Force.xml");
         var requests = new List<JsonObject>();

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 namespace TiaMcp.Updater.Tests;

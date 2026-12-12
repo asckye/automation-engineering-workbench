@@ -17,7 +17,7 @@ namespace TiaMcp.FoundationHost.Tests;
 // any other reply still stops the session.
 public sealed class FamilyPlainReplyTests
 {
-    private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+    private static string Fixture => TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
 
     // SessionCallbackPrimitives.Snapshot (src/Openness/Adapters/Native/Session/SessionCallbackPrimitives.cs) as WorkerJson writes it.
     private static JsonObject Binding(JsonNode? identity) => new()
@@ -413,7 +413,7 @@ public sealed class FamilyPlainReplyTests
     internal static WorkerClient Worker(string release)
     {
         Assert.True(File.Exists(Fixture), Fixture);
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
         return new WorkerClient(release, Fixture, Path.GetDirectoryName(Fixture)!, true) { Bundled = false };
     }
 }

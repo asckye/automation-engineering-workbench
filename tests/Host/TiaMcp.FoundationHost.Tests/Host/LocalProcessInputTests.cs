@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 // GIT-SAFE-1 item 4: stdin is written beside the exit wait. The child is this test executable in --local-process-fixture mode.

@@ -6,7 +6,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <DefineConstants>$(DefineConstants);TIA_ADAPTER_INTERNAL_VERSIONING</DefineConstants>
     <OutputType>Exe</OutputType>
-    <RootNamespace>TiaMcp.Engine.Tests</RootNamespace>
+    <RootNamespace>TiaMcp.Offline.Tests</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

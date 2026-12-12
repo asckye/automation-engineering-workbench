@@ -56,7 +56,7 @@ public sealed class UiSettingsTests : IDisposable
             global?.Dispose();
             Assert.True(first.IsFirst);
             Assert.False(second.IsFirst);
-            Assert.True(activated.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+            Assert.True(activated.Wait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
         }
         using var reopened = new WorkbenchInstance(scope, activated.Set);
         Assert.True(reopened.IsFirst);
@@ -90,7 +90,7 @@ public sealed class UiSettingsTests : IDisposable
         WorkbenchInstance? inner = null;
         inner = new WorkbenchInstance(scope, () => { inner!.Dispose(); done.Set(); });
         using (var second = new WorkbenchInstance(scope, () => { })) Assert.False(second.IsFirst);
-        Assert.True(done.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+        Assert.True(done.Wait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
         inner.Dispose();
     }
 

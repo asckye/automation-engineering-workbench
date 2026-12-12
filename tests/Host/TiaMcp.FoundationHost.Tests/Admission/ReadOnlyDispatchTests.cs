@@ -1,5 +1,5 @@
 using System.Text.Json.Nodes;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.FoundationHost;
 using Xunit;
 using Fixture = BatchSoftwarePathTests.Fixture;

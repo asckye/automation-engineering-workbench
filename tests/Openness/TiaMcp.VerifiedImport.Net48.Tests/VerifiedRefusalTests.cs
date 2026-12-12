@@ -7,7 +7,7 @@ using Boundary = plcpathfixture::TiaMcp.Adapters.AdapterRoot;
 using Block = plcpathfixture::Siemens.Engineering.SW.Blocks.PlcBlock;
 using NativeException = plcpathfixture::Siemens.Engineering.EngineeringException;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.VerifiedImport.Net48.Tests;
 
 public sealed class VerifiedRefusalTests
 {

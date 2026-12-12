@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class V4ProtocolRulesTests
     {

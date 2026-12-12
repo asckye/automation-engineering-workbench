@@ -10,7 +10,7 @@ using TiaMcp.Logic;
 using TiaMcp.Shared;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class GenerationExecutionTests : IDisposable
 {

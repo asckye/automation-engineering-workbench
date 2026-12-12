@@ -25,7 +25,7 @@ namespace Siemens.Engineering.CrossReference
         public sealed class Result { public object[] Sources => Array.Empty<object>(); }
     }
 }
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class UnifiedCrossReferencePolicyTests
     {

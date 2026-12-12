@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 public sealed partial class PlcNetworkAccessTests

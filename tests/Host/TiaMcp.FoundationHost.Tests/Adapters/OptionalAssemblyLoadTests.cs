@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Optional;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.PlcWorker;
 using Xunit;
 

@@ -3,7 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Text.Json.Nodes;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Shared;
 using Xunit;
 using McpServer = TiaMcp.ToolPipeline.ModelContextProtocol.McpServer;

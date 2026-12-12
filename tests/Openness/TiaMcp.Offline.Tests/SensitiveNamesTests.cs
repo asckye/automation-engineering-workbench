@@ -8,7 +8,7 @@ using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class SensitiveNamesTests
 {

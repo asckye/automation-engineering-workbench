@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace TiaMcp.Engine.Tests.Shared;
+namespace TiaMcp.Tests.Shared;
 
 internal sealed class LoopbackWebApi : IAsyncDisposable
 {

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using TiaMcp.BuildCommon;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.ReleaseTool;
 using TiaMcp.ReleaseTool.Tests;
 using TiaMcp.WorkerChannel;
@@ -84,7 +84,7 @@ public sealed class PlcWorkerFixtureTests
     [InlineData("TiaMcpTestPolicy=P6-SOURCE:safe-v4")]
     public void Production_outputs_refuse_fixture_build_properties(string property)
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var result = ProcessRunner.Run("dotnet", ["msbuild", Path.Combine(root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj"),
             "-t:ValidateWorkerAdapter", "-p:TiaReleaseKey=19", "-p:" + property, "-m:1", "-nodeReuse:false"], root);
         Assert.NotEqual(0, result.ExitCode);

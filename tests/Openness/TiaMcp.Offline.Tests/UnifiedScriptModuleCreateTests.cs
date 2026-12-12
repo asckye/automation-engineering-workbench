@@ -14,7 +14,7 @@ using Xunit;
 using TiaMcp.PlcWorker.Siemens.Services;
 using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class UnifiedScriptModuleCreateTests : IDisposable, IUnifiedCodecs
 {

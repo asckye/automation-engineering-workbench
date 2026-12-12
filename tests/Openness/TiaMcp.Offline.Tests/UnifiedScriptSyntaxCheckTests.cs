@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// issue #36：写 Unified HMI 的 JS 事件脚本后强制调 SyntaxCheck()，在 TIA V21 上会偶发

@@ -14,7 +14,7 @@ using TiaMcp.PlcWorker.Siemens;
 
 internal static class Program
 {
-    private static int Main(string[] args) => TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.Run(() => Run(args));
+    private static int Main(string[] args) => TiaMcp.Tests.Shared.FixtureCrashGuard.Run(() => Run(args));
 
     private static int Run(string[] args)
     {

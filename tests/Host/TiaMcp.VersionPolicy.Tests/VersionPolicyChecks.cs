@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 public sealed class VersionPolicyChecks

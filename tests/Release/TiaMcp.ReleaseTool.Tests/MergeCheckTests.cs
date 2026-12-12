@@ -67,9 +67,9 @@ public sealed partial class MergeCheckTests
                         Assert.Equal(3, Volatile.Read(ref layoutFinished));
                         Assert.False(File.Exists(mergedTrx));
                         guiEntered.Set();
-                        Assert.True(transportsEntered.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                        Assert.True(transportsEntered.Wait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                     }
-                    else Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                    else Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                     string path = Path.Combine(directory, "workbench-gui.trx");
                     var classes = Enumerable.Repeat("Layout", layout);
                     if (env["TIA_MCP_TEST_SHARD_INDEX"] == "3") classes = classes
@@ -96,7 +96,7 @@ public sealed partial class MergeCheckTests
                 if (name == "updater") Volatile.Write(ref updaterFinished, 1);
                 if (name == "ordinary")
                 {
-                    Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                    Assert.True(layoutBesideOrdinary.SignalAndWait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                     Volatile.Write(ref ordinaryFinished, 1);
                 }
                 WriteTrx(Path.Combine(directory, name + ".trx"), [name]);
@@ -105,7 +105,7 @@ public sealed partial class MergeCheckTests
             {
                 Assert.Equal(1, Volatile.Read(ref updaterFinished));
                 Assert.Equal(1, Volatile.Read(ref ordinaryFinished));
-                Assert.True(guiEntered.Wait(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                Assert.True(guiEntered.Wait(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                 transportsEntered.Signal();
             }
             if (args[0].EndsWith("Test-NativeDiagnostics.py", StringComparison.Ordinal))

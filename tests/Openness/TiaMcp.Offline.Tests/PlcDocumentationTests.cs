@@ -5,7 +5,7 @@ using System.Text;
 using System.Xml.Linq;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// Offline documentation family: FlgNet -> graph/Mermaid, SCL rendering, handbook index and the SCL lint rules.

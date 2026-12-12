@@ -289,7 +289,7 @@ public sealed class CheckLooseningRulesTests
     private static string DownloadTargetShape(Repository repository)
     {
         repository.Write(Cases, """
-            namespace TiaMcp.Engine.Tests.Shared;
+            namespace TiaMcp.Tests.Shared;
 
             public static class DownloadTargetCases
             {
@@ -307,7 +307,7 @@ public sealed class CheckLooseningRulesTests
             }
             """);
         repository.Write("tests/Adapters/OnlineDownloadWorkerGuardTests.cs", """
-            using TiaMcp.Engine.Tests.Shared;
+            using TiaMcp.Tests.Shared;
             using Xunit;
 
             namespace TiaMcp.Adapters.Contracts.Tests;

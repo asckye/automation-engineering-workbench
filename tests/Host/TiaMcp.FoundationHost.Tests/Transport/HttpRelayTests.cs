@@ -104,7 +104,7 @@ public sealed class HttpRelayTests(ITestOutputHelper output)
     public async Task Bundled_relay_command_connects_key_free_and_reports_unreachable_endpoint(bool reject)
     {
         await using var fake = await FakeEndpoint.Start(reject: reject);
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string data = Path.Combine(root, "bin-build", "relay-tests", Guid.NewGuid().ToString("N"));
         string executable = Path.Combine(root, "src", "Host", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -173,7 +173,7 @@ public sealed class HttpRelayTests(ITestOutputHelper output)
     [Fact]
     public async Task Http_host_starts_key_free_without_a_command_line_key()
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string data = Path.Combine(root, "bin-build", "relay-tests", Guid.NewGuid().ToString("N"));
         string executable = Path.Combine(root, "src", "Host", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };

@@ -5,7 +5,7 @@ using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.PlcWorker.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed partial class VerifiedExportStyleTests
 {

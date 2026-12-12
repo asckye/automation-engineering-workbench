@@ -4,7 +4,7 @@ using Xunit;
 using TiaMcp.Logic;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class PrivateWorkspaceTests : IDisposable
 {

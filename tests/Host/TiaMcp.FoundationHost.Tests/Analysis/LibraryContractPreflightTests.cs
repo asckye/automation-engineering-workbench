@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Generation.Tests;
 using TiaMcp.Logic.Generation;
 using Xunit;

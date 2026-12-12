@@ -47,7 +47,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [Theory, InlineData("19"), InlineData("20"), InlineData("21")]
         public void Served_unified_exchange_operations_satisfy_native_file_and_selection_rules(string release)
         {
-            var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
+            var catalog = new TiaMcp.Tests.Shared.ServedToolOperations(release);
             string fixture = Directory.CreateTempSubdirectory("unified-exchange-").FullName;
             try
             {

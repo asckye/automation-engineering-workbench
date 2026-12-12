@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Adapters.Contracts;
 using System;
 using System.Diagnostics;
@@ -14,7 +14,7 @@ using TiaMcp.Logic.Generation;
 using Xunit;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class ImportStagingTests : IDisposable
     {

@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.ReleaseTool;
 using TiaMcp.BuildCommon;
 using System.Text.Json;

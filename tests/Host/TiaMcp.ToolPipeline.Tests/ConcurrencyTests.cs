@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -94,7 +94,7 @@ public sealed partial class PipelineTests
     [Fact]
     public async Task ConcurrentAuditFixtureLeavesNoOutputOrBinBuildFolders()
     {
-        string binBuild = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build");
+        string binBuild = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build");
         string root = await RunConcurrentAuditFixture();
         Assert.Equal(Path.GetFullPath(binBuild), Path.GetDirectoryName(Path.GetFullPath(root)));
         Assert.False(Directory.Exists(root));
@@ -109,7 +109,7 @@ public sealed partial class PipelineTests
 
     private static async Task<string> RunConcurrentAuditFixture()
     {
-        string parent = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build");
+        string parent = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build");
         var root = Path.Combine(parent, "audit-concurrency-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -134,7 +134,7 @@ public sealed partial class PipelineTests
     [InlineData("open"), InlineData("closed"), InlineData("expired"), InlineData("restarted"), InlineData("unknown"), InlineData("active")]
     public void HttpStagingOwnersRetainCleanupAdmissionAfterSessionEnd(string state)
     {
-        var root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "staging-lifecycle-" + Guid.NewGuid().ToString("N"));
+        var root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "staging-lifecycle-" + Guid.NewGuid().ToString("N"));
         try
         {
             using var owner = new TiaMcp.Logic.ModelContextProtocol.ImportStagingSession("session-a");

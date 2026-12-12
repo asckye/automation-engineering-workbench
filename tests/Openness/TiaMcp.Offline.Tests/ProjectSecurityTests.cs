@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using Xunit;
 using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class ProjectSecurityTests
     {

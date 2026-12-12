@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-③ (2.7.42) pure logic: Safety Validation Assistant group paths, activation test / group / safety function / condition
     // requests, export / import option flags and condition values.

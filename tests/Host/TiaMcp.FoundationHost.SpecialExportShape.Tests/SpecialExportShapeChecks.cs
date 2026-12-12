@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Sdk;
 
-[XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.FoundationHost.SpecialExportShape.Tests")]
+[XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.FoundationHost.SpecialExportShape.Tests")]
 public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
 public sealed class SpecialExportShapeChecks

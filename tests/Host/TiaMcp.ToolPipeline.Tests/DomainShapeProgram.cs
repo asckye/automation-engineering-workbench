@@ -13,7 +13,7 @@ using TiaMcp.ToolPipeline.ModelContextProtocol;
 // The normal registered test runner still executes every test in this assembly.
 internal static class DomainShapeProgram
 {
-    private static int Main(string[] args) => TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.Run(() =>
+    private static int Main(string[] args) => TiaMcp.Tests.Shared.FixtureCrashGuard.Run(() =>
     {
         if (args.Length < 2 || args[^2] != "--bundle-directory") return Run(args);
 

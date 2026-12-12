@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Core.Protocol.Settings;
 using Xunit;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed partial class EngineHttpSessionTestsPlc
@@ -56,7 +56,7 @@ public sealed partial class EngineHttpSessionTestsPlc
     public async Task Http_fixture_leaves_the_adapter_identity_that_another_shard_is_hashing()
     {
         string adapter = Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
         using (new FileStream(adapter, FileMode.Open, FileAccess.Read, FileShare.Read))
         using (await Fixture.Start("20")) { }
         Assert.Equal("offline session fixture", File.ReadAllText(adapter));
@@ -441,12 +441,12 @@ public sealed partial class EngineHttpSessionTestsPlc
         internal static async Task<Fixture> Start(string release, bool shortTimeout = false, bool gracefulShutdown = false, bool startupPressure = false, string
                 ? fault = null)
         {
-            string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+            string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
             string directory = Path.Combine(root, "bin-build", "P7-07a-tests", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(directory);
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
             // Parallel shards share this output directory and hash the identity while their workers start: install it atomically and
             // leave it in place. Truncating, restoring or deleting it here refused or killed another shard's worker (P8-stab-1).
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             // Let the listening host own its allocated port without a parent/child handoff window.
             string url = "http://127.0.0.1:0";

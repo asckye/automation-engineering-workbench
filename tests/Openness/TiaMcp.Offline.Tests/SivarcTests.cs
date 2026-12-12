@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-① (2.7.38) pure logic: SiVArc rule families, rule folder / table requests, rule / group requests with typed
     // properties, references and device columns, block definition requests, expression / layout requests and generation options.

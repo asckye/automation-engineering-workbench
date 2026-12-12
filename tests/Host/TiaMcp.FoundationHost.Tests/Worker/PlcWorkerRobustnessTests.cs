@@ -13,7 +13,7 @@ using Xunit;
 [Collection(WorkerDataDirectoryCollection.Name)]
 public sealed class PlcFixtureWorkerRobustnessTests
 {
-    private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths
+    private static string Fixture => TiaMcp.Tests.Shared.TestPaths
         .WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
     private sealed class Scope : IDisposable
     {
@@ -21,7 +21,7 @@ public sealed class PlcFixtureWorkerRobustnessTests
         private readonly string? previous = Environment.GetEnvironmentVariable("TIA_MCP_PLC_WORKER_FAULT");
         private readonly string? previousGate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
         private readonly string? previousFacts = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES");
-        private readonly string gate = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        private readonly string gate = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "robustness-gate-" + Guid.NewGuid().ToString("N"));
         private HostSession? session;
         internal WorkerClient Worker { get; }
@@ -29,7 +29,7 @@ public sealed class PlcFixtureWorkerRobustnessTests
         {
             this.release = release;
             Assert.True(File.Exists(Fixture), Fixture);
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             try
             {
@@ -103,7 +103,7 @@ public sealed class PlcFixtureWorkerRobustnessTests
         {
             VerifyChild();
             if (Process is { HasExited: false } child)
-            { child.Kill(); Assert.True(child.WaitForExit(TiaMcp.Engine.Tests.Shared.TestDeadlines.HangMilliseconds)); }
+            { child.Kill(); Assert.True(child.WaitForExit(TiaMcp.Tests.Shared.TestDeadlines.HangMilliseconds)); }
         }
         public void Dispose()
         {
@@ -113,7 +113,7 @@ public sealed class PlcFixtureWorkerRobustnessTests
                 if (session != null)
                 {
                     Assert.True(SpinWait.SpinUntil(() => (bool?)session.Snapshot()["callInProgress"] != true,
-                        TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                        TiaMcp.Tests.Shared.TestDeadlines.Hang));
                     session.Dispose();
                 }
             }
@@ -283,13 +283,13 @@ public sealed class PlcFixtureWorkerRobustnessTests
         using var flow = invocation.Enter();
         var call = scope.Worker.Call("project-lifecycle.ArchiveSaveProjectCopy",
             new() { ["path"] = "fixture", ["dryRun"] = false }, CancellationToken.None);
-        await invocation.Detachment.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        await invocation.Detachment.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         Assert.False(scope.Worker.Faulted);
         var refusal = await Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(
             () => scope.Worker.Call("ReadState", new(), CancellationToken.None));
         Assert.Equal("worker-call-running", refusal.Condition);
         scope.Release();
-        Assert.True((bool?)await call.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+        Assert.True((bool?)await call.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang));
     }
 
     public static IEnumerable<object[]> Keys() => new[] { "14sp1", "15.1", "16", "17", "18", "19", "20", "21" }.Select(key => new object[] { key });
@@ -313,7 +313,7 @@ public sealed class PlcFixtureWorkerRobustnessTests
         SpinWait.SpinUntil(() =>
         {
             lock (stderr) return stderr.Any(line => line.Contains("terminating=False", StringComparison.Ordinal));
-        }, TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        }, TiaMcp.Tests.Shared.TestDeadlines.Hang);
         lock (stderr) Assert.Contains(stderr, line => line.Contains("terminating=False", StringComparison.Ordinal));
         using var independent = FoundationWorkerRequest.Use(Guid.NewGuid().ToString("N"), "GetSessionState");
         Assert.Equal(release, (string?)(await scope.Worker.Call("ReadState", new(), CancellationToken.None))?["ReleaseKey"]);

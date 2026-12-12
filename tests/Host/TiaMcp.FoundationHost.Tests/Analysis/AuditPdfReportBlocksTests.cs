@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Nodes;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 // The PDF renderer needs ReportLab, which the test runtime lacks; this checks the pure text blocks the renderer lays out.

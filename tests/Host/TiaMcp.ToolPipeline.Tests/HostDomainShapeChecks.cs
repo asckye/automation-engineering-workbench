@@ -1,9 +1,9 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.FoundationHost;
 using Xunit;
 using Xunit.Sdk;
 
-[XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.ToolPipeline.Tests")]
+[XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.ToolPipeline.Tests")]
 public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
 [CollectionDefinition(nameof(HostDomainShapeChecks), DisableParallelization = true)]

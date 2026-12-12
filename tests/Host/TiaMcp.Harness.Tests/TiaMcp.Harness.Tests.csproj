@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../../Shared/Xunit.props" />
   <PropertyGroup>
-    <RootNamespace>TiaMcp.Engine.Harness.Tests</RootNamespace>
+    <RootNamespace>TiaMcp.Harness.Tests</RootNamespace>
     <AssemblyName>TiaMcp.Harness.Tests</AssemblyName>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>

@@ -8,11 +8,11 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Inputs;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using static TiaMcp.Core.Protocol.V4.StageState;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class MetaStagesTests
 {

@@ -10,7 +10,7 @@ using TiaMcp.Adapters.Native.Plc;
 using TiaMcp.Adapters.Native.Vci;
 using TiaMcp.PlcWorker;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.VerifiedImport.Net48.Tests;
 
 internal static class RefusalFixture
 {

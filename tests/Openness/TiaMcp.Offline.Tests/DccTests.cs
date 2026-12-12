@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-② (2.7.39) pure logic: DCC chart / block / pin / chart interface / partition / DCB library requests, writable property
     // catalogues per DCC class, import options and the .dcc / .zip file gates.

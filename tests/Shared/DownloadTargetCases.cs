@@ -2,7 +2,7 @@ using System.Net.NetworkInformation;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests.Shared;
+namespace TiaMcp.Tests.Shared;
 
 public static class DownloadTargetCases
 {

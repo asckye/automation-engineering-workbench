@@ -21,8 +21,8 @@ namespace Siemens.Engineering
 {
     internal interface IEngineeringObject
     {
-        public List<TiaMcp.Engine.Tests.GraphicSelectionTests.Info> GetAttributeInfos();
-        public List<TiaMcp.Engine.Tests.GraphicSelectionTests.Info> GetCompositionInfos();
+        public List<TiaMcp.Offline.Tests.GraphicSelectionTests.Info> GetAttributeInfos();
+        public List<TiaMcp.Offline.Tests.GraphicSelectionTests.Info> GetCompositionInfos();
         public object GetAttribute(string name);
     }
 }
@@ -30,7 +30,7 @@ namespace Siemens.Engineering.HmiUnified
 {
     public sealed partial class HmiSoftware { }
 }
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class GraphicSelectionTests
     {

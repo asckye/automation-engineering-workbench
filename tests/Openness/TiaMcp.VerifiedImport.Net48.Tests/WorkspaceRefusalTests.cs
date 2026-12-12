@@ -32,7 +32,7 @@ namespace TiaOpenness.Openness
         }
     }
 }
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.VerifiedImport.Net48.Tests
 {
     public sealed class WorkspaceRefusalTests
     {

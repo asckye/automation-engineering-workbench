@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System;
 using System.IO;
 using System.Linq;
@@ -17,7 +17,7 @@ using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class ApprovalTestDataRoot
     {

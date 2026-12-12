@@ -79,7 +79,7 @@ public sealed class UnsettledStateTests
     public async Task An_exited_portal_refuses_bind_and_takeover_before_dispatch_and_clears_unsettled_calls()
     {
         string executable = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll"), "offline session fixture");
         using var holder = new WorkerClient("20", executable, AppContext.BaseDirectory, true) { Bundled = false };
         using var worker = new WorkerClient("20", executable, AppContext.BaseDirectory, true) { Bundled = false };
         await holder.Call("FixtureCorrelation", new(), CancellationToken.None);

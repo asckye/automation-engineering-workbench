@@ -8,7 +8,7 @@ using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 using TiaMcp.ToolPipeline.Siemens.Services;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class ScaffoldReleaseCompositionTests
 {

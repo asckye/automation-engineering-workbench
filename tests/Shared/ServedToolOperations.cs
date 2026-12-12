@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic;
 
-namespace TiaMcp.Engine.Tests.Shared;
+namespace TiaMcp.Tests.Shared;
 
 internal sealed class ServedToolOperations(string release)
 {

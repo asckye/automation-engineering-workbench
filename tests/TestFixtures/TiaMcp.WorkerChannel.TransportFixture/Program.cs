@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
 
-return TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.Run(() =>
+return TiaMcp.Tests.Shared.FixtureCrashGuard.Run(() =>
 {
     // Synthetic worker: no Siemens references, native loading or network operations.
     Console.InputEncoding = new UTF8Encoding(false);

@@ -101,5 +101,5 @@ public sealed class ReadablePathContractTests
     }
 
     private static string TestDirectory() => Path.Combine(
-        TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor", "min-escape-fixtures");
+        TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "refactor", "min-escape-fixtures");
 }

@@ -6,14 +6,14 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Engineering;
-using TiaMcp.Engine.Tests.Redaction;
+using TiaMcp.Tests.Redaction;
 using TiaMcp.Logic.Generation;
 using TiaMcp.Logic.V4;
 using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 // Pins every journal, approval, diagnostic and rollback redaction predicate and output to goldens generated before
 // the sensitive-name vocabulary moved to one source. Regenerate only with TIA_MCP_UPDATE_GOLDEN=1 on unchanged code.

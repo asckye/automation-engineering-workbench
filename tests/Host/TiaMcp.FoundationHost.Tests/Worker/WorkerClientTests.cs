@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -35,7 +35,7 @@ public sealed class WorkerDispatchTests
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
         string release = "19";
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         var rows = new List<string>();
         using IFoundationWorker plc = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
         TiaMcpServer.ModelContextProtocol.InvocationJournal.ConfigureOutput(rows.Add);
@@ -126,7 +126,7 @@ public sealed class WorkerDispatchTests
     public async Task Foundation_client_consumes_the_full_spill_and_removes_only_the_validated_file()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.19.dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.19.dll"), "offline session fixture");
         string directory = TiaMcp.Core.Protocol.Locations.DataLocations.Current.WorkerSpillsDirectory;
         var before = Directory.GetFiles(directory).OrderBy(path => path, StringComparer.Ordinal).ToArray();
         using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };

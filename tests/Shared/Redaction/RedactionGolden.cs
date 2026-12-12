@@ -8,7 +8,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests.Redaction
+namespace TiaMcp.Tests.Redaction
 {
     // Shared corpus and golden comparison for the redaction equivalence tests (ARCH-1A-2).
     // The goldens were generated on the code before the sensitive-name vocabulary was consolidated.

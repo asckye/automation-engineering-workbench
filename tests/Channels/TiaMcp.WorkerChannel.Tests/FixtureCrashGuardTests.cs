@@ -1,5 +1,5 @@
 using System.Reflection;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 namespace TiaMcp.WorkerChannel.Tests;

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- Compile-only library: no executable, no TIA initialization, no native tests. -->
   <PropertyGroup>
-    <RootNamespace>TiaMcp.Engine.ApiCompileChecks</RootNamespace>
+    <RootNamespace>TiaMcp.Adapters.ApiCompileChecks</RootNamespace>
     <!-- A standalone/solution compile checks the current engine release; scripts select all eight. -->
     <TiaReleaseKey Condition="'$(TiaReleaseKey)' == ''">21</TiaReleaseKey>
     <TiaPublicApiReleaseKey>$(TiaReleaseKey)</TiaPublicApiReleaseKey>

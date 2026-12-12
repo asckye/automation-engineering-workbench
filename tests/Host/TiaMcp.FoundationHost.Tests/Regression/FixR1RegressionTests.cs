@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -80,7 +80,7 @@ public sealed class FixR1RegressionTests
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", previewWorker, Array.Empty<McpServerTool>());
         using var previewSession = pipeline.EnterSession();
         string root = Path
-            .Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "fix-r1-seed-" + Guid.NewGuid().ToString("N"));
+            .Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "fix-r1-seed-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(root, "plc", "types"));
         Directory.CreateDirectory(Path.Combine(root, "hmi", "tags"));
         File
@@ -115,7 +115,7 @@ public sealed class FixR1RegressionTests
         finally
         {
             Assert
-                .StartsWith(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build") + Path
+                .StartsWith(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build") + Path
                     .DirectorySeparatorChar,
                 Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase);
             Directory.Delete(root, true);
@@ -173,7 +173,7 @@ public sealed class FixR1RegressionTests
     public async Task Portal_attachment_without_a_project_preserves_connection_process_and_channel_epoch()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
         using var worker = new WorkerBackendFixture(new Foundation.HostOptions { ReleaseKey = "21", BundleRoot = AppContext.BaseDirectory,
             WorkerExe = exe, ApiDirectory = AppContext.BaseDirectory, NativeEnabled = true, BundledWorker = false });
         await worker.Call("Attach", new JsonObject { ["processId"] = Environment.ProcessId }, CancellationToken.None);
@@ -194,7 +194,7 @@ public sealed class FixR1RegressionTests
     public async Task Family_reply_flag_does_not_refuse_the_next_call()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
         using var worker = new WorkerClient("21", exe, AppContext.BaseDirectory, true) { SharedSession = true };
         await worker.Call("Attach", new JsonObject { ["processId"] = Environment.ProcessId }, CancellationToken.None);
         await worker.Call("FixtureUnknownOnNextFamily", new JsonObject(), CancellationToken.None);
@@ -216,7 +216,7 @@ public sealed class FixR1RegressionTests
     public async Task Snapshot_during_slow_disconnect_or_disposal_returns_without_waiting_for_worker_exit(bool dispose)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.21.dll"), "offline session fixture");
         string markerDirectory = Directory.CreateDirectory(
             Path.Combine(AppContext.BaseDirectory, "fix-r1-stopping-" + Guid.NewGuid().ToString("N"))).FullName;
         string marker = Path.Combine(markerDirectory, "stopping");

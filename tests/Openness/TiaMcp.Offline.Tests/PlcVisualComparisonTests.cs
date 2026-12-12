@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class PlcVisualComparisonTests : IDisposable
 {

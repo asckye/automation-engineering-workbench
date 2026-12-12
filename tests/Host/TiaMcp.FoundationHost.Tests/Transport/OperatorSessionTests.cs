@@ -1,5 +1,5 @@
 using TiaMcp.Core.Security;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.IO.Pipelines;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -29,7 +29,7 @@ public sealed class OperatorSessionTestsPlc
     public void Operator_fixture_leaves_the_adapter_identity_that_another_shard_is_hashing()
     {
         string adapter = Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
         using (new FileStream(adapter, FileMode.Open, FileAccess.Read, FileShare.Read))
         using (new Fixture("20")) { }
         Assert.Equal("offline session fixture", File.ReadAllText(adapter));
@@ -277,9 +277,9 @@ public sealed class OperatorSessionTestsPlc
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
             // Parallel shards share this output directory and hash the identity while their workers start: install it atomically and
             // leave it in place. Truncating, restoring or deleting it here refused or killed another shard's worker (P8-stab-1).
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             Options = new Options { ReleaseKey = release, WorkerExe = exe, ApiDirectory = AppContext.BaseDirectory, BundledWorker = false,
-                BundleRoot = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), NativeEnabled = true,
+                BundleRoot = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), NativeEnabled = true,
                 Profile = profile };
             BundleLayout.Initialize(AppContext.BaseDirectory, Options.BundleRoot);
         }

@@ -69,7 +69,7 @@ public sealed class TagTableBatchExportTests
         string directory = Path.GetFullPath(Path.Combine("bin-build", "tag-table-export-tests", Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(directory);
         int exports = 0, offline = 0;
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         byte[] contents = File.ReadAllBytes(Path.Combine(repository, "content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml"));
         var inventory = new[] { "Root", "G/Sub/T 1", "G%2FLine/变量表" }.Select(path => new PlcBatchExportSource {
             Path = path, Consistent = true, Export = file => { exports++; File.WriteAllBytes(file.FullName, contents); }
@@ -123,7 +123,7 @@ public sealed class TagTableBatchExportTests
     {
         string directory=Path.GetFullPath(Path.Combine("bin-build","tag-table-normalization-tests",Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(directory);
-        string repository=TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository=TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string nativeXml=File.ReadAllText(Path.Combine(repository,"content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml"))
             .Replace("2000-01-01T00:00:00.0000000Z","2026-11-17T12:34:56.0000000Z")
             .Replace("<InstalledProducts />","<InstalledProducts><Product version=\"V21\" /></InstalledProducts>");

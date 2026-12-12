@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 {
     // xUnit 2 has no dynamic Assert.Skip. Supply each recorded row's skip reason to its runner.
     // The project-local attribute names this discoverer's assembly because this source is linked.

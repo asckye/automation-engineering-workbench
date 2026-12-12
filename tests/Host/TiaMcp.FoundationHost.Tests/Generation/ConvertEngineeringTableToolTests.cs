@@ -145,7 +145,7 @@ public sealed class ConvertEngineeringTableToolTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
         string template = Path.Combine(fixture.Root, "template.xml"), input = Path.Combine(fixture.Root, "input.csv");
-        string source = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string source = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "tests", "Host", "TiaMcp.ToolPipeline.Tests", "Fixtures", "TableExchange", "tags-v21.xml");
         File.Copy(source, template);
         var document = PlcTagTableExchange.Parse(File.ReadAllText(template));

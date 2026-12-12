@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class S7ResScannerTests
     {

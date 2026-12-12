@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-③ (2.7.42) pure logic: Test Suite categories / kinds, load-option grammar, exchange, execution and management requests
     // including the style-guide scope entries.

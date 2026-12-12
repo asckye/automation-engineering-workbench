@@ -5,7 +5,7 @@ using System.IO;
 #if TIA_RELEASE_TEST_SCHEDULING
 namespace TiaMcp.ReleaseTool
 #else
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 #endif
 {
     // Shared by the scheduler and executor so unknown/unmeasured cases receive
@@ -35,10 +35,10 @@ namespace TiaMcp.Engine.Tests.Shared
             ["SaveCloseCandidateTests"] ="Synthetic channel connect within three seconds.",
             ["TiaMcp.FoundationHost.Tests.SessionCandidateTests"] = "Synthetic channel connect within three seconds.",
             ["WorkbenchControlHostTests"] = "Pipe connect/response deadlines and bounded request deadline assertions.",
-            ["TiaMcp.Engine.Tests.ApprovalPrecheckTests"] = "Warm approval precheck latency samples.",
-            ["TiaMcp.Engine.Tests.ApprovalTests"] = "Bounded approval pipe connection and response.",
-            ["TiaMcp.Engine.Tests.ImportStagingTests"] = "Timed file-lock release and bounded publication retries.",
-            ["TiaMcp.Engine.Tests.OfflineChecks"] = "Indivisible legacy producer includes one-second synthetic child termination.",
+            ["TiaMcp.Offline.Tests.ApprovalPrecheckTests"] = "Warm approval precheck latency samples.",
+            ["TiaMcp.Offline.Tests.ApprovalTests"] = "Bounded approval pipe connection and response.",
+            ["TiaMcp.Offline.Tests.ImportStagingTests"] = "Timed file-lock release and bounded publication retries.",
+            ["TiaMcp.Offline.Tests.OfflineChecks"] = "Indivisible legacy producer includes one-second synthetic child termination.",
             ["PromptRegistrationChecks"] = "Collectible fixture unload after ten 50 ms GC waits.",
             ["TiaMcp.WorkerChannel.Tests.ProcessTests"] = "Real process handshake and 700 ms terminal timeout budgets.",
             ["TiaMcp.WorkerChannel.Tests.ProtocolTests"] = "40 ms protocol expiry deadlines and channel hang guards.",
@@ -193,11 +193,11 @@ namespace TiaMcp.Engine.Tests.Shared
                 "Missing_response_times_out_at_the_correct_stage",
                 "Real_fake_workbench_server_receives_each_operation_with_matching_process_identity"
             },
-            ["TiaMcp.Engine.Tests.ApprovalPrecheckTests"] = new[] {
+            ["TiaMcp.Offline.Tests.ApprovalPrecheckTests"] = new[] {
                 "Valid_bridge_waits_once_and_real_call_rechecks_while_disabled_skips_preview",
                 "Warm_fixture_reports_added_preview_latency"
             },
-            ["TiaMcp.Engine.Tests.ApprovalTests"] = new[] {
+            ["TiaMcp.Offline.Tests.ApprovalTests"] = new[] {
                 "Dry_run_writes_do_not_queue_for_approval",
                 "Session_save_and_close_targets_are_gated_but_connect_and_disconnect_are_not",
                 "CallTool_write_target_refuses_before_dispatch_when_workbench_is_unavailable",
@@ -213,10 +213,10 @@ namespace TiaMcp.Engine.Tests.Shared
                 "Pipe_decision_is_bound_once",
                 "Absent_and_timeout_are_not_started_and_audited"
             },
-            ["TiaMcp.Engine.Tests.ImportStagingTests"] = new[] {
+            ["TiaMcp.Offline.Tests.ImportStagingTests"] = new[] {
                 "Manifest_replace_retries_transient_delete_sharing_locks_and_keeps_partial_batches_cleanable"
             },
-            ["TiaMcp.Engine.Tests.OfflineChecks"] = new[] {
+            ["TiaMcp.Offline.Tests.OfflineChecks"] = new[] {
                 "Check"
             },
             ["PromptRegistrationChecks"] = new[] {

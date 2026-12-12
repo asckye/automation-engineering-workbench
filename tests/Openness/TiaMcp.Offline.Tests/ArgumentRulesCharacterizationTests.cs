@@ -9,7 +9,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class ArgumentRulesCharacterizationTests
     {

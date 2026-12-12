@@ -17,7 +17,7 @@ using TiaMcp.Shared;
 using TiaMcp.ToolPipeline;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // The production CallTool binder, approval precheck, dispatch and outcome observer
     // execute here; only the Siemens-backed tool body is a fixture.

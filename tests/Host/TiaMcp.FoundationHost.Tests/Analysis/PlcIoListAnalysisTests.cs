@@ -2,7 +2,7 @@ extern alias adaptertests;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Logic.Exchange;
 using TiaMcp.Core.Protocol.Locations;

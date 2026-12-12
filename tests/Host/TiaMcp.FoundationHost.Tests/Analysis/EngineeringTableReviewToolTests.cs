@@ -6,7 +6,7 @@ using TiaMcp.Logic.Exchange;
 
 public sealed class EngineeringTableReviewToolTests
 {
-    private static string Fixture(string name) => Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+    private static string Fixture(string name) => Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
         "tests", "Host", "TiaMcp.ToolPipeline.Tests", "Fixtures", "TableExchange", name);
 
     [Theory]

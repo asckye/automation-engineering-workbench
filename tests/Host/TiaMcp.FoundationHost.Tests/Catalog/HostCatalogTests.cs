@@ -331,7 +331,7 @@ public sealed class HostCatalogTests : IDisposable
         InlineData("20"), InlineData("21")]
     public void Catalog_preserves_every_master_input_and_output_schema(string release)
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var baseline = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "manifest/contracts/v4/baseline", release + ".json")))!;
         var (host, _, _) = Build(release);
         Assert.Equal(baseline["tools"]!.AsArray().Select(tool => (string)tool!["name"]!)

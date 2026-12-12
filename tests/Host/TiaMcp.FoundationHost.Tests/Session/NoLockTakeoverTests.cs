@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.FoundationHost;
 using TiaMcp.Core.Protocol.Audit;
 using TiaMcp.WorkerChannel;

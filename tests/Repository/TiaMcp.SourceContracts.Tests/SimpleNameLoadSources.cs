@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 namespace TiaMcp.SourceContracts.Tests;

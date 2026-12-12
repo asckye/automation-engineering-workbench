@@ -9,7 +9,7 @@ using System.Diagnostics;
 using Xunit.Abstractions;
 using Xunit.Sdk;
 
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 {
     // Partition before execution. Discovery and the ordinary xUnit runners (including
     // CheckTheory's dynamic skip handling) are unchanged; each process stays sequential.

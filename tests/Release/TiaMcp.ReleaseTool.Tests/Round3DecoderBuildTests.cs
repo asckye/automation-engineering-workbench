@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using TiaMcp.BuildCommon;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Logic.ModelContextProtocol;
 using Xunit;
 

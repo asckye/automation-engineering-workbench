@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Sdk;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
-    [XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Offline.Tests")]
+    [XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Offline.Tests")]
     public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
     public sealed class OfflineChecks

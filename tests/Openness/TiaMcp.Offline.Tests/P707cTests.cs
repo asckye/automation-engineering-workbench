@@ -10,7 +10,7 @@ using TiaMcp.Core.Protocol.V4;
 using Xunit;
 using TiaMcp.PlcWorker.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class P707cTests
     {

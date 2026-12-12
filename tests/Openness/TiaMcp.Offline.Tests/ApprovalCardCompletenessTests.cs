@@ -7,7 +7,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // The approval card lists every item it approves, or marks exactly what it shortened with the sha256 of the complete value.
     public sealed class ApprovalCardCompletenessTests

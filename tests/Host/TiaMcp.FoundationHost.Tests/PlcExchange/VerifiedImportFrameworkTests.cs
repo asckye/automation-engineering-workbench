@@ -4,11 +4,11 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.FoundationHost.Tests;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.FoundationHost.Tests;
 
 public sealed class VerifiedImportFrameworkTests
 {

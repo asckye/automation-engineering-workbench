@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // 下载/上载提示应答策略：UserManagementDownload 曾被当成复选框处理而实际是选择型（V20/V21 均如此），
     // 这些用例保证每种提示形态都按真实形态应答、破坏性提示默认不动、密码绝不落入记录。

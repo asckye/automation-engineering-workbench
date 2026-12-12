@@ -5,7 +5,7 @@ using System.Xml.Linq;
 using ModelContextProtocol.Server;
 using TiaMcp.Core.Protocol.V4;
 using TiaMcp.Logic.V4.Construction;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 

@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -117,7 +117,7 @@ namespace TiaMcp.Updater.Tests
         public void Decoder_runtime_bytes_are_installed_and_removed_on_rollback()
         {
             using var fixture = new Fixture();
-            string runtime = TiaMcp.Engine.Tests.Shared.DecoderRuntimeFixture.Ensure();
+            string runtime = TiaMcp.Tests.Shared.DecoderRuntimeFixture.Ensure();
             Assert.Equal(0, fixture.Run());
             foreach (string file in Directory.EnumerateFiles(runtime))
                 Assert.Equal(File.ReadAllBytes(file), fixture.Read("runtime/decoder-python/" + Path.GetFileName(file)));
@@ -558,7 +558,7 @@ namespace TiaMcp.Updater.Tests
                 else if (path.StartsWith("runtime/studio/", StringComparison.Ordinal)) add(path, "fixture-studio");
                 else if (path.StartsWith("runtime/tools/TiaMcp.PluginLauncher", StringComparison.Ordinal)) add(path, "fixture-plugin-launcher");
             }
-            foreach (string file in Directory.EnumerateFiles(TiaMcp.Engine.Tests.Shared.DecoderRuntimeFixture.Ensure()))
+            foreach (string file in Directory.EnumerateFiles(TiaMcp.Tests.Shared.DecoderRuntimeFixture.Ensure()))
                 addFile("runtime/decoder-python/" + Path.GetFileName(file), file);
         }
 

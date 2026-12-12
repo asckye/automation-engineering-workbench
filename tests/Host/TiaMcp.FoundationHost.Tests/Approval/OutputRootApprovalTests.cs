@@ -639,7 +639,7 @@ public sealed class OutputRootApprovalTests
 
     private static void AssertOutputCoverage(Func<string, JsonObject, IEnumerable<string>> targets)
     {
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var metadata = JsonNode.Parse(File.ReadAllText(Path.Combine(repository, "manifest", "tools-list.json")))!;
         var exceptions = new HashSet<string>(StringComparer.Ordinal) { "ManageStandardPackage", "ManageMachineDescription",
             "PublishGenerationRecord", "ManageGenerationArtifacts", "StageImportFiles", "CleanupStagedImportFiles",

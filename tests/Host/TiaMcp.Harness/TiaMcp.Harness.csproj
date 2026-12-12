@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <PlatformTarget>x64</PlatformTarget>
     <AssemblyName>TiaMcp.Harness</AssemblyName>
-    <RootNamespace>TiaMcp.Engine.Harness</RootNamespace>
+    <RootNamespace>TiaMcp.Harness</RootNamespace>
   </PropertyGroup>
   <ItemGroup><Reference Include="System.Web.Extensions" /></ItemGroup>
   <!-- The worker ships no MCP SDK, so the harness carries the net48 ModelContextProtocol.Core closure its own types need.

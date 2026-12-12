@@ -8,7 +8,7 @@ using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class P707bTests
     {

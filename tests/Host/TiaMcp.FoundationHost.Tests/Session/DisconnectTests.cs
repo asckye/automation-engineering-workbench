@@ -67,7 +67,7 @@ internal static class DisconnectTests
             check(worker.OperatorSnapshot()["pid"] == null, "Idle disconnect leaves the configured worker unstarted");
         }
         string reconnectExe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter.17.dll"), "offline session fixture");
         using (var worker = new WorkerClient("17", reconnectExe, AppContext.BaseDirectory, true) { Bundled = false })
         {
@@ -77,7 +77,7 @@ internal static class DisconnectTests
             check((long?)worker.OperatorSnapshot()["generation"] == 2, "Idle reconnect starts the next worker generation");
             DisconnectContract.Validate(await worker.Call("Disconnect", new(), CancellationToken.None), true, 123, true);
         }
-        string gate = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string gate = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "disconnect-row-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(gate);
         string? previousGate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
@@ -85,13 +85,13 @@ internal static class DisconnectTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.17.dll"),
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.17.dll"),
                 "offline session fixture");
             using var worker = new WorkerClient("17", exe, AppContext.BaseDirectory, true) { Bundled = false };
             await worker.Call("Attach", new JsonObject { ["processId"] = 123 }, CancellationToken.None);
             var running = worker.Call("FixtureHang", new JsonObject(), CancellationToken.None);
             check(SpinWait.SpinUntil(() => File.Exists(Path.Combine(gate, "dispatched")),
-                TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang), "Native call reached the disconnect gate");
+                TiaMcp.Tests.Shared.TestDeadlines.Hang), "Native call reached the disconnect gate");
             int pid = (int)worker.OperatorSnapshot()["pid"]!;
             var pending = worker.Call("Disconnect", new JsonObject(), CancellationToken.None);
             check(pending.IsCompleted,"Disconnect promptly refuses an occupied serialization gate");
@@ -100,7 +100,7 @@ internal static class DisconnectTests
             check((int?)worker.OperatorSnapshot()["pid"] == pid && !System.Diagnostics.Process.GetProcessById(pid).HasExited,
                 "Disconnect refusal preserves the running worker PID");
             File.WriteAllText(Path.Combine(gate, "release"), "");
-            await running.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            await running.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
             var terminal = await worker.Call("Disconnect", new JsonObject(), CancellationToken.None);
             DisconnectContract.Validate(terminal, true, 123, true);
             check(terminal?["WorkerAcknowledged"]?.GetValue<bool>() == true && terminal?["Detached"]?.GetValue<bool>() == true,
@@ -139,7 +139,7 @@ public sealed class FoundationRecoveryTests
     public async Task Unsettled_transport_count_is_bounded_while_the_session_retains_all_evidence()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter.19.dll"), "offline session fixture");
         using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };
         for (int index = 0; index < 4097; index++)
@@ -166,7 +166,7 @@ public sealed class FoundationRecoveryTests
     public async Task Unsettled_metadata_frame_limit_refuses_before_dispatch_and_keeps_the_worker_usable()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter.19.dll"), "offline session fixture");
         using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };
         await worker.Call("ReadState", new(), CancellationToken.None);
@@ -185,7 +185,7 @@ public sealed class FoundationRecoveryTests
     public async Task Lost_reconnect_reply_keeps_the_dispatched_unknown_outcome_in_the_new_generation()
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter.19.dll"), "offline session fixture");
         using var worker = new WorkerClient("19", exe, AppContext.BaseDirectory, true) { Bundled = false };
         await worker.Call("ReadState", new(), CancellationToken.None);
@@ -207,7 +207,7 @@ public sealed class FoundationRecoveryTests
     public async Task Connect_after_disconnect_works_in_the_same_session(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) {
             Bundled = false, SharedSession = true };
@@ -329,7 +329,7 @@ public sealed class FoundationRecoveryTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
                 "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             foreach (string contents in new[] { record, "BUSY a," + new string('x', 129) + ",bad/id,b\n" })
             {
@@ -365,7 +365,7 @@ public sealed class FoundationRecoveryTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
                 "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) {
                 Bundled = false, SharedSession = true };
@@ -441,7 +441,7 @@ public sealed class FoundationRecoveryTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
                 "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
             var definition = FoundationTools.Definitions.Single(row => row.Name == "ConnectPortal");
@@ -477,7 +477,7 @@ public sealed class FoundationRecoveryTests
     public async Task No_field_requires_a_tia_restart(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory,
             "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
         void Check(JsonNode? reply)
@@ -518,7 +518,7 @@ public sealed class FoundationRecoveryTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(
                 Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) {
                 Bundled = false };
@@ -546,7 +546,7 @@ public sealed class FoundationRecoveryTests
     public async Task Foundation_channel_preserves_the_live_holder_refusal_without_poisoning(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths
+        TiaMcp.Tests.Shared.TestPaths
             .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
         foreach (var item in new[] { (904, TiaMcp.Shared.SessionBehavior.LeaseReserved) })
@@ -569,7 +569,7 @@ public sealed class FoundationRecoveryTests
     public async Task Answered_unknown_can_detach_and_a_new_foundation_worker_can_attach(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths
+        TiaMcp.Tests.Shared.TestPaths
             .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
         await worker.Call("Attach", new JsonObject { ["processId"] = 123 }, CancellationToken.None);
@@ -593,7 +593,7 @@ public sealed class FoundationRecoveryTests
     [Theory, InlineData("14sp1"), InlineData("19")]
     public async Task Foundation_in_flight_disconnect_does_not_wait_for_a_hung_native_call(string release)
     {
-        string gate = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string gate = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "disconnect-gate-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(gate);
         string? previousGate = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE");
@@ -601,13 +601,13 @@ public sealed class FoundationRecoveryTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"),
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"),
                 "offline session fixture");
             using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false };
             await worker.Call("Attach", new JsonObject { ["processId"] = 123 }, CancellationToken.None);
             var running = worker.Call("FixtureHang", new JsonObject(), CancellationToken.None);
             Assert.True(SpinWait.SpinUntil(() => File.Exists(Path.Combine(gate, "dispatched")),
-                TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                TiaMcp.Tests.Shared.TestDeadlines.Hang));
             int? pid = (int?)worker.OperatorSnapshot()["pid"];
             var refused = await Assert.ThrowsAsync<TiaMcp.Adapters.Contracts.AdapterPreconditionException>(() =>
                 worker.Call("Disconnect", new JsonObject(), CancellationToken.None));
@@ -615,7 +615,7 @@ public sealed class FoundationRecoveryTests
             Assert.Equal(pid, (int?)worker.OperatorSnapshot()["pid"]);
             Assert.False(System.Diagnostics.Process.GetProcessById(pid!.Value).HasExited);
             File.WriteAllText(Path.Combine(gate, "release"), "");
-            Assert.NotNull(await running.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+            Assert.NotNull(await running.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang));
             var ack = await worker.Call("Disconnect", new JsonObject(), CancellationToken.None);
             Assert.Null(ack?["RequiresTiaRestart"]);
             Assert.True((bool?)ack?["Detached"]);

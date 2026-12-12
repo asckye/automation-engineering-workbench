@@ -1,6 +1,6 @@
 extern alias adaptertests;
 extern alias validationfixture;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -707,7 +707,7 @@ public sealed class PortedPortalAdmissionTests
 
     private static string ComparisonArguments()
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(Path.GetDirectoryName(typeof(PortedPortalAdmissionTests).Assembly.Location)!);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(Path.GetDirectoryName(typeof(PortedPortalAdmissionTests).Assembly.Location)!);
         var examples = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!;
         return examples["profiles"]!["full-engine"]!["CompareUnifiedGraphicSelections"]!["arguments"]!.ToJsonString();
     }

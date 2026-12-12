@@ -5,7 +5,7 @@ using System.IO;
 using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 {
     // check-all publishes a verified runtime before tests. Standalone fixtures
     // may invoke an existing release-tool assembly, but never build that tool.

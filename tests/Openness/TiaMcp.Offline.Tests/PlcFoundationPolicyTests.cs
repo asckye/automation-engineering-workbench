@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using TiaMcp.Adapters;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class PlcFoundationPolicyTests
     {

@@ -12,7 +12,7 @@ using Xunit;
 public sealed class V14Sp1RegressionTests
 {
     private static JsonNode Evidence(string file) => JsonNode.Parse(File.ReadAllText(Path.Combine(
-        TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
         "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1", file)))!;
 
     internal sealed class AmlWorker(Func<JsonObject, JsonNode?>? export = null) : IFoundationWorker
@@ -230,7 +230,7 @@ public sealed class V14Sp1RegressionTests
     {
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("14sp1");
         string file = Path.Combine(fixture.Root, "MCP_RC_DB2.xml");
-        File.Copy(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        File.Copy(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1/155-global-db.xml"), file);
         File.WriteAllText(Path.Combine(fixture.Root, "MCP_RC_UDT2.xml"), BatchImportTests.Xml("MCP_RC_UDT2", "UDT", producer: "V14 SP1"));
         var request = new PlcBatchImportRequest("devices/MCP_RC_PLC/MCP_RC_PLC", fixture.Root, program: true) {

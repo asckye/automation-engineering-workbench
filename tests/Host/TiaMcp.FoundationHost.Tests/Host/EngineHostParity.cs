@@ -2,7 +2,7 @@ extern alias enginefixture;
 using System.Reflection;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using BatchFixture = TiaMcp.Engine.Tests.BatchReplacementPolicyTests.AdmissionFixture;
+using BatchFixture = TiaMcp.Offline.Tests.BatchReplacementPolicyTests.AdmissionFixture;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
@@ -15,7 +15,7 @@ using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
 using IHostWorker = TiaMcp.FoundationHost.IHostWorker;
 using HostWorkerReply = TiaMcp.FoundationHost.HostWorkerReply;
 using TiaMcp.Shared;
-using EngineFixture = enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine;
+using EngineFixture = enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine;
 
 internal sealed class EngineHostParity
 {

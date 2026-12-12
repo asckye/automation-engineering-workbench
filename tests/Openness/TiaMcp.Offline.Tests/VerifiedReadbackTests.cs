@@ -10,7 +10,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.PlcWorker.ModelContextProtocol;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class VerifiedReadbackTests
     {
@@ -221,7 +221,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("noPriorExpansion", false)]
         public void Compiled_V14_DB_verifies_referenced_members_against_the_preimport_export(string change, bool matches)
         {
-            string folder = Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string folder = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1");
             var document = XDocument.Load(Path.Combine(folder, "155-global-db.xml"));
             PlcDocumentEditing.Child(PlcDocumentEditing.Child(PlcDocumentEditing.Block(document), "AttributeList"), "Name").Value = "MCP_RC_DB";
@@ -306,7 +306,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("unexpectedChild", "Static/Count: structure")]
         public void Verified_import_compares_compiled_members_with_export_metadata(string change, string? difference)
         {
-            string folder = Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string folder = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1");
             var document = XDocument.Load(Path.Combine(folder, "compiled-udt-db.xml"));
             var motor = document.Descendants().Single(e => (string?)e.Attribute("Name") == "Motor");
@@ -394,7 +394,7 @@ namespace TiaMcp.Engine.Tests
         [Fact]
         public void Block_and_witness_share_the_verified_export_options()
         {
-            string source = File.ReadAllText(Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string source = File.ReadAllText(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "src/Openness/Adapters/Native/Plc/PlcVerifiedImportBoundary.cs"));
             Assert.Contains("const ExportOptions verifiedOptions = ExportOptions.WithDefaults | ExportOptions.WithReadOnly;", source);
             Assert.Matches(@"\.Export\(block,\s*new FileInfo\(TiaMcp.Shared.NativeInputPolicy.FullPath\(path\)\),\s*verifiedOptions\)", source);
@@ -420,7 +420,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("order", false)]
         public void B169_compiled_DB_is_verified_against_the_project_UDT_declaration(string change, bool matches)
         {
-            string folder = Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string folder = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1");
             var specs = JsonNode.Parse(File.ReadAllText(Path.Combine(folder, "065-067-declarations.json")))!;
             var db = specs["globaldb"]!;
@@ -483,7 +483,7 @@ namespace TiaMcp.Engine.Tests
         [Fact]
         public void Preview_token_tracks_declared_member_names_and_ignores_recompiled_offsets()
         {
-            string folder = Path.Combine(Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string folder = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1");
             var candidate = PlcGlobalDbXmlBuilder.BuildDocument("Motors", 1, new[] { new PlcDbMemberDefinition("Motor", "\"MCP_RC_UDT\"") }, "14sp1");
             var declaration = XDocument.Load(Path.Combine(folder, "compiled-udt-declaration.xml"));

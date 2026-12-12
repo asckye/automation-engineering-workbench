@@ -8,7 +8,7 @@ using TiaMcp.Logic.V4.Domain;
 using Xunit;
 using TiaMcp.Logic.Runtime;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class V4DomainOpenPipeTests
     {

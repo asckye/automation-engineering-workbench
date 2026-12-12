@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using InstallPlcToolsCommand = TiaMcp.FoundationHost.Cli.InstallPlcToolsCommand;
 using Xunit;
 

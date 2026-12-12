@@ -26,7 +26,7 @@ public sealed class HostDoctorFixTests : IDisposable
     private static string Root([CallerFilePath] string file = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, "../../../.."));
     private static string HostPath => Environment.GetEnvironmentVariable("TIA_MCP_TEST_HOST_PATH")
         ?? Path.Combine(Root(), "src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe");
-    private static string Fixture => TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+    private static string Fixture => TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
     private static readonly string[] JsonKeys = { "releaseKey", "fix", "ready", "logs", "diagnostics", "checks", "group", "clients", "report" };
     public static IEnumerable<object[]> Releases() => TiaVersionCatalog.Runnable.Select(release => new object[] { release.Key });
 
@@ -369,7 +369,7 @@ public sealed class HostDoctorFixTests : IDisposable
     private string PlcFixture(string release = "19")
     {
         Assert.True(File.Exists(Fixture), Fixture);
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(Fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
         return Fixture;
     }
 

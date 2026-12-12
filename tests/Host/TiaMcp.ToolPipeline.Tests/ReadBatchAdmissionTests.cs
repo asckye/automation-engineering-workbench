@@ -24,7 +24,7 @@ public sealed partial class ReadBatchAdmissionTests
     {
         using var fixture = new Fixture(release);
         using var session = fixture.EnterSession();
-        var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
+        var catalog = new TiaMcp.Tests.Shared.ServedToolOperations(release);
         var apply = catalog.For("ApplyToolBatch").ToDictionary(row => row.Operation, row => row.Usage);
         var previews = catalog.For("PreviewToolBatch").ToArray();
         Assert.NotEmpty(previews);

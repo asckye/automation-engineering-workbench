@@ -13,7 +13,7 @@ using TiaMcp.Logic;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class ServedOperationPolicyTests
 {
@@ -32,7 +32,7 @@ public sealed class ServedOperationPolicyTests
     [Fact]
     public void Simulator_registration_guides_cpu_selection_by_enum_name()
     {
-        var (_, usage) = new TiaMcp.Engine.Tests.Shared.ServedToolOperations("21").For("ManagePlcSimAdvancedInstance").First();
+        var (_, usage) = new TiaMcp.Tests.Shared.ServedToolOperations("21").For("ManagePlcSimAdvancedInstance").First();
         string description = (string)usage["inputSchema"]!["properties"]!["cpuType"]!["description"]!;
         Assert.Contains("ECPUType", description);
         Assert.Contains("SearchHardwareCatalog type identifiers cannot be used as ECPUType names", description);
@@ -49,7 +49,7 @@ public sealed class ServedOperationPolicyTests
                 "<Document><SW.Blocks.OB ID=\"0\"><AttributeList><Name>Main</Name><Number>1</Number></AttributeList></SW.Blocks.OB></Document>");
             File.WriteAllText(Path.Combine(root, "FB_Pump.xml"),
                 "<Document><SW.Blocks.FB ID=\"0\"><AttributeList><Name>FB_Pump</Name><Number>1</Number></AttributeList></SW.Blocks.FB></Document>");
-            var requests = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release).For("AnalyzePlcReferences").ToArray();
+            var requests = new TiaMcp.Tests.Shared.ServedToolOperations(release).For("AnalyzePlcReferences").ToArray();
             Assert.NotEmpty(requests);
             foreach (var (_, usage) in requests)
             {
@@ -70,8 +70,8 @@ public sealed class ServedOperationPolicyTests
         string root = Directory.CreateTempSubdirectory("package-examples-").FullName;
         try
         {
-            var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
-            string repository = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            var catalog = new TiaMcp.Tests.Shared.ServedToolOperations(release);
+            string repository = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "content", "templates", "standards");
             var store = new StandardPackageStore(repository, Path.Combine(root, "fresh"));
             var seeded = new StandardPackageStore(repository, Path.Combine(root, "seeded"));
@@ -116,7 +116,7 @@ public sealed class ServedOperationPolicyTests
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public void Served_requests_satisfy_their_offline_operation_policy(string release)
     {
-        var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
+        var catalog = new TiaMcp.Tests.Shared.ServedToolOperations(release);
         var errors = new List<string>();
         int checkedRequests = 0;
         foreach (var (name, validate) in Policies)

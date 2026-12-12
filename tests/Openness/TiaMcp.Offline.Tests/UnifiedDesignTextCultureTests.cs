@@ -5,7 +5,7 @@ using TiaMcp.Adapters.Native.Hmi;
 using Xunit;
 using DesignItem = TiaMcp.Adapters.Native.Hmi.HmiObject;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 // Issue #28: the text language is resolved and checked before any screen item is created.
 public sealed class UnifiedDesignTextCultureTests

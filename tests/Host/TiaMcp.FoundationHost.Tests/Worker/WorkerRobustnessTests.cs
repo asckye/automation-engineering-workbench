@@ -89,10 +89,10 @@ public sealed class WorkerRobustnessTests
         {
             Environment.SetEnvironmentVariable("TIA_FIXTURE_LOG", log);
             Environment.SetEnvironmentVariable("TIA_FIXTURE_FAULT", "");
-            string exe = TiaMcp.Engine.Tests.Shared.TestPaths
+            string exe = TiaMcp.Tests.Shared.TestPaths
                 .WorkerFixture("TiaMcp.WorkerChannel.TransportFixture", "TiaMcp.WorkerChannel.TransportFixture.exe");
             Assert.True(File.Exists(exe), exe);
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter.19.dll"), "offline fixture identity");
             using var worker = new Foundation.WorkerClient("19", exe, Path.GetDirectoryName(exe)!, true) { Bundled = false };
             var state = await worker.Call("ReadState", new JsonObject(), CancellationToken.None);
@@ -143,9 +143,9 @@ public sealed class WorkerRobustnessTests
                 Directory.CreateDirectory(gate);
                 Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_SLOW_GATE", gate);
             }
-            string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
             Assert.True(File.Exists(exe), exe);
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             // The process data location is cached at its first use; the explicit spills directory isolates each scope.
             // A successful 16/32 MiB spill includes serialization and a durable disk flush.
@@ -202,7 +202,7 @@ public sealed class WorkerRobustnessTests
         internal void Release() { if (Directory.Exists(gate)) File.WriteAllText(Path.Combine(gate, "release"), ""); }
         internal async Task WaitCompleted()
         {
-            using var deadline = new CancellationTokenSource(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            using var deadline = new CancellationTokenSource(TiaMcp.Tests.Shared.TestDeadlines.Hang);
             while ((bool?)session.Snapshot()["callInProgress"] == true) await Task.Delay(5, deadline.Token);
         }
         internal void EndFaultedFixture()
@@ -211,7 +211,7 @@ public sealed class WorkerRobustnessTests
                 .GetValue(Worker.Client);
             if (child is { HasExited: false })
             {
-                string expected = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture",
+                string expected = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture",
                     "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
                 Assert.Equal(Path.GetFullPath(expected), Path.GetFullPath(child.MainModule!.FileName), ignoreCase: true);
                 Foundation.WorkerShutdown.KillOwned(child);
@@ -241,7 +241,7 @@ public sealed class WorkerRobustnessTests
         {
             Release();
             Assert.True(SpinWait.SpinUntil(() => (bool?)session.Snapshot()["callInProgress"] != true,
-                TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                TiaMcp.Tests.Shared.TestDeadlines.Hang));
             session.Dispose();
             Worker.Dispose();
             EndFaultedFixture();
@@ -419,10 +419,10 @@ public sealed class WorkerRobustnessTests
     [Theory, InlineData(240), InlineData(300)]
     public async Task Net48_worker_spills_an_oversized_reply_beyond_MAX_PATH(int directoryLength)
     {
-        string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+        string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
         Assert.True(File.Exists(exe), exe);
         string adapter = Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter.21.dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline fixture identity");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline fixture identity");
         string root = Path.Combine(AppContext.BaseDirectory, "worker-fixture-spills", Guid.NewGuid().ToString("N")), directory = root;
         while (directory.Length < directoryLength)
             directory = Path.Combine(directory, new string('d', Math.Clamp(directoryLength - directory.Length - 1, 1, 40)));
@@ -495,12 +495,12 @@ public sealed class WorkerRobustnessTests
         using var invocation = scope.Worker.LateResults.CreateInvocation("ConnectPortal", "first-attach", CancellationToken.None);
         using var flow = invocation.Enter();
         var call = scope.Worker.Call("Attach", new() { ["processId"] = 123 }, CancellationToken.None);
-        var running = await invocation.Detachment.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        var running = await invocation.Detachment.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         Assert.True(clock.Elapsed.TotalSeconds >= 1);
         Assert.Contains("Openness access confirmation", (string?)running["message"]);
         Assert.False(scope.Worker.Faulted);
         scope.Release();
-        await call.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        await call.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
     }
     [Fact]
     public async Task Restart_clears_an_adopted_binding_and_refuses_a_busy_lane()

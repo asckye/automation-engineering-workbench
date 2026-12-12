@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 5 (2.7.37) pure logic: classic WinCC screen-tree requests, pop-up / template / slide-in / overview / global-element object
     // requests, folder requests for the five folder families and multilingual graphic requests.

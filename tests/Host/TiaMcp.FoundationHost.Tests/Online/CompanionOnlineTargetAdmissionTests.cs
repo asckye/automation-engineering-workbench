@@ -61,7 +61,7 @@ public sealed class CompanionOnlineTargetAdmissionTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
         counter.Install();
-        var served = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release).For("RunPlcCompanionTool").ToArray();
+        var served = new TiaMcp.Tests.Shared.ServedToolOperations(release).For("RunPlcCompanionTool").ToArray();
         Assert.NotEmpty(served);
         foreach (var (_, usage) in served)
         {

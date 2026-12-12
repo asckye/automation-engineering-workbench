@@ -315,7 +315,7 @@ public sealed class OfflineDocumentOutcomeTests
         using var fixture = new VersionControlAdmissionTests.FileToolFixture(release);
         using var session = fixture.EnterSession();
         string leftFilePath = Path.Combine(fixture.Root, "before.xml"), rightFilePath = Path.Combine(fixture.Root, "after.xml");
-        string source = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string source = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "tests/Openness/TiaMcp.Offline.Tests/Fixtures/VerifiedImport/17-T2b.xml");
         var xml = XDocument.Load(source);
         // Recorded candidate A/B. Reconstruct the two nested UDT expansions observed in V17 rows 69/70.

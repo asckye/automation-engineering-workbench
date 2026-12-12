@@ -264,7 +264,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
         using var fixture = new DiscoveryFixture("21");
         var listing = await fixture.Call("GetOpennessGuidance", new { limit = 1 });
         var data = listing["data"]!;
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         int total = Directory.GetFiles(Path.Combine(root, "content/reference/siemens-openness/skills"), "*.md", SearchOption.AllDirectories).Length;
         Assert.Equal(total, (int?)data["total"]);
         Assert.False((bool?)data["dataComplete"]);
@@ -393,7 +393,7 @@ public sealed class ServedExamplesTests(Xunit.Abstractions.ITestOutputHelper out
     [Fact]
     public void Both_maintained_profiles_keep_the_corrected_sample_values()
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var profiles = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!["profiles"]!.AsObject();
         foreach (var profile in profiles)
         {

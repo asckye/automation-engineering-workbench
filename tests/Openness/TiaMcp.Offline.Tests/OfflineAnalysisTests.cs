@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// Offline analysis (compare / annotations / metrics) over inline fixtures cut from the LAD/SCL cookbook exports.

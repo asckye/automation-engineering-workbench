@@ -17,7 +17,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     }
 
     // Test seam for the application host; policy decisions are exercised separately
-    // by TiaMcp.Engine.Tests against the real ToolVersionPolicy in both build modes.
+    // by TiaMcp.Offline.Tests against the real ToolVersionPolicy in both build modes.
     public static partial class McpServer
     {
         internal static CallToolResult? Refusal;

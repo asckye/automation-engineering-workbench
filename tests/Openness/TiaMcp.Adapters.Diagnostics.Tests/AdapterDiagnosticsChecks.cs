@@ -3,12 +3,12 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcpServer.ModelContextProtocol;
 using Xunit;
 using Xunit.Sdk;
 
-[XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Adapters.Diagnostics.Tests")]
+[XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Adapters.Diagnostics.Tests")]
 public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
 // Runs only our API-independent diagnostic runtime. Workers and Siemens modules

@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class EngineBundleLayoutTests : IDisposable
     {

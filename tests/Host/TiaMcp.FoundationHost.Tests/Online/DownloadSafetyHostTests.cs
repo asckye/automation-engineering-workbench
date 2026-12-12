@@ -107,7 +107,7 @@ public sealed class DownloadSafetyHostTests
             new ApprovalSettings(true, 1, 137).Save(ApprovalSettings.SettingsPath);
             using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
                 () => simulated ? DownloadSafetyPolicyTests.RunningInstance("192.0.2.10") : null,
-                _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
+                _ => TiaMcp.Tests.Shared.DownloadTargetCases.Network());
             Task<ApprovalOutcome> Wait(PendingApproval pending, ApprovalSettings settings, CancellationToken token)
             {
                 cards.Add((pending, settings));
@@ -195,7 +195,7 @@ public sealed class DownloadSafetyHostTests
             }
             using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
                 () => DownloadSafetyPolicyTests.RunningInstance("192.0.2.10"),
-                _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network(physical));
+                _ => TiaMcp.Tests.Shared.DownloadTargetCases.Network(physical));
             using var waitScope = new ApprovalWaitScope(Wait);
             using var worker = new BoundWorker { Simulated = true };
             using var fixture = new VersionControlAdmissionTests.FileToolFixture("21", worker: worker, approvalWait: Wait);
@@ -519,7 +519,7 @@ public sealed class DownloadSafetyHostTests
         var services = FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
         var instances = await services.ReadSimulatorInstances(CancellationToken.None);
         using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(() => instances,
-            _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
+            _ => TiaMcp.Tests.Shared.DownloadTargetCases.Network());
         Assert.Equal(1, worker.Calls);
         Assert.Equal("plcsim", TiaMcp.Logic.V4.HostBehavior.DownloadTargetKind("192.0.2.10", "PLCSIM"));
         Assert.Equal("physical", TiaMcp.Logic.V4.HostBehavior.DownloadTargetKind("192.0.2.11", "PLCSIM"));

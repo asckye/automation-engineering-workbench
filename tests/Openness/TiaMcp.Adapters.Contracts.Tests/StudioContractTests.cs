@@ -22,7 +22,7 @@ public sealed class StudioContractTests
     [Fact]
     public void Merged_sync_samples_match_both_Studio_wire_formats()
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         bool capture = Environment.GetEnvironmentVariable("TIA_MCP_UPDATE_GOLDEN") == "1";
         void Verify(string relative, Dictionary<string, string> samples)
         {

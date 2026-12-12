@@ -11,7 +11,7 @@ using TiaMcp.Shared;
 
 internal sealed class CatalogExampleFiles(string release, string fixtureRoot, string defaultProject)
 {
-    internal static readonly string Repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+    internal static readonly string Repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
     internal static readonly string BlockXml = Path.Combine(Repository, "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/SimaticMl/17/MCP_RC_FC.xml");
     private static readonly string Languages = Path.Combine(Repository, "content/reference/tool-examples/languages");
     private static readonly string Tables = Path.Combine(Repository, "tests/Host/TiaMcp.ToolPipeline.Tests/Fixtures/TableExchange");

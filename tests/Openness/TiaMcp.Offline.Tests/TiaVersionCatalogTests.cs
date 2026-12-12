@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using System.Linq;
 using System.Text.Json;
@@ -10,7 +10,7 @@ using TiaMcp.Adapters;
 using TiaMcp.Logic;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class TiaVersionCatalogTests
     {

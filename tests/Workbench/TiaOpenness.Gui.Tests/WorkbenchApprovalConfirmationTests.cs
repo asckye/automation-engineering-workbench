@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Windows;
 using System.Windows.Controls;
 using TiaOpenness.Gui.Localization;

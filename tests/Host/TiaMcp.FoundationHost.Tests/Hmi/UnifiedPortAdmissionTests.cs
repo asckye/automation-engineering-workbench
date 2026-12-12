@@ -17,7 +17,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
     [InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
     public void Served_ported_operations_pass_offline_admission(string release)
     {
-        var catalog = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release);
+        var catalog = new TiaMcp.Tests.Shared.ServedToolOperations(release);
         using var worker = new HardwareAddressingAdmissionTests.UnboundWorker();
         using var session = new HardwareAddressingAdmissionTests.SessionFixture(worker, release);
         var errors = new List<string>();
@@ -786,7 +786,7 @@ public sealed class UnifiedPortAdmissionTests(Xunit.Abstractions.ITestOutputHelp
             Arguments = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(arguments.ToJsonString()) } };
     private static JsonObject Arguments(string name, string? action = null)
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(Path.GetDirectoryName(typeof(UnifiedPortAdmissionTests).Assembly.Location)!);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(Path.GetDirectoryName(typeof(UnifiedPortAdmissionTests).Assembly.Location)!);
         var source = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!;
         var example = source["profiles"]!["full-engine"]![name]!;
         var arguments = example["arguments"]!.DeepClone().AsObject();

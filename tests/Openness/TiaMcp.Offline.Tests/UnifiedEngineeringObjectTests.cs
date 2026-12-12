@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Adapters.Native.Hmi;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class UnifiedEngineeringObjectTests
     {
@@ -174,11 +174,11 @@ namespace TiaMcp.Engine.Tests
 
 namespace Siemens.Engineering.HmiUnified
 {
-    public sealed partial class HmiSoftware : TiaMcp.Engine.Tests.UnifiedEngineeringObjectTests.Folder
+    public sealed partial class HmiSoftware : TiaMcp.Offline.Tests.UnifiedEngineeringObjectTests.Folder
     {
-        public List<TiaMcp.Engine.Tests.UnifiedEngineeringObjectTests.Entry> Connections { get; } = new();
-        public List<TiaMcp.Engine.Tests.UnifiedEngineeringObjectTests.Entry> AlarmClasses { get; } = new();
-        public List<TiaMcp.Engine.Tests.UnifiedEngineeringObjectTests.Folder> TagTableGroups { get; } = new();
-        public TiaMcp.Engine.Tests.UnifiedEngineeringObjectTests.Alarms DiscreteAlarms { get; } = new();
+        public List<TiaMcp.Offline.Tests.UnifiedEngineeringObjectTests.Entry> Connections { get; } = new();
+        public List<TiaMcp.Offline.Tests.UnifiedEngineeringObjectTests.Entry> AlarmClasses { get; } = new();
+        public List<TiaMcp.Offline.Tests.UnifiedEngineeringObjectTests.Folder> TagTableGroups { get; } = new();
+        public TiaMcp.Offline.Tests.UnifiedEngineeringObjectTests.Alarms DiscreteAlarms { get; } = new();
     }
 }

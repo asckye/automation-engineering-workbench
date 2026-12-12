@@ -7,7 +7,7 @@ using System.Xml.Linq;
 using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class EcosystemTests
     {

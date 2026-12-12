@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class V21EcosystemTests
     {

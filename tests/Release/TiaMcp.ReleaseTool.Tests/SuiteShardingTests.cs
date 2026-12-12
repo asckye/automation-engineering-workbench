@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Xml.Linq;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.BuildCommon;
 using Xunit;
 
@@ -160,9 +160,9 @@ public sealed class SuiteShardingTests
     [InlineData(8)]
     public void SensitiveClassesRemainExclusiveEvenWithoutHistoryOrWithOldCaseAssignments(int ordinaryCount)
     {
-        var cases = TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.Methods.SelectMany(pair => pair.Value.SelectMany(method =>
+        var cases = TiaMcp.Tests.Shared.TimeSensitiveTests.Methods.SelectMany(pair => pair.Value.SelectMany(method =>
             Enumerable.Range(0, 7).Select(row => (Class: pair.Key, Key: "T:" + pair.Key + "." + method + "(" + row + ")"))))
-            .Concat(TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.Classes.Keys.Select(cls => (Class: cls, Key: "T:" + cls + ".Unmeasured()")))
+            .Concat(TiaMcp.Tests.Shared.TimeSensitiveTests.Classes.Keys.Select(cls => (Class: cls, Key: "T:" + cls + ".Unmeasured()")))
             .Concat(new[] { "Unmeasured", "UnmeasuredTheory" }.SelectMany(cls =>
                 Enumerable.Range(0, 7).Select(row => (Class: cls, Key: "T:" + cls + ".Case(" + row + ")")))).ToArray();
         var oldPlan = cases.Take(100).ToDictionary(test => test.Key, _ => 0);
@@ -171,9 +171,9 @@ public sealed class SuiteShardingTests
             TestShard.Assign(test.Class, test.Key, test.Key, count, oldPlan, true) == index).ToArray()).ToArray();
         Assert.Equal(cases.OrderBy(test => test.Key), shards.SelectMany(shard => shard).OrderBy(test => test.Key));
         Assert.Equal(cases.Length, shards.Sum(shard => shard.Length));
-        Assert.All(shards[^1], test => Assert.True(TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.ContainsCost(test.Key)));
-        Assert.All(shards.Take(ordinaryCount).SelectMany(shard => shard), test => Assert.False(TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.ContainsCost(test.Key)));
-        Assert.Equal(TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.Methods.Values.Sum(methods => methods.Length) * 7, shards[^1].Length);
+        Assert.All(shards[^1], test => Assert.True(TiaMcp.Tests.Shared.TimeSensitiveTests.ContainsCost(test.Key)));
+        Assert.All(shards.Take(ordinaryCount).SelectMany(shard => shard), test => Assert.False(TiaMcp.Tests.Shared.TimeSensitiveTests.ContainsCost(test.Key)));
+        Assert.Equal(TiaMcp.Tests.Shared.TimeSensitiveTests.Methods.Values.Sum(methods => methods.Length) * 7, shards[^1].Length);
         Assert.Throws<InvalidOperationException>(() => TestShard.Assign("Unmeasured", "T:unknown", "fallback", count,
             new Dictionary<string, int> { ["C:Unmeasured"] = ordinaryCount }, true));
     }
@@ -282,8 +282,8 @@ public sealed class SuiteShardingTests
         Assert.Equal(122, plan.Costs.Sum()); Assert.Equal(2, plan.Costs[^1]);
         var assignments = File.ReadAllLines(plan.Path).ToDictionary(line => System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(line.Split('\t')[0])), line => int.Parse(line.Split('\t')[1]));
         foreach (var key in costs.Keys)
-            Assert.Equal(TiaMcp.Engine.Tests.Shared.TimeSensitiveTests.ContainsCost(key) ? plan.Costs.Length - 1 : assignments[key],
-                TiaMcp.Engine.Tests.Shared.TestShard.Assign(cls, key, key, plan.Costs.Length, assignments, true));
+            Assert.Equal(TiaMcp.Tests.Shared.TimeSensitiveTests.ContainsCost(key) ? plan.Costs.Length - 1 : assignments[key],
+                TiaMcp.Tests.Shared.TestShard.Assign(cls, key, key, plan.Costs.Length, assignments, true));
     }
 
     [Fact]
@@ -301,9 +301,9 @@ public sealed class SuiteShardingTests
         Assert.Equal(original.Costs.Length, plan.Costs.Length);
         Assert.Equal(305, plan.Costs.Sum()); Assert.Equal(3, plan.Costs[^2]); Assert.Equal(182, plan.Costs[^1]);
         var assignments = File.ReadAllLines(plan.Path).ToDictionary(line => System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(line.Split('\t')[0])), line => int.Parse(line.Split('\t')[1]));
-        Assert.Equal(plan.Costs.Length - 1, TiaMcp.Engine.Tests.Shared.TestShard.Assign("PortedPortalAdmissionTests", portal, portal, plan.Costs.Length, assignments, true, 2));
-        Assert.Equal(plan.Costs.Length - 2, TiaMcp.Engine.Tests.Shared.TestShard.Assign("FoundationProcessLeaseTests", process, process, plan.Costs.Length, assignments, true, 2));
-        Assert.InRange(TiaMcp.Engine.Tests.Shared.TestShard.Assign("PortedPortalAdmissionTests", ordinary, ordinary, plan.Costs.Length, assignments, true, 2), 0, plan.Costs.Length - 3);
+        Assert.Equal(plan.Costs.Length - 1, TiaMcp.Tests.Shared.TestShard.Assign("PortedPortalAdmissionTests", portal, portal, plan.Costs.Length, assignments, true, 2));
+        Assert.Equal(plan.Costs.Length - 2, TiaMcp.Tests.Shared.TestShard.Assign("FoundationProcessLeaseTests", process, process, plan.Costs.Length, assignments, true, 2));
+        Assert.InRange(TiaMcp.Tests.Shared.TestShard.Assign("PortedPortalAdmissionTests", ordinary, ordinary, plan.Costs.Length, assignments, true, 2), 0, plan.Costs.Length - 3);
     }
 
     [Fact]
@@ -315,9 +315,9 @@ public sealed class SuiteShardingTests
         try
         {
             Environment.SetEnvironmentVariable("TIA_MCP_TEST_PRODUCER_TIMINGS", path);
-            var rows = TiaMcp.Engine.Tests.Shared.CheckSuite.Run("producer", (check, skip) => {
+            var rows = TiaMcp.Tests.Shared.CheckSuite.Run("producer", (check, skip) => {
                 check(true, "passed"); check(false, "failed"); skip("skipped", "reason");
-            }).Select(row => (TiaMcp.Engine.Tests.Shared.CheckRow)row[0]).ToArray();
+            }).Select(row => (TiaMcp.Tests.Shared.CheckRow)row[0]).ToArray();
             Assert.Equal(new[] { "passed", "failed", "skipped" }, rows.Select(row => row.Message));
             Assert.Equal(new[] { 1, 2, 3 }, rows.Select(row => row.Number));
             Assert.True(rows[0].Passed); Assert.False(rows[1].Passed); Assert.Equal("reason", rows[2].SkipReason);

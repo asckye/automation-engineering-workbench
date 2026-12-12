@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using TiaMcp.Shared;
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class ImportOrderTests
     {

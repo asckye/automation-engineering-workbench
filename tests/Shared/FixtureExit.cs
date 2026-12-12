@@ -1,6 +1,6 @@
 using System;
 
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 {
     internal static class FixtureExit
     {

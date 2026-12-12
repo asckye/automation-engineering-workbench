@@ -14,7 +14,7 @@ using Fixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.MutationEvidenceTe
 using TypeImportFixture = adaptertests::TiaMcp.Adapters.Contracts.Tests.ScopedImportOutcomeTests;
 using NativeException = adaptertests::Siemens.Engineering.EngineeringException;
 using Foundation = TiaMcp.FoundationHost;
-using TestPaths = TiaMcp.Engine.Tests.Shared.TestPaths;
+using TestPaths = TiaMcp.Tests.Shared.TestPaths;
 using Xunit;
 using TiaMcp.PlcWorker.ModelContextProtocol;
 
@@ -197,7 +197,7 @@ public sealed class VerifiedImportOutcomeTests
     [Fact]
     public void Compiled_db_manifest_keeps_the_type_reference_and_omits_its_expansion()
     {
-        string directory = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string directory = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1");
         var manifest = OfflineSymbolManifest.Build(directory, new[] { "compiled-udt-db.xml" }, OfflineSymbolManifest.ExpectedOrigin);
         Assert.True((bool?)manifest["ok"], manifest["errors"]!.ToJsonString());
@@ -223,7 +223,7 @@ public sealed class VerifiedImportOutcomeTests
     [InlineData("\"MCP_RC_UDT\"", "nestedTimer", true)]
     public void Manifest_checks_the_type_and_section_of_each_expanded_member(string datatype, string shape, bool accepted)
     {
-        string repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var db = XDocument.Load(Path.Combine(repo, "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/V14Sp1/compiled-udt-db.xml"));
         var motor = db.Descendants().Single(e => (string?)e.Attribute("Name") == "Motor");
         motor.SetAttributeValue("Datatype", datatype);
@@ -275,7 +275,7 @@ public sealed class VerifiedImportOutcomeTests
     [Theory, MemberData(nameof(Releases))]
     public void Stale_preview_survives_step_dispatch_recovery_and_host_mapping(string release)
     {
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Directory.CreateDirectory(Path.Combine(repository, "bin-build", "verified-" + Guid.NewGuid().ToString("N"))).FullName;
         const string xml = "<Document><SW.Blocks.FC ID='0'><AttributeList><Name>FC_A</Name><Number>7</Number>" +
             "<ProgrammingLanguage>LAD</ProgrammingLanguage><Interface><Sections/></Interface></AttributeList></SW.Blocks.FC></Document>";
@@ -321,7 +321,7 @@ public sealed class VerifiedImportOutcomeTests
     {
         const string xml = "<Document><SW.Blocks.FC ID='0'><AttributeList><Name>FC_A</Name><Number>7</Number>" +
             "<ProgrammingLanguage>LAD</ProgrammingLanguage><Interface><Sections/></Interface></AttributeList></SW.Blocks.FC></Document>";
-        string repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Path.Combine(repo, "bin-build", "reviewed-import-" + Guid.NewGuid().ToString("N"));
         int imports = 0;
         var preview = new JsonObject();
@@ -355,7 +355,7 @@ public sealed class VerifiedImportOutcomeTests
         const string tool = "ImportPlcBlockVerified";
         const string xml = "<Document><SW.Blocks.FC ID='0'><AttributeList><Name>FC_A</Name><Number>7</Number>" +
             "<ProgrammingLanguage>LAD</ProgrammingLanguage><Interface><Sections/></Interface></AttributeList></SW.Blocks.FC></Document>";
-        string repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var directory = Directory.CreateDirectory(Path.Combine(repo, "bin-build", "consistency-" + Guid.NewGuid().ToString("N")));
         int imports = 0;
         bool consistent = true;
@@ -582,7 +582,7 @@ public sealed class VerifiedImportOutcomeTests
     [Fact]
     public void Verified_absence_after_second_batch_import_keeps_only_the_completed_block()
     {
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string root = Path.Combine(repository, "bin-build", "tia-refused-batch-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
@@ -689,7 +689,7 @@ public sealed class VerifiedImportOutcomeTests
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
         string adapter = Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
         using var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true) { Bundled = false, SharedSession = true };
         using var scope = FoundationWorkerRequest.Use(Guid.NewGuid().ToString("N"), "MCP_B5_Write");
         var reply = await worker.Call("FixtureCompleteBeforeStatusFailure", new JsonObject(), CancellationToken.None);

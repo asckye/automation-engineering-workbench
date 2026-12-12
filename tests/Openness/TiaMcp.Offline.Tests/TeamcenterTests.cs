@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using Xunit;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-③ (2.7.42) pure logic: Teamcenter Gateway connection / dataset / workflow requests, item and revision details,
     // custom attribute values.
@@ -51,7 +51,7 @@ namespace TiaMcp.Engine.Tests
         [InlineData("full-engine", "download")]
         public void Every_dataset_example_operation_passes_the_request_rule(string profile, string operation)
         {
-            string root = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+            string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
             var row = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "content/reference/tool-examples/calls.json")))!
                 ["profiles"]![profile]!["ManageTeamcenterDataset"]!;
             var args = row["arguments"]!.DeepClone().AsObject();

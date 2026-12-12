@@ -1,7 +1,7 @@
 using System.Text;
 using TiaMcp.Adapters;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 public sealed class AdapterLatchTests

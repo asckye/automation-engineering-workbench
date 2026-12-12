@@ -6,7 +6,7 @@ using TiaMcp.Versioning;
 using Xunit;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class ToolVersionAdmissionTests
     {

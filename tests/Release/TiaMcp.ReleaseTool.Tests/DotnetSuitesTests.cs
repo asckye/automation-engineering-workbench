@@ -12,7 +12,7 @@ public class DotnetSuitesTests
     {
         using var tree = new StaticTree();
         string path = tree.Write("in-progress.dmp", "");
-        using var deadline = new CancellationTokenSource(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        using var deadline = new CancellationTokenSource(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         var context = new RecordingContext();
         Task completed;
         using (var writer = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
@@ -38,7 +38,7 @@ public class DotnetSuitesTests
             writer.Flush();
             Assert.False(completed.IsCompleted);
         }
-        await completed.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        await completed.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         Assert.True(new FileInfo(path).Length > 0);
         Assert.Equal(0, context.Posts);
     }
@@ -70,7 +70,7 @@ public class DotnetSuitesTests
     {
         using var tree = new StaticTree();
         string path = tree.Write("empty.dmp", "");
-        using var deadline = new CancellationTokenSource(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        using var deadline = new CancellationTokenSource(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         var completed = SuiteHang.WaitForDump(path, deadline.Token);
         Assert.False(completed.IsCompleted);
         deadline.Cancel();

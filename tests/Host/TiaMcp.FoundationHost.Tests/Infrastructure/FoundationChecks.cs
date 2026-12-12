@@ -1,10 +1,10 @@
 using System.Reflection;
 using ModelContextProtocol.Server;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Sdk;
 
-[XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.FoundationHost.Tests")]
+[XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.FoundationHost.Tests")]
 public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
 public sealed class FoundationChecks

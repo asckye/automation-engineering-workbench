@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace TiaMcp.Engine.Tests.Shared
+namespace TiaMcp.Tests.Shared
 {
     internal static class FixtureCrashGuard
     {

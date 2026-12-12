@@ -7,7 +7,7 @@ using Xunit;
 using TiaMcp.Shared;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class LateCallsTests
 {
@@ -190,7 +190,7 @@ public sealed class LateCallsTests
         var error = write ? new Error("Save failed.", new NativeOperationFailedDetails(null, null, new Dictionary<string, JsonElement>())) : null;
         var result = new CallToolResult { IsError = write, StructuredContent = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new JsonObject(), error, meta))),
             Content = new[] { new TextContentBlock { Text = "" } } };
-        var options = ModelContextProtocol.McpJsonUtilities.DefaultOptions;
+        var options = global::ModelContextProtocol.McpJsonUtilities.DefaultOptions;
         int overhead = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(result, options).Length;
         int size = TiaMcp.WorkerChannel.ChannelLimits.ResponseBytes - overhead + extraByte;
         result.Content = new[] { new TextContentBlock { Text = new string('x', size) } };
@@ -592,7 +592,7 @@ public sealed class LateCallsTests
         using var flow = call.Enter();
         int notifications = 0;
         using var heartbeat = ProgressHeartbeat.ForTest((_, _) => { notifications++; return Task.CompletedTask; },
-            TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            TiaMcp.Tests.Shared.TestDeadlines.Hang);
         var send = ProgressHeartbeat.CaptureSender()!;
         await send(new JsonObject());
         LateCalls.Detach(Running("active"));

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using static TiaMcp.WorkerChannel.Tests.ProtocolTests;
 
 namespace TiaMcp.WorkerChannel.Tests;

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// Offline AML generation: spec parsing, CAEX structure (roles last, attributes, subnet links) and reference-file mode.

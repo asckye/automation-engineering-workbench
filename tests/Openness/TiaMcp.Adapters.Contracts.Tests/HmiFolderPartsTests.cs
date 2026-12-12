@@ -1,5 +1,5 @@
 using Xunit;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Tests.Shared;
 
 namespace TiaMcp.Adapters.Contracts.Tests;

@@ -51,7 +51,7 @@ public sealed class OfflineReadinessTests
     [Theory, MemberData(nameof(Cases))]
     public async Task Every_registered_offline_tool_runs_without_SDK_or_readiness(string release, string name)
     {
-        if (name == "DecodePlcSimaticMl") TiaMcp.Engine.Tests.Shared.DecoderRuntimeFixture.Ensure();
+        if (name == "DecodePlcSimaticMl") TiaMcp.Tests.Shared.DecoderRuntimeFixture.Ensure();
         Assert.True(TiaMcp.Logic.ModelContextProtocol.ToolTaxonomy.IsSafeWithoutTia(name), name);
         Assert.DoesNotContain(typeof(Host.McpServer).Assembly.GetReferencedAssemblies(), a => a.Name!.StartsWith("Siemens."));
         using var fixture = new Files();
@@ -150,7 +150,7 @@ public sealed class OfflineReadinessTests
         private readonly string root = Path.Combine(DataLocations.Current.OutputRoot, "offline-readiness-" + Guid.NewGuid().ToString("N"));
         internal Files()
         {
-            BundleLayout.Initialize(AppContext.BaseDirectory, TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory));
+            BundleLayout.Initialize(AppContext.BaseDirectory, TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory));
             Directory.CreateDirectory(root);
             File.WriteAllText(Path.Combine(root, "Fixture.al21"), "synthetic global library marker");
             Directory.CreateDirectory(Path.Combine(root, "System")); Directory.CreateDirectory(Path.Combine(root, "XRef"));

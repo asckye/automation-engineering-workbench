@@ -5,11 +5,11 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Text.RegularExpressions;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Sdk;
 
-[XunitTestCaseDiscoverer("TiaMcp.Engine.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Harness.Tests")]
+[XunitTestCaseDiscoverer("TiaMcp.Tests.Shared.CheckTheoryDiscoverer", "TiaMcp.Harness.Tests")]
 public sealed class CheckTheoryAttribute : TheoryAttribute { }
 
 // The net48 engine harness modes and the native safety self-test, one counted row per PASS line they print.

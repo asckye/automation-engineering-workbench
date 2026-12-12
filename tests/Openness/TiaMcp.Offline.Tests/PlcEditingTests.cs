@@ -7,7 +7,7 @@ using System.Xml.Linq;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.PlcWorker.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class PlcEditingTests
     {
@@ -105,7 +105,7 @@ namespace TiaMcp.Engine.Tests
                 var sites = Query("references", "\"Motor\".\"Run\"")["rows"]!.AsArray();
                 check(sites.All(s => (string?)s!["accessKind"] == "Read" && (int?)s["network"] == 1 && (string?)s["networkTitle"] == "Original"),
                     "Offline references report classified direction and the displayed network");
-                string repository = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+                string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
                 string tagTable = Path.Combine(repository, "content/templates/mcp-full-e2e-verify/import/MCP_E2E_Tags.xml");
                 File.Copy(tagTable, Path.Combine(exports, "tags.xml"));
                 File.WriteAllText(Path.Combine(exports, "Motors.xml"), MemberXml);

@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Hardware-network family pure logic (IO systems, sync/MRP domains, transfer areas, channels, addressing, device
     // users, port interconnections): parameter gating, JSON parsing, enum name catalogs and permission flag joining.

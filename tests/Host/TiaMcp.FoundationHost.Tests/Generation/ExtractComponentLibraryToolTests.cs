@@ -403,7 +403,7 @@ public sealed class ExtractComponentLibraryToolTests : IDisposable
     {
         foreach (var release in GenerationToolTests.Releases.Select(r => (string)r[0]))
             Assert.Single(GenerationTool.Create(release), tool => tool.ProtocolTool.Name == Name);
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(repository, "manifest", "version-tools.json")))!;
         foreach (var (key, release) in catalog["releases"]!.AsObject())
             Assert.Contains(Name, release!["tools"]!.AsArray().Select(t => (string)t!));

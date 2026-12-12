@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Runtime;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Offline tests for the RuntimeChannels logic (S7 Web API + WinCC Unified Open Pipe):
     // request building, response parsing and every refusal path. Needs only

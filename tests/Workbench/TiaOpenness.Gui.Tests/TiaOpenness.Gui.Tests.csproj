@@ -44,7 +44,7 @@
     <Compile Include="../../Shared/TimeSensitiveTests.cs" Link="Shared/TimeSensitiveTests.cs" />
     <Compile Include="../../Shared/TestDeadlines.cs" Link="Shared/TestDeadlines.cs" />
     <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">
-      <_Parameter1>TiaMcp.Engine.Tests.Shared.ShardFramework</_Parameter1>
+      <_Parameter1>TiaMcp.Tests.Shared.ShardFramework</_Parameter1>
       <_Parameter2>$(AssemblyName)</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>

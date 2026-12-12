@@ -4,7 +4,7 @@ using System.Runtime.Versioning;
 using TiaMcp.PluginLauncher;
 using TiaMcp.Core.Protocol.Locations;
 using Xunit;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 
 namespace TiaMcp.ShippedTools.Tests;
 

@@ -3,7 +3,7 @@ using ModelContextProtocol.Protocol;
 using TiaMcpServer.ModelContextProtocol;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public static class HardwareAddressingParityEngine
 {

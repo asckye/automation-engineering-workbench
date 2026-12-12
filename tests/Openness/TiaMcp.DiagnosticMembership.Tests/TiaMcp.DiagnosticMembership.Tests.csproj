@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../../Shared/Xunit.props" />
   <PropertyGroup>
-    <RootNamespace>TiaMcp.Engine.DiagnosticMembership.Tests</RootNamespace>
+    <RootNamespace>TiaMcp.DiagnosticMembership.Tests</RootNamespace>
     <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>

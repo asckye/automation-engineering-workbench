@@ -5,14 +5,14 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Logic.V4;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class SeedReferenceLayoutTests
 {
     [Fact]
     public void Manifest_block_directory_must_resolve_inside_the_reference_directory()
     {
-        string repo = Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string fixture = Path.Combine(repo, "bin-build", "seed-layout-" + Guid.NewGuid().ToString("N"));
         string root = Directory.CreateDirectory(Path.Combine(fixture, "reference")).FullName;
         const string filename = "MCPVerify_FC_LAD.xml";

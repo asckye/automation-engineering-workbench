@@ -6,7 +6,7 @@ using System.Xml.Linq;
 using TiaMcpServer.Siemens;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class PlcBlockServicesTests
     {

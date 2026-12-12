@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using UnsettledCalls = TiaMcp.FoundationHost.UnsettledCalls;
 using LateCalls = TiaMcp.FoundationHost.LateCalls;

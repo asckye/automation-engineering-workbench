@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using TiaMcp.BuildCommon;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 namespace TiaMcp.SourceContracts.Tests;

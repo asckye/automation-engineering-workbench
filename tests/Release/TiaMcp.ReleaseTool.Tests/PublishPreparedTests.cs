@@ -404,7 +404,7 @@ public sealed class PublishPreparedTests
             .Equal(new[] { "rev-parse HEAD", "status --porcelain --untracked-files=all", "push origin " + Fixture.Commit + ":refs/heads/master" }, f
                 .GitCommands);
         var source = File
-            .ReadAllText(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            .ReadAllText(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "eng/release/Packaging/PublishPrepared.cs"));
         Assert.Equal(2, source.Split("ProcessRunner.Run", StringSplitOptions.None).Length);
         Assert.Contains("git ??=", source, StringComparison.Ordinal);
@@ -489,7 +489,7 @@ public sealed class PublishPreparedTests
     {
         internal const string Commit = "0123456789abcdef0123456789abcdef01234567";
         internal string Root { get; } = Path
-            .Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build/refactor", "publish-prepared-" + Guid.NewGuid()
+            .Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build/refactor", "publish-prepared-" + Guid.NewGuid()
                 .ToString("N"));
         internal string CandidatePath => Path.Combine(Root, "bin-build/prepared", Options.Version, "candidate.json");
         internal string ZipName { get; }

@@ -10,7 +10,7 @@ using TiaMcp.Logic.V4.Hmi;
 using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class V4HmiInputUnificationTests
     {

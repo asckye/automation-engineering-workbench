@@ -266,7 +266,7 @@ public sealed class SearchOfflineHelpToolTests : IDisposable
             Assert.Equal(new[] { "query", "source", "culture", "limit" }, tool.InputSchema.GetProperty("properties").EnumerateObject().Select(p => p.Name));
             Assert.Contains(Server.CatalogView.Lite, entry => entry.Name == Name);
         }
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(repository, "manifest", "version-tools.json")))!;
         foreach (var (_, release) in catalog["releases"]!.AsObject())
             Assert.Contains(Name, release!["tools"]!.AsArray().Select(t => (string)t!));

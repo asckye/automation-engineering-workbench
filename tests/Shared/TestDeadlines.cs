@@ -5,7 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace TiaMcp.Engine.Tests.Shared;
+namespace TiaMcp.Tests.Shared;
 
 public static class TestDeadlines
 {

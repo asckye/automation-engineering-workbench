@@ -14,7 +14,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [Theory, InlineData("18"), InlineData("19"), InlineData("20"), InlineData("21")]
         public void Served_container_operations_pass_the_native_rule_table_policy(string release)
         {
-            var requests = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release).For("ManageSivarcRuleContainer").ToArray();
+            var requests = new TiaMcp.Tests.Shared.ServedToolOperations(release).For("ManageSivarcRuleContainer").ToArray();
             Assert.Contains(requests, row => row.Operation == "createFromType");
             foreach (var (_, usage) in requests)
             {
@@ -29,7 +29,7 @@ namespace TiaMcp.Adapters.Contracts.Tests
         [InlineData("19"), InlineData("20"), InlineData("21")]
         public void Served_rule_operations_pass_the_native_property_policy(string release)
         {
-            var requests = new TiaMcp.Engine.Tests.Shared.ServedToolOperations(release).For("ManageSivarcRule").ToArray();
+            var requests = new TiaMcp.Tests.Shared.ServedToolOperations(release).For("ManageSivarcRule").ToArray();
             Assert.NotEmpty(requests);
             foreach (var (_, usage) in requests)
             {

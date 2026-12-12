@@ -102,7 +102,7 @@ internal static class PlcWorkerFixtures
             if (fault == "background-tia-exit" && !diagnostics.Contains("terminating=False", StringComparison.Ordinal))
                 throw new ReleaseException("Missing CLR non-terminating background exception evidence: " + diagnostics);
             if (exitCode == 86 || fault == null && exitCode != 0)
-                throw new ReleaseException("PlcWorker smoke " + TiaMcp.Engine.Tests.Shared.FixtureExit.Describe(exitCode, diagnostics));
+                throw new ReleaseException("PlcWorker smoke " + TiaMcp.Tests.Shared.FixtureExit.Describe(exitCode, diagnostics));
         }
         catch (Exception cleanup) { failure = failure == null ? cleanup : new AggregateException(failure, cleanup); }
         if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();

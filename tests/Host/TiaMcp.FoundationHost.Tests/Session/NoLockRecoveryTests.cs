@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Server;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using ModelContextProtocol.Protocol;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.FoundationHost;
@@ -31,7 +31,7 @@ public sealed class NoLockRecoveryTests
     private sealed class Scope : IDisposable
     {
         private readonly Dictionary<string, string?> environment = new();
-        private readonly string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        private readonly string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "recovery-" + Guid.NewGuid().ToString("N"));
         internal WorkerClient Worker { get; }
         private readonly string release;
@@ -48,8 +48,8 @@ public sealed class NoLockRecoveryTests
             ProjectFile = projectFile ?? "C:/fixture.ap" + release;
             Directory.CreateDirectory(root);
             Facts(ProjectFile);
-            string fixture = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            string fixture = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.PlcWorker.FaultFixture", "TiaMcp.PlcWorker.FaultFixture.exe", "net48");
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(Path.GetDirectoryName(fixture)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             Worker = new(release, fixture, Path.GetDirectoryName(fixture)!, true, timeoutConfig: timeoutConfig) { Bundled = false, SharedSession = shared };
             Set("TIA_MCP_PLC_WORKER_FAULT", mode);
@@ -78,7 +78,7 @@ public sealed class NoLockRecoveryTests
         internal void DelayRecovery() => Set("TIA_MCP_FIXTURE_SLOW_RECOVERY", "attach");
         internal void StopOwnedChild()
         {
-            Assert.StartsWith(Path.GetFullPath(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory)) + Path.DirectorySeparatorChar,
+            Assert.StartsWith(Path.GetFullPath(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory)) + Path.DirectorySeparatorChar,
                 Path.GetFullPath(Child.MainModule!.FileName), StringComparison.OrdinalIgnoreCase);
             Assert.Equal(Path.GetFullPath(Child.StartInfo.FileName), Path.GetFullPath(Child.MainModule!.FileName), ignoreCase: true);
             WorkerShutdown.KillOwned(Child);
@@ -594,7 +594,7 @@ public sealed class NoLockRecoveryTests
         using var invocation = scope.Worker.LateResults.CreateInvocation("ListPlcBlocks", "running", CancellationToken.None);
         using var flow = invocation.Enter();
         var call = scope.Worker.Call("ReadBlocks", new(), CancellationToken.None);
-        await invocation.Detachment.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+        await invocation.Detachment.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         var fault = typeof(WorkerClient).GetField("faultEvidence", BindingFlags.Instance | BindingFlags.NonPublic)!;
         fault.SetValue(scope.Worker, new JsonObject { ["reason"] = "synthetic" });
         try
@@ -610,7 +610,7 @@ public sealed class NoLockRecoveryTests
         {
             fault.SetValue(scope.Worker, null);
             File.WriteAllText(Path.Combine(scope.Gate, "release"), "");
-            await call.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            await call.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         }
     }
 
@@ -738,7 +738,7 @@ public sealed class NoLockRecoveryTests
         finally
         {
             File.WriteAllText(Path.Combine(scope.Gate, "release"), "");
-            await scope.Worker.RecoveryDrain.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            await scope.Worker.RecoveryDrain.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang);
         }
         using var production = new ProductionWorkerBudgets(scope.Worker);
         Assert.Equal("fixture", (string?)(await scope.Worker.Call("ReadBlocks", new(), CancellationToken.None))?[0]?["Name"]);

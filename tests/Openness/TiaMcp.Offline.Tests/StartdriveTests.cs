@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text.Json.Nodes;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-② (2.7.39) pure logic: Startdrive drive-object selectors, parameter selectors and BICO values, telegram requests,
     // drive function requests (valueJson per action), security / technology extension / hardware module / safety test / online gates.

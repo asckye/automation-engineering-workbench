@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 6 ⑥-③ (2.7.42) pure logic: CFC exchange (complete / selective export, import, instruction data) and chart protection requests.
     internal static class CfcTests

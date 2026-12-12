@@ -6,7 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaOpenness.Gui.Common;
 using TiaOpenness.Gui.Controls;
 using TiaOpenness.Gui.Localization;

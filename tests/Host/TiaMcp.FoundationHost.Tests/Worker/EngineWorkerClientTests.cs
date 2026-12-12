@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using System.Text.Json.Nodes;
 using System.Diagnostics;
@@ -18,7 +18,7 @@ public sealed class EngineWorkerClientTests
         string executable = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
         using var worker = new WorkerBackendFixture(new Options { ReleaseKey = release, BundleRoot = AppContext.BaseDirectory,
             WorkerExe = executable, ApiDirectory = AppContext.BaseDirectory });
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         var result = await worker.Observe("assemblies", new System.Text.Json.Nodes.JsonObject(), CancellationToken.None);
         Assert.Empty(result!.AsArray());
         Assert.Equal("Ready", (string?)worker.Snapshot()["state"]);
@@ -64,7 +64,7 @@ public sealed class EngineWorkerClientTests
     public async Task Missing_portal_and_refused_connect_do_not_poison_the_client(string release)
     {
         string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
         using var worker = new ClientBridge(release, exe);
         var args = new JsonObject { ["projectName"] = "Project1", ["expectedProjectFile"] = "C:/fixture.ap" + release };
         foreach (bool afterRefusedConnect in new[] { false, true })
@@ -93,7 +93,7 @@ public sealed class EngineWorkerClientTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             using var worker = new ClientBridge(release, exe);
             await worker.Call("Attach", new JsonObject { ["processId"] = 123 }, CancellationToken.None);
             var watch = Stopwatch.StartNew();
@@ -122,7 +122,7 @@ public sealed class EngineWorkerClientTests
         try
         {
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             using var worker = new ClientBridge(release, exe);
             await worker.Call("Attach", new JsonObject { ["processId"] = 123 }, CancellationToken.None);
             using var child = Process.GetProcessById((int)worker.Snapshot["pid"]!);

@@ -422,7 +422,7 @@ public sealed class ApprovalHostTests
     {
         using var evidence = TiaMcp.Logic.Siemens.DownloadTargetPolicy.UseSources(
             () => kind == "plcsim" ? DownloadSafetyPolicyTests.RunningInstance("192.0.2.10") : null,
-            _ => TiaMcp.Engine.Tests.Shared.DownloadTargetCases.Network());
+            _ => TiaMcp.Tests.Shared.DownloadTargetCases.Network());
         var args = new JsonObject { ["softwarePath"] = "PLC_1", ["targetIpAddress"] = "192.0.2.10",
             ["pgPcInterface"] = adapter, ["rhTarget"] = "backup", ["password"] = "fixture-secret" };
         var pending = PendingApproval.Create("foundation", "21", "DownloadPlc", args.ToJsonString(), null, 120);

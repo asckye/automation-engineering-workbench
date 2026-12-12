@@ -95,7 +95,7 @@ public sealed class ServedToolUsageBudgetTests
     [MemberData(nameof(B3HostPortsTests.Releases), MemberType = typeof(B3HostPortsTests))]
     public async Task Reviewed_examples_are_served_on_every_registered_release(string release)
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var matrix = JsonNode.Parse(File.ReadAllText(Path.Combine(root, "manifest", "version-tools.json")))!["tools"]!.AsArray();
         using var fixture = new DiscoveryFixture(release);
         Assert.Equal(527, matrix.Count);

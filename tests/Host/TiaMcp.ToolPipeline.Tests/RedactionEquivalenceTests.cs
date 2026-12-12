@@ -1,10 +1,10 @@
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
-using TiaMcp.Engine.Tests.Redaction;
+using TiaMcp.Tests.Redaction;
 using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 // Pins the security reply sanitizer and the exact or contained password/token removals of the session and PLC
 // contracts to goldens generated before the sensitive-name vocabulary moved to one source.

@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 4 sub-batch 1 (2.7.34) pure logic: software unit requests (standard / safety), document requests (named value
     // type / UDT), fingerprint requests, block write protection state machine, project compilation settings and the

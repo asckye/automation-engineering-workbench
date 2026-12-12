@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="../../Shared/Xunit.props" />
   <PropertyGroup>
-    <RootNamespace>TiaMcp.EngineHost.Tests</RootNamespace>
+    <RootNamespace>TiaMcp.ToolPipeline.Tests</RootNamespace>
     <AssemblyName>TiaMcp.ToolPipeline.Tests</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <GenerateProgramFile>false</GenerateProgramFile>

@@ -3,7 +3,7 @@
     <TiaMajor>21</TiaMajor>
     <SiemensBaseAssembly>Siemens.Engineering.Base</SiemensBaseAssembly>
     <AssemblyName>TiaMcp.Adapters.Native.Tests.V21</AssemblyName>
-    <RootNamespace>TiaMcp.Engine.Native.Tests.V21</RootNamespace>
+    <RootNamespace>TiaMcp.Adapters.Native.Tests.V21</RootNamespace>
   </PropertyGroup>
   <Import Project="../NativeTests.props" />
 </Project>

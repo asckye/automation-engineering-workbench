@@ -13,7 +13,7 @@ internal static class PlcExchangeTarget
 {
     internal static string Release => typeof(PlcExchangeTarget).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
         .Single(attribute => attribute.Key == "ExchangeRelease").Value!;
-    internal static string Worker => Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+    internal static string Worker => Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
         "src", "Openness", "PlcWorker", "bin", Release,
 #if DEBUG
         "Debug",

@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Xml.Linq;
 using System.Security.Cryptography;
 using System.Text;

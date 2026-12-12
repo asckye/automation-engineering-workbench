@@ -32,7 +32,7 @@ internal static partial class Program
     private static async Task Test(string label, Func<Task> test)
     { await test(); Passed++; Console.WriteLine("PASS " + label); }
 
-    private static Task<int> Main(string[] args) => TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.RunAsync(() => Run(args));
+    private static Task<int> Main(string[] args) => TiaMcp.Tests.Shared.FixtureCrashGuard.RunAsync(() => Run(args));
 
     private static async Task<int> Run(string[] args)
     {

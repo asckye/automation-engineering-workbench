@@ -5,7 +5,7 @@ using System.Reflection;
 using TiaMcp.Updater;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class UpdaterStagingTests
     {

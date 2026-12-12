@@ -3,7 +3,7 @@ using Siemens.Engineering.SW.WatchAndForceTables;
 using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters.Native.Engineering;
 using TiaMcp.Adapters.Native.Plc;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 public sealed class PlcWatchNativeWriteTests

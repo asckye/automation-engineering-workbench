@@ -5,7 +5,7 @@ using TiaMcp.FoundationHost;
 using TiaMcp.PlcWorker;
 using TiaMcp.WorkerChannel;
 using Xunit;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Siemens;
 using TiaMcp.Shared;
@@ -481,7 +481,7 @@ public sealed class FoundationProcessLeaseTests
         Assert.Equal(1, session.Disposals);
         Assert.Equal("UNCERTAIN\n", File.ReadAllText(session.FilePath));
 
-        string repository = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repository = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string root = Path.Combine(repository, "bin-build", "fix-r1-round2-lease-" + Guid.NewGuid().ToString("N"));
         var outcome = new WorkerSessionOutcomeState();
         int detaches = 0;
@@ -760,7 +760,7 @@ public sealed class FoundationProcessLeaseTests
         {
             Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_LEASE_ROOT", args[2]);
             string exe = Environment.ProcessPath!, release = args[4];
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             var worker = new WorkerClient(release, exe, AppContext.BaseDirectory, true);
             worker.Call("Attach", new System.Text.Json.Nodes.JsonObject { ["processId"] = int.Parse(args[3]) }, CancellationToken.None).GetAwaiter()

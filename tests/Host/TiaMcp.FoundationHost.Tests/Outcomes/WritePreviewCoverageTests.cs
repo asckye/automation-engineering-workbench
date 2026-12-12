@@ -660,13 +660,13 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "native-preview-files-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
             string file = Path.Combine(root, "Screen.xml");
-            File.Copy(Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            File.Copy(Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml"), file);
             var args = new { importPath = file };
             CallToolResult Unexpected() => throw new InvalidOperationException("No native operation may run.");
@@ -921,7 +921,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline(release, worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-files-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-files-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
@@ -961,7 +961,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-directory-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-directory-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(root, "nested"));
         try
         {
@@ -1032,7 +1032,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         using var worker = new PlanWorker();
         using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", worker, Array.Empty<McpServerTool>());
         using var session = pipeline.EnterSession();
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-selection-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory), "bin-build", "preview-selection-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try
         {
@@ -1551,7 +1551,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
         if (name == "SetDeviceItemAttribute") services[0] = HardwarePreviewService(() => hardwareReads++);
         var target = constructor.Invoke(services);
         var tool = new TiaMcp.FoundationHost.CanonicalParameterTool(McpServerTool.Create(method, target), release);
-        var path = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        var path = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "content", "reference", "tool-examples", "calls.json");
         var arguments = JsonNode.Parse(File.ReadAllText(path))!["profiles"]!["plc-foundation"]![name]!["arguments"]!.DeepClone().AsObject();
         arguments["dryRun"] = true;
@@ -1624,7 +1624,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             return new JsonObject { ["Batch"] = new JsonObject { ["Imported"] = new JsonArray("MCPVerify_FC_LAD"), ["Failed"] = new JsonArray() } };
         }, () => true, () => project);
         var tool = new TiaMcp.ToolPipeline.ModelContextProtocol.PlcReadModifyTools(service);
-        string repo = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string repo = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string fixture = Path.Combine(repo, "bin-build", "seed-plan-" + Guid.NewGuid().ToString("N"));
         string root = Path.Combine(fixture, "reference");
         JsonNode Call(bool preview = true, string hash = "") => tool.SeedProjectFromReferenceV4("PLC", "HMI", root, dryRun: preview,
@@ -1677,7 +1677,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
 
     private sealed class PreviewInputFixture : IDisposable
     {
-        private readonly string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        private readonly string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "preview-example-" + Guid.NewGuid().ToString("N"));
         internal PreviewInputFixture(string tool, JsonObject arguments)
         {
@@ -1685,7 +1685,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
             if (tool == "CreateVersionControlWorkspace") arguments["folderPath"] = root;
             // These previews read caller bytes but never invoke the native format parser.
             // Use the maintained tag table unless the preview validates a specific document kind.
-            string xml = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+            string xml = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                 "content", "templates", "mcp-full-e2e-verify", "import", "MCP_E2E_Tags.xml");
             if (tool is "ImportTechnologyObject" or "ImportTechnologyObjectsFromDirectory")
             {
@@ -1709,7 +1709,7 @@ public sealed class WritePreviewCoverageTests(Xunit.Abstractions.ITestOutputHelp
                 {
                     if (tool == "SeedProjectFromReference")
                     {
-                        string source = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+                        string source = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
                             "content/templates/mcp-full-e2e-verify/plc/blocks/MCPVerify_FC_LAD.xml");
                         string blocks = Directory.CreateDirectory(Path.Combine(root, "plc", "blocks")).FullName;
                         File.Copy(source, Path.Combine(blocks, Path.GetFileName(source)), overwrite: true);

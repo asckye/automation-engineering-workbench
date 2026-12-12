@@ -4,7 +4,7 @@ using TiaMcp.PlcWorker.Runtime;
 using Xunit;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class PlcSimWorkerFailureTests
 {

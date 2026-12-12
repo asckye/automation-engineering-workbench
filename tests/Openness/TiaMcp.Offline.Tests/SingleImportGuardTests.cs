@@ -6,7 +6,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Shared;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // ImportXml (PlcExchangeOperations.Software.cs) runs NativeExportPolicy.SingleImportGuard between input validation and the native
     // import. The fake target stands for one existing block; its Blocked delegate reads the block dates as

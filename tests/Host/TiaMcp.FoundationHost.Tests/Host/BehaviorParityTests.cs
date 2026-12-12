@@ -78,7 +78,8 @@ public sealed class BehaviorParityTests
                     : tool == "CloseProject" ? new JsonObject { ["dryRun"] = true }
                     : new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "", ["dir"] = bundle, ["dryRun"] = true };
                 File.WriteAllText(Path.Combine(bundle, "P.ap18"), "fixture");
-                var engine = JsonNode.Parse(enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine.RunPrecondition(tool, message, parameter, argument, wrapped, true, args.ToJsonString()))!;
+                var engine = JsonNode.Parse(enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine
+                    .RunPrecondition(tool, message, parameter, argument, wrapped, true, args.ToJsonString()))!;
                 var shared = JsonNode.Parse(EngineHostParity.RunPrecondition(tool, message, parameter, argument, wrapped, true, args.ToJsonString()))!;
                 Assert.True(JsonNode.DeepEquals(BehaviorParityCases.Project(engine), BehaviorParityCases.Project(shared)));
                 Assert.Contains(message, (string?)engine["error"]?["message"]);
@@ -218,7 +219,7 @@ public sealed class BehaviorParityTests
     [MemberData(nameof(Cases))]
     public async Task Dispatch_paths_have_identical_behavior(string scenario, string code, string outcome, string execution)
     {
-        var engine = JsonNode.Parse(enginefixture::TiaMcp.Engine.Tests.BehaviorParityEngine.Run(scenario))!;
+        var engine = JsonNode.Parse(enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine.Run(scenario))!;
         var shared = JsonNode.Parse(EngineHostParity.Run(scenario))!;
         var plcHost = JsonNode.Parse(EngineHostParity.Run(scenario, plcWorker: true))!;
         Assert.True(JsonNode.DeepEquals(engine, plcHost), scenario + "\nfrozen-engine=" + engine + "\nplc-host=" + plcHost);
@@ -311,7 +312,7 @@ public sealed class BehaviorParityTests
             Assert.True(JsonNode.DeepEquals(engine, foundation), scenario + " " + release + "\nengine=" + engine + "\nfoundation=" + foundation);
         }
     }
-    internal sealed class LocalBatchWorker(TiaMcp.Engine.Tests.BatchReplacementPolicyTests.AdmissionFixture fixture) : IFoundationWorker
+    internal sealed class LocalBatchWorker(TiaMcp.Offline.Tests.BatchReplacementPolicyTests.AdmissionFixture fixture) : IFoundationWorker
     {
         public Task<JsonNode?> Call(string operation,JsonObject args,CancellationToken token)
         {
@@ -337,7 +338,7 @@ public sealed class BehaviorParityTests
         foreach(string release in ReleaseEnds.OldestAndNewest(new[]{"14sp1","15.1","16","17","18","19"}, _ => "parity", release => release))
         {
             // Foundation compiles its own policy copy: do not route execution through the engine fixture assembly.
-            using var fixture=new TiaMcp.Engine.Tests.BatchReplacementPolicyTests.AdmissionFixture(value.Substring(program ? 17 : 15),program);
+            using var fixture=new TiaMcp.Offline.Tests.BatchReplacementPolicyTests.AdmissionFixture(value.Substring(program ? 17 : 15),program);
             using var worker=new LocalBatchWorker(fixture);
             async Task<JsonNode> Call(string source,JsonObject args)
             {

@@ -124,7 +124,7 @@ public sealed class Round2BlockPageTests : IDisposable
     [Fact]
     public async Task Decoder_refusal_includes_the_reason_in_the_message()
     {
-        TiaMcp.Engine.Tests.Shared.DecoderRuntimeFixture.Ensure();
+        TiaMcp.Tests.Shared.DecoderRuntimeFixture.Ensure();
         using var fixture = new VersionControlAdmissionTests.FileToolFixture("21");
         using var session = fixture.EnterSession();
         string file = Path.Combine(fixture.Root, "invalid.xml");
@@ -140,7 +140,7 @@ public sealed class Round2BlockPageTests : IDisposable
     {
         const string selection = "TiaOpenness.Shared.BundleLayout.v4";
         var previous = AppDomain.CurrentDomain.GetData(selection);
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "private-install-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(root, "scripts/ecosystem"));
         File.WriteAllText(Path.Combine(root, "scripts/ecosystem/simaticml_decode_bridge.py"), "raise Exception('must not execute')");

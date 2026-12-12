@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class McpLocalProcessTests
     {
@@ -44,9 +44,12 @@ namespace TiaMcp.Engine.Tests
                 var fixture = typeof(McpLocalProcessTests).Assembly.Location;
                 var output = await TiaMcp.Shared.LocalProcess.Run("dotnet", new[] { fixture, "--local-process-fixture", "output" }, root, null, 30, 32);
                 check(output.ExitCode == 7 && output.Stdout == new string('o', 32) && output.Stderr == new string('e', 32)
-                    && output.OutputTruncated && !output.DataComplete, "shared runner drains both full pipes and reports truncated output: " + Shared.FixtureExit.Describe(output.ExitCode, output.Stderr));
+                    && output.OutputTruncated && !output.DataComplete, "shared runner drains both full pipes and reports truncated output: "
+                        + TiaMcp.Tests.Shared.FixtureExit.Describe(output.ExitCode, output.Stderr));
                 var timeout = await TiaMcp.Shared.LocalProcess.Run("dotnet", new[] { fixture, "--local-process-fixture", "sleep" }, root, null, 1);
-                check(timeout.TimedOut && !timeout.Success && !timeout.DataComplete, "shared runner terminates its timed-out child and reports incomplete execution: " + Shared.FixtureExit.Describe(timeout.ExitCode, timeout.Stderr));
+                check(timeout.TimedOut && !timeout.Success && !timeout.DataComplete,
+                    "shared runner terminates its timed-out child and reports incomplete execution: "
+                    + TiaMcp.Tests.Shared.FixtureExit.Describe(timeout.ExitCode, timeout.Stderr));
                 var fail = await EcosystemFiles.Run("git", new[] { "show", "refs/heads/does-not-exist" }, root, null, 30);
                 check(!fail["success"]!.GetValue<bool>() && fail["exitCode"]!.GetValue<int>() != 0 && fail["stderr"]!.GetValue<string>().Length > 0,
                     "shared runner preserves a real command failure and its error text");

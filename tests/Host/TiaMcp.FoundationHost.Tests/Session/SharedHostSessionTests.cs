@@ -39,7 +39,7 @@ public sealed class SharedHostSessionTests
         {
             if (Environment.CurrentManagedThreadId != disposingThread) return;
             gate.SetResult();
-            completedDuringNotification = SpinWait.SpinUntil(() => call.IsCompleted, TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang);
+            completedDuringNotification = SpinWait.SpinUntil(() => call.IsCompleted, TiaMcp.Tests.Shared.TestDeadlines.Hang);
         };
 
         session.Dispose();
@@ -89,7 +89,7 @@ public sealed class SharedHostSessionTests
     [InlineData("20", true)] [InlineData("21", true)]
     public async Task Every_release_and_worker_choice_creates_the_same_lazy_session(string release, bool plc)
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var arguments = new List<string> { "--bundle-root", root, "--release-key", release, "--profile", "full" };
         if (plc) arguments.Add("--plc-worker");
         var options = Options.Parse(arguments.ToArray(), root);
@@ -112,7 +112,7 @@ public sealed class SharedHostSessionTests
     public void Session_fixture_leaves_the_adapter_identity_that_another_shard_is_hashing()
     {
         string adapter = Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
         using (new FileStream(adapter, FileMode.Open, FileAccess.Read, FileShare.Read))
         using (new SessionWorkerFixture("20", false)) { }
         Assert.Equal("offline session fixture", File.ReadAllText(adapter));
@@ -121,7 +121,7 @@ public sealed class SharedHostSessionTests
     [Theory] [InlineData("20")] [InlineData("21")]
     public void Plc_opt_in_refuses_an_engine_override(string release)
     {
-        var root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        var root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         Assert.Throws<ArgumentException>(() => Options.Parse(new[] { "--bundle-root", root, "--release-key", release,
             "--plc-worker", "--engine-worker", "unused", "--engine-catalog", "unused" }, root));
     }
@@ -160,7 +160,7 @@ public sealed class SharedHostSessionTests
     {
         const string selection = "TiaOpenness.Shared.BundleLayout.v4";
         object? previous = AppDomain.CurrentDomain.GetData(selection);
-        string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "h17-stg-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(root);
         AppDomain.CurrentDomain.SetData(selection, root);
@@ -306,7 +306,7 @@ public sealed class SharedHostSessionTests
             string exe = Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe");
             // Parallel shards share this output directory and hash the identity while their workers start: install it atomically and
             // leave it in place. Truncating, restoring or deleting it here refused or killed another shard's worker (P8-stab-1).
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             Worker = new(release, exe, AppContext.BaseDirectory, native) { Bundled = false, SharedSession = true };
         }
         public void Dispose() => Worker.Dispose();

@@ -77,7 +77,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     }
 }
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     internal static class ToolBridgeFixture
     {

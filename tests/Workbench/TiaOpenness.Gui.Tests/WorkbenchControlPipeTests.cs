@@ -1,5 +1,5 @@
 using TiaMcp.Core.Security;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System;
 using System.Buffers.Binary;
 using System.IO;

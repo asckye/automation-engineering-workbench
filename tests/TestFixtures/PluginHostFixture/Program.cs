@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-return await TiaMcp.Engine.Tests.Shared.FixtureCrashGuard.RunAsync(async () =>
+return await TiaMcp.Tests.Shared.FixtureCrashGuard.RunAsync(async () =>
 {
     if (args.Length < 2 || args[0] != "--release-key") return 99;
     if (args.Contains("--fixture-wait"))

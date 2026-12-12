@@ -72,7 +72,7 @@ public sealed class GoldenWireTests
 
     private static void UpdateGolden(string name, string codec, string actual)
     {
-        string path = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        string path = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "tests", "Openness", "TiaMcp.Adapters.Contracts.Tests", "GoldenWire.json");
         var golden = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!;
         golden[name]![codec] = actual;

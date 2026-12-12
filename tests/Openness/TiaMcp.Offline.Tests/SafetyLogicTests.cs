@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Safety tool family (Siemens.Engineering.Safety): request gating, propertiesJson splitting across the four
     // native surfaces (CLR scalars / AssignmentOfBlockNumbers / dynamic attributes / SafetySystemVersion),

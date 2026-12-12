@@ -6,12 +6,12 @@ using System.Text.Json.Nodes;
 using System.Threading.Channels;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
 using StdioFrameTransport = TiaMcp.FoundationHost.StdioFrameTransport;
 
-namespace TiaMcp.EngineHost.Tests;
+namespace TiaMcp.ToolPipeline.Tests;
 
 public sealed class StdioFramingTests(ITestOutputHelper output)
 {

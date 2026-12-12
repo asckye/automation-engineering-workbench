@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Reflection;
@@ -395,7 +395,7 @@ public sealed class SharedWorkerRegressionTests
         {
             if (!child.HasExited)
             {
-                string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory) + Path.DirectorySeparatorChar;
+                string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory) + Path.DirectorySeparatorChar;
                 Assert.True(Path.GetFullPath(executable).StartsWith(root, StringComparison.OrdinalIgnoreCase));
                 Assert.Equal(Path.GetFullPath(executable), child.MainModule!.FileName, ignoreCase: true);
                 WorkerShutdown.KillOwned(child);
@@ -482,7 +482,7 @@ public sealed class SharedWorkerRegressionTests
     public void Worker_fixture_leaves_the_adapter_identity_that_another_shard_is_hashing()
     {
         string adapter = Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter.20.dll");
-        TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
+        TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(adapter, "offline session fixture");
         using (new FileStream(adapter, FileMode.Open, FileAccess.Read, FileShare.Read))
         using (new Fixture("20")) { }
         Assert.Equal("offline session fixture", File.ReadAllText(adapter));
@@ -593,7 +593,7 @@ public sealed class SharedWorkerRegressionTests
     {
         private readonly string release;
         private readonly string? previousLease = Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_LEASE_ROOT");
-        private readonly string root = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        private readonly string root = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "r2-worker-" + Guid.NewGuid().ToString("N")[..8]);
         internal readonly WorkerClient Worker;
         internal string Root => root;
@@ -604,7 +604,7 @@ public sealed class SharedWorkerRegressionTests
             Environment.SetEnvironmentVariable("TIA_MCP_FIXTURE_LEASE_ROOT", root);
             // Parallel shards share this output directory and hash the identity while their workers start: install it atomically and
             // leave it in place. Truncating, restoring or deleting it here refused or killed another shard's worker (P8-stab-1).
-            TiaMcp.Engine.Tests.Shared.TestPaths
+            TiaMcp.Tests.Shared.TestPaths
                 .WriteFixtureFile(Path.Combine(AppContext.BaseDirectory, "TiaMcp.Adapter." + release + ".dll"), "offline session fixture");
             Worker = new(release, Path.Combine(AppContext.BaseDirectory, "TiaMcp.FoundationHost.Tests.exe"), AppContext.BaseDirectory, true)
                 { Bundled = false, SharedSession = true };

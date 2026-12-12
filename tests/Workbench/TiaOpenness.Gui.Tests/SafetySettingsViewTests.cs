@@ -8,7 +8,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Threading.Tasks;
 using TiaMcp.Logic.V4;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaOpenness.Gui.Services;
 using TiaMcp.Core.Protocol.Settings;
 using TiaOpenness.Gui.Localization;

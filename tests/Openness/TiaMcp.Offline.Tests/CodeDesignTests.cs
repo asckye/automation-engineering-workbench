@@ -10,7 +10,7 @@ using DecoderRuntime = TiaMcp.Logic.ModelContextProtocol.DecoderRuntime;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class CodeDesignTests
 {

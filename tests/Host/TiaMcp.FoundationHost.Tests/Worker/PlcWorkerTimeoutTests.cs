@@ -1,4 +1,4 @@
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
@@ -688,7 +688,7 @@ public sealed class PlcWorkerRobustnessTests
     {
         internal readonly Foundation.WorkerClient Worker;
         private readonly string release;
-        private readonly string fixtureDirectory = Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+        private readonly string fixtureDirectory = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
             "bin-build", "plc-timeout-" + Guid.NewGuid().ToString("N")[..8]);
         internal readonly string Log = Path.Combine(Path.GetTempPath(), "plc-timeout-" + Guid.NewGuid().ToString("N") + ".jsonl");
         private readonly string? previousLog = Environment.GetEnvironmentVariable("TIA_FIXTURE_LOG");
@@ -700,7 +700,7 @@ public sealed class PlcWorkerRobustnessTests
             Environment.SetEnvironmentVariable("TIA_FIXTURE_LOG", Log);
             Environment.SetEnvironmentVariable("TIA_FIXTURE_FAULT", "delay");
             Environment.SetEnvironmentVariable("TIA_MCP_WORKER_TIMEOUTS", environment);
-            string exe = TiaMcp.Engine.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.WorkerChannel.TransportFixture", "TiaMcp.WorkerChannel.TransportFixture.exe");
+            string exe = TiaMcp.Tests.Shared.TestPaths.WorkerFixture("TiaMcp.WorkerChannel.TransportFixture", "TiaMcp.WorkerChannel.TransportFixture.exe");
             Assert.True(File.Exists(exe), exe);
             Directory.CreateDirectory(fixtureDirectory);
             foreach (string source in Directory.EnumerateFiles(Path.GetDirectoryName(exe)!, "*", SearchOption.AllDirectories))
@@ -710,7 +710,7 @@ public sealed class PlcWorkerRobustnessTests
                 File.Copy(source, destination);
             }
             exe = Path.Combine(fixtureDirectory, Path.GetFileName(exe));
-            TiaMcp.Engine.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
+            TiaMcp.Tests.Shared.TestPaths.WriteFixtureFile(Path.Combine(Path.GetDirectoryName(exe)!, "TiaMcp.Adapter." + release + ".dll"), "offline fixture identity");
             Worker = new Foundation.WorkerClient(release, exe, Path.GetDirectoryName(exe)!, true, defaultSeconds, config) { Bundled = false };
         }
         internal async Task<(Task<JsonNode?> Completion, JsonObject Running)> StartRunning(string operation, JsonObject arguments)

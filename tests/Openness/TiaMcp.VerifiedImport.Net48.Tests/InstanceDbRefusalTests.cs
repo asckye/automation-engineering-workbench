@@ -23,7 +23,7 @@ namespace Siemens.Engineering.SW.Blocks
     }
 }
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.VerifiedImport.Net48.Tests
 {
     public sealed class InstanceDbRefusalTests
     {

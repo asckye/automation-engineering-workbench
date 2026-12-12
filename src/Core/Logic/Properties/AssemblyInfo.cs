@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
 
-[assembly: InternalsVisibleTo("TiaMcp.Engine.V20")]
-[assembly: InternalsVisibleTo("TiaMcp.Engine.V21")]
 [assembly: InternalsVisibleTo("TiaMcp.FoundationHost")]
 [assembly: InternalsVisibleTo("TiaMcp.Adapters.Diagnostics.Tests")]
 [assembly: InternalsVisibleTo("TiaMcp.NativeCallDiagnostics.Tests")]

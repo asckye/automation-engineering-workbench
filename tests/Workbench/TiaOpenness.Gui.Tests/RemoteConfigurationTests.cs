@@ -20,7 +20,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using TiaMcp.Core.Security;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.Versioning;
 using TiaOpenness.Core.Environment;
 using TiaOpenness.Gui.Localization;
@@ -815,7 +815,7 @@ public sealed partial class RemoteConfigurationTests(WpfContext wpf) : IDisposab
                     {
                         Click(mcp.TestClient);
                         Assert.False(mcp.SaveBoth.IsEnabled);
-                        WpfContext.Complete(finished.Task.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                        WpfContext.Complete(finished.Task.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                         Assert.True(mcp.SaveBoth.IsEnabled);
                         Assert.Equal(Loc.Current[expected], mcp.HealthResult.Text);
                         Assert.Matches("^" + expectedMetrics + @" · \d+ ms$", mcp.ProbeMetrics.Text);

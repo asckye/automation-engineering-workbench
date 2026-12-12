@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>TiaMcp.Engine.Diagnostics.Tests</RootNamespace>
+    <RootNamespace>TiaMcp.NativeCallDiagnostics.Tests</RootNamespace>
     <OutputType>Exe</OutputType><TargetFramework>net48</TargetFramework><LangVersion>latest</LangVersion><Nullable>enable</Nullable>
     <AssemblyName>TiaMcp.NativeCallDiagnostics.Tests</AssemblyName><DebugType>none</DebugType><DebugSymbols>false</DebugSymbols>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>

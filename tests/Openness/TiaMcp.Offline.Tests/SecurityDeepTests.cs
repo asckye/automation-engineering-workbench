@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 using Xunit;
 using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // Phase 3 sub-batch 3 (2.7.32) pure logic: syslog (project / PLC) request gating, password-policy targets and ranges,
     // UMC user / group / server request model with credential rules, certificate template properties and subject

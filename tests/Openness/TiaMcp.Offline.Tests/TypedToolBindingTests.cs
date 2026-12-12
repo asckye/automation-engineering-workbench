@@ -16,7 +16,7 @@ using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class TypedToolBindingTests : IDisposable
     {

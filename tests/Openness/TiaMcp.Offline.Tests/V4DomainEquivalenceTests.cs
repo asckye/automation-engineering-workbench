@@ -10,7 +10,7 @@ using Xunit;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Runtime;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class V4DomainEquivalenceTests : IDisposable
     {

@@ -13,7 +13,7 @@ namespace TiaMcp.FoundationHost.Tests;
 [Collection(BundleSelectionCollection.Name)]
 public sealed class V14HostRegressionTests
 {
-    private static string Capture(string row) => Path.Combine(TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
+    private static string Capture(string row) => Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
         "tests", "Host", "TiaMcp.FoundationHost.Tests", "Fixtures", "Rc1V14Sp1", row + ".json");
 
     [Theory]

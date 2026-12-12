@@ -9,7 +9,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 
 public sealed class ServedExampleRowsTests
 {
-    private static string Root => TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+    private static string Root => TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
     internal static JsonObject Calls => JsonNode.Parse(File.ReadAllText(Path.Combine(Root, "content/reference/tool-examples/calls.json")))!.AsObject();
     internal static JsonObject? MaintainedOverrides(JsonObject calls, string name, string release)
         => calls["releaseArguments"]?[name]?.AsArray().SingleOrDefault(row =>

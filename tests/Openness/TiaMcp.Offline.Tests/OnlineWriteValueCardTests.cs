@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using TiaMcp.Shared;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     // An approved online write shows every value in full: a value the card would show only as its byte length and sha256 is refused.
     public sealed class OnlineWriteValueCardTests

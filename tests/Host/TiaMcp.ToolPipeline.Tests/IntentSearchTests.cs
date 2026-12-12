@@ -9,7 +9,7 @@ using TiaMcp.ToolPipeline.ModelContextProtocol;
 // The served per-release path is covered in TiaMcp.FoundationHost.Tests (IntentSearchServedTests).
 public sealed partial class PipelineTests
 {
-    private static string RepositoryRootPath() => TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+    private static string RepositoryRootPath() => TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
 
     private static JsonArray ProductTools()
         => JsonNode.Parse(File.ReadAllText(Path.Combine(RepositoryRootPath(), "manifest", "tools-list.json")))!["tools"]!.AsArray();

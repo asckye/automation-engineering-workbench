@@ -28,7 +28,7 @@ public sealed class HttpHostOptionsTests
     [InlineData("[fd00::1]", true)]
     public void Listener_requires_a_private_literal(string address, bool allowed)
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string prefix = $"http://{address}:8765/";
         string[] options = ["--bundle-root", root, "--release-key", "21", "--public-api", root, "--transport", "http", "--http-prefix", prefix];
         if (allowed) Assert.Equal(prefix, TiaMcp.FoundationHost.HostOptions.Parse(options, root).HttpPrefix);
@@ -39,7 +39,7 @@ public sealed class HttpHostOptionsTests
     [Fact]
     public void Removed_http_key_reports_the_migration_without_echoing_the_value()
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var error = Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(
             ["--bundle-root", root, "--release-key", "21", "--http-api-key", "private-fixture"], root));
         Assert.Equal("--http-api-key was removed (ADR 0035); HTTP no longer uses an access key", error.Message);
@@ -50,7 +50,7 @@ public sealed class HttpHostOptionsTests
     [InlineData("http://127.0.0.1:8765/#fixture-secret")]
     public void Http_listener_rejects_credentials_and_fragments_without_echoing_them(string prefix)
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var error = Assert.Throws<ArgumentException>(() => TiaMcp.FoundationHost.HostOptions.Parse(
             ["--bundle-root", root, "--release-key", "21", "--transport", "http", "--http-prefix", prefix],
             Path.Combine(root, "bin-build", "relay-option-fixture")));
@@ -75,7 +75,7 @@ public sealed class HttpHostOptionsTests
     [Fact]
     public void Unified_http_entry_point_builds_with_the_shared_options()
     {
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string entry = File.ReadAllText(Path.Combine(root, "src", "Host", "FoundationHost", "Program.cs"));
         Assert.Contains("SharedReleaseHost.Run(options, fileLogger)", entry, StringComparison.Ordinal);
         Assert.DoesNotContain("WebApplication.CreateBuilder(", entry, StringComparison.Ordinal);

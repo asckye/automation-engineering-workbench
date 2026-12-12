@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using OptionalPorts = TiaMcp.Shared;
 using Xunit;
 using TiaMcp.ToolPipeline.ModelContextProtocol;

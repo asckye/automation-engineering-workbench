@@ -10,7 +10,7 @@ using TiaMcp.Logic.V4.Inputs;
 using Xunit;
 using TiaMcp.Shared.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class WorkerPropertyAdmissionTests
 {

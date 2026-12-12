@@ -10,7 +10,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using Xunit;
 using TiaMcp.Shared;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class ImportStagingTests : IDisposable
     {

@@ -119,6 +119,53 @@ public sealed class HistoricalNamespaceSources
         Assert.Contains(Blocks(source), block => block.Namespace == "TiaMcpServer.Siemens" && block.Types.SequenceEqual(["PortalException"]));
     }
 
+    // ARCH-6E-3b: test namespaces and test project root namespaces lose the historical names too. Four test stand-ins impersonate the
+    // product InvocationJournal, whose full name the weaver pins (D-B0), so they keep TiaMcpServer.ModelContextProtocol.
+    private static readonly Dictionary<string, string[]> TestStandIns = new(StringComparer.Ordinal)
+    {
+        ["tests/Host/TiaMcp.SharedSession.Tests/SessionStubs.cs"] = ["InvocationJournal"],
+        ["tests/Openness/TiaMcp.Adapters.Contracts.Tests/WorkerSessionStandIns.cs"] = ["InvocationJournal"],
+        ["tests/TestFixtures/TiaMcp.NativeWrites.Fixture/SdScopedImport.cs"] = ["InvocationJournal"],
+        ["tests/TestFixtures/TiaMcp.PlcPath.Fixture/CrossReferenceStandIns.cs"] = ["InvocationJournal"],
+    };
+
+    private static string[] TestFiles(string pattern) => Directory.EnumerateFiles(Path.Combine(Root, "tests"), pattern, SearchOption.AllDirectories)
+        .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
+        .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).Order(StringComparer.Ordinal).ToArray();
+
+    private static bool HistoricalTestName(string name) =>
+        name.Split('.').Any(part => part is "Engine" or "EngineHost" or "KeptCode" or "Studio" or "TiaMcpServer" or "TiaMcpConfigurator");
+
+    [Fact]
+    public void Test_namespaces_carry_no_historical_name_except_the_journal_stand_ins()
+    {
+        var offenders = new List<string>();
+        foreach (var file in TestFiles("*.cs"))
+            foreach (var (ns, types) in Blocks(File.ReadAllText(Path.Combine(Root, file))).Where(block => HistoricalTestName(block.Namespace)))
+            {
+                if (TestStandIns.TryGetValue(file, out var allowed) && ns == "TiaMcpServer.ModelContextProtocol" && types.All(allowed.Contains)) continue;
+                offenders.Add(file + " declares " + ns + " { " + string.Join(", ", types) + " }");
+            }
+        Assert.True(offenders.Count == 0, "Historical test namespaces outside the stand-in list:\n" + string.Join("\n", offenders));
+        foreach (var (file, types) in TestStandIns)
+        {
+            Assert.True(File.Exists(Path.Combine(Root, file)), file);
+            var text = File.ReadAllText(Path.Combine(Root, file));
+            Assert.Contains("namespace TiaMcpServer.ModelContextProtocol", text);
+            foreach (var type in types) Assert.Matches(@"\b(?:class|struct)\s+" + type + @"\b", text);
+        }
+    }
+
+    [Fact]
+    public void Test_project_root_namespaces_carry_no_historical_name()
+    {
+        var offenders = new List<string>();
+        foreach (var file in TestFiles("*.csproj").Concat(TestFiles("*.props")).Concat(TestFiles("*.targets")))
+            foreach (Match match in Regex.Matches(File.ReadAllText(Path.Combine(Root, file)), @"<RootNamespace>([^<]*)</RootNamespace>"))
+                if (HistoricalTestName(match.Groups[1].Value)) offenders.Add(file + ": " + match.Groups[1].Value);
+        Assert.True(offenders.Count == 0, "Historical test root namespaces:\n" + string.Join("\n", offenders));
+    }
+
     [Fact]
     public void Retired_roots_appear_in_product_sources_only_as_data_strings()
     {

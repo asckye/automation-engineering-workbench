@@ -8,7 +8,7 @@ using TiaMcp.Adapters.Contracts;
 using TiaMcp.Adapters;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class BatchReplacementPolicyTests
     {

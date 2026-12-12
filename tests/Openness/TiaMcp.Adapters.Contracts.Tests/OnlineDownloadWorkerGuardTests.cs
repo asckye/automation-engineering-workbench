@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 using TiaMcp.Adapters.Contracts;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using TiaMcp.PlcWorker;
 using Xunit;
 

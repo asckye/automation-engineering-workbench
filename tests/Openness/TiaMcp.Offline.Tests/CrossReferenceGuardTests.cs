@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using TiaMcp.Logic.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// 2.9.1: the cross-reference guard. Real project 2026-09-21: Override re-import of five blocks, no compile, then a

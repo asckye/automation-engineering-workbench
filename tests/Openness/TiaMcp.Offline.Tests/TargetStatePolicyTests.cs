@@ -3,7 +3,7 @@ using System.Linq;
 using TiaMcp.Adapters.Contracts;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class TargetStatePolicyTests
     {

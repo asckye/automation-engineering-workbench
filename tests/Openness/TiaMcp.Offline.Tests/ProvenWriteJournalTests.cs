@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TiaMcp.Adapters.Native.Engineering;
 using Xunit;
 
-namespace TiaMcp.Engine.Tests;
+namespace TiaMcp.Offline.Tests;
 
 public sealed class ProvenWriteJournalTests
 {

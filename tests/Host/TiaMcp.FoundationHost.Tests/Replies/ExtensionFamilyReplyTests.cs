@@ -46,7 +46,7 @@ public sealed class ExtensionFamilyReplyTests
     public void Captured_V21_pages_pass_from_Get_to_Compare_with_their_raw_geometry()
     {
         using var release = Host.HardwareContract.UseRelease("21");
-        string root = TiaMcp.Engine.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
+        string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         var capture = JsonNode.Parse(File.ReadAllText(Path.Combine(root,
             "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/GraphicSelection/V21Comparison.json")))!;
         var pending = new Queue<JsonNode>(new[] { capture["beforePages"]![0]!, capture["afterPages"]![0]! });

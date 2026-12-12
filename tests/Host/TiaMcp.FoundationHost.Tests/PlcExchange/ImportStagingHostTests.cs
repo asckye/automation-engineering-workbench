@@ -72,7 +72,12 @@ public sealed class ImportStagingHostTests : IDisposable
         var inner = new FoundationTool(FoundationTools.Definitions.Single(d => d.Name == "StageImportFiles"), worker, store);
         Assert.False(inner.ProtocolTool.InputSchema.GetProperty("properties").TryGetProperty("expectedProjectFile", out _));
         var tool = new FoundationV4Tool(inner, release, () => new(true, 1), async (pending, _, _) =>
-        { approvals++; await TiaMcp.Engine.Tests.ImportStagingTests.VerifyApproval(pending); audit.Approval(pending.RequestId, pending.Host, pending.ReleaseKey, pending.Tool, "granted", pending.PlanHash); Assert.Empty(store.List()["batches"]!.AsArray()); Assert.False(Directory.Exists(Path.Combine(bundle, "staging"))); return new ApprovalOutcome(pending, false, null); });
+        {
+            approvals++; await TiaMcp.Offline.Tests.ImportStagingTests.VerifyApproval(pending);
+            audit.Approval(pending.RequestId, pending.Host, pending.ReleaseKey, pending.Tool, "granted", pending.PlanHash);
+            Assert.Empty(store.List()["batches"]!.AsArray()); Assert.False(Directory.Exists(Path.Combine(bundle, "staging")));
+            return new ApprovalOutcome(pending, false, null);
+        });
         var refusal = await tool.InvokeAsync(Request("StageImportFiles", Args("../escape.xml")));
         Assert.False((bool?)refusal.StructuredContent?["ok"]); Assert.Equal(0, approvals); Assert.Equal(0, worker.Calls);
         Assert.Contains(refusal.StructuredContent!["meta"]!["warnings"]!.AsArray(), x => (string?)x?["code"] == "RECOVERY_GUIDANCE");

@@ -11,7 +11,7 @@ using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.ToolPipeline.Siemens;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     public sealed class V4DomainBoundaryTests
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
@@ -24,7 +24,7 @@ internal static class Program
         {
             object reply = args[1].StartsWith("echo/", StringComparison.Ordinal)
                 ? new { message = args[1].Substring("echo/".Length) }
-                : TiaMcp.Engine.Tests.RefusalFixture.Reply(args[1]);
+                : TiaMcp.VerifiedImport.Net48.Tests.RefusalFixture.Reply(args[1]);
             Console.WriteLine(TiaMcp.PlcWorker.WorkerJson.Serialize(reply));
             return 0;
         }

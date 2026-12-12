@@ -8,7 +8,7 @@ using Xunit;
 using TiaMcp.Logic.Runtime;
 using TiaMcp.OnlineChannels.Runtime;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// PLCSIM Advanced channel, pure part: API probing order, value conversion per primitive type,

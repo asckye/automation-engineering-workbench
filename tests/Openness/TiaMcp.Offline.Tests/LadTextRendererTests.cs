@@ -1,7 +1,7 @@
 using System;
 using TiaMcp.Logic.ModelContextProtocol;
 
-namespace TiaMcp.Engine.Tests
+namespace TiaMcp.Offline.Tests
 {
     /// <summary>
     /// DescribeBlockLogic 的文本渲染器。盯的是「悄悄丢内容」：

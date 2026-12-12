@@ -38,7 +38,7 @@ public sealed class WorkbenchToastTests(WpfContext wpf)
                     void Unwanted(Window _, string extra) => throw new InvalidOperationException("Unexpected dialog for " + extra);
                     App.PresentUiError("nested", true, Unwanted);
                     var concurrent = Task.Run(() => App.PresentUiError("concurrent", true, Unwanted));
-                    WpfContext.Complete(concurrent.WaitAsync(TiaMcp.Engine.Tests.Shared.TestDeadlines.Hang));
+                    WpfContext.Complete(concurrent.WaitAsync(TiaMcp.Tests.Shared.TestDeadlines.Hang));
                 }
                 WpfContext.Complete(Task.Run(() => App.PresentUiError("first", true, Show)));
                 App.PresentUiError("next", true, Show);

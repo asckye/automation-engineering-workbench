@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Nodes;
-using TiaMcp.Engine.Tests.Redaction;
+using TiaMcp.Tests.Redaction;
 using TiaOpenness.Gui.Services;
 using Xunit;
 

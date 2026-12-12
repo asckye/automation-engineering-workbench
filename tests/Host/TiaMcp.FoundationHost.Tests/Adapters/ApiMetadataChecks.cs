@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using TiaMcp.Engine.Tests.Shared;
+using TiaMcp.Tests.Shared;
 using Xunit;
 
 public sealed class PublicApiTheoryAttribute : TheoryAttribute
