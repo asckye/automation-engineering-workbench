@@ -35,7 +35,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static async Task<CallToolResult> PreviewToolCallAsync(string name, ToolArguments? arguments = null)
         {
             var args = arguments ?? EmptyArguments();
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             // Resolve availability without validating a pending session directory as an explicit caller target.
             _ = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults(name, args, out var defaultError, prepareDirectory: false);
             if (defaultError != null) return V4Reject("PreviewToolCall", defaultError);
@@ -86,7 +86,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 }
                 meta["validationError"] = JsonNode.Parse(V4Json.Serialize(error));
                 fields.AddRange(fieldErrors.GroupBy(field => V4Json.Serialize(field)).Select(group => group.First()));
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 var target = CatalogView.Find(name)!;
                 var aliasError = CanonicalToolParameters.ValidateAliases(name, JsonNode.Parse(args.Json.GetRawText())!.AsObject(),
                     target.ImplementationRequired);
@@ -220,7 +220,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                     meta["validationError"] = JsonNode.Parse(V4Json.Serialize(rejection));
                 }
             }
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (CanonicalToolParameters.ValidateAliases(canonical, args, method.ImplementationRequired) is { } aliasProblem)
             {
                 var details = (InvalidArgumentDetails)aliasProblem.Details;

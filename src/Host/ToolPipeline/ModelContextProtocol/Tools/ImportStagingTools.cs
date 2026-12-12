@@ -39,7 +39,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         {
             if (!HttpTransport || CurrentSession.Value != null) return null;
             ImportStagingSession? session = null;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             // An in-process HTTP host may coexist with a stream session. The pipeline,
             // rather than the process-wide HTTP flag, owns that session's transport.
             if (TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull is { HttpSessionId: null }) return null;

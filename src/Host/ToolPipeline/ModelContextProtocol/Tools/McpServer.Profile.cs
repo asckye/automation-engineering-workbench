@@ -38,7 +38,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
 
         static partial void ConfigureToolBridgeProfile()
         {
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
             BridgeIsLiteProfile = IsLiteProfile;
             BridgeLiteToolNames = LiteToolNames;
 #endif

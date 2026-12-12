@@ -27,7 +27,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     // read its signature, then invoke it. Tools outside the advertised list remain discoverable and callable.
     public static partial class McpServer
     {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         private static IToolCatalogView? BridgeCatalog {
             get => TiaMcp.FoundationHost.HostConfiguration.Current.Catalog; set => TiaMcp.FoundationHost.HostConfiguration.Current.Catalog = value;
         }
@@ -74,7 +74,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
 
         // Registration is a per-session catalog fact. Building a registry happens before any MCP session
         // exists; only calls inside a session can be refused as unregistered.
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         private static IToolCatalogView? SessionCatalog() => TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Catalog;
 #else
         private static IToolCatalogView? SessionCatalog() => null;
@@ -148,7 +148,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             // Before dispatch, a successful result can only be a no-effect preview.
             CallToolResult AuditBridgeResult(AuditInvocation? scope, CallToolResult result, bool disabled)
                 => CompleteBridgeAudit(scope, result.IsError == true ? WithTargetStages(result) : result, disabled);
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             arguments = TiaMcp.FoundationHost.CanonicalParameterTool.ApplyDefaults(name, arguments ?? EmptyArguments(), out var defaultError);
             if (defaultError != null) return WithTargetStages(V4Reject(name, defaultError));
             if (TiaMcp.FoundationHost.PresetProjectGuard.Check(name,
@@ -260,7 +260,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 return V4Reject(tool, new Error(error.Message, new ResourceUnavailableDetails("audit-log")));
             if (!issued && error is TiaMcp.Adapters.Contracts.AdapterPreconditionException { Condition: SeedReferenceLayout.Condition } layout)
                 return V4Reject(tool, new Error(layout.Message, new PreconditionFailedDetails(layout.Condition, null, layout.ParamName)));
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (TiaMcp.Shared.HostFailurePolicy.Precondition(error) is { Condition: "worker-call-running" } running)
                 return V4Reject(tool, new Error(running.Message,
                     new PreconditionFailedDetails(running.Condition, null, running.ParamName)));
@@ -275,7 +275,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 ? ClassificationOf(method) : null;
             var fallback = classification == null ? ToolMetadata.Find(tool) : null;
             string operation = classification?.Operation ?? fallback?.Operation ?? ToolTaxonomy.OperationOf(tool, null).Operation;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (arguments == null && ProgressRequest.Value?.Params is { } request && request.Name == tool)
                 arguments = JsonSerializer.Serialize(request.Arguments ?? new Dictionary<string, JsonElement>());
 #endif
@@ -309,7 +309,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 HostBehavior.CompletenessOf(kind), current: issued);
         }
 
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         private static readonly System.Threading.AsyncLocal<Func<Task<CallToolResult?>>?> FoundationChecks = new();
         internal static Func<Task<CallToolResult?>>? FoundationBeforeDispatch { get => FoundationChecks.Value; set => FoundationChecks.Value = value; }
 #endif
@@ -317,7 +317,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static void ValidateCallerInputFiles(string tool, string arguments)
             => CallerInputFiles.Validate(tool, JsonNode.Parse(arguments)!.AsObject());
 
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         internal static string ReleaseKey => Siemens.EngineRouter.CompiledTiaMajorVersion.ToString(System.Globalization.CultureInfo.InvariantCulture);
 #endif
         internal static ToolArguments EmptyArguments() => new ToolArguments(JsonSerializer.SerializeToElement(new JsonObject()));
@@ -397,7 +397,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             var seedFiles = plannedFiles?.Invoke();
             var inputs = CallerInputFiles.Snapshot(tool, normalized);
             if (seedFiles != null) inputs.Add(new JsonObject { ["parameter"] = "referenceDir", ["plannedFiles"] = seedFiles.DeepClone() });
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var identity = TiaMcp.FoundationHost.HostConfiguration.Current.Worker.Binding?.DeepClone();
 #else
             bool? connected = null; string? project = null;

@@ -25,7 +25,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     {
         internal static Task<T> On<T>(Task<T> task)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             return task;
 #else
             return Task.FromResult(task.GetAwaiter().GetResult());
@@ -33,7 +33,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         }
         internal static Task On(Task task)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             return task;
 #else
             task.GetAwaiter().GetResult();
@@ -143,7 +143,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         {
             get
             {
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
                 lock (ToolCatalogSync)
                     if (BridgeCatalog == null) InitializeToolCatalog(ref BridgeCatalog, ref BridgeInvoker);
 #endif

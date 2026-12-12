@@ -16,7 +16,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
 {
     public static partial class McpServer
     {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         private static BatchPlanStore BatchPlans => TiaMcp.FoundationHost.HostConfiguration.Current.BatchPlans;
 #else
         private static readonly BatchPlanStore BatchPlans = new BatchPlanStore();
@@ -340,7 +340,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             using var stateLane = await BridgeWait.On(BridgeTargetLaneAsync("GetSessionState", "{}")).ConfigureAwait(false);
             ActivateTargetLane(stateLane);
             if (string.IsNullOrWhiteSpace(project)) throw new ArgumentException("expectedProject is required.");
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var status = await BridgeWait.On(Worker.Status(System.Threading.CancellationToken.None)).ConfigureAwait(false);
             var state = status["session"];
             if ((bool?)state?["isConnected"] != true || !string.Equals((string?)state?["project"], project, StringComparison.Ordinal))

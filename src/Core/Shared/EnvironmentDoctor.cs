@@ -10,7 +10,7 @@ using System.Security.Principal;
 namespace TiaMcp.Shared.Runtime
 {
     /// <summary>Startup state shared by the MCP admission guard and environment diagnostics.</summary>
-    #if !TIA_ENGINE_HOST
+    #if !TOOL_PIPELINE_HOST
     public static class OpennessReadiness
     {
         private static readonly object Sync = new object();
@@ -147,7 +147,7 @@ namespace TiaMcp.Shared.Runtime
 
         public static List<Check> Run(int compiledTiaMajorVersion, int? detectedTiaMajorVersion)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             return System.Text.Json.JsonSerializer
                 .Deserialize<List<Check>>(TiaMcp.ToolPipeline.ModelContextProtocol.HostToolServices.Observe("environment",
                     new System.Text.Json.Nodes.JsonObject())!
@@ -176,7 +176,7 @@ namespace TiaMcp.Shared.Runtime
         #endif
         }
 
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         // The CLI must diagnose an installation even when a worker cannot be started. File,
         // registry and token checks stay managed; startup facts come from HostObserve/status.
         public static List<Check> RunHost(string releaseKey, int? detected,
@@ -253,7 +253,7 @@ namespace TiaMcp.Shared.Runtime
 
         private static Check ReleaseVersionMatch(int compiled, int? detected)
         {
-            #if TIA_ENGINE_HOST || WORKER_SESSION_LIFECYCLE
+            #if TOOL_PIPELINE_HOST || WORKER_SESSION_LIFECYCLE
             return ReleaseVersionMatch(compiled, detected, _ => null);
 #else
             // The offline fixture is the only build that probes for a sibling executable.

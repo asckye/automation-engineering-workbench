@@ -72,7 +72,7 @@ internal sealed class CredentialScope : IDisposable
                 return McpServer.InvalidInput(pointer);
             }
             scope!.matcher = new Matcher(refs.Select(field => values[field.Name]));
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             TiaMcp.FoundationHost.LateCalls.UseCredentialMatcher(scope.matcher);
 #endif
         }

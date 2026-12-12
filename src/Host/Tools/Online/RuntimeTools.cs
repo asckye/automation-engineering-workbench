@@ -56,7 +56,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             _putGet = putGet;
             _readS7 = readS7 ?? S7LiveReader.ReadItems;
         }
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         public RuntimeTools(IEngineeringSession session) : this(path => session.GetPutGetAccess(path), true) { }
 #endif
 

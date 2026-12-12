@@ -43,7 +43,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             private readonly string tool;
             private readonly Task loop;
             private readonly Func<bool> progressAllowed =
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 TiaMcp.FoundationHost.LateCalls.CaptureProgress();
 #else
                 () => true;

@@ -19,7 +19,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static JsonNode? Observe(string operation, JsonObject? arguments = null)
         {
             if (Override != null) return Override(operation, arguments ?? new JsonObject());
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             return ((IHostToolServices)McpServer.Worker).Observe(operation, arguments ?? new JsonObject(), McpServer.WorkerDispatchCancellation).GetAwaiter()
                 .GetResult();
 #else
@@ -33,7 +33,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 { Data = { ["foundationKnownNoMutation"] = true } };
             if (string.IsNullOrWhiteSpace(blockPath)) throw new ArgumentException("blockPath is required for block-path mode.")
                 { Data = { ["foundationKnownNoMutation"] = true } };
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var response = ((IHostToolServices)McpServer.Worker).Call("plc-analysis.ExportBlockDocument", new JsonObject {
                 ["softwarePath"] = softwarePath, ["blockPath"] = blockPath
             }, McpServer.WorkerDispatchCancellation).GetAwaiter().GetResult()!.AsObject();

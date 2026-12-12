@@ -9,7 +9,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
 {
     internal static class ToolDispatchLanes
     {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         internal interface IWorkerLane { public void Activate(); }
 #endif
         private static readonly ConditionalWeakTable<object, SemaphoreSlim> Sessions = new ConditionalWeakTable<object, SemaphoreSlim>();
@@ -24,7 +24,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
         {
             // Orchestration waits for approval and takes each target's lane itself.
             if (ToolTaxonomy.DispatchesTargets(name)) return null;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var execution = McpServer.CatalogView.Find(name, true)?.Execution;
             // Ported Foundation tools share the same worker and native journal lane.
             bool workerTool = execution == "worker" || execution == "foundation"
@@ -36,7 +36,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
 #endif
             for (var held = Held.Value; held != null; held = held.previous)
                 if (ReferenceEquals(held.gate, gate)) return null;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (!ReferenceEquals(gate, Local)) return new Lease(gate, await McpServer.Worker.Acquire(token).ConfigureAwait(false));
 #endif
             await gate.WaitAsync(token).ConfigureAwait(false);
@@ -52,7 +52,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
         // AsyncLocal changes in an awaited callee do not flow back into its caller.
         internal static void Activate(IDisposable? lease) { if (lease is Lease active) active.Activate(); }
 
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
         private static object SessionKey() => McpServer.Worker.SessionKey;
 #else
         private static object SessionKey() => Runtime.OpennessReadiness.Ready ? ReadySessionKey() : UnavailableSession;
@@ -64,7 +64,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
         private sealed class Lease : IDisposable
         {
             internal readonly SemaphoreSlim gate;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             private readonly IDisposable? workerLane;
             internal Lease(SemaphoreSlim gate, IDisposable workerLane) { this.gate = gate; this.workerLane = workerLane; }
 #endif
@@ -74,7 +74,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
             internal void Activate()
             {
                 previous = Held.Value; Held.Value = this;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 if (workerLane is IWorkerLane lane) lane.Activate();
 #endif
             }
@@ -83,7 +83,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
                 if (disposed) return;
                 disposed = true;
                 Held.Value = previous;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 if (workerLane != null) { workerLane.Dispose(); return; }
 #endif
                 gate.Release();

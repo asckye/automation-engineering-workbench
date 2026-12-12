@@ -41,7 +41,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 if (!new[] { "junit", "fat", "sat", "repro" }.Contains(format)) throw new ArgumentException("Unknown report format.");
                 if (exportDirectory.Length == 0)
                 {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                     exportDirectory = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.GetExportDirectory(prepare: true) ?? "";
 #endif
                 }

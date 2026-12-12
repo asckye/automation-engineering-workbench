@@ -21,7 +21,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
 
         internal static bool RequiresOpenness(string name)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             // The Foundation target checks readiness after capability admission.
             if (McpServer.CatalogView.Find(name)?.Execution == "foundation") return false;
             if (name is "RestartOpennessWorker" or "RunPlcTestLibrary" or "ManagePlcTestLibrary" or "RunOnlineMonitoringSafetySelfTest"
@@ -53,7 +53,7 @@ namespace TiaMcp.ToolPipeline.Dispatch
 
         private static string? NativeTarget(string name, Func<string, JsonElement> field)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             bool HasText(string key) => field(key) is { ValueKind: JsonValueKind.String } value && !string.IsNullOrWhiteSpace(value.GetString());
 #endif
             if (name.Equals("CallTool", StringComparison.OrdinalIgnoreCase)) return OperationTarget(field);
@@ -63,12 +63,12 @@ namespace TiaMcp.ToolPipeline.Dispatch
                 if (operations.ValueKind != JsonValueKind.Array) return null;
                 foreach (var item in operations.EnumerateArray())
                     if (OperationTarget(key => Field(item, key)) is string native) return native;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 if (name == "RunReadOnlyToolBatch" && HasText("expectedProject") && RequiresOpenness(name)) return name;
 #endif
                 return null;
             }
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             // The six catalogued management actions use only the local case and run stores.
             if (name == "ManagePlcTestLibrary" && field("action") is { ValueKind: JsonValueKind.String } action
                 && action.GetString() is "list" or "read" or "save" or "delete" or "listRuns" or "readRun") return null;

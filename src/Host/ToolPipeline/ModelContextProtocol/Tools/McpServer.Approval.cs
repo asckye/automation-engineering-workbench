@@ -42,7 +42,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         }
         internal static object? CurrentApprovalStatusSession()
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (ApprovalSessionOverride.Value == null && TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull == null) return null;
 #endif
             return CurrentApprovalSession();
@@ -50,7 +50,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static CallToolResult ObserveSessionOutcome(string name, CallToolResult result, bool write, string arguments, bool preview = false, JsonArray
                 ? unsettledBeforeSave = null)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var body = ResultBody(result);
             if (body == null) return result;
             bool unknown = TiaMcp.FoundationHost.UnsettledCalls.HasUnknownOutcome(body);
@@ -82,7 +82,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         }
         internal static CallToolResult? GenerationFenceRefusal(string name, string arguments, bool dispatched = false, bool? write = null)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var key = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Worker.SessionKey;
             if (key != null && (write ?? ApprovalWrite(name, arguments))
                 && GenerationWriteFence.RefusedRun(key, ReleaseKey, name, arguments, dispatched) is { } runId)
@@ -93,7 +93,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         }
         internal static CallToolResult? ReviewedApplyRefusal(string name, string arguments)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var args = JsonNode.Parse(arguments)!.AsObject();
             bool hasPreview = TryDryRunDefault(name, out bool defaultPreview);
             if (HostBehavior.IsPreview(args, hasPreview && defaultPreview)
@@ -146,7 +146,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 candidate = ApprovalWriteCandidate(name, args);
                 if (candidate.HasValue) ApprovalOutputTargets.Normalize(name, args);
                 if (ReviewedApplyRefusal(name, arguments) is { } replayRefusal) return replayRefusal;
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 if (Worker.LateResults.Running is { } running && !Worker.LateResults.ContinuesCurrentCall
                     && ToolTaxonomy.UsesOpennessLane(name)
                     && name is not ("GetSessionState" or "GetOpennessWorkerStatus")
@@ -394,7 +394,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         internal static async Task<CallToolResult> ApprovedBridgeCallAsync(string name, string arguments, Func<Task<CallToolResult>> invoke,
             Func<Task<CallToolResult?>>? beforeDispatch = null, Func<CallToolResult, CallToolResult>? stampIssued = null)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (TiaMcp.FoundationHost.PresetProjectGuard.Check(name, JsonNode.Parse(arguments)!.AsObject()) is { } presetRefusal)
                 return V4Reject(name, presetRefusal);
             using var digestScope = TiaMcp.FoundationHost.WriteDigest.Enter();
@@ -428,7 +428,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 return await BridgeWait.On(ChangedApprovalRefusalAsync(approval)).ConfigureAwait(false);
             var rejection = beforeDispatch == null ? null : await BridgeWait.On(beforeDispatch()).ConfigureAwait(false);
             if (rejection != null) return await BridgeWait.On(FinishApprovalAsync(rejection, approval)).ConfigureAwait(false);
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (TiaMcp.FoundationHost.PresetProjectGuard.Check(name, JsonNode.Parse(arguments)!.AsObject()) is { } presetDispatchRefusal)
                 return await BridgeWait.On(FinishApprovalAsync(V4Reject(name, presetDispatchRefusal), approval)).ConfigureAwait(false);
 #endif

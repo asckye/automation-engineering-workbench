@@ -19,7 +19,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     // The offline suite links this file only to exercise root lookup; session and HTTP operations are not invoked.
     public static partial class McpServer
     {
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         static partial void ReadSessionState(ref bool? connected, ref string? project)
         {
             try

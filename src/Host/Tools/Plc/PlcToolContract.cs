@@ -108,7 +108,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 }
             if (exception is RejectionException rejection)
                 return Result(tool, null, rejection.Error, Outcome.RejectedBeforeOperation, Completeness.None, current);
-            #if !TIA_ENGINE_HOST
+            #if !TOOL_PIPELINE_HOST
             if (exception is PlcBlockVerificationException)
                 return Result(tool, new JsonObject { ["verification"] = "mismatch", ["importReturned"] = true },
                     new Error("The imported block does not match the declared attributes.",

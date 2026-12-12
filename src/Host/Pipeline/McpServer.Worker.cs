@@ -22,7 +22,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         {
             var settings = TiaMcp.Core.Protocol.Settings.ApprovalSettings.Load(TiaMcp.Core.Protocol.Settings.ApprovalSettings.SettingsPath);
             var status = TiaMcp.Shared.ApprovalStatusBoard.Snapshot(CurrentApprovalStatusSession());
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var available = TiaMcp.FoundationHost.HostConfiguration.CurrentOrNull?.Catalog?.All.Keys
                 ?? TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey).Select(entry => (string)entry!["currentName"]!);
 #else
@@ -119,7 +119,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         }
         private static Task InitializeWorkerSupervisorAsync()
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             if (TiaMcp.FoundationHost.ReleaseCatalogData.Releases[ReleaseKey].StartSupervisorOnRead
                 && (string?)Worker.Snapshot()["state"] == "NotStarted")
                 return Worker.StartForStatus(System.Threading.CancellationToken.None);

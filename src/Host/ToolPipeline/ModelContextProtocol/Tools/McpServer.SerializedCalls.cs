@@ -67,7 +67,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         static partial void AcquireTargetLaneAsync(string name, string arguments, ref Task<IDisposable?>? pending)
             => pending = Dispatch.ToolDispatchLanes.Acquire(name, McpDispatchCancellation.Value);
         static partial void ActivateTargetLane(IDisposable? lane) => Dispatch.ToolDispatchLanes.Activate(lane);
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         static partial void ApprovalSessionKey(ref object? key)
         {
             if (TiaMcp.ToolPipeline.Runtime.OpennessReadiness.Ready) key = ReadyApprovalSessionKey();
@@ -75,12 +75,12 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static object? ReadyApprovalSessionKey() => EngineServices.GetIfInitialized(typeof(Siemens.Portal));
 #endif
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         static partial void ApprovalBindingIdentity(ref string? identity) => identity = InvocationJournal.BindingSnapshot?.Invoke()?.ToJsonString();
 #endif
         static partial void RecordBridgeEvent(string id, string name, string phase)
         { if (!TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview) InvocationJournal.Write(id, name, phase); }
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         static partial void StartCallProjection(string id, System.Reflection.MethodInfo method, object?[] arguments, ref System.IDisposable? observation)
         {
             if (TiaMcp.Core.Protocol.Audit.AuditInvocation.IsReadOnlyPreview) return;
@@ -127,7 +127,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             }
             catch (System.Exception) /* swallow(logging-failure): journal failures cannot replace an existing rejection response */ { }
         }
-#if !TIA_ENGINE_HOST
+#if !TOOL_PIPELINE_HOST
         static partial void ValidateRuntimeBinding(System.Reflection.MethodInfo method)
         {
             // The bridge has already selected an attributed overload. Looking it up
@@ -179,7 +179,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken =
                 default)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             using var digestScope = TiaMcp.FoundationHost.WriteDigest.Enter();
 #endif
             using var actor = TiaMcp.Core.Security.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
@@ -226,7 +226,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public override async ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken =
                 default)
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             using var digestScope = TiaMcp.FoundationHost.WriteDigest.Enter();
 #endif
             using var actor = TiaMcp.Core.Security.ActorScope.EnterCall(request?.Server?.SessionId, request?.Server);
@@ -264,7 +264,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 var original = request!.Params;
                 request.Params = new CallToolRequestParams { Name = ProtocolTool.Name,
                     Arguments = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, System.Text.Json.JsonElement>>(previewArguments) };
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                 TiaMcp.FoundationHost.CanonicalParameterTool.PreserveRequestArguments(original, request.Params);
 #endif
                 try

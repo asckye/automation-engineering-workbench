@@ -19,7 +19,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
     {
         internal static JsonArray RuntimeProfileEntries()
         {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             return TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey);
 #else
             return TiaMcp.Logic.ToolUsageCatalog.ProfileEntries(ReleaseKey, engineSource: true);
@@ -237,7 +237,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             // Otherwise keep the order: typed families, the argument budget,
             // then BindV4Call (duplicates, release, typed contract, binding).
             if (HostBehavior.CredentialArgumentRefusal(name, arguments) is { } credentialError) return V4Reject(name, credentialError);
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             var validationArguments = TiaMcp.FoundationHost.CanonicalParameterTool.PublicRequestArguments(method, request, arguments);
 #else
             var validationArguments = arguments;
@@ -249,7 +249,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             {
                 try
                 {
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
                     error = ToolInvoker.Bind(name, TiaMcp.FoundationHost.CanonicalParameterTool.RequestArguments(request), out _);
 #else
                     error = ToolInvoker.Bind(name, new ToolArguments(arguments), out _);
@@ -303,7 +303,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         public override ValueTask<CallToolResult> InvokeAsync(RequestContext<CallToolRequestParams> request, CancellationToken cancellationToken = default)
         {
             var arguments = JsonSerializer.SerializeToElement(request.Params?.Arguments ?? new Dictionary<string, JsonElement>());
-#if TIA_ENGINE_HOST
+#if TOOL_PIPELINE_HOST
             arguments = TiaMcp.FoundationHost.CanonicalParameterTool.PublicRequestArguments(method, request, arguments);
 #endif
             var error = validate != null ? validate(arguments, ProtocolTool.InputSchema)

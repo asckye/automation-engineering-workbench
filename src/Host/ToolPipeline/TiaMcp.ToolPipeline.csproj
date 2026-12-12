@@ -6,7 +6,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
-    <DefineConstants>$(DefineConstants);TIA_ENGINE_HOST</DefineConstants>
+    <DefineConstants>$(DefineConstants);TOOL_PIPELINE_HOST</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Core/Logic/TiaMcp.Logic.csproj" />
