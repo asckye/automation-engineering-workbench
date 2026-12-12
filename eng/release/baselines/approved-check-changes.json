@@ -34040,6 +34040,23 @@
           "identifier": "TiaOpenness.Gui.Tests.StudioBundleLayoutTests/Gui_engine_selection_uses_exact_product_and_layout_without_fallback( string configuration ):a24b2733ebd273d4da9fdede9ede95f55a7c281d0610a925f2d60ba4be605fc7:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6C-2",
+      "maintainerDate": "2026-12-05",
+      "reason": "\u7EF4\u62A4\u8005 2026-12-05 \u6279\u51C6\u5168\u65B0\u67B6\u6784\u84DD\u56FE\u91CD\u6784 (ADR 0056), plan row ARCH-6C (6C-2), applied under the standing approval of 2026-12-03 with lead decision D-C1 (runtime/ and bin-build/ stay). Every project builds into artifacts/ through eng/msbuild/ArtifactsOutput.props imported before Sdk.props by the four props roots; adapter and worker get per-release ArtifactsProjectName pivots; the three development-output tables switch to artifacts/bin/\u003CArtifactsProjectName\u003E/\u003Cpivot\u003E. All findings are mappings: assertion-removed = expected or input paths rewritten from \u003Cproject\u003E/bin/\u003CConfig\u003E/\u003Ctfm\u003E to the artifacts layout (old bin layouts kept as negative rows; MergeCheck variant IntermediateOutputPath assertion replaced by ArtifactsPath plus DoesNotContain); test-excluded = DefaultItemExcludes bin/**;obj/** so stale pre-artifacts outputs never compile (removed in 6D). Stricter: ArtifactsOutputSources evaluates every tracked csproj (set equality) and the 16 keyed rows (distinct output, obj and assets per key), pins hard-coded project names and pivots, RegisteredOutput guards single TargetFramework, prepare refuses a redirected ArtifactsPath. Output file lists equal per project; coverage JSON equal; adapter/worker bytes differ only through BundleLayout string constants (rebuild with the base BundleLayout.cs equals base on all 32 hashes); woven call sites equal on all eight releases. source-contracts minimum 598-\u003E614. Verified by independent review. HostCliTests: the 6E-2 src\\FoundationHost mapping lines are replaced by one mapping of the frozen recording\u0027s whole development host folder to the current artifacts output (2 findings).",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/HostCliTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.HostCliTests/Relocate( string value , JsonNode fixture ):6771c6ac6031d3a5e38ea198a5970d84fa5fde262b0e8462d31dc96c98adcd8a:2"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/HostCliTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.FoundationHost.Tests.HostCliTests/Relocate( string value , JsonNode fixture ):6771c6ac6031d3a5e38ea198a5970d84fa5fde262b0e8462d31dc96c98adcd8a:3"
+        }
+      ]
     }
   ]
 }
