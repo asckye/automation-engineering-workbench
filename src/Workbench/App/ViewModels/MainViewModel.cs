@@ -106,6 +106,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
         {
             if (_view == value) return;
             _view = value;
+            if (value == MainView.VersionControl) _ = VersionControl.EnsureStatusAsync();
             Raise(nameof(IsBlocksTab));
             Raise(nameof(IsVcTab));
             Raise(nameof(IsLogTab));
@@ -133,26 +134,36 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
     internal Task RefreshDeviceTreeAsync() => Busy || !Session.IsConnected || Session.ProjectName.Length == 0
         ? Task.CompletedTask : Activity.Guarded("Project.ReloadTree", () => Engineering.LoadDevicesAsync(Session.ProjectName));
 
-    private async Task LoadProjectAsync(string projectName)
+    /// <param name="binding">The session's key for the bound project; null without a shared MCP binding.</param>
+    private async Task LoadProjectAsync(string projectName, string? binding)
     {
-        await Engineering.LoadDevicesAsync(projectName);
-        await LoadVersionControlAsync();
+        // Another binding drops the previous project's pages first, so a failed device read cannot leave them on screen.
+        if (binding != _projectBinding)
+        {
+            Engineering.ClearPresentation();
+            VersionControl.ClearPresentation();
+            _versionControlBinding = null;
+        }
+        _projectBinding = binding;
+        try { await Engineering.LoadDevicesAsync(projectName); }
+        finally { await LoadVersionControlAsync(); }
     }
 
+    private string? _projectBinding;
     private string? _versionControlBinding;
 
     /// <summary>
-    /// Reads version control once per bound project, so the page shows support and status without pressing Refresh.
-    /// The UI open and the shared-state notice that follows it name the same binding and read it only once.
+    /// Reads version-control support and workspaces once per bound project, so the page needs no Refresh. The status
+    /// compare reads every mapped object, so it waits until the page is shown. The UI open and the shared-state notice
+    /// that follows it name the same binding and read it only once.
     /// </summary>
-    private Task LoadVersionControlAsync()
+    private async Task LoadVersionControlAsync()
     {
-        // IProjectClient exposes no shared binding; only the MCP client has the session state that names it.
-        if (_client is not McpProjectClient project || !VersionControlPageVisible) return Task.CompletedTask;
-        string binding = project.Session.SessionKey + ":" + project.Session.State?["binding"]?["bindingEpoch"] + ":" + Session.OpenProjectFile;
-        if (binding == _versionControlBinding) return Task.CompletedTask;
-        _versionControlBinding = binding;
-        return VersionControl.LoadForProjectAsync();
+        if (_projectBinding is null || _projectBinding == _versionControlBinding || !VersionControlPageVisible
+            || !VersionControl.CanRead) return;
+        _versionControlBinding = _projectBinding;
+        await VersionControl.LoadForProjectAsync();
+        if (IsVcTab) await VersionControl.EnsureStatusAsync();
     }
 
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
@@ -163,7 +174,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
             if (Session.LostConnection) Engineering.CaptureSnapshot(Session.OpenProjectFile);
             Engineering.ClearPresentation();
             VersionControl.ClearPresentation();
-            _versionControlBinding = null;
+            _projectBinding = _versionControlBinding = null;
         }
         if (e.PropertyName == nameof(SessionViewModel.OpenProjectFile) && Session.OpenProjectFile != Engineering.Snapshot?.File
             || e.PropertyName == nameof(SessionViewModel.IsConnected) && Session.IsConnected) Engineering.ClearSnapshot();
@@ -173,6 +184,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable, IAsyncDisposa
             Raise(nameof(VersionControlPageVisible));
             Raise(nameof(ShowVersionControlReleaseNote));
             VersionControl.RefreshCommands();
+            if (VersionControlPageVisible) _ = LoadVersionControlAsync();
         }
     }
 

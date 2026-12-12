@@ -44,7 +44,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     private readonly IProjectClient _client;
     private readonly IDialogService _dialogs;
     private readonly WorkbenchActivity _activity;
-    private readonly Func<string, Task> _loadProject;
+    private readonly Func<string, string?, Task> _loadProject;
     private bool _started;
     private string _selectedReleaseKey;
     private bool _serviceOwnsRelease;
@@ -59,7 +59,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     private bool _disposed;
 
     public SessionViewModel(IProjectClient client, IDialogService dialogs, WorkbenchActivity activity,
-        Func<string, Task> loadProject)
+        Func<string, string?, Task> loadProject)
     {
         _client = client;
         _selectedReleaseKey = (client as McpProjectClient)?.Session.State?["releaseKey"]?.ToString() ?? TiaOpenness.Core.Environment.WorkbenchReleaseSelection
@@ -180,16 +180,27 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         OpenProjectFile = file;
         if (file.Length == 0) { ProjectName = ""; _loadedSharedBinding = null; return; }
         ProjectPath = file; ProjectName = System.IO.Path.GetFileNameWithoutExtension(file);
-        string binding = project.Session.SessionKey + ":" + state["binding"]?["bindingEpoch"] + ":" + file;
+        string binding = BindingKey(state, file)!;
         if (_loadedSharedBinding == binding) return;
         _loadedSharedBinding = binding;
-        try { await _loadProject(ProjectName); }
+        try { await _loadProject(ProjectName, binding); }
         catch (Exception error)
         {
             _activity.AppendLocalized("Log.Error", error.Message);
             _activity.Notify(ToastKind.Error, LocalizedText.Literal(error.Message), "project-load");
         }
     }
+
+    /// <summary>
+    /// Names one binding of the shared project: session, binding epoch and file. Null without a shared MCP session.
+    /// The UI paths pass the session's latest state; the shared-state path passes the state it applied.
+    /// </summary>
+    private string? BindingKey(JsonObject? state, string file) => _client is McpProjectClient project
+        ? project.Session.SessionKey + ":" + state?["binding"]?["bindingEpoch"] + ":" + file : null;
+
+    /// <summary>The key of the project bound now, from the session's latest state; the UI open and attach load with it.</summary>
+    internal string? BoundProjectKey => ProjectName.Length == 0 ? null
+        : BindingKey((_client as McpProjectClient)?.Session.State, OpenProjectFile);
 
     /// <summary>
     /// The pill beside the product name. Before a session exists there is nothing truthful to
@@ -337,7 +348,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
             OpenProjectFile = ProjectPath = state.OpenProject.Path ?? string.Empty;
             ProjectName = state.OpenProject.Name ?? string.Empty;
             _activity.AppendLocalized("Log.Attached", state.OpenProject.Name);
-            await _loadProject(ProjectName);
+            await _loadProject(ProjectName, BoundProjectKey);
         }
         else if (adoptOpenProject && selectedPid.HasValue)
         {
@@ -371,7 +382,7 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         ProjectName = project.Name ?? string.Empty;
         _activity.AppendLocalized("Log.Opened", project.Name, project.Path);
         _activity.SetStatus("Status.ProjectOpen", ToastKind.Success, project.Name);
-        await _loadProject(ProjectName);
+        await _loadProject(ProjectName, BoundProjectKey);
     });
 
     /// <summary>

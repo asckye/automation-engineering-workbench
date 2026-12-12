@@ -36,6 +36,7 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
     internal bool VciUnknownRows;
     internal bool GenerationRunActive;
     internal bool MissingCreationPlanHash;
+    internal readonly HashSet<string> Refused = [];
     private readonly Dictionary<string, JsonObject> schemas = [];
     internal Action<ApprovalRequest>? ApprovalRequested;
     internal string? HandshakeError;
@@ -165,6 +166,7 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
             ExecutedWrites++;
         }
         if (preview && RejectPreview) return Envelope(name, new(), "PRECONDITION_FAILED");
+        if (Refused.Contains(name)) return Envelope(name, new(), "PRECONDITION_FAILED");
         JsonObject data = name switch
         {
             "ImportPlcBlock" or "ImportPlcType" or "ImportPlcTagTable" when preview => new() {
@@ -225,6 +227,11 @@ internal sealed class McpOperatorFixture : IAsyncDisposable
         }
         if (name == "AttachOpenProject")
             await Notify(s => s["binding"] = new JsonObject { ["processId"] = 123, ["projectFile"] = @"D:\fixture\Line.ap19", ["bindingEpoch"] = 1 });
+        // Opening rebinds the session to the opened file, as the host does.
+        if (name == "OpenProject" && apply)
+            await Notify(s => s["binding"] = new JsonObject { ["processId"] = 123,
+                ["projectFile"] = (string?)(arguments["projectPath"] ?? arguments["path"]),
+                ["bindingEpoch"] = ((long?)s["binding"]?["bindingEpoch"] ?? 0) + 1 });
         if (name == "DisconnectPortal")
             await Notify(s => { s["worker"]!["state"] = "disconnected"; s["endedBy"] = "workbench"; s["endReason"] = "disconnect"; });
         if (name == "ListPlcBlocks" && PageBlocks)

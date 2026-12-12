@@ -290,25 +290,44 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
     /// Loads the VCI panel. If the project exposes no service, the panel disables itself
     /// rather than offering buttons that can only fail.
     /// </summary>
-    public Task VcRefreshAsync() => RefreshWorkspaceAsync(requested: true);
+    public async Task VcRefreshAsync()
+    {
+        await RefreshWorkspaceAsync(requested: true);
+        await EnsureStatusAsync();
+    }
 
     /// <summary>
-    /// Loads the panel for a newly bound project, the way Refresh does but without a toast. The previous project's
-    /// workspaces and any refresh still reading them are dropped first; with no readable binding no call is made.
+    /// Loads support and workspaces for a newly bound project, without a toast and without the status compare, which
+    /// <see cref="EnsureStatusAsync"/> runs once the page is shown. The previous project's workspaces and any refresh
+    /// still reading them are dropped first.
     /// </summary>
     internal Task LoadForProjectAsync()
     {
         ClearPresentation();
-        return _client.CanRead ? RefreshWorkspaceAsync(requested: false) : Task.CompletedTask;
+        return RefreshWorkspaceAsync(requested: false, compare: false);
+    }
+
+    /// <summary>Whether the session has a readable VCI binding; without one a project load reads nothing.</summary>
+    internal bool CanRead => _client.CanRead;
+
+    /// <summary>Runs the status compare a project load deferred, once, after any refresh still reading.</summary>
+    internal async Task EnsureStatusAsync()
+    {
+        if (_refresh is { } refresh) await refresh;
+        if (!_statusPending || SelectedWorkspace is null || !_client.CanRead) return;
+        _statusPending = false;
+        await CompareWorkspaceAsync(requested: false);
     }
 
     private Task? _refresh;
     private int _projectGeneration;
-    internal Task RefreshWorkspaceAsync(bool requested)
-        => _refresh is { IsCompleted: false } ? _refresh : _refresh = ReadWorkspacesAsync(requested);
+    private bool _statusPending;
+    internal Task RefreshWorkspaceAsync(bool requested, bool compare = true)
+        => _refresh is { IsCompleted: false } ? _refresh : _refresh = ReadWorkspacesAsync(requested, compare);
 
-    private async Task ReadWorkspacesAsync(bool requested) => await _activity.Guarded("Status.ReadingVc", async () =>
+    private async Task ReadWorkspacesAsync(bool requested, bool compare) => await _activity.Guarded("Status.ReadingVc", async () =>
     {
+        _statusPending = false;
         if (!_client.CanRead) { ClearPresentation(); return; }
         int generation = _projectGeneration;
         bool supported = await _client.VcSupportedAsync();
@@ -340,6 +359,7 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
         }
 
         _activity.SetStatus("Status.VcWorkspaces", kind: null, Workspaces.Count);
+        if (!compare) { _statusPending = true; return; }
 
         // Load the diff straight away: opening the tab should answer "what changed?" without
         // a second click, and it is read-only.
@@ -555,6 +575,7 @@ public sealed class VersionControlViewModel : ObservableObject, IDisposable
     {
         _projectGeneration++;
         _refresh = null;
+        _statusPending = false;
         SelectedVcItem = null;
         SelectedWorkspace = null;
         Workspaces.Clear();

@@ -601,9 +601,9 @@ public sealed class VciPanelTests(WpfContext wpf)
         finally { window.Close(); }
     });
 
-    private static int VciStatusReads(McpOperatorFixture host)
+    private static int VciCalls(McpOperatorFixture host, string tool)
     {
-        lock (host.Calls) return host.Calls.Count(call => call.Name == "GetVersionControlStatus");
+        lock (host.Calls) return host.Calls.Count(call => call.Name == tool);
     }
 
     private async Task Settle(MainViewModel model, Func<bool> done)
@@ -611,6 +611,9 @@ public sealed class VciPanelTests(WpfContext wpf)
         using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
         while (!wpf.Run(() => { WpfContext.Drain(); return !model.Busy && done(); })) await Task.Delay(10, deadline.Token);
     }
+
+    private static Task Rebind(McpOperatorFixture host, string file, int epoch)
+        => host.Notify(s => s["binding"] = new JsonObject { ["processId"] = 123, ["projectFile"] = file, ["bindingEpoch"] = epoch });
 
     [Fact]
     public async Task Binding_switching_and_closing_the_shared_project_load_and_clear_version_control_without_refresh()
@@ -625,15 +628,24 @@ public sealed class VciPanelTests(WpfContext wpf)
                 WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot()));
                 var vc = model.VersionControl;
                 Assert.True(vc.VcSupported); Assert.Equal("git", Assert.Single(vc.Workspaces).Name);
-                Assert.True(vc.HasStatus); Assert.Equal("Main", Assert.Single(vc.VcStatusItems).Name);
+                // The compare reads every mapped object, so it waits for the page.
+                Assert.False(vc.HasStatus); Assert.Empty(vc.VcStatusItems);
                 // The same binding again is already current: no second read.
                 WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot()));
             });
-            Assert.Equal(1, VciStatusReads(host));
+            Assert.Equal(1, VciCalls(host, "ListVersionControlWorkspaces"));
+            Assert.Equal(0, VciCalls(host, "GetVersionControlStatus"));
 
-            // The AI binds another project in the shared session: the page follows it.
-            await host.Notify(s => s["binding"] = new JsonObject { ["processId"] = 123, ["projectFile"] = @"D:\fixture\Other.ap19", ["bindingEpoch"] = 2 });
-            await Settle(model, () => model.Session.OpenProjectFile == @"D:\fixture\Other.ap19" && VciStatusReads(host) == 2);
+            wpf.Run(() => model.IsVcTab = true);
+            await Settle(model, () => model.VersionControl.HasStatus);
+            wpf.Run(() => { Assert.Equal("Main", Assert.Single(model.VersionControl.VcStatusItems).Name); model.IsBlocksTab = true; model.IsVcTab = true; });
+            await Settle(model, () => true);
+            // Showing the page again does not compare again.
+            Assert.Equal(1, VciCalls(host, "GetVersionControlStatus"));
+
+            // The AI binds another project while the page is shown: support, workspaces and status follow it.
+            await Rebind(host, @"D:\fixture\Other.ap19", 2);
+            await Settle(model, () => model.Session.OpenProjectFile == @"D:\fixture\Other.ap19" && VciCalls(host, "GetVersionControlStatus") == 2);
             wpf.Run(() => { Assert.True(model.VersionControl.VcSupported); Assert.Single(model.VersionControl.VcStatusItems); });
 
             // Closing the project clears the page without asking the worker again.
@@ -646,6 +658,43 @@ public sealed class VciPanelTests(WpfContext wpf)
                 Assert.Empty(model.VersionControl.VcStatusItems);
             });
             lock (host.Calls) Assert.Equal(vciCalls, host.Calls.Count(call => call.Name.Contains("VersionControl")));
+        }
+        finally { wpf.Run(model.Dispose); }
+    }
+
+    [Fact]
+    public async Task A_switch_whose_device_load_fails_still_drops_the_previous_project_and_loads_version_control()
+    {
+        await using var host = new McpOperatorFixture(); host.BindProject();
+        await using var client = host.Client(); await client.AttachAsync(Assert.Single(await client.DiscoverAsync(host.Host.ReleaseKey)));
+        MainViewModel model = wpf.Run(() => new MainViewModel(new McpProjectClient(client), new FakeDialogService()));
+        try
+        {
+            wpf.Run(() => { model.IsVcTab = true; WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot())); });
+            await Settle(model, () => model.VersionControl.HasStatus);
+
+            // The device read of B fails; version control is still read for B.
+            host.Refused.Add("GetProjectTree");
+            await Rebind(host, @"D:\fixture\Other.ap19", 2);
+            await Settle(model, () => model.Session.OpenProjectFile == @"D:\fixture\Other.ap19" && VciCalls(host, "GetVersionControlStatus") == 2);
+            wpf.Run(() =>
+            {
+                Assert.Empty(model.Engineering.Devices); Assert.True(model.VersionControl.HasStatus);
+                Assert.Contains("fixture refusal", model.Activity.Log);
+            });
+
+            // C fails both reads: nothing of B stays on screen.
+            host.Refused.Add("ListVersionControlWorkspaces");
+            int lists = VciCalls(host, "ListVersionControlWorkspaces");
+            await Rebind(host, @"D:\fixture\Third.ap19", 3);
+            await Settle(model, () => model.Session.OpenProjectFile == @"D:\fixture\Third.ap19"
+                && VciCalls(host, "ListVersionControlWorkspaces") == lists + 1);
+            wpf.Run(() =>
+            {
+                Assert.Empty(model.VersionControl.Workspaces); Assert.Null(model.VersionControl.SelectedWorkspace);
+                Assert.Empty(model.VersionControl.VcStatusItems); Assert.False(model.VersionControl.HasStatus);
+            });
+            Assert.Equal(2, VciCalls(host, "GetVersionControlStatus"));
         }
         finally { wpf.Run(model.Dispose); }
     }
@@ -671,15 +720,44 @@ public sealed class VciPanelTests(WpfContext wpf)
                 Assert.True(model.Session.Connect.CanExecute(null)); model.Session.Connect.Execute(null);
             });
             // The attach loads the project, and the shared-state notice of the same binding follows it.
-            await Settle(model, () => !model.Session.Connect.IsRunning && model.VersionControl.HasStatus);
+            await Settle(model, () => !model.Session.Connect.IsRunning && model.VersionControl.Workspaces.Count == 1);
             await Settle(model, () => true);
+            Assert.Equal(1, VciCalls(host, "ListVersionControlWorkspaces"));
             wpf.Run(() =>
             {
                 Assert.Equal(@"D:\fixture\Line.ap19", model.Session.OpenProjectFile);
                 Assert.True(model.VersionControl.VcSupported); Assert.Equal("git", Assert.Single(model.VersionControl.Workspaces).Name);
-                Assert.Equal("Main", Assert.Single(model.VersionControl.VcStatusItems).Name);
+                Assert.False(model.VersionControl.HasStatus);
+                model.IsVcTab = true;
             });
-            Assert.Equal(1, VciStatusReads(host));
+            await Settle(model, () => model.VersionControl.HasStatus);
+            wpf.Run(() => Assert.Equal("Main", Assert.Single(model.VersionControl.VcStatusItems).Name));
+            Assert.Equal(1, VciCalls(host, "GetVersionControlStatus"));
+        }
+        finally { wpf.Run(model.Dispose); }
+    }
+
+    [Fact]
+    public async Task A_release_that_gains_version_control_loads_it_for_the_bound_project()
+    {
+        await using var host = new McpOperatorFixture(); host.BindProject();
+        await using var client = host.Client(); await client.AttachAsync(Assert.Single(await client.DiscoverAsync(host.Host.ReleaseKey)));
+        MainViewModel model = wpf.Run(() => new MainViewModel(new McpProjectClient(client), new FakeDialogService()));
+        try
+        {
+            wpf.Run(() =>
+            {
+                var state = host.Snapshot(); state["releaseKey"] = "15.1";
+                WpfContext.Complete(model.Session.ApplySharedStateAsync(state));
+                Assert.False(model.VersionControlPageVisible); Assert.False(model.VersionControl.VcSupported);
+            });
+            lock (host.Calls) Assert.DoesNotContain(host.Calls, call => call.Name.Contains("VersionControl"));
+
+            // Same binding, now on a release with version control: the page loads without a rebind.
+            wpf.Run(() => WpfContext.Complete(model.Session.ApplySharedStateAsync(host.Snapshot())));
+            await Settle(model, () => model.VersionControl.Workspaces.Count == 1);
+            wpf.Run(() => Assert.True(model.VersionControlPageVisible));
+            Assert.Equal(1, VciCalls(host, "ListVersionControlWorkspaces"));
         }
         finally { wpf.Run(model.Dispose); }
     }
