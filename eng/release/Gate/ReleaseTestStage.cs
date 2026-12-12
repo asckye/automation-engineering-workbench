@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -52,7 +53,7 @@ internal static class ReleaseSuiteStage
     {
         var project = Path.GetFullPath(Path.Combine(root, suite["project"]!.GetValue<string>()));
         var framework = XDocument.Load(project).Descendants("TargetFramework").Single().Value;
-        return Path.Combine(Path.GetDirectoryName(project)!, "bin", "Release", framework);
+        return Path.GetFullPath(ProjectOutputs.Directory(Path.GetDirectoryName(project)!, "Release", framework));
     }
 
     internal static Dictionary<string, CommandResult> Run(string root, JsonObject catalog, string output, string api,

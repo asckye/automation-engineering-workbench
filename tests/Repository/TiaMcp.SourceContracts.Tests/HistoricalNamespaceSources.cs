@@ -41,7 +41,7 @@ public sealed class HistoricalNamespaceSources
     private static string[] Sources(params string[] patterns) => patterns.SelectMany(pattern =>
             Directory.EnumerateFiles(Path.Combine(Root, "src"), pattern, SearchOption.AllDirectories))
         .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
-        .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).Order(StringComparer.Ordinal).ToArray();
+        .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).Order(StringComparer.Ordinal).ToArray();
 
     private static bool Historical(string name) => Regex.IsMatch(name, @"\A(?:TiaMcpServer|TiaMcpConfigurator|TiaOpenness\.Shared)(?:\.|\z)");
 
@@ -131,7 +131,7 @@ public sealed class HistoricalNamespaceSources
 
     private static string[] TestFiles(string pattern) => Directory.EnumerateFiles(Path.Combine(Root, "tests"), pattern, SearchOption.AllDirectories)
         .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
-        .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).Order(StringComparer.Ordinal).ToArray();
+        .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).Order(StringComparer.Ordinal).ToArray();
 
     private static bool HistoricalTestName(string name) =>
         name.Split('.').Any(part => part is "Engine" or "EngineHost" or "KeptCode" or "Studio" or "TiaMcpServer" or "TiaMcpConfigurator");

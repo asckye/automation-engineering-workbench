@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
 using TiaMcp.WorkerChannel;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -40,7 +41,7 @@ internal sealed class PrepareBuild
         {
             foreach (var project in SharedProjects)
                 Build(project, "shared-" + Path.GetFileNameWithoutExtension(project));
-            CopyTree(Path.Combine(context.Root, "eng/native-call-weaver/bin/Release/net10.0"), Path.Combine(context.Root, "runtime/verification"));
+            CopyTree(Path.Combine(context.Root, ProjectOutputs.NativeCallWeaverDirectory), Path.Combine(context.Root, "runtime/verification"));
         });
         Prepare.Timed("bundled-dotnet", BundledDotnet);
         Prepare.Timed("eight-workers-and-adapters", () =>
@@ -51,7 +52,7 @@ internal sealed class PrepareBuild
             foreach (var (name, arguments) in TraversalSteps(context))
                 RunDotnet(name, [.. arguments, .. properties]);
             foreach (var key in PlcWorkerFixtures.Keys)
-                VerifyAdapter(Path.Combine(context.Root, $"src/Openness/PlcWorker/bin/{key}/Release/net48/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
+                VerifyAdapter(Path.Combine(context.Root, ProjectOutputs.PlcWorker(key) + $"/TiaMcp.Adapter.{key}.dll"), "copied-adapter-" + key,
                     Path.Combine(VersionAuditDirectory, $"coverage-{key}.json"));
         });
         Prepare.Timed("host", Host);
@@ -264,7 +265,7 @@ internal sealed class PrepareBuild
     }
 
     private void VerifyAdapter(string adapter, string log, params string[] report) => RunDotnet(log,
-        [Path.Combine(context.Root, "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"), "verify", adapter, .. report]);
+        [Path.Combine(context.Root, ProjectOutputs.NativeCallWeaver), "verify", adapter, .. report]);
 
     internal static void RequireNoPublicApi(string root)
     {
@@ -289,8 +290,7 @@ internal sealed class PrepareBuild
             pending.Push(parent);
             while (pending.TryPop(out var current))
                 foreach (var directory in Directory.EnumerateDirectories(current))
-                    if (Path.GetFileName(directory).Equals("bin", StringComparison.OrdinalIgnoreCase)
-                        || Path.GetFileName(directory).Equals("obj", StringComparison.OrdinalIgnoreCase)) outputs.Add(directory);
+                    if (ProjectOutputs.FolderNames.Contains(Path.GetFileName(directory), StringComparer.OrdinalIgnoreCase)) outputs.Add(directory);
                     else pending.Push(directory);
         }
         foreach (var directory in outputs) Directory.Delete(directory, true);

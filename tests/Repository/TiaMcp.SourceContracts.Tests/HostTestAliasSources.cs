@@ -15,7 +15,7 @@ public sealed class HostTestAliasSources
     private static string[] Files(string directory, params string[] patterns) =>
         patterns.SelectMany(pattern => Directory.EnumerateFiles(Path.Combine(Root, directory), pattern, SearchOption.AllDirectories))
             .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
-            .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).Order(StringComparer.Ordinal).ToArray();
+            .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).Order(StringComparer.Ordinal).ToArray();
 
     private static string[] Compiled(string project)
     {
@@ -55,7 +55,7 @@ public sealed class HostTestAliasSources
         Assert.NotEmpty(tests);
         Assert.DoesNotContain(tests, path => path.StartsWith("src/Host/FoundationHost/", StringComparison.Ordinal));
         var host = Compiled("src/Host/FoundationHost/TiaMcp.FoundationHost.csproj").Concat(Compiled("src/Host/ToolPipeline/TiaMcp.ToolPipeline.csproj"))
-            .Where(path => !path.StartsWith("obj/", StringComparison.Ordinal) && !path.Contains("/obj/", StringComparison.Ordinal))
+            .Where(path => !path.Split('/').SkipLast(1).Any(part => part == ProjectOutputs.IntermediateFolder))
             .ToHashSet(StringComparer.Ordinal);
         Assert.DoesNotContain(tests, host.Contains);
     }

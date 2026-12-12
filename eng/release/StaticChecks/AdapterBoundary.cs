@@ -45,7 +45,7 @@ internal static class AdapterBoundary
         var folders = new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Core/Security" };
         IEnumerable<string> Files(string folder) => (Directory.Exists(Path.Combine(root, folder))
                 ? Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories) : [])
-            .Where(path => !Relative(path).Split('/').Any(p => p is "bin" or "obj"));
+            .Where(path => !Relative(path).Split('/').Any(ProjectOutputs.IsOutputFolder));
         foreach (var path in folders.SelectMany(Files).Where(path => Path.GetExtension(path) is ".csproj" or ".props" or ".targets")) Inspect(path);
         var (linked, declared) = LogicNamespaces(root, sourceItems, properties);
         foreach (var path in folders.SelectMany(Files).Where(path => Path.GetExtension(path) == ".cs"))
@@ -81,7 +81,7 @@ internal static class AdapterBoundary
         var logicRoot = Path.GetFullPath(Path.Combine(root, "src/Core/Logic")) + Path.DirectorySeparatorChar;
         static IEnumerable<string> Declares(string file) => Namespace.Matches(Repository.ReadSource(file)).Select(match => match.Groups[1].Value);
         var declared = (Directory.Exists(logicRoot) ? Directory.EnumerateFiles(logicRoot, "*.cs", SearchOption.AllDirectories) : [])
-            .Where(path => !path[logicRoot.Length..].Replace('\\', '/').Split('/').Any(p => p is "bin" or "obj"))
+            .Where(path => !path[logicRoot.Length..].Replace('\\', '/').Split('/').Any(ProjectOutputs.IsOutputFolder))
             .SelectMany(Declares).Where(ns => ns.StartsWith("TiaMcp.Logic", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
         var linked = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (file, include) in items)

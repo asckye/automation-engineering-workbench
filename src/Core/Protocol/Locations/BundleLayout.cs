@@ -77,11 +77,45 @@ namespace TiaMcp.Core.Protocol.Locations
         // with the GUI from the same checkout and build configuration.
         public static string WorkbenchControlImagePath(string root, string baseDirectory)
         {
-            foreach (var configuration in new[] { "Release", "Debug" })
-                foreach (var anchor in new[] { "src/Host/FoundationHost/bin/", "tests/Host/TiaMcp.FoundationHost.Tests/bin/" })
-                    if (SameRoot(FromAnchor(new DirectoryInfo(Path.GetFullPath(baseDirectory)), anchor + configuration + "/net10.0"), root))
-                        return Combine(root, "src/Workbench/App/bin/" + configuration + "/net10.0-windows/TiaOpenness.exe");
+            foreach (var configuration in DevelopmentOutput.Configurations)
+                foreach (var anchor in new[] { DevelopmentOutput.FoundationHost, DevelopmentOutput.FoundationHostTests })
+                    if (SameRoot(FromAnchor(new DirectoryInfo(Path.GetFullPath(baseDirectory)), anchor.Folder(configuration)), root))
+                        return Combine(root, DevelopmentOutput.WorkbenchApp.Folder(configuration) + "/TiaOpenness.exe");
             return Combine(root, "runtime/studio/TiaOpenness.exe");
+        }
+
+        // Development output folders: the only place in this class that knows the
+        // <project>/bin[/<release>]/<configuration>/<framework> shape. Every development anchor below reads it from here.
+        private sealed class DevelopmentOutput
+        {
+            public static readonly string[] Configurations = { "Release", "Debug" };
+            public static readonly DevelopmentOutput PlcWorker = new DevelopmentOutput("src/Openness/PlcWorker", "net48", true);
+            public static readonly DevelopmentOutput WorkbenchApp = new DevelopmentOutput("src/Workbench/App", "net10.0-windows");
+            public static readonly DevelopmentOutput FoundationHost = new DevelopmentOutput("src/Host/FoundationHost", "net10.0");
+            public static readonly DevelopmentOutput Harness = new DevelopmentOutput("tests/Host/TiaMcp.Harness", "net48");
+            public static readonly DevelopmentOutput FoundationHostTests = new DevelopmentOutput("tests/Host/TiaMcp.FoundationHost.Tests", "net10.0");
+            public static readonly DevelopmentOutput[] WorkbenchTests =
+            {
+                new DevelopmentOutput("tests/Workbench/TiaOpenness.Core.Tests", "net10.0-windows"),
+                new DevelopmentOutput("tests/Workbench/TiaOpenness.Gui.Tests", "net10.0-windows"),
+                new DevelopmentOutput("tests/Workbench/TiaOpenness.Configuration.Tests", "net10.0-windows")
+            };
+
+            private readonly string project;
+            private readonly string framework;
+            private readonly bool releaseKeyed;
+
+            private DevelopmentOutput(string project, string framework, bool releaseKeyed = false)
+            {
+                this.project = project;
+                this.framework = framework;
+                this.releaseKeyed = releaseKeyed;
+            }
+
+            public string Folder(string configuration, string releaseKey = null)
+            {
+                return project + "/bin/" + (releaseKeyed ? releaseKey + "/" : "") + configuration + "/" + framework;
+            }
         }
 
         public static string RequireRoot(string baseDirectory, string explicitRoot = null)
@@ -225,24 +259,23 @@ namespace TiaMcp.Core.Protocol.Locations
             var studioRoot = FromAnchor(directory, "runtime/studio");
             if (studioRoot != null) return studioRoot;
 
-            foreach (var configuration in new[] { "Release", "Debug" })
+            foreach (var configuration in DevelopmentOutput.Configurations)
             {
                 foreach (var version in TiaVersionCatalog.Runnable)
                 {
-                    var workerRoot = FromAnchor(directory, "src/Openness/PlcWorker/bin/" + version.Key + "/" + configuration + "/net48");
+                    var workerRoot = FromAnchor(directory, DevelopmentOutput.PlcWorker.Folder(configuration, version.Key));
                     if (workerRoot != null) return workerRoot;
                 }
-                var gui = "src/Workbench/App/bin/" + configuration + "/net10.0-windows";
+                var gui = DevelopmentOutput.WorkbenchApp.Folder(configuration);
                 var guiRoot = FromAnchor(directory, gui);
                 if (guiRoot != null) return guiRoot;
                 if (!studio)
                 {
-                    var foundationRoot = FromAnchor(directory,
-                        "src/Host/FoundationHost/bin/" + configuration + "/net10.0");
+                    var foundationRoot = FromAnchor(directory, DevelopmentOutput.FoundationHost.Folder(configuration));
                     if (foundationRoot != null) return foundationRoot;
                     foreach (var harness in new[] {
-                        "tests/Host/TiaMcp.Harness/bin/" + configuration + "/net48",
-                        "tests/Host/TiaMcp.FoundationHost.Tests/bin/" + configuration + "/net10.0" })
+                        DevelopmentOutput.Harness.Folder(configuration),
+                        DevelopmentOutput.FoundationHostTests.Folder(configuration) })
                     {
                         var harnessRoot = FromAnchor(directory, harness);
                         if (harnessRoot != null) return harnessRoot;
@@ -274,15 +307,16 @@ namespace TiaMcp.Core.Protocol.Locations
             var version = TiaVersionCatalog.RequireRunnable(releaseKey);
             string name = GetProduct(releaseKey).Executable;
             var output = new DirectoryInfo(baseDirectory);
-            foreach (var configuration in new[] { "Release", "Debug" })
+            foreach (var configuration in DevelopmentOutput.Configurations)
             {
+                var host = DevelopmentOutput.FoundationHost.Folder(configuration);
                 foreach (var sourceVersion in TiaVersionCatalog.Runnable)
                 {
-                    if (SameRoot(FromAnchor(output, "src/Openness/PlcWorker/bin/" + sourceVersion.Key + "/" + configuration + "/net48"), root))
-                        return Combine(root, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + name);
+                    if (SameRoot(FromAnchor(output, DevelopmentOutput.PlcWorker.Folder(configuration, sourceVersion.Key)), root))
+                        return Combine(root, host + "/" + name);
                 }
-                if (SameRoot(FromAnchor(output, "src/Host/FoundationHost/bin/" + configuration + "/net10.0"), root))
-                    return Combine(root, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + name);
+                if (SameRoot(FromAnchor(output, host), root))
+                    return Combine(root, host + "/" + name);
             }
             return Combine(root, "runtime/" + version.RuntimeDirectory + "/" + name);
         }
@@ -333,7 +367,7 @@ namespace TiaMcp.Core.Protocol.Locations
         {
             var root = ResolveRoot(baseDirectory, explicitRoot, environmentRoot);
             if (root != null || explicitRoot != null || environmentRoot != null) return root;
-            foreach (var configuration in new[] { "Release", "Debug" })
+            foreach (var configuration in DevelopmentOutput.Configurations)
                 if ((root = WorkbenchDevelopmentRoot(baseDirectory, configuration)) != null) return root;
             return null;
         }
@@ -362,11 +396,11 @@ namespace TiaMcp.Core.Protocol.Locations
         {
             if (string.IsNullOrWhiteSpace(baseDirectory) || !Path.IsPathRooted(baseDirectory)) return null;
             var output = new DirectoryInfo(baseDirectory);
-            var root = FromAnchor(output, "src/Workbench/App/bin/" + configuration + "/net10.0-windows");
+            var root = FromAnchor(output, DevelopmentOutput.WorkbenchApp.Folder(configuration));
             if (root != null) return root;
-            foreach (var harness in new[] { "TiaOpenness.Core.Tests", "TiaOpenness.Gui.Tests", "TiaOpenness.Configuration.Tests" })
+            foreach (var harness in DevelopmentOutput.WorkbenchTests)
             {
-                root = FromAnchor(output, "tests/Workbench/" + harness + "/bin/" + configuration + "/net10.0-windows");
+                root = FromAnchor(output, harness.Folder(configuration));
                 if (root != null) return root;
             }
             return null;
@@ -376,9 +410,9 @@ namespace TiaMcp.Core.Protocol.Locations
         {
             var product = GetProduct(releaseKey);
             var version = TiaVersionCatalog.RequireRunnable(releaseKey);
-            foreach (var configuration in new[] { "Release", "Debug" })
+            foreach (var configuration in DevelopmentOutput.Configurations)
                 if (SameRoot(WorkbenchDevelopmentRoot(baseDirectory, configuration), root))
-                    return Combine(root, "src/Host/FoundationHost/bin/" + configuration + "/net10.0/" + product.Executable);
+                    return Combine(root, DevelopmentOutput.FoundationHost.Folder(configuration) + "/" + product.Executable);
             // Preserve the engine/CLI's formal development anchors as well.
             var enginePath = HostExecutablePath(root, releaseKey, baseDirectory);
             return Path.Combine(Path.GetDirectoryName(enginePath), product.Executable);
@@ -393,11 +427,11 @@ namespace TiaMcp.Core.Protocol.Locations
         public static string ResolveWorkerPath(string root, string releaseKey, string baseDirectory)
         {
             GetProduct(releaseKey);
-            foreach (var configuration in new[] { "Release", "Debug" })
-                if (SameRoot(FromAnchor(new DirectoryInfo(baseDirectory), "src/Host/FoundationHost/bin/" + configuration + "/net10.0"), root)
+            foreach (var configuration in DevelopmentOutput.Configurations)
+                if (SameRoot(FromAnchor(new DirectoryInfo(baseDirectory), DevelopmentOutput.FoundationHost.Folder(configuration)), root)
                     || TiaVersionCatalog.Runnable.Any(source => SameRoot(FromAnchor(new DirectoryInfo(baseDirectory),
-                        "src/Openness/PlcWorker/bin/" + source.Key + "/" + configuration + "/net48"), root)))
-                    return Combine(root, "src/Openness/PlcWorker/bin/" + releaseKey + "/" + configuration + "/net48/" + GetProduct(releaseKey).WorkerExecutable);
+                        DevelopmentOutput.PlcWorker.Folder(configuration, source.Key)), root)))
+                    return Combine(root, DevelopmentOutput.PlcWorker.Folder(configuration, releaseKey) + "/" + GetProduct(releaseKey).WorkerExecutable);
             return WorkerPath(root, releaseKey);
         }
 

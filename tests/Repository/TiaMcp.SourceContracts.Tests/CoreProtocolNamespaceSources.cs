@@ -21,7 +21,7 @@ public sealed class CoreProtocolNamespaceSources
 
     private static string[] Sources() => Directory.EnumerateFiles(Path.Combine(Root, ProtocolRoot), "*.cs", SearchOption.AllDirectories)
         .Select(path => Path.GetRelativePath(Path.Combine(Root, ProtocolRoot), path).Replace('\\', '/'))
-        .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).Order(StringComparer.Ordinal).ToArray();
+        .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).Order(StringComparer.Ordinal).ToArray();
 
     private static string[] Declared(string file) => Namespace.Matches(File.ReadAllText(Path.Combine(Root, ProtocolRoot, file)))
         .Select(match => match.Groups[1].Value).Distinct(StringComparer.Ordinal).ToArray();

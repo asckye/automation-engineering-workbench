@@ -11,7 +11,7 @@ public sealed class SourceExampleProjectTests
         string source = Path.Combine(root, "src");
         var files = Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories)
             .Where(file => !Path.GetRelativePath(source, file).Split(Path.DirectorySeparatorChar)
-                .Any(part => part is "bin" or "obj")).ToArray();
+                .Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).ToArray();
         Assert.NotEmpty(files);
         var offenders = files.Where(file => File.ReadAllText(file).Contains("AutomaticDipCoatingMachine", StringComparison.Ordinal))
             .Select(file => Path.GetRelativePath(root, file));

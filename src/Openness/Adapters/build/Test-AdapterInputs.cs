@@ -47,8 +47,8 @@ async Task Check(string name, string api, string[] extra, string expectedError =
         "msbuild", project, "-nologo", "-v:minimal", "-t:ValidateAdapterInputs",
         "-p:AdapterSourceRoot=" + sourceRoot,
         "-p:SiemensEngineeringDirectory=" + api,
-        "-p:BaseIntermediateOutputPath=" + Path.Combine(buildOutput, "obj") + Path.DirectorySeparatorChar,
-        "-p:BaseOutputPath=" + Path.Combine(buildOutput, "bin") + Path.DirectorySeparatorChar
+        "-p:BaseIntermediateOutputPath=" + Path.Combine(buildOutput, TiaMcp.BuildCommon.ProjectOutputs.IntermediateFolder) + Path.DirectorySeparatorChar,
+        "-p:BaseOutputPath=" + Path.Combine(buildOutput, TiaMcp.BuildCommon.ProjectOutputs.OutputFolder) + Path.DirectorySeparatorChar
     };
     args.AddRange(extra);
     var result = RunValidation(dotnet, args, adapterRoot);

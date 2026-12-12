@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -137,7 +138,7 @@ internal static partial class AnalyzerWarnings
         return new(rule, path, line, column, endLine, endColumn, message, member, anchor, fingerprint);
     }
 
-    private static bool Generated(string path) => path.Split('/').Any(part => part is "obj" or "obj-v20" or "bin" or "bin-v20");
+    private static bool Generated(string path) => path.Split('/').Any(part => ProjectOutputs.IsOutputFolder(part) || part is "obj-v20" or "bin-v20");
 
     private static bool TestSdkTemplate(string path)
     {

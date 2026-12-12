@@ -26,7 +26,7 @@ public sealed class WorkbenchLayoutTests
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root, toolFolder), "*.cs", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (relative.Split('/').Any(part => part is "bin" or "obj")) continue;
+            if (relative.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)) continue;
             foreach (Match match in literal.Matches(File.ReadAllText(file))) yield return (relative, match.Groups[1].Value);
         }
     }
@@ -146,7 +146,7 @@ public sealed class WorkbenchLayoutTests
         string source = File.ReadAllText(Path.Combine(root, file));
         var anchors = new List<string>();
         foreach (Match match in Regex.Matches(source, "\"(src/Workbench/[^\"]*)\""))
-            anchors.Add(match.Groups[1].Value.Split("/bin")[0].TrimEnd('/'));
+            anchors.Add(match.Groups[1].Value.Split("/" + ProjectOutputs.OutputFolder)[0].TrimEnd('/'));
         foreach (Match match in Regex.Matches(source, @"""src""\s*,\s*""Workbench""(?:\s*,\s*""[^""]+"")*"))
             anchors.Add(string.Join("/", Regex.Matches(match.Value, @"""([^""]+)""").Select(part => part.Groups[1].Value)));
         Assert.NotEmpty(anchors);

@@ -18,7 +18,7 @@ public sealed class TestAliasSources
     private static IEnumerable<string> Files(string directory, params string[] patterns) =>
         patterns.SelectMany(pattern => Directory.EnumerateFiles(Path.Combine(Root, directory), pattern, SearchOption.AllDirectories))
             .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
-            .Where(path => !path.Split('/').Any(part => part is "bin" or "obj"));
+            .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder));
 
     // Evaluated through MSBuild for every target framework, so a link that a props or targets import adds is seen too.
     private static string[] CompiledSources(string project)

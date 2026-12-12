@@ -106,7 +106,7 @@ public sealed class WorkbenchAsyncVoidContracts
 
     private static IEnumerable<string> Sources(string directory, string pattern) =>
         Directory.EnumerateFiles(directory, pattern, SearchOption.AllDirectories)
-            .Where(path => !Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(path => !Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder))
             .OrderBy(path => path, StringComparer.Ordinal);
 
     private static int FindLookups(string source) => Regex.Matches(source, @"\bFind<").Count;

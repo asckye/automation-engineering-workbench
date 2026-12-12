@@ -81,7 +81,7 @@ public sealed class FamilyReplyApiMetadataChecks
                 string key = release + "|" + ns + "." + typeName;
                 if (cache.TryGetValue(key, out var known)) return known;
                 string path = Path.Combine(TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory),
-                    "src/Openness/PlcWorker/bin", release, "Release/net48", file);
+                    TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Openness/PlcWorker", release, "Release", "net48"), file);
                 Assert.True(File.Exists(path), "Build the PlcWorker projects first: " + path);
                 using var stream = File.OpenRead(path);
                 using var pe = new PEReader(stream);

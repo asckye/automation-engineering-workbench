@@ -78,7 +78,7 @@ public sealed class ReleaseKeyedSitesTests(ITestOutputHelper output)
         foreach (var path in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories))
         {
             var relative = Path.GetRelativePath(src, path).Replace('\\', '/');
-            if (relative.Split('/').Any(part => part is "bin" or "obj")) continue;
+            if (relative.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)) continue;
             var allowed = exceptions[relative].ToList();
             int lineNumber = 0;
             foreach (var sourceLine in File.ReadLines(path))

@@ -543,7 +543,7 @@ public sealed class EngineDomainSplitSources
     {
         foreach (string file in Directory.EnumerateFiles(folder)) yield return file;
         foreach (string child in Directory.EnumerateDirectories(folder))
-            if (Path.GetFileName(child) is not ("bin" or "obj"))
+            if (!TiaMcp.Tests.Shared.TestPaths.IsOutputFolder(Path.GetFileName(child)))
                 foreach (string file in SourceFiles(child)) yield return file;
     }
 

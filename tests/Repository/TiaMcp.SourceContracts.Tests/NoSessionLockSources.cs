@@ -18,7 +18,7 @@ public sealed class NoSessionLockSources
             "BlockReadsAfterUncertain", "requiresTiaRestart" };
         foreach (string directory in new[] { "src", "content/reference" })
         foreach (string file in Directory.EnumerateFiles(Path.Combine(root, directory), "*", SearchOption.AllDirectories)
-            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)))
         {
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
             if (relative == "src/Workbench/App/Localization/ToolResultText.cs") continue;
@@ -133,7 +133,7 @@ public sealed class NoSessionLockSources
     {
         string root = Path.Combine(Repository.FindRoot(AppContext.BaseDirectory), "src");
         foreach (string file in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")))
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)))
         {
             if (Path.GetFileName(file) == "V4Json.cs") continue;
             string source = Repository.ReadSource(file);

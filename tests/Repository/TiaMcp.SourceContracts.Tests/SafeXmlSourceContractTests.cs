@@ -19,7 +19,7 @@ public sealed class SafeXmlSourceContractTests(ITestOutputHelper output)
         foreach (string file in Directory.EnumerateFiles(src, "*.cs", SearchOption.AllDirectories))
         {
             string path = Path.GetRelativePath(src, file).Replace('\\', '/');
-            if (path == "Openness/Adapters.Contracts/Common/SafeXml.cs" || path.Split('/').Any(part => part is "bin" or "obj")) continue;
+            if (path == "Openness/Adapters.Contracts/Common/SafeXml.cs" || path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)) continue;
             scanned++;
             findings.AddRange(Findings(path, File.ReadAllText(file)));
         }

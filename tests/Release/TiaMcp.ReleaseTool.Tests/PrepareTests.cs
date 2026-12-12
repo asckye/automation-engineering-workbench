@@ -4,6 +4,7 @@ using System.Xml.Linq;
 using System.Text.RegularExpressions;
 using TiaMcp.ReleaseTool;
 using Xunit;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool.Tests;
 
@@ -285,12 +286,12 @@ public sealed class PrepareTests
         using var tree = new StaticTree();
         var stale = new List<string>();
         foreach (var parent in new[] { "src/Openness/PlcWorker", "tests/Fixture", "third_party/Dependency", "eng/native-call-weaver" })
-        foreach (var folder in new[] { "bin", "obj" })
+        foreach (var folder in ProjectOutputs.FolderNames)
             stale.Add(tree.Write(parent + "/" + folder + "/21/Release/net48/System.CodeDom.dll", "stale"));
-        stale.Add(tree.Write("src/Openness/PlcWorker/bin/" + string.Join('/', Enumerable.Repeat(new string('x', 28),
+        stale.Add(tree.Write("src/Openness/PlcWorker/" + ProjectOutputs.OutputFolder + "/" + string.Join('/', Enumerable.Repeat(new string('x', 28),
             10)) + "/System.Security.AccessControl.dll", "long-path stale"));
-        var bootstrap = tree.Write("eng/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll", "running");
-        var bootstrapObj = tree.Write("eng/release/obj/project.assets.json", "keep");
+        var bootstrap = tree.Write(ProjectOutputs.Directory("eng/release", "Release", "net10.0") + "/TiaMcp.ReleaseTool.dll", "running");
+        var bootstrapObj = tree.Write("eng/release/" + ProjectOutputs.IntermediateFolder + "/project.assets.json", "keep");
         var source = tree.Write("src/Openness/PlcWorker/Program.cs", "source");
         PrepareBuild.CleanRuntime(tree.Root);
         Assert.All(stale, path => Assert.False(File.Exists(path), path));
@@ -746,7 +747,8 @@ public sealed class PrepareTests
             "runtime/v16/TiaMcp.FoundationHost.dll", "runtime/v16/TiaMcp.FoundationHost.pdb", "runtime/v16/worker/Siemens.Engineering.dll", "runtime/v16/Siemens.Simatic.S7.Webserver.API.dll",
             "runtime/v16/Siemens.Collaboration.Net.dll", "runtime/verification/NativeCallWeaver.dll", "runtime/studio/TiaOpenness.exe",
             "runtime/tools/TiaMcp.Updater.exe", "bin-build/updater/TiaMcp.Updater.exe", "bin-build/updater/TiaMcp.Updater.exe.config",
-            "bin-build/updater/TiaMcp.Updater.pdb", "TiaOpenness.exe", "TiaOpenness.pdb", "bin-build/other/file.dll", "src/Core/Logic/bin/Release/x.dll"
+            "bin-build/updater/TiaMcp.Updater.pdb", "TiaOpenness.exe", "TiaOpenness.pdb", "bin-build/other/file.dll",
+            "src/Core/Logic/bin/Release/x.dll"
         }) tree.Write(name, name);
 
         var contents = ReleaseCommands.Contents(tree.Root, tracked, rules.Delivered);

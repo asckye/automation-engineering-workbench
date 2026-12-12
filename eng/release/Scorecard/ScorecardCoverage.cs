@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Mono.Cecil;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -17,7 +18,7 @@ internal static class ScorecardCoverage
         string name = "TiaMcp.Adapter." + key + ".dll";
         foreach (string checkout in new[] { root, primary }.Distinct())
         {
-            string candidate = Path.Combine(checkout, "src/Openness/PlcWorker/bin", key, "Release/net48", name);
+            string candidate = Path.Combine(checkout, ProjectOutputs.PlcWorker(key), name);
             if (File.Exists(candidate)) return candidate;
         }
         return Scorecard.Prepared(primary, Path.Combine("runtime", "v" + key, "worker", name), delivery: true);

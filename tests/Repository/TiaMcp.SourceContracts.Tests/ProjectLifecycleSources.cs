@@ -17,7 +17,7 @@ public sealed class ProjectLifecycleSources
     private static IEnumerable<(string Relative, string Source)> AdapterSources()
         => new[] { Path.Combine(Root, "src", "Openness", "Adapters", "Native"), Path.Combine(Root, "src", "Openness", "Adapters", "Session") }
             .SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories))
-            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder))
             .Select(file => (Path.GetRelativePath(Root, file).Replace('\\', '/'), File.ReadAllText(file)));
 
     // ARCH-4C-5 (plan section 1.4 row 16, Q1): besides the engine and the context itself, only the project-lifecycle facade may
@@ -192,7 +192,7 @@ public sealed class ProjectLifecycleSources
 
     private static IEnumerable<(string Relative, string Source)> OwnershipSources()
         => AdapterSources().Concat(Directory.EnumerateFiles(Path.Combine(Root, "src", "Openness", "PlcWorker"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj"))
+            .Where(file => !file.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder))
             .Select(file => (Path.GetRelativePath(Root, file).Replace('\\', '/'), File.ReadAllText(file))));
 
     // ARCH-4C-5 review: portal ownership is written through a property only by the engine's own shim and the lifecycle facade's two

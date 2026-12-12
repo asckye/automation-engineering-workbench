@@ -31,8 +31,7 @@ public sealed class WorkbenchFontDeliveryTests
         foreach (string item in new[] { "Content", "Resource", "EmbeddedResource" })
             Assert.DoesNotContain(project.Descendants(item), element => ((string?)element.Attribute("Include"))?.Contains("Fonts/", StringComparison.Ordinal) == true);
         Assert.Empty(Directory.EnumerateFiles(Path.Combine(root, "src/Workbench/App"), "*", SearchOption.AllDirectories)
-            .Where(path => !path.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar)
-                && !path.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+            .Where(path => !path.Split(Path.DirectorySeparatorChar).SkipLast(1).Skip(1).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder))
             .Where(path => Path.GetExtension(path).ToLowerInvariant() is ".ttf" or ".otf"));
         Assert.False(File.Exists(Path.Combine(root, "docs/licenses/MapleMono-CN-OFL.txt")));
         var rules = DeliveryRules.Load(root);

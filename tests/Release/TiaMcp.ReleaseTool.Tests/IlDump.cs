@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -160,7 +161,7 @@ internal static class IlDump
         var inputs = options.All("Assembly");
         var paths = inputs.Count > 0 ? inputs.Select(p => Path.GetFullPath(p, root))
             : Directory.EnumerateFiles(Path.Combine(root, "src"), "*", SearchOption.AllDirectories).Where(p =>
-                Regex.IsMatch(Path.GetRelativePath(root, p).Replace('\\', '/'), @"/bin/(?:.*/)?Release/")
+                Regex.IsMatch(Path.GetRelativePath(root, p).Replace('\\', '/'), "/" + ProjectOutputs.OutputFolder + "/(?:.*/)?Release/")
                 && (Path.GetFileName(p).StartsWith("TiaMcp.", StringComparison.Ordinal)
                     || Path.GetFileName(p).StartsWith("TiaOpenness.", StringComparison.Ordinal)));
         Directory.CreateDirectory(output);

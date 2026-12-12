@@ -261,7 +261,7 @@ internal static class DotnetSuiteSelfTests
                     {
                         args = args.Select(a => a == SuiteHang.Timeout ? "2s" :
                             a.Replace("TestTimeout=" + SuiteHang.Timeout, "TestTimeout=2s", StringComparison.Ordinal)).ToArray();
-                        args = [.. args, "--settings", settings, "--test-adapter-path", Path.Combine(collector, "bin/Release/net10.0")];
+                        args = [.. args, "--settings", settings, "--test-adapter-path", ProjectOutputs.Directory(collector, "Release", "net10.0")];
                     }
                     args = [.. args, "--diag", Path.Combine(output, "vstest.log")];
                     var env = environment == null ? new Dictionary<string, string?>() : new Dictionary<string, string?>(environment);

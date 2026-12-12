@@ -208,7 +208,7 @@ internal static partial class ReleaseCommands
             var approval = Path.Combine(context.Logs, "approval-v" + key + "-bundle");
             jobs.Add(Python("approval-v" + key + "-bundle", "Test-ReleaseApprovalGate.py", ["--product", "engine", "--major", key,
                 "--exe", Path.Combine(bundle, $"runtime/v{key}/TiaMcp.FoundationHost.exe"), "--portal-root", api, "--public-api", api,
-                "--host-harness", Path.Combine(root, "tests/Host/TiaMcp.Harness/bin/Release/net48/TiaMcp.Harness.exe"),
+                "--host-harness", Path.Combine(root, ProjectOutputs.Directory("tests/Host/TiaMcp.Harness", "Release", "net48") + "/TiaMcp.Harness.exe"),
                 "--plc-worker", ReleasePlcFixture(context.Logs, key),
                 "--readiness-worker", Path.Combine(bundle, $"runtime/v{key}/worker/TiaMcp.PlcWorker.{key}.exe"),
                 "--temp-root", temp, "--output", approval], true,

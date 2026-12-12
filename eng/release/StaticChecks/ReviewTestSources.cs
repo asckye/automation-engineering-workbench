@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using System.Text.Json.Nodes;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -18,7 +19,7 @@ internal static class ReviewTestSources
         var projects = Projects(root, read, conditions);
         // Check scripts, Python or file-based C# programs that no project compiles, are test sources too.
         return path => (path.EndsWith(".py", StringComparison.Ordinal) || path.EndsWith(".cs", StringComparison.Ordinal)) && CheckLoosening.CheckScript(path) ||
-            path.EndsWith(".cs", StringComparison.Ordinal) && !path.Split('/').Any(part => part is "bin" or "obj") &&
+            path.EndsWith(".cs", StringComparison.Ordinal) && !path.Split('/').Any(ProjectOutputs.IsOutputFolder) &&
             projects.Any(project => project.Compiles(path));
     }
 
@@ -36,7 +37,7 @@ internal static class ReviewTestSources
         var catalog = catalogText != null ? JsonNode.Parse(catalogText)!.AsObject() : new JsonObject();
         foreach (string project in catalog.Select(pair => Path.GetFullPath(pair.Value!["project"]!.GetValue<string>(), root)).Distinct())
         {
-            if (Path.GetRelativePath(root, project).Split(Path.DirectorySeparatorChar).Any(part => part is "bin" or "obj")) continue;
+            if (Path.GetRelativePath(root, project).Split(Path.DirectorySeparatorChar).Any(ProjectOutputs.IsOutputFolder)) continue;
             string folder = Path.GetDirectoryName(project)!;
             var documents = new List<(XDocument Xml, string Directory)>();
             var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -68,7 +69,7 @@ internal static class ReviewTestSources
             bool defaults = !documents.SelectMany(document => document.Xml.Descendants("EnableDefaultCompileItems")).Any(value => value.Value == "false");
             string[] includes = Patterns("Include"), removes = Patterns("Remove").Concat(Patterns("Exclude")).ToArray();
             projects.Add(new(Relative(project), path => path.EndsWith(".cs", StringComparison.Ordinal) &&
-                !path.Split('/').Any(part => part is "bin" or "obj") &&
+                !path.Split('/').Any(ProjectOutputs.IsOutputFolder) &&
                 (defaults && path.StartsWith(directory, StringComparison.OrdinalIgnoreCase) || includes.Any(pattern => Matches(path, pattern))) &&
                 !removes.Any(pattern => Matches(path, pattern))));
         }

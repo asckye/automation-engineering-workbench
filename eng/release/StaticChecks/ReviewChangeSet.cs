@@ -1,3 +1,5 @@
+using TiaMcp.BuildCommon;
+
 namespace TiaMcp.ReleaseTool;
 
 internal sealed record CheckChange(string Path, string OldPath, string? Before, string? After);
@@ -133,7 +135,7 @@ internal static class ReviewChangeSet
 
     // Every other file under tests/ (outside bin and obj) is test data; check-loosening compares its content (fixture-changed).
     internal static bool Fixture(string path) => path.StartsWith("tests/", StringComparison.Ordinal) && !Relevant(path) &&
-        !path.Split('/').Any(part => part is "bin" or "obj");
+        !path.Split('/').Any(ProjectOutputs.IsOutputFolder);
 
     private static bool Scanned(string path) => Relevant(path) || Fixture(path);
 

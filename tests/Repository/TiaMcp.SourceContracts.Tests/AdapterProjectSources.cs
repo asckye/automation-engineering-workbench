@@ -18,7 +18,7 @@ public sealed class AdapterProjectSources
         Assert.Empty(Directory.EnumerateDirectories(adapters, "V*"));
         var projects = Directory.EnumerateFiles(adapters, "*.csproj", SearchOption.AllDirectories)
             .Select(path => Path.GetRelativePath(Root, path).Replace('\\', '/'))
-            .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).ToArray();
+            .Where(path => !path.Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).ToArray();
         Assert.Equal(new[] { Project }, projects);
     }
 

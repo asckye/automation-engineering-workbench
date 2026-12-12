@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -49,7 +50,8 @@ internal static partial class MergeCheck
     {
         var properties = DotnetSuites.BuildArguments(suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>()))
             .Select(arg => arg[3..]);
-        var intermediate = "obj/Release/net10.0/v" + suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())
+        var intermediate = ProjectOutputs.IntermediateDirectory("Release", "net10.0") + "/v"
+            + suite["arguments"]!.AsArray().Select(arg => arg!.GetValue<string>())
             .Single(arg => arg.StartsWith("-p:EngineRelease=", StringComparison.Ordinal))[17..] + "/";
         return new(Path.Combine(root, suite["project"]!.GetValue<string>()),
             string.Join(';', properties.Append("OutputPath=" + output + Path.DirectorySeparatorChar).Append("IntermediateOutputPath=" + intermediate)));

@@ -22,7 +22,7 @@ internal static class TiaFeatures
         var onDisk = Directory.Exists(adapterRoot)
             ? Directory.EnumerateFiles(adapterRoot, "*.csproj", SearchOption.AllDirectories)
                 .Select(path => Path.GetRelativePath(root, path).Replace('\\', '/'))
-                .Where(path => !path.Split('/').Any(part => part is "bin" or "obj")).ToArray()
+                .Where(path => !path.Split('/').Any(ProjectOutputs.IsOutputFolder)).ToArray()
             : [];
         var unlisted = onDisk.Where(path => adapters.All(row => row.Path != path)).Order(StringComparer.Ordinal).ToArray();
         if (unlisted.Length != 0)

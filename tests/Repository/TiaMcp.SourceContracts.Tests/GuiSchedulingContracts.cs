@@ -36,7 +36,7 @@ public sealed class GuiSchedulingContracts
     {
         var paths = Directory.EnumerateFiles(directory, "*.cs", SearchOption.AllDirectories)
             .Where(path => !Path.GetRelativePath(directory, path).Split(Path.DirectorySeparatorChar)
-                .Any(part => part is "bin" or "obj")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                .Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var project = XDocument.Load(Path.Combine(directory, "TiaOpenness.Gui.Tests.csproj"));
         foreach (var include in project.Descendants("Compile").Attributes("Include"))
             paths.Add(Path.GetFullPath(Path.Combine(directory, include.Value)));

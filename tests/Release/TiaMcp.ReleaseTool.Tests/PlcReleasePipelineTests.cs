@@ -1,4 +1,5 @@
 using Xunit;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool.Tests;
 
@@ -12,7 +13,7 @@ public sealed class PlcReleasePipelineTests
     public void ProductionInstallRemovesTheEnginePayloadAndRequiresTheMatchingAdapter(string key)
     {
         using var tree = new StaticTree();
-        var source = $"src/Openness/PlcWorker/bin/{key}/Release/net48/";
+        var source = ProjectOutputs.PlcWorker(key) + "/";
         tree.Write(source + $"TiaMcp.PlcWorker.{key}.exe", "production-plc");
         tree.Write(source + $"TiaMcp.Adapter.{key}.dll", "adapter");
         tree.Write(source + "TiaMcp.Adapters.Contracts.dll", "contracts");

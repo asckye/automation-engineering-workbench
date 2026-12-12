@@ -345,7 +345,7 @@ namespace TiaMcp.Core.Protocol.Tests
                 foreach (string path in Directory.EnumerateFiles(Path.Combine(root, tree), "*.cs", SearchOption.AllDirectories))
                 {
                     string relative = path.Substring(root.Length + 1).Replace('\\', '/');
-                    if (relative.Split('/').Any(p => p == "bin" || p == "bin-v20" || p == "obj" || p == "obj-v20" || p == "Generated") ||
+                    if (relative.Split('/').Any(p => TiaMcp.Tests.Shared.TestPaths.IsOutputFolder(p) || p == "bin-v20" || p == "obj-v20" || p == "Generated") ||
                         relative.EndsWith(".g.cs", StringComparison.Ordinal) || relative.EndsWith(".g.i.cs", StringComparison.Ordinal) ||
                         relative.EndsWith(".generated.cs", StringComparison.Ordinal) || relative.EndsWith(".designer.cs", StringComparison.Ordinal) ||
                         relative == "src/Core/Protocol/Locations/DataLocations.cs") continue;

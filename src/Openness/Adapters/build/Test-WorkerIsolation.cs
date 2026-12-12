@@ -48,7 +48,7 @@ foreach (var key in TiaMcp.Adapters.Contracts.ReleaseRange.All)
         && Property(adapterIdentity.Output, "AssemblyName") == "TiaMcp.Adapter." + key && Property(adapterIdentity.Output, "AdapterReleaseKey") == key;
     Record("selection-" + key, correct, selection.ExitCode);
 
-    var binary = Path.Combine(repo, "src", "Openness", "PlcWorker", "bin", key, "Release", "net48", "TiaMcp.Adapter." + key + ".dll");
+    var binary = Path.Combine(repo, TiaMcp.BuildCommon.ProjectOutputs.PlcWorker(key), "TiaMcp.Adapter." + key + ".dll");
     var verifyLog = Path.Combine(evidenceDirectory, "verify-" + key + ".log");
     var verify = RunValidation(dotnet, new[] { weaver, "verify", binary, Path.Combine(evidenceDirectory, "coverage-" + key + ".json") }, repo);
     await File.WriteAllTextAsync(verifyLog, verify.Output, new UTF8Encoding(false));

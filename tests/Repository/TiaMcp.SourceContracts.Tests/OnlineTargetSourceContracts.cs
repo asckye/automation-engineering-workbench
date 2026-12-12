@@ -21,7 +21,7 @@ public sealed class OnlineTargetSourceContracts
         var releaseSymbols = ReleaseSymbols(root).ToArray();
         foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories))
         {
-            if (path.Split(Path.DirectorySeparatorChar).Any(part => part is "obj" or "bin")) continue;
+            if (path.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)) continue;
             string source = File.ReadAllText(path);
             if (!Regex.IsMatch(source, @"\.\s*GoOnline")) continue;
             var directives = new Stack<string>();

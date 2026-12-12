@@ -9,7 +9,8 @@ namespace TiaMcp.ReleaseTool;
 internal sealed record PlcWorkerFixtureBuild(string Release, string Variant)
 {
     internal string Root(string output) => Path.Combine(output, Variant);
-    internal string Worker(string output) => Path.Combine(Root(output), "bin", Release, "Release/net48", $"TiaMcp.PlcWorker.{Release}.exe");
+    internal string Worker(string output) => Path.Combine(ProjectOutputs.Directory(Root(output), "Release", "net48", Release),
+        $"TiaMcp.PlcWorker.{Release}.exe");
     internal string[] Properties(string output) => ["-p:TiaMcpPlcWorkerSdkFixture=true",
         "-p:TiaMcpPlcWorkerFixtureRoot=" + Root(output)];
 }
@@ -120,7 +121,7 @@ internal static partial class ReleaseCommands
         var keys = options.All("ReleaseKeys").ToArray();
         if (keys.Length == 0) keys = PlcWorkerFixtures.Keys;
         string project = Path.Combine(Root, "src/Openness/PlcWorker/TiaMcp.PlcWorker.csproj");
-        string weaver = Path.Combine(Root, "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll");
+        string weaver = Path.Combine(Root, ProjectOutputs.NativeCallWeaver);
         var results = new List<object>();
         foreach (var unit in PlcWorkerFixtures.Builds(keys))
         {
@@ -176,7 +177,7 @@ internal static partial class ReleaseCommands
         }
         foreach (string key in PlcWorkerFixtures.Keys)
         {
-            string worker = fixtureRoot == null ? Path.Combine(Root, $"src/Openness/PlcWorker/bin/{key}/Release/net48/TiaMcp.PlcWorker.{key}.exe")
+            string worker = fixtureRoot == null ? Path.Combine(Root, ProjectOutputs.PlcWorker(key) + $"/TiaMcp.PlcWorker.{key}.exe")
                 : new PlcWorkerFixtureBuild(key, "sdk").Worker(Path.GetFullPath(fixtureRoot));
             string api = Path.Combine(apiRoot, PlcWorkerApi(key).Directory);
             if (!Path.GetFullPath(worker).StartsWith(Path.GetFullPath(Root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))

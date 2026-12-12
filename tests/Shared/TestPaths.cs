@@ -31,7 +31,21 @@ namespace TiaMcp.Tests.Shared
         public static string WorkerFixture(string project, string file, string framework = "net10.0", string configuration = "Release") =>
             Environment.GetEnvironmentVariable("TIA_MCP_TEST_WORKER_FIXTURE_ROOT") is string fixtures
                 ? Path.Combine(fixtures, project, file)
-                : Path.Combine(RepositoryRoot(AppContext.BaseDirectory), "tests", "TestFixtures", project, "bin", configuration, framework, file);
+                : Path.Combine(RepositoryRoot(AppContext.BaseDirectory), "tests", "TestFixtures", project, OutputFolder, configuration, framework, file);
+
+        // Development output folders: the only place in the test tree that knows the bin/obj folder names and the
+        // <project>/bin[/<release>]/<configuration>/<framework> shape. Project is repository-relative or absolute; joined with '/'.
+        private const string OutputFolder = "bin";
+        private const string IntermediateFolder = "obj";
+
+        public static string ProjectOutput(string project, string configuration, string framework) =>
+            project.TrimEnd('/', '\\') + "/" + OutputFolder + "/" + configuration + "/" + framework;
+
+        public static string ProjectOutput(string project, string releaseKey, string configuration, string framework) =>
+            project.TrimEnd('/', '\\') + "/" + OutputFolder + "/" + releaseKey + "/" + configuration + "/" + framework;
+
+        // Skip-list predicate for one path segment (ordinal, as the skip lists compared before).
+        public static bool IsOutputFolder(string name) => name == OutputFolder || name == IntermediateFolder;
 
         // Parallel shard processes share one output directory, and their worker fixtures hash this file at startup.
         // File.WriteAllText truncates it in place, so another process could hash an empty file or be refused by the

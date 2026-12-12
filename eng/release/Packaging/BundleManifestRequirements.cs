@@ -1,3 +1,5 @@
+using TiaMcp.BuildCommon;
+
 namespace TiaMcp.ReleaseTool;
 
 internal static class BundleManifestRequirements
@@ -39,8 +41,9 @@ internal static class BundleManifestRequirements
         if (noBinaries) return true;
         var buildOutput = resource switch
         {
-            "runtime/tools/TiaMcp.PluginLauncher.exe" => "src/Tooling/PluginLauncher/bin/Release/net10.0/TiaMcp.PluginLauncher.exe",
-            "runtime/tools/TiaMcp.WriteGuard.exe" => "src/Tooling/WriteGuard/bin/Release/net10.0/TiaMcp.WriteGuard.exe",
+            "runtime/tools/TiaMcp.PluginLauncher.exe" =>
+                ProjectOutputs.Directory("src/Tooling/PluginLauncher", "Release", "net10.0") + "/TiaMcp.PluginLauncher.exe",
+            "runtime/tools/TiaMcp.WriteGuard.exe" => ProjectOutputs.Directory("src/Tooling/WriteGuard", "Release", "net10.0") + "/TiaMcp.WriteGuard.exe",
             "runtime/tools/TiaMcp.Updater.exe" => "bin-build/updater/TiaMcp.Updater.exe",
             _ => ""
         };

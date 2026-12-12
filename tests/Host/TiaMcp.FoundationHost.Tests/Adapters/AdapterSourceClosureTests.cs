@@ -90,7 +90,7 @@ internal static class AdapterSourceClosureTests
             .Select(row=>(string)row.Attribute("Include")!).ToArray();
         check(keys.Length==8 && keys.Distinct(StringComparer.Ordinal).Count()==8,"Evaluate all eight exact adapter projects");
         var others=Directory.GetFiles(adapters,"*.csproj",SearchOption.AllDirectories)
-            .Where(path=>!Path.GetRelativePath(adapters,path).Split('\\','/').Any(part=>part is "bin" or "obj"))
+            .Where(path=>!Path.GetRelativePath(adapters,path).Split('\\','/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder))
             .Where(path=>!string.Equals(Path.GetFullPath(path),Path.GetFullPath(project),StringComparison.OrdinalIgnoreCase)).ToArray();
         check(File.Exists(project) && others.Length==0,"No other adapter project under src/Openness/Adapters: "+string.Join(", ",others));
         var comparer=OperatingSystem.IsWindows()?StringComparer.OrdinalIgnoreCase:StringComparer.Ordinal;

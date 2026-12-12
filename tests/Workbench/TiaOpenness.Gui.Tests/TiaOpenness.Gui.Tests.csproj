@@ -41,6 +41,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Shared/ShardFramework.cs" Link="Shared/ShardFramework.cs" />
+    <Compile Include="../../Shared/TestPaths.cs" Link="Shared/TestPaths.cs" />
     <Compile Include="../../Shared/TimeSensitiveTests.cs" Link="Shared/TimeSensitiveTests.cs" />
     <Compile Include="../../Shared/TestDeadlines.cs" Link="Shared/TestDeadlines.cs" />
     <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">

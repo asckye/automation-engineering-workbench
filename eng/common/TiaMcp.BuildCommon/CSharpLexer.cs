@@ -13,8 +13,8 @@ public sealed record Token(string Kind, string Value, int Start, int End, IReadO
 
 public sealed class CSharpLexer
 {
-    public static IReadOnlySet<string> SkipDirs { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        { "bin", "obj", "bin-v20", "obj-v20", "generated", "__pycache__" };
+    public static IReadOnlySet<string> SkipDirs { get; } = new HashSet<string>(
+        [.. ProjectOutputs.FolderNames, "bin-v20", "obj-v20", "generated", "__pycache__"], StringComparer.OrdinalIgnoreCase);
     public static IReadOnlyList<string> GeneratedSuffixes { get; } = [".g.cs", ".g.i.cs", ".generated.cs", ".designer.cs"];
     private static readonly Regex LiteralStart = new(@"\G(\$+@?|@\$?)?(""+)");
     private static readonly Regex Number = new(@"\G(?:0[xX][\da-fA-F_]+|0[bB][01_]+|(?:\d[\d_]*(?:\.\d[\d_]*)?|\.\d[\d_]*)(?:[eE][+-]?[\d_]+)?)[uUlLfFdDmM]*");

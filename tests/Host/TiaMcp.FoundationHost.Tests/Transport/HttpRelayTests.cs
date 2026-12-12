@@ -106,7 +106,8 @@ public sealed class HttpRelayTests(ITestOutputHelper output)
         await using var fake = await FakeEndpoint.Start(reject: reject);
         string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string data = Path.Combine(root, "bin-build", "relay-tests", Guid.NewGuid().ToString("N"));
-        string executable = Path.Combine(root, "src", "Host", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
+        string executable = Path.Combine(root, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Host/FoundationHost", "Release", "net10.0"),
+            "TiaMcp.FoundationHost.exe");
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[] { "--bundle-root", root, "--relay", fake.Endpoint.AbsoluteUri }) start.ArgumentList.Add(argument);
         start.Environment["TIA_MCP_DATA_DIRECTORY"] = data;
@@ -175,7 +176,8 @@ public sealed class HttpRelayTests(ITestOutputHelper output)
     {
         string root = TiaMcp.Tests.Shared.TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string data = Path.Combine(root, "bin-build", "relay-tests", Guid.NewGuid().ToString("N"));
-        string executable = Path.Combine(root, "src", "Host", "FoundationHost", "bin", "Release", "net10.0", "TiaMcp.FoundationHost.exe");
+        string executable = Path.Combine(root, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Host/FoundationHost", "Release", "net10.0"),
+            "TiaMcp.FoundationHost.exe");
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string argument in new[] { "--bundle-root", root, "--release-key", "21", "--transport", "http", "--http-prefix", "http://127.0.0.1:8765/", "--offline", "--catalog" }) start.ArgumentList.Add(argument);
         start.Environment["TIA_MCP_DATA_DIRECTORY"] = data;

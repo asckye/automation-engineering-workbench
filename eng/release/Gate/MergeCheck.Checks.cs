@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 internal static partial class MergeCheck
@@ -44,7 +45,7 @@ internal static partial class MergeCheck
                 "--source-root", "src", "--public-api-root", api, "--evidence-directory", Path.Combine(output, "adapter-inputs")], true));
             plan.Checks.Add(new("worker-isolation", dotnet, ["run", "--no-build", "-c", "Release", "src/Openness/Adapters/build/Test-WorkerIsolation.cs", "--",
                 "--evidence-directory", Path.Combine(output, "worker-isolation"), "--native-call-weaver",
-                    "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll"], true));
+                    ProjectOutputs.NativeCallWeaver], true));
             Reason(plan.Builds, "file:src/Openness/Adapters/build/Test-AdapterInputs.cs", "adapter-inputs");
             Reason(plan.Builds, "file:src/Openness/Adapters/build/Test-WorkerIsolation.cs", "worker-isolation");
             Reason(plan.Builds, "eight-release-table", "worker-isolation");
@@ -55,8 +56,8 @@ internal static partial class MergeCheck
             Reason(plan.Builds, DiagnosticsProject, "native-diagnostics");
             Reason(plan.Builds, "eng/native-call-weaver/NativeCallWeaver.csproj", "native-diagnostics");
             plan.Checks.Add(new("native-diagnostics", python, ["eng/scripts/checks/Test-NativeDiagnostics.py", "--fixture",
-                "tests/Openness/TiaMcp.NativeCallDiagnostics.Tests/bin/Release/net48/TiaMcp.NativeCallDiagnostics.Tests.exe",
-                "--weaver", "eng/native-call-weaver/bin/Release/net10.0/NativeCallWeaver.dll", "--output", Path.Combine(output, "native-diagnostics")], true));
+                ProjectOutputs.Directory("tests/Openness/TiaMcp.NativeCallDiagnostics.Tests", "Release", "net48") + "/TiaMcp.NativeCallDiagnostics.Tests.exe",
+                "--weaver", ProjectOutputs.NativeCallWeaver, "--output", Path.Combine(output, "native-diagnostics")], true));
         }
     }
 
@@ -91,7 +92,7 @@ internal static partial class MergeCheck
         Reason(plan.Builds, "eight-release-table", reason);
         Reason(plan.Builds, SourceHostProject, reason);
         Reason(plan.Builds, "plc-fixtures", reason);
-        var host = "src/Host/FoundationHost/bin/Release/net10.0/TiaMcp.FoundationHost.exe";
+        var host = ProjectOutputs.FoundationHost + "/TiaMcp.FoundationHost.exe";
         void Py(string name, string script, bool post, params string[] args) =>
             plan.Checks.Add(new(name, python, ["eng/scripts/checks/" + script, .. args], PostSuite: post, Isolated: true));
         if (approval)
@@ -110,7 +111,8 @@ internal static partial class MergeCheck
         {
             Reason(plan.Builds, TransportFixtureProject, reason);
             var maxParallel = TransportParallelism(transportFallback, parallelism).ToString(CultureInfo.InvariantCulture);
-            const string fixture = "tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/bin/Release/net10.0/TiaMcp.WorkerChannel.TransportFixture.exe";
+            var fixture = ProjectOutputs.Directory("tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture", "Release", "net10.0")
+                + "/TiaMcp.WorkerChannel.TransportFixture.exe";
             Py("foundation-transport", "Test-FoundationTransport.py", true, "--max-parallel", maxParallel, "--host-exe", host, "--fixture", fixture,
                 "--releases", "14sp1", "15.1", "16", "17", "18", "19", "--temp-root", Path.Combine(output, "transport-temp"),
                 "--output", Path.Combine(output, "transport"));

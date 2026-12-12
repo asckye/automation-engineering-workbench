@@ -368,7 +368,7 @@ public sealed class StaticPolicyTests
         foreach (var folder in new[] { "src/Openness/Adapters", "src/Openness/Adapters.Contracts", "src/Core/Security" })
             foreach (var path in Directory.EnumerateFiles(Path.Combine(Root, folder), "*", SearchOption.AllDirectories)
                 .Where(p => Path.GetExtension(p) is ".csproj" or ".props" or ".targets"
-                    && !Path.GetRelativePath(Root, p).Replace('\\', '/').Split('/').Any(part => part is "bin" or "obj")))
+                    && !Path.GetRelativePath(Root, p).Replace('\\', '/').Split('/').Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder)))
                 Assert.DoesNotContain("TiaMcp.Core.Protocol", Repository.ReadSource(path), StringComparison.OrdinalIgnoreCase);
     }
     [Fact]

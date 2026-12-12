@@ -7,7 +7,8 @@ namespace TiaMcp.ReleaseTool;
 
 internal static class RepositoryChecks
 {
-    private static readonly HashSet<string> Skip = [".git", "bin-build", "bin", "bin-v20", "obj", "obj-v20", "__pycache__", "TiaMcp_Output", ".pytest_cache"];
+    private static readonly HashSet<string> Skip = [".git", "bin-build", .. ProjectOutputs.FolderNames,
+        "bin-v20", "obj-v20", "__pycache__", "TiaMcp_Output", ".pytest_cache"];
     internal static string? LocalTarget(string root, string source, string target)
     {
         var map = PackageMap.Load(root);

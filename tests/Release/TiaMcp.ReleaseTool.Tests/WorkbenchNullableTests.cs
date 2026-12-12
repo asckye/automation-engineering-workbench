@@ -13,7 +13,7 @@ public sealed class WorkbenchNullableTests
     private static string Workbench => Path.Combine(Repository.FindRoot(), "src", "Workbench");
 
     private static IEnumerable<string> ProductFiles(string pattern) => Directory.EnumerateFiles(Workbench, pattern, SearchOption.AllDirectories)
-        .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(part => part is "obj" or "bin"));
+        .Where(path => !path.Split(Path.DirectorySeparatorChar).Any(TiaMcp.Tests.Shared.TestPaths.IsOutputFolder));
 
     [Fact]
     public void Every_workbench_project_evaluates_Nullable_enable_and_fails_on_nullable_warnings()

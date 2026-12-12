@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -381,7 +382,7 @@ internal sealed class TestIndex
 
     // Index input: registered test sources, everything under tests/, check scripts and check programs (C# only).
     internal static Func<string, bool> Sources(Func<string, bool> testSource) => path =>
-        path.EndsWith(".cs", StringComparison.Ordinal) && !path.Split('/').Any(part => part is "bin" or "obj") &&
+        path.EndsWith(".cs", StringComparison.Ordinal) && !path.Split('/').Any(ProjectOutputs.IsOutputFolder) &&
         (testSource(path) || path.StartsWith("tests/", StringComparison.Ordinal) || CheckLoosening.CheckScript(path) || CheckProgram(path));
 
     internal static TestIndex FromTexts(IEnumerable<(string Path, string Text)> files) =>

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Text.Json.Nodes;
 using TiaMcp.WorkerChannel;
+using TiaMcp.BuildCommon;
 
 namespace TiaMcp.ReleaseTool;
 
@@ -45,7 +46,7 @@ internal static partial class ReleaseCommands
     internal static void InstallReleasePlcWorker(string root, string key)
     {
         if (!PlcWorkerFixtures.Keys.Contains(key, StringComparer.Ordinal)) throw new ReleaseException("Unknown PLC release: " + key);
-        var source = Path.Combine(root, $"src/Openness/PlcWorker/bin/{key}/Release/net48");
+        var source = Path.Combine(root, ProjectOutputs.PlcWorker(key));
         var destination = PlcReleaseInstallDirectory(root, key);
         if (!Directory.Exists(source)) throw new ReleaseException("Worker build output missing: " + source);
         Directory.CreateDirectory(destination);

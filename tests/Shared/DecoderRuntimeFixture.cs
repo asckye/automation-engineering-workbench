@@ -29,7 +29,7 @@ namespace TiaMcp.Tests.Shared
         internal static string Prepare(string root, string? prepared, string? tool)
         {
             if (prepared != null) return RequirePrepared(prepared);
-            tool ??= Path.Combine(root, "eng/release/bin/Release/net10.0/TiaMcp.ReleaseTool.dll");
+            tool ??= Path.Combine(root, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("eng/release", "Release", "net10.0") + "/TiaMcp.ReleaseTool.dll");
             if (!Path.IsPathFullyQualified(tool) || !File.Exists(tool))
                 throw new InvalidOperationException("Decoder runtime is not prepared. Run 'dotnet run --project eng/release -- prepare-decoder-python -Python <absolute-pinned-python.exe>' first, or set " + RuntimeVariable + " to its absolute output directory.");
             var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("DOTNET_EXE") ?? "dotnet")

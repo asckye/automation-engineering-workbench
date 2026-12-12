@@ -26,7 +26,8 @@ internal static class HostPortRunner
         string directory = Path.GetDirectoryName(full)!;
         if (full.StartsWith(compatibility + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) ||
             new[] { "Release", "Debug" }.Any(configuration => string.Equals(directory,
-                Path.Combine(root, "src", "Host", "FoundationHost", "bin", configuration, "net10.0"), StringComparison.OrdinalIgnoreCase)))
+                Path.GetFullPath(Path.Combine(root, TiaMcp.Tests.Shared.TestPaths.ProjectOutput("src/Host/FoundationHost", configuration, "net10.0"))),
+                StringComparison.OrdinalIgnoreCase)))
             return full;
         lock (privateHosts)
         {
