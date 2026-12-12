@@ -33651,6 +33651,73 @@
           "identifier": "TiaOpenness.Gui.Tests.WorkbenchToastTests/Crash_dialog_uses_the_ui_owner_and_coalesces_concurrent_and_nested_errors( ):1100245ad11bc11cfd8c0cf481e9cc3b9fcbd7fdff5836e84e7657a101547639:1"
         }
       ]
+    },
+    {
+      "task": "ARCH-6C-1",
+      "maintainerDate": "2026-12-05",
+      "reason": "\u7EF4\u62A4\u8005 2026-12-05 \u6279\u51C6\u5168\u65B0\u67B6\u6784\u84DD\u56FE\u91CD\u6784 (ADR 0056), plan row ARCH-6C (6C-1), applied under the standing approval of 2026-12-03. One development-output table per layer (BundleLayout.DevelopmentOutput, eng/common ProjectOutputs, tests/Shared TestPaths.ProjectOutput/IsOutputFolder) with no behaviour change; new ProjectOutputAnchorSources contract pins every remaining bin/obj literal with exact counts. All 12 findings are mappings: synthetic tree paths and the TransportFixture path now computed by the table to the same strings (PrepareTests:290/292/293, ScorecardTests:473/474, FoundationHostChecks:35); skip predicates rewritten equivalently (WorkbenchFontDeliveryTests Contains(sep\u002Bbin\u002Bsep) -\u003E middle-segment IsOutputFolder; HostTestAliasSources obj/ prefix or /obj/ -\u003E any non-file segment equal to obj; WorkbenchLayoutTests Split(/bin) via OutputFolder). BundleLayout paths and probing order proven identical by review; woven call sites equal on all eight releases; source-contracts minimum 585-\u003E598. Verified by independent review.",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.Harness/FoundationHostChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "FoundationHostChecks/Run( Assembly engine , string ? apiDirectory , bool stdioOnly = false ):a57a3349dc44d90c90163c5ba2e49b86953870c3e2f99b1cdba8f66813da1324:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RuntimeCleanupRemovesBuildOutputsButKeepsTheRunningReleaseTool( ):28899bc4b0b16bfd5456758bf860449a16638910dd619210ec43d796dcaa3053:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RuntimeCleanupRemovesBuildOutputsButKeepsTheRunningReleaseTool( ):72f5c0aec98c90752a405f31b4c27de399b7924f7a0d096179ab10d4a41088da:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RuntimeCleanupRemovesBuildOutputsButKeepsTheRunningReleaseTool( ):c59346d7d1b01615dd86785f81f50f7f70d1e50aed949d4872748f25856c18e9:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/PrepareTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.PrepareTests/RuntimeCleanupRemovesBuildOutputsButKeepsTheRunningReleaseTool( ):e09a0e6b7a2413fc6c5d94bc1fad5d96c4d1a00dc93bbfe749c6e634e86d4bab:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ScorecardTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ScorecardTests/AdapterSearchPrefersWorktreeThenPrimaryThenNewestPrepared( string package ):46274ba139a78ad3264bd68fff903392327ec7eb410ab9c595d9009e72651338:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/ScorecardTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.ScorecardTests/AdapterSearchPrefersWorktreeThenPrimaryThenNewestPrepared( string package ):e6aa2e02351d41ae71b0c2bfd43aabb99e470b62d5ea2879cc02b7de1a11ded5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchFontDeliveryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchFontDeliveryTests/Project_and_delivery_have_no_private_font_payload_or_licence( ):47189fb2fdc395865067c5061a7db46b12e1b94500d22545c525d05e897800c5:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchFontDeliveryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchFontDeliveryTests/Project_and_delivery_have_no_private_font_payload_or_licence( ):79428c0f42ce503f5bdc484ee1882e4fd19d90e3d227833fa7b39d1a6a58ea34:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchFontDeliveryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchFontDeliveryTests/Project_and_delivery_have_no_private_font_payload_or_licence( ):a2422b01c171e295d7da44e0179efe8adc005b420671e5702b6a9efb15c7764d:1"
+        },
+        {
+          "path": "tests/Release/TiaMcp.ReleaseTool.Tests/WorkbenchLayoutTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.ReleaseTool.Tests.WorkbenchLayoutTests/Runtime_anchors_into_the_workbench_name_tracked_files_or_folders( string file ):64af27dae2b3460d54b561ec20020ae9f4955530a9a650f37229250e3bc81189:1"
+        },
+        {
+          "path": "tests/Repository/TiaMcp.SourceContracts.Tests/HostTestAliasSources.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.SourceContracts.Tests.HostTestAliasSources/The_host_tests_compile_no_source_that_a_referenced_host_assembly_compiles( ):4ba0d440893ce7a1c1706b8d8f58dedc55047039bc8f26f9961fb8925c7625eb:1"
+        }
+      ]
     }
   ]
 }
