@@ -270,5 +270,28 @@ public class DotnetSuitesTests
         Assert.Equal(0, result.ExitCode);
     }
 
-
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PublicApiRootOptionReachesTheUnshardedBuildAndTestProcess(bool sdk)
+    {
+        using var tree = new StaticTree();
+        tree.Write("fixture.csproj", "<Project />");
+        var suite = new JsonObject { ["project"] = "fixture.csproj", ["arguments"] = new JsonArray(),
+            ["minimumPassed"] = 1, ["maximumSkipped"] = 0, ["publicApiRoot"] = sdk };
+        var catalog = tree.Write("catalog.json", new JsonObject { ["fixture"] = suite }.ToJsonString());
+        var options = Options.Parse(["-Suite", "fixture", "-PublicApiRoot", "option-sdk", "-Catalog", catalog, "-ResultsDirectory", tree.Root],
+            Program.BooleanOptions);
+        var result = DotnetSuites.Run(tree.Root, options, new Dictionary<string, string?> { ["TIA_MCP_TEST_PUBLIC_API_ROOT"] = "environment-sdk" },
+            (_, arguments, _, env) =>
+            {
+                var args = arguments.ToArray();
+                Assert.Equal(sdk, args.Contains("-p:TiaPublicApiRoot=option-sdk"));
+                Assert.DoesNotContain("-p:TiaPublicApiRoot=environment-sdk", args);
+                Assert.Equal("option-sdk", env!["TIA_MCP_TEST_PUBLIC_API_ROOT"]);
+                DotnetSuiteSelfTests.SyntheticTrx(Path.Combine(tree.Root, "fixture.trx"), ["Passed"]);
+                return new CommandResult(0, "", "");
+            });
+        Assert.Equal(0, result.ExitCode);
+    }
 }

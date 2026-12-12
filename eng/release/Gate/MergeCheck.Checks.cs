@@ -22,6 +22,9 @@ internal static partial class MergeCheck
         Py("contract-verify", "Snapshot-ToolContracts.py", "verify");
         plan.Checks.Add(new("match-plc-name", dotnet, ["run", "eng/scripts/checks/Test-MatchPlcName.cs", "--", "-SourceOnly"]));
         bool Changed(params string[] names) => plan.Wide || changes.Any(path => names.Any(name => path == "eng/scripts/checks/" + name));
+        // The managed proxy-identity stand-in compiles its production inputs unchanged; it runs when one of them changes.
+        if (plan.Wide || changes.Any(FoundationProxyIdentity.Inputs.Contains))
+            plan.Checks.Add(new("proxy-identity", dotnet, ["run", FoundationProxyIdentity.Program, "--", "-WorkDir", Path.Combine(output, "proxy-identity")]));
         foreach (var script in new[] { "Test-ReleaseApprovalGate.py", "Test-RelocatedBundle.py", "Test-ReleaseSmoke.py", "Compare-NativeCallOrder.py",
             "Test-NativeLifecycle.py", "Test-NativeMcpSession.py", "Test-ResourceDiscovery.py" })
             if (Changed(script)) Py(Path.GetFileNameWithoutExtension(script), script, "--self-test");

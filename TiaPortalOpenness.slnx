@@ -76,7 +76,14 @@
     <Project Path="tests/TestFixtures/PluginHostFixture/PluginHostFixture.csproj" />
     <Project Path="tests/TestFixtures/PromptRegistration/Fixture/Fixture.csproj" />
     <Project Path="tests/TestFixtures/PromptRegistration/OptionalDependency/OptionalDependency.csproj" />
+    <Project Path="tests/TestFixtures/SuiteHang/TestStartBlameCollector.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.CaxLegacy.Fixture/TiaMcp.CaxLegacy.Fixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.CaxTransfer.Fixture/TiaMcp.CaxTransfer.Fixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj" />
     <Project Path="tests/TestFixtures/TiaMcp.Offline.Fixtures/TiaMcp.Offline.Fixtures.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.UnifiedWorker.Fixture/TiaMcp.UnifiedWorker.Fixture.csproj" />
     <Project Path="tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" />
   </Folder>
   <Folder Name="/Tests/Tooling/">

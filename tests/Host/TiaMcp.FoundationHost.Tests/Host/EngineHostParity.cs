@@ -1,4 +1,4 @@
-extern alias enginefixture;
+extern alias offlinefixture;
 using System.Reflection;
 using ModelContextProtocol.Server;
 using TiaMcp.FoundationHost;
@@ -15,7 +15,7 @@ using Invoker = TiaMcp.FoundationHost.WorkerToolInvoker;
 using IHostWorker = TiaMcp.FoundationHost.IHostWorker;
 using HostWorkerReply = TiaMcp.FoundationHost.HostWorkerReply;
 using TiaMcp.Shared;
-using EngineFixture = enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine;
+using EngineFixture = offlinefixture::TiaMcp.Offline.Tests.BehaviorParityEngine;
 
 internal sealed class EngineHostParity
 {

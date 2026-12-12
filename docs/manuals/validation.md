@@ -142,7 +142,7 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `operator-host` | 68 | 0 |
 | `generation-planning` | 260 | 0 |
 | `generation-model` | 329 | 0 |
-| `release-tool` | 883 | 0 |
+| `release-tool` | 895 | 0 |
 | `offline` | 5,162 | 0 |
 | `version-policy` | 10 | 0 |
 | `write-guard` | 8 | 0 |
@@ -158,14 +158,14 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | `prompt-registration` | 195 | 0 |
 | `adapter-contracts` | 1,901 | 0 |
 | `adapter-diagnostics` | 166 | 0 |
-| `harness` | 7,377 | 0 |
+| `harness` | 7,423 | 0 |
 | `worker-channel` | 275 | 0 |
-| `tool-pipeline` | 1,883 | 0 |
+| `tool-pipeline` | 1,891 | 0 |
 | `shared-session` | 6 | 0 |
 | `shared-pipeline` | 6 | 0 |
 | `worker-robustness` | 570 | 0 |
 | `shared-lifecycle` | 6 | 0 |
-| `source-contracts` | 613 | 0 |
+| `source-contracts` | 615 | 0 |
 | `workbench-control-protocol` | 114 | 0 |
 | `workbench-control` | 182 | 0 |
 | `workbench-control-host` | 98 | 0 |
@@ -189,8 +189,9 @@ dotnet run --project eng/release -- scorecard -Base v4.0.0-beta.2 -Output bin-bu
 | 写入保护 | 随包 `TiaMcp.WriteGuard.exe` 拒绝未知 V4 工具，读工具通过；默认审批对八个版本均在派发前拒绝无工作台的写请求 |
 | 原生边界 | 八版适配器的 weaver 校验；`native-mcp-session-self-test` 至少 8 项，`nativelifecycle-self-test` 至少 1 项（必须大于 0），保留现有判定 |
 | 合并门：适配器输入与 worker 隔离 | `src/Openness/Adapters/build/Test-AdapterInputs.cs`、`Test-WorkerIsolation.cs`：核对八版输入选择与 worker 隔离，必须产生通过的结果记录 |
+| 合并门：外部源代理身份 | `eng/scripts/checks/Test-FoundationProxyIdentity.cs`（`proxy-identity`）：把外部源导入规划与删除的生产源码连同按 `WorkerOperations` 注册表取得的门面类编进托管替身，21 项身份检查全部通过，不加载 Siemens 程序集；其输入（`FoundationProxyIdentity.Inputs`）变更或宽范围计划时选择 |
 | 合并门：原生诊断夹具 | `Test-NativeDiagnostics.py --fixture <诊断测试程序>`：行为检查至少 36 项、拒绝检查至少 5 项，`nativeTiaExecuted` 必须为 false |
-| 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `harness` |
+| 合并门：V20/V21 worker | `usage`（`check_usage`）和 `campaign-inputs`；构建 ApiCompileChecks，并在八版构建之后运行 `harness` 套件（net48 harness 的 `engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only`、`hmi-traversal-only` 以八版 worker 和本树 Foundation host 构建运行，每条 `PASS` 一行，`COMPLETE` 数须等于行数；V20、V21 原生安全自检各 25 条标注行，替代原 `native-safety` 作业）和 `adapter-diagnostics` 套件（诊断运行时与八版 worker、适配器 PE 引用，Siemens 模块及其版本、公钥标记以 `eng/msbuild/TiaReleases.props` 为准）。Worker、适配器、工具目录或相应检查变更以及宽范围计划时选择；harness、Native.Tests 或 `DomainShapeProgram.cs` 变更另选 `harness` |
 | 合并门：传输与行为 | `foundation-transport`、`foundation-transport-plc` 在套件之后运行，使用源码宿主、独立数据目录和 V20/V21 SDK worker 夹具。FoundationHost、ToolPipeline、WorkerChannel、PlcWorker、Shared、传输脚本或夹具变更，以及宽范围计划时选择；HTTP 使用本机回环合成服务 |
 | 合并门：工作台配置与生态 | `configuration-page` 注册套件（含原 `--bundle-tests-only` 的捆绑配置检查）按注册表门槛判定，不低于原控制台下限 157 项；`Test-V21Ecosystem.py --self-test` 保留解码器、PDF 及伴随 PLC Tools 依赖 |
 | 契约与交付字节 | 八版 `Snapshot-ToolContracts.py` 实际捕获后比较工具定义；核对测试过的 `runtime/` 与 ZIP 中的文件一致，包括随包更新器 |

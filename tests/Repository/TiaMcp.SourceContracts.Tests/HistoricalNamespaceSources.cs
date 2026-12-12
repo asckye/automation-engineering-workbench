@@ -193,10 +193,10 @@ public sealed class HistoricalNamespaceSources
             "CliOptions.EngineWorker is the parsed `--engine-worker` flag; the member keeps the spelling of the CLI option it carries"),
         ["EngineServices"] = (["src/Host/Pipeline/McpServer.Batch.cs", "src/Host/Pipeline/McpServer.Maintenance.cs", "src/Host/Pipeline/ToolDispatchLanes.cs",
                 "src/Host/ToolPipeline/ModelContextProtocol/Tools/McpServer.SerializedCalls.cs"],
-            "the frozen enginefixture oracle (tests/TestFixtures/TiaMcp.Offline.Fixtures/Oracle/EngineServices.cs, oracle-sources.json) declares it; "
+            "the frozen offlinefixture oracle (tests/TestFixtures/TiaMcp.Offline.Fixtures/Oracle/EngineServices.cs, oracle-sources.json) declares it; "
             + "the product build compiles these uses out (#if !TOOL_PIPELINE_HOST)"),
         ["EngineRouter"] = (["src/Host/Pipeline/McpServer.ToolBridge.cs"],
-            "the frozen enginefixture oracle (Oracle/Siemens/EngineRouter.cs) declares it; compiled out of the product build (#if !TOOL_PIPELINE_HOST)"),
+            "the frozen offlinefixture oracle (Oracle/Siemens/EngineRouter.cs) declares it; compiled out of the product build (#if !TOOL_PIPELINE_HOST)"),
     };
 
     // Source text without comments, string and character literals. The code in interpolation holes is code and is kept.

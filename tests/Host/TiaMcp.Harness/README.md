@@ -10,6 +10,7 @@
 | 工具管道与 worker 监督 | `concurrency-only`、`staging-sessions-only`、`worker-supervisor-only` |
 | PLC 名称匹配与脚本输入 | `test-match-plc-name`、`script-inputs-only` |
 | 子进程标准输入 | `child-stdin-only` |
+| 适配器 HMI 画面遍历 | `hmi-traversal-only` |
 | 工程 API 形状 | `engineering-api-only` |
 | 硬件与用法契约 | `hardware-contracts-only`、`usage-contracts-only` |
 
@@ -17,4 +18,4 @@ V20/V21 传输检查使用同一包内的 Foundation host 和本工作树 `merge
 
 仅给出程序集路径时，默认分支先检查子进程标准输入，再运行 Foundation host 传输检查。子进程夹具 `stdin-hex-fixture` 使用第一个参数，在加载程序集前运行。
 
-PREP-SLIM 删除了 `Test-PlcHarness.py`、对应 file app、`--plc` 入口及其专用模拟模式。`engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only` 和 `child-stdin-only` 由注册套件 `harness`（`tests/Host/TiaMcp.Harness.Tests`）对 V20、V21 八版构建 worker 运行，每条 `PASS` 一行，同一套件还运行 V20/V21 原生安全自检；net10 领域形状模式（`DomainShapeProgram`）同时作为 `tool-pipeline` 的进程内行运行。传输与工具管道模式只包装 `merge-check` 已直接运行的检查。详见[验证](../../../docs/manuals/validation.md)。
+PREP-SLIM 删除了 `Test-PlcHarness.py`、对应 file app、`--plc` 入口及其专用模拟模式。`engineering-api-only`、`hardware-contracts-only`、`usage-contracts-only`、`child-stdin-only` 和 `hmi-traversal-only` 由注册套件 `harness`（`tests/Host/TiaMcp.Harness.Tests`）对 V20、V21 八版构建 worker 运行，每条 `PASS` 一行，同一套件还运行 V20/V21 原生安全自检；net10 领域形状模式（`DomainShapeProgram`）同时作为 `tool-pipeline` 的进程内行运行。传输与工具管道模式只包装 `merge-check` 已直接运行的检查。详见[验证](../../../docs/manuals/validation.md)。

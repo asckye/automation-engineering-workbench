@@ -1,5 +1,10 @@
 """Compare NativeCallWeaver verify inventories across engine, helper and CLI moves.
 
+Historical: this script classifies callers by the pre-ADR-0056 owners (TiaMcpServer.Siemens.Portal,
+TiaMcpServer.ModelContextProtocol.McpServer, TiaMcpServer.Program and their helpers), which no longer
+exist; current native call-site comparisons use `dotnet run --project eng/release -- compare-native-coverage`.
+It is kept for its --self-test, which merge-check runs when this file changes, and for replaying old inventories.
+
 Discover disappeared source method families and match newly appearing service/tool/CLI
 families by name. Compare the global Siemens member multiset and each moved body's
 ordered direct sites, plus all categories for CLI and shared helpers, folding lambdas

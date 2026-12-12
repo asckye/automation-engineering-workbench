@@ -157,17 +157,31 @@ internal static class DeadToolReferences
     // src/Host holds FoundationHost and ToolPipeline: they are scanned through it once, never as roots of their own.
     internal static readonly string[] Roots = ["src/Core/Logic", "src/Core/Shared", "src/Host", "src/Core",
         "src/Openness/PlcWorker", "src/Openness/Adapters/Diagnostics", "src/Openness/Adapters/Session", "src/Openness/Adapters/Native/Session"];
-    internal static int Run(string root, bool fix)
+    // A root inside another root (src/Core/Logic and src/Core/Shared under src/Core) adds no files; it is scanned through the outer root.
+    internal static IEnumerable<string> ScanRoots(IEnumerable<string> roots)
     {
-        var sources = new Dictionary<string, string>();
-        foreach (var folder in Roots)
+        var all = roots.Distinct(StringComparer.Ordinal).ToArray();
+        return all.Where(folder => !all.Any(other => other != folder && folder.StartsWith(other + "/", StringComparison.Ordinal)));
+    }
+
+    // Sources keyed by full path, so a file is read once however its root spells the path.
+    internal static Dictionary<string, string> Sources(string root, IEnumerable<string> roots)
+    {
+        var sources = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var folder in ScanRoots(roots))
             foreach (var path in SourceCheck.Files(Path.Combine(root, folder)).Where(p => p.EndsWith(".cs", StringComparison.Ordinal)))
-                sources[path] = Repository.ReadSource(path);
+                sources[Path.GetFullPath(path)] = Repository.ReadSource(path);
         foreach (var name in new[] { "CrossReferenceTreeReader.cs", "OpennessReleaseContract.cs" })
         {
             var path = Path.Combine(root, "src/Openness/Adapters/Policy", name);
-            if (File.Exists(path)) sources[path] = Repository.ReadSource(path);
+            if (File.Exists(path)) sources[Path.GetFullPath(path)] = Repository.ReadSource(path);
         }
+        return sources;
+    }
+
+    internal static int Run(string root, bool fix)
+    {
+        var sources = Sources(root, Roots);
         if (sources.Count == 0) return 2;
         var historical = ContractNames(root, "manifest/history/contracts-v3/baseline");
         var current = ContractNames(root, "manifest/contracts/v4/baseline");

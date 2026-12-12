@@ -94,10 +94,10 @@ public sealed class TestAliasSources
         // The real SDK's exception types next to the project's stand-ins.
         "tests/Openness/TiaMcp.VciExport.Net48.Tests/TiaMcp.VciExport.Net48.Tests.csproj|vciSdk|Siemens.Engineering",
         "tests/Openness/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
-        // FoundationHost.Tests uses fixture builds next to the host. enginefixture is the offline fixture's own partial McpServer, which
+        // FoundationHost.Tests uses fixture builds next to the host. offlinefixture is the offline fixture's own partial McpServer, which
         // cannot be replaced by a reference to the real ToolPipeline without changing the class under test.
         "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|adaptertests|TiaMcp.Adapters.Contracts.Tests",
-        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|enginefixture|TiaMcp.Offline.Fixtures",
+        "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|offlinefixture|TiaMcp.Offline.Fixtures",
         "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|plcpathfixture|TiaMcp.PlcPath.Fixture",
         "tests/Host/TiaMcp.FoundationHost.Tests/TiaMcp.FoundationHost.Tests.csproj|validationfixture|TiaMcp.UnifiedWorker.Fixture",
     ];
@@ -105,7 +105,7 @@ public sealed class TestAliasSources
     // Ratchet: source files per alias measured on 2026-12-10 (34 test files, 2 product files). A count may fall, never rise.
     private static readonly Dictionary<string, int> MaximumAliasFiles = new(StringComparer.Ordinal)
     {
-        ["adaptertests"] = 19, ["caxfixture"] = 1, ["enginefixture"] = 3, ["legacycax"] = 1, ["nativewrites"] = 2,
+        ["adaptertests"] = 19, ["caxfixture"] = 1, ["offlinefixture"] = 3, ["legacycax"] = 1, ["nativewrites"] = 2,
         ["plcpathfixture"] = 9, ["plcsim"] = 2, ["unifiedworkerfixture"] = 1, ["validationfixture"] = 2, ["vciSdk"] = 1,
     };
 

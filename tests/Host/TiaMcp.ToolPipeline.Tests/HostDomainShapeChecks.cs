@@ -59,20 +59,24 @@ public sealed class HostDomainShapeChecks
         {
             string previous = HostConfiguration.ReleaseKey;
             var session = HostConfiguration.CurrentOrNull;
+            var worker = session?.Worker;
             var results = new List<(bool Ok, string Name)>();
-            // --domain-shape replaces the engine session and its tool bridge (ConfigureToolBridge with an empty catalog);
-            // the scope puts the previous session, and with it the previous bridge configuration, back afterwards.
-            using (HostConfiguration.Enter(session!))
+            // --domain-shape sets HostConfiguration.Worker (a new session context) and configures that context's tool bridge with an
+            // empty catalog; the finally puts the previous session back, and with it the previous worker and bridge, and the release key.
+            var scope = HostConfiguration.Enter(session!);
+            try
             {
-                try
-                {
-                    HostConfiguration.ReleaseKey = release;
-                    DomainShapeProgram.Checks([mode, .. arguments], (ok, name) => results.Add((ok, name)));
-                }
-                finally { HostConfiguration.ReleaseKey = previous; }
+                HostConfiguration.ReleaseKey = release;
+                DomainShapeProgram.Checks([mode, .. arguments], (ok, name) => results.Add((ok, name)));
+            }
+            finally
+            {
+                HostConfiguration.ReleaseKey = previous;
+                scope.Dispose();
             }
             check(ReferenceEquals(HostConfiguration.CurrentOrNull, session) && HostConfiguration.ReleaseKey == previous,
                 mode + " restores the previous engine session, tool bridge and release key");
+            check(ReferenceEquals(HostConfiguration.CurrentOrNull?.Worker, worker), mode + " restores the previous host worker");
             if (exactCount is int count) check(results.Count == count, "Moved host domain receipt has the exact reviewed result count");
             else check(results.Count != 0, "Host check receipt is not empty for " + mode);
             foreach (var (ok, name) in results) check(ok, name);

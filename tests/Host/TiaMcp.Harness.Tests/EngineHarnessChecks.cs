@@ -37,6 +37,10 @@ public sealed class EngineHarnessChecks
     public void ChildStdin(CheckRow row) => row.Verify();
 
     [CheckTheory]
+    [MemberData(nameof(HmiScreenTraversalRows), DisableDiscoveryEnumeration = true)]
+    public void HmiScreenTraversal(CheckRow row) => row.Verify();
+
+    [CheckTheory]
     [MemberData(nameof(NativeSafetyRows), DisableDiscoveryEnumeration = true)]
     public void NativeSafety(CheckRow row) => row.Verify();
 
@@ -81,6 +85,8 @@ public sealed class EngineHarnessChecks
     public static IEnumerable<object[]> UsageContractRows() => HarnessRows("usage-contracts-only");
 
     public static IEnumerable<object[]> ChildStdinRows() => HarnessRows("child-stdin-only");
+
+    public static IEnumerable<object[]> HmiScreenTraversalRows() => HarnessRows("hmi-traversal-only");
 
     public static IEnumerable<object[]> NativeSafetyRows() => Releases.SelectMany(key => CheckSuite.Run("native safety V" + key, check =>
     {

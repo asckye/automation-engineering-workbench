@@ -90,12 +90,27 @@ public sealed class AdapterSourceListTests : IDisposable
     [Fact]
     public void SharedAndHostSourcesParticipateInMoveIndependentLookup()
     {
-        foreach (var folder in new[] { "src/Core/Shared", "src/Core/Shared/Host", "src/Host/Pipeline", "src/Host/Tools/Example" })
+        foreach (var folder in new[] { "src/Core/Shared", "src/Host/Pipeline", "src/Host/Tools/Example" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(scratch.DirectoryPath, folder)).FullName;
             var name = Path.GetFileName(folder) + "Member";
             File.WriteAllText(Path.Combine(directory, name + ".cs"), "class " + name + " { public void " + name + "Call() { } }");
             Assert.Contains("public void " + name + "Call()", Sources().Member(name + "Call"));
         }
+        // The removed src/Core/Shared/Host folder (ARCH-TAIL-1b) is no longer a source root: a file placed there is not looked up.
+        var stale = Directory.CreateDirectory(Path.Combine(scratch.DirectoryPath, "src/Core/Shared/Host")).FullName;
+        File.WriteAllText(Path.Combine(stale, "HostMember.cs"), "class HostMember { public void HostMemberCall() { } }");
+        Assert.Throws<ArgumentException>(() => Sources().Member("HostMemberCall"));
+    }
+
+    [Fact]
+    public void EveryListedRootExistsInTheCheckout()
+    {
+        var root = Repository.FindRoot(AppContext.BaseDirectory);
+        var listed = AdapterSourceList.ListedRoots.ToArray();
+        Assert.Equal(6, listed.Length);
+        Assert.Empty(listed.Where(path => !Directory.Exists(Path.Combine(root, path)) && !File.Exists(Path.Combine(root, path))));
+        Assert.All(listed.Where(path => !path.EndsWith(".cs", StringComparison.Ordinal)),
+            path => Assert.True(Directory.Exists(Path.Combine(root, path)), path));
     }
 }

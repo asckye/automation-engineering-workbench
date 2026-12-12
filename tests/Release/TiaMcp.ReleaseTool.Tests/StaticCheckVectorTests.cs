@@ -70,6 +70,21 @@ public sealed class StaticCheckVectorTests
         => Assert.Equal(0, DeadToolReferences.Run(Root, false));
     [Fact]
     public void DeadReferenceCheckScansTheCoreLibraries() => Assert.Contains("src/Core", DeadToolReferences.Roots);
+    [Fact]
+    public void DeadReferenceCheckReadsAFileUnderNestedRootsOnce()
+    {
+        using var tree = new StaticTree();
+        var tool = tree.Write("src/Core/Logic/ReadTools.cs", "[McpServerTool(Name = \"ReadSentinelThing\"), Description(\"Reads.\")]\n");
+        tree.Write("src/Core/Shared/Plain.cs", "class Plain { }\n");
+        Assert.Contains("src/Core/Logic", DeadToolReferences.Roots);
+        Assert.DoesNotContain("src/Core/Logic", DeadToolReferences.ScanRoots(DeadToolReferences.Roots));
+        Assert.DoesNotContain("src/Core/Shared", DeadToolReferences.ScanRoots(DeadToolReferences.Roots));
+        var sources = DeadToolReferences.Sources(tree.Root, DeadToolReferences.Roots);
+        Assert.Equal(new[] { Path.GetFullPath(tool) }, sources.Keys.Where(path => path.EndsWith("ReadTools.cs", StringComparison.Ordinal)));
+        Assert.Empty(DeadToolReferences.Duplicates(sources));
+        // The same declaration twice is still a duplicate.
+        Assert.Contains("readsentinelthing", DeadToolReferences.Duplicates(sources, "[McpServerTool(Name = \"ReadSentinelThing\")]").Keys);
+    }
     [Theory]
     [InlineData("src/Openness/PlcWorker/CompilerDiagnostics.cs")]
     [InlineData("src/Openness/PlcWorker/OpcUaModelledNative.cs")]

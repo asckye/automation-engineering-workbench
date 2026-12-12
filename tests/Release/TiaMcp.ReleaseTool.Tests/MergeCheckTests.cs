@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Collections.Concurrent;
 using System.Text.Json.Nodes;
 using System.Xml.Linq;
+using TiaMcp.BuildCommon;
 using TiaMcp.ReleaseTool;
 using Xunit;
 
@@ -855,6 +856,29 @@ public sealed partial class MergeCheckTests
         Assert.Contains(path, plan.Builds["file:eng/scripts/checks/Test-CampaignInputs.cs"]);
         Assert.Contains(plan.Checks, job => job.Name == "campaign-self-test");
         Assert.Contains(plan.Checks, job => job.Name == "campaign-validator-self-test");
+    }
+
+    [Theory]
+    [InlineData("eng/scripts/checks/Test-FoundationProxyIdentity.cs")]
+    [InlineData("eng/common/TiaMcp.BuildCommon/FoundationProxyIdentity.cs")]
+    [InlineData("src/Openness/PlcWorker/WorkerOperations.cs")]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcBatchImport.cs")]
+    [InlineData("src/Openness/Adapters/Native/Plc/PlcExternalSourceDelete.cs")]
+    [InlineData("src/Openness/Adapters.Contracts/Common/IWorkerOperationReply.cs")]
+    [InlineData("src/Core/Shared/NativePathSelection.cs")]
+    [InlineData("src/Core/Shared/NativeInputPolicy.cs")]
+    public void ProxyIdentityInputsSelectTheManagedStandIn(string path)
+    {
+        var check = Assert.Single(Select([path]).Checks, job => job.Name == "proxy-identity");
+        Assert.Equal(new[] { "run", "eng/scripts/checks/Test-FoundationProxyIdentity.cs", "--", "-WorkDir", Path.Combine("output", "proxy-identity") },
+            check.Arguments);
+        Assert.DoesNotContain(Select(["src/Openness/Adapters/Native/Hmi/UnifiedWorker.cs"]).Checks, job => job.Name == "proxy-identity");
+    }
+
+    [Fact]
+    public void ProxyIdentityInputsExist()
+    {
+        foreach (var path in FoundationProxyIdentity.Inputs) Assert.True(File.Exists(Path.Combine(StaticCheckVectorTests.Root, path)), path);
     }
 
     [Theory]

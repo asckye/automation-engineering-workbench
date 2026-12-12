@@ -94,6 +94,18 @@ internal static partial class Program
                 return ScriptInputChecks.Run(Server, args[3], args[4], args.Length > 5 ? args[5] : "");
             }
             if(args.Length > 1 && args[1] == "child-stdin-only") { await ChildStdinTests(); return 0; }
+            if(args.Length >= 3 && args[1] == "hmi-traversal-only") {
+                // The adapter's reflection traversal of Classic and Unified screens, run in the worker's own TiaMcp.Adapter.<k> build.
+                // Its labels are Chinese; the suite reads this output as UTF-8.
+                Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+                TiaMcp.Harness.HmiScreenTraversal.EngineType = FindServerType(Server, "TiaMcp.Adapters.Native.Hmi.HmiScreenTraversal");
+                Check(TiaMcp.Harness.HmiScreenTraversal.EngineType.Assembly.GetName().Name == "TiaMcp.Adapter." + ReleaseKey(Server),
+                    "HMI screen traversal is not the worker's adapter build");
+                TiaMcp.Harness.HmiScreenTraversalTests.Run((ok, message) => { Check(ok, message); Passed++; Console.WriteLine("PASS " + message); });
+                Check(Passed == 18, "Incomplete adapter HMI screen traversal: " + Passed + " of 18 checks");
+                Console.WriteLine("COMPLETE: " + Passed + " adapter HMI screen traversal checks passed");
+                return 0;
+            }
 
             if(args.Length > 1 && args[1] == "worker-supervisor-only") return FoundationHostChecks.Suites("worker-robustness");
             if(args.Length >= 3 && (args[1] == "engineering-api-only" || args[1] == "hardware-contracts-only")) {

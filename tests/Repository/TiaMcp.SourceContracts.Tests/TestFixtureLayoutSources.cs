@@ -65,4 +65,17 @@ public sealed class TestFixtureLayoutSources
         }
         Assert.Empty(fixtures.Except(consumed).Order(StringComparer.Ordinal));
     }
+
+    [Fact]
+    public void Every_fixture_project_is_in_the_solution_and_the_offline_filter()
+    {
+        var fixtures = Files("tests/TestFixtures", "*.csproj");
+        Assert.NotEmpty(fixtures);
+        foreach (var solution in new[] { "TiaPortalOpenness.slnx", "eng/TiaPortalOpenness.Offline.slnf" })
+        {
+            var text = File.ReadAllText(Path.Combine(Root, solution));
+            Assert.Empty(fixtures.Where(fixture => !text.Contains("\"" + fixture + "\"", StringComparison.Ordinal))
+                .Select(fixture => solution + ": " + fixture));
+        }
+    }
 }

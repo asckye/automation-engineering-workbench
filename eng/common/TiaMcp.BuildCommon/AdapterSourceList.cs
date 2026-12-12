@@ -12,23 +12,28 @@ public sealed class AdapterSourceList
     private readonly Dictionary<string, Parsed> parsed = [];
     public IReadOnlyDictionary<string, string> Sources => sources;
 
+    // Repository folders and files this list reads; every one exists in the checkout (AdapterSourceListTests pins that).
+    public const string PipelineRoot = "src/Host/ToolPipeline";
+    public const string SharedRoot = "src/Core/Shared";
+    // src/Host also holds FoundationHost and ToolPipeline; only the pipeline and tool sources belong to this list.
+    public static readonly string[] HostTrees = ["src/Host/Pipeline", "src/Host/Tools"];
+    public static readonly string[] PolicyFiles = ["src/Openness/Adapters/Policy/CrossReferenceTreeReader.cs",
+        "src/Openness/Adapters/Policy/OpennessReleaseContract.cs"];
+    public static IEnumerable<string> ListedRoots => [PipelineRoot, SharedRoot, .. HostTrees, .. PolicyFiles];
+
     public AdapterSourceList(string? root = null, string? nativeDirectory = null)
     {
         root ??= Repository.FindRoot();
-        directory = Path.Combine(root, "src", "Host", "ToolPipeline");
+        directory = Path.Combine(root, PipelineRoot.Replace('/', Path.DirectorySeparatorChar));
         ReadTree(directory);
-        foreach (var folder in new[] { "src/Core/Shared", "src/Core/Shared/Host" })
+        // Only the top-level shared files: src/Core/Shared has no subfolders since ARCH-TAIL-1b removed src/Shared/Host.
+        var shared = Path.Combine(root, SharedRoot);
+        if (Directory.Exists(shared))
+            foreach (var path in Directory.EnumerateFiles(shared, "*.cs").Order(Comparer<string>.Create(ComparePaths))) sources[path] = Repository.ReadSource(path);
+        foreach (var tree in HostTrees) ReadTree(Path.Combine(root, tree));
+        foreach (var file in PolicyFiles)
         {
-            var shared = Path.Combine(root, folder);
-            if (Directory.Exists(shared))
-                foreach (var path in Directory.EnumerateFiles(shared, "*.cs").Order(Comparer<string>.Create(ComparePaths))) sources[path] = Repository.ReadSource(path);
-        }
-        // src/Host also holds FoundationHost and ToolPipeline; only the pipeline and tool sources belong to this list.
-        ReadTree(Path.Combine(root, "src/Host/Pipeline"));
-        ReadTree(Path.Combine(root, "src/Host/Tools"));
-        foreach (var file in new[] { "CrossReferenceTreeReader.cs", "OpennessReleaseContract.cs" })
-        {
-            var path = Path.Combine(root, "src/Openness/Adapters/Policy", file);
+            var path = Path.Combine(root, file);
             if (File.Exists(path)) sources[path] = Repository.ReadSource(path);
         }
         if (nativeDirectory != null)

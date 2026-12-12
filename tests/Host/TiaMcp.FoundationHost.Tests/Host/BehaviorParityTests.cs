@@ -1,4 +1,4 @@
-extern alias enginefixture;
+extern alias offlinefixture;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -78,7 +78,7 @@ public sealed class BehaviorParityTests
                     : tool == "CloseProject" ? new JsonObject { ["dryRun"] = true }
                     : new JsonObject { ["softwarePath"] = "PLC", ["groupPath"] = "", ["dir"] = bundle, ["dryRun"] = true };
                 File.WriteAllText(Path.Combine(bundle, "P.ap18"), "fixture");
-                var engine = JsonNode.Parse(enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine
+                var engine = JsonNode.Parse(offlinefixture::TiaMcp.Offline.Tests.BehaviorParityEngine
                     .RunPrecondition(tool, message, parameter, argument, wrapped, true, args.ToJsonString()))!;
                 var shared = JsonNode.Parse(EngineHostParity.RunPrecondition(tool, message, parameter, argument, wrapped, true, args.ToJsonString()))!;
                 Assert.True(JsonNode.DeepEquals(BehaviorParityCases.Project(engine), BehaviorParityCases.Project(shared)));
@@ -219,7 +219,7 @@ public sealed class BehaviorParityTests
     [MemberData(nameof(Cases))]
     public async Task Dispatch_paths_have_identical_behavior(string scenario, string code, string outcome, string execution)
     {
-        var engine = JsonNode.Parse(enginefixture::TiaMcp.Offline.Tests.BehaviorParityEngine.Run(scenario))!;
+        var engine = JsonNode.Parse(offlinefixture::TiaMcp.Offline.Tests.BehaviorParityEngine.Run(scenario))!;
         var shared = JsonNode.Parse(EngineHostParity.Run(scenario))!;
         var plcHost = JsonNode.Parse(EngineHostParity.Run(scenario, plcWorker: true))!;
         Assert.True(JsonNode.DeepEquals(engine, plcHost), scenario + "\nfrozen-engine=" + engine + "\nplc-host=" + plcHost);

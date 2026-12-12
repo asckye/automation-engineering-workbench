@@ -254,6 +254,10 @@ internal static class DotnetSuites
             if (failed > 0 || names.Count == 0) return new CommandResult(failed == 0 ? 0 : 1, output.ToString(), errors.ToString());
         }
         if (names.Count == 0) throw new ReleaseException("at least one -Suite or -SelfTest is required", 64);
+        // -PublicApiRoot reaches the suite build and the test process the same way TIA_MCP_TEST_PUBLIC_API_ROOT does.
+        if (options.Get("PublicApiRoot") is { } publicApi)
+            environment = new Dictionary<string, string?>(environment ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase)
+                { ["TIA_MCP_TEST_PUBLIC_API_ROOT"] = publicApi };
         var catalog = LoadCatalog(options.Get("Catalog", Path.Combine(root, "tests/test-suites.json")), root);
         names = WithCompanions(names, catalog);
         var unknown = names.Where(name => !catalog.ContainsKey(name)).Distinct().Order(PythonStringComparer.Instance).ToArray();

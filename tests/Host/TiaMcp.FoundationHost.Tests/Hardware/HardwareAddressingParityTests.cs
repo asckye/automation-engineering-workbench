@@ -1,4 +1,4 @@
-extern alias enginefixture;
+extern alias offlinefixture;
 using System.Text.Json.Nodes;
 using ModelContextProtocol.Protocol;
 using Xunit;
@@ -31,7 +31,7 @@ public sealed class HardwareAddressingParityTests
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation("hardware-parity");
         TiaMcp.FoundationHost.HostConfiguration.ReleaseKey = "21";
         using var release = HostContract.UseRelease("21");
-        var expected = Normalize(enginefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map(tool, evidence, write));
+        var expected = Normalize(offlinefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map(tool, evidence, write));
         var actual = Normalize(HostContract.Map(tool, new HostResponse { Message = "fixture", Meta = JsonNode.Parse(evidence)!.AsObject() }, write, false));
         Assert.Equal(outcome, (string?)actual["meta"]?["outcome"]);
         Assert.True(JsonNode.DeepEquals(expected, actual), actual.ToJsonString());
@@ -76,7 +76,7 @@ public sealed class HardwareAddressingParityTests
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation("hardware-parity");
         const string evidence = "{\"success\":true,\"dataComplete\":false,\"offset\":0,\"limit\":1,\"expectedCount\":2,\"records\":[{}]}";
         using var release = HostContract.UseRelease("21");
-        var expected = Normalize(enginefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map("GetDeviceAddressing", evidence, false));
+        var expected = Normalize(offlinefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map("GetDeviceAddressing", evidence, false));
         var actual = Normalize(HostContract.Map("GetDeviceAddressing",
             new HostResponse { Message = "fixture", Meta = JsonNode.Parse(evidence)!.AsObject() }, false, false));
         Assert.True(JsonNode.DeepEquals(expected, actual));
@@ -92,7 +92,7 @@ public sealed class HardwareAddressingParityTests
         using var correlation = TiaMcpServer.ModelContextProtocol.InvocationJournal.UseCorrelation("hardware-parity");
         const string evidence = "{\"success\":false,\"status\":\"HmiReadSessionBlocked\"}";
         using var release = HostContract.UseRelease("21");
-        var expected = Normalize(enginefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map("GetDeviceAddressing", evidence, false));
+        var expected = Normalize(offlinefixture::TiaMcp.Offline.Tests.HardwareAddressingParityEngine.Map("GetDeviceAddressing", evidence, false));
         var actual = Normalize(HostContract.Map("GetDeviceAddressing",
             new HostResponse { Message = "fixture", Meta = JsonNode.Parse(evidence)!.AsObject() }, false, false));
         Assert.True(JsonNode.DeepEquals(expected, actual));
