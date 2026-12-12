@@ -22540,6 +22540,58 @@
           "identifier": "TiaMcp.FoundationHost.Tests.WorkerFacadeTableTests/Only_root_session_rows_and_engine_probes_name_the_foundation_engine( ):01024add0c6a44615b5c3e9878ee0590a90e274ad5e91a1fec69e187697dc355:1"
         }
       ]
+    },
+    {
+      "task": "ISSUE-29-FIXTURES",
+      "maintainerDate": "2026-12-03",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour): #29 adds the host-internal ReleaseClosedProject operation, so each release's worker operation signature golden gains one line, recaptured with TIA_MCP_UPDATE_GOLDEN; the PlcWorker fault fixture's request handler gains the close/release cases; no existing expectation is weakened",
+      "items": [
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/14sp1.txt",
+          "kind": "fixture-changed",
+          "identifier": "1cce0a781f9418c75e3baa77a75cb36ec436e07893029f87e2893f33774ad4d0->7134d97206b07f266fb91b0af4e12b6b50676b055381e6380b934056ec7d0244"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/15.1.txt",
+          "kind": "fixture-changed",
+          "identifier": "aab6f39b0d430e10a4d289b8bf99886b071f684f1d45318bec39f5cfbfcb1469->1ea09c4ad337f1f723b00c2cd3c8f5c246fc6f179ebc467c4544b1f9597e4c57"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/16.txt",
+          "kind": "fixture-changed",
+          "identifier": "e12465f39386ea690f682f1d685a4e20853f790969c299ad45a3df6c279cc92d->3c6ef5816fc83e1886f5befe3bff02abfc99925cc4a4b38fa340654d744723c5"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/17.txt",
+          "kind": "fixture-changed",
+          "identifier": "e12465f39386ea690f682f1d685a4e20853f790969c299ad45a3df6c279cc92d->3c6ef5816fc83e1886f5befe3bff02abfc99925cc4a4b38fa340654d744723c5"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/18.txt",
+          "kind": "fixture-changed",
+          "identifier": "e19527d7c31d2fc07e43f642ecb3b178ecb494251c7fcf74bf9011ca2293f312->86a8835617dfb5ce54ad38e8eab34c0475c5fd24d7857dfa99bde439aa970b5a"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/19.txt",
+          "kind": "fixture-changed",
+          "identifier": "8d1bd139bc81ee41d19938937204fda3b9ce2b55d94b13d3f18dc76fd74d879c->d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/20.txt",
+          "kind": "fixture-changed",
+          "identifier": "8d1bd139bc81ee41d19938937204fda3b9ce2b55d94b13d3f18dc76fd74d879c->d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547"
+        },
+        {
+          "path": "tests/FoundationHost/TiaMcp.FoundationHost.Tests/Fixtures/WorkerOperationSignatures/21.txt",
+          "kind": "fixture-changed",
+          "identifier": "8d1bd139bc81ee41d19938937204fda3b9ce2b55d94b13d3f18dc76fd74d879c->d7fed447fa7f20a5ff55b1c38525752879fe892dfaa5995947168470b65c4547"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):6ae00a4202a2c697fb35380db21c5eedad926211479cfcfd9d79abcf6d9c791f:1"
+        }
+      ]
     }
   ]
 }
