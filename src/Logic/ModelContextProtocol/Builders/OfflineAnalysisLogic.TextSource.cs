@@ -20,7 +20,7 @@ namespace TiaMcpServer.ModelContextProtocol
         {
             var doc = new BlockDocument { Format = format };
             var lines = text.Replace("\r\n", "\n").Split('\n');
-            var inBlockComment = false;
+            var openComment = BlockComment.None;
             var declared = false;
             bool pendingType = false;
             string? blockTerminator = null;
@@ -77,15 +77,22 @@ namespace TiaMcpServer.ModelContextProtocol
             for (var i = 0; i < lines.Length; i++)
             {
                 var raw = lines[i].TrimEnd();
-                bool wasInBlockComment = inBlockComment;
-                var code = StripComments(raw, ref inBlockComment, out var comment, simaticSd: format == "S7DCL" || stl != null);
+                var previousComment = openComment;
+                var code = StripComments(raw, ref openComment, out var comment, simaticSd: format == "S7DCL" || stl != null);
                 var codeTrim = code.Trim();
                 var hasComment = comment.Trim().Length > 0;
-                if (current != null && !hasComment && codeTrim.Length == 0 && wasInBlockComment != inBlockComment)
+                if (current != null && !hasComment && codeTrim.Length == 0 && previousComment != openComment)
                 {
+                    // Net comment change over a run of omitted comment-only lines; "*/ (*" closes one comment and opens another.
                     var delimiters = current.OmittedCommentDelimiters ??= new Dictionary<int, string>();
                     int nextLine = current.SourceLines.Count;
-                    if (!delimiters.Remove(nextLine)) delimiters[nextLine] = inBlockComment ? "(*" : "*)";
+                    var start = !delimiters.TryGetValue(nextLine, out var earlier) ? previousComment
+                        : earlier.StartsWith("*)", StringComparison.Ordinal) ? BlockComment.Paren
+                        : earlier.StartsWith("*/", StringComparison.Ordinal) ? BlockComment.Slash : BlockComment.None;
+                    delimiters.Remove(nextLine);
+                    if (start != openComment)
+                        delimiters[nextLine] = start == BlockComment.None ? Opener(openComment)
+                            : openComment == BlockComment.None ? Closer(start) : Closer(start) + " " + Opener(openComment);
                 }
 
                 var canonicalLine = MlcRegex.Replace(raw.Trim(), m => resources.TryGetValue(m.Value, out var r) ? "\"" + r + "\"" : "<mlc>");
@@ -293,32 +300,38 @@ namespace TiaMcpServer.ModelContextProtocol
             }
         }
 
-        // Splits a source line into code and comment parts; handles // and multi-line (* *) and skips string literals.
-        public static string StripComments(string line, ref bool inBlockComment, out string comment) =>
-            StripComments(line, ref inBlockComment, out comment, simaticSd: false);
+        // Open multi-line comment carried from one line to the next; a comment closes only on its own delimiter (no nesting).
+        public enum BlockComment { None, Paren, Slash }
 
-        internal static string StripComments(string line, ref bool inBlockComment, out string comment, bool simaticSd)
+        internal static string Opener(BlockComment comment) => comment == BlockComment.Slash ? "/*" : "(*";
+        internal static string Closer(BlockComment comment) => comment == BlockComment.Slash ? "*/" : "*)";
+
+        // Splits a source line into code and comment parts; handles //, multi-line (* *) and, in SCL, /* */ and skips '...' and "..." literals.
+        public static string StripComments(string line, ref BlockComment blockComment, out string comment) =>
+            StripComments(line, ref blockComment, out comment, simaticSd: false);
+
+        internal static string StripComments(string line, ref BlockComment blockComment, out string comment, bool simaticSd)
         {
             var code = new StringBuilder();
             var commentText = new StringBuilder();
             var i = 0;
             while (i < line.Length)
             {
-                if (inBlockComment)
+                if (blockComment != BlockComment.None)
                 {
-                    var end = line.IndexOf("*)", i, StringComparison.Ordinal);
+                    var end = line.IndexOf(Closer(blockComment), i, StringComparison.Ordinal);
                     if (end < 0) { commentText.Append(line, i, line.Length - i); i = line.Length; }
-                    else { commentText.Append(line, i, end - i).Append(' '); i = end + 2; inBlockComment = false; }
+                    else { commentText.Append(line, i, end - i).Append(' '); i = end + 2; blockComment = BlockComment.None; }
                     continue;
                 }
                 var c = line[i];
-                if (c == '\'' || simaticSd && c == '"')
+                if (c == '\'' || c == '"')
                 {
                     int start = i++;
                     while (i < line.Length)
                     {
                         char next = line[i++];
-                        if (simaticSd && next == '$' && i < line.Length) { i++; continue; }
+                        if (next == '$' && (simaticSd || c == '\'') && i < line.Length) { i++; continue; }
                         if (next != c) continue;
                         if (!simaticSd || i == line.Length || line[i] != c) break;
                         i++;
@@ -327,7 +340,8 @@ namespace TiaMcpServer.ModelContextProtocol
                     continue;
                 }
                 if (c == '/' && i + 1 < line.Length && line[i + 1] == '/') { commentText.Append(line, i + 2, line.Length - i - 2); break; }
-                if (c == '(' && i + 1 < line.Length && line[i + 1] == '*') { inBlockComment = true; i += 2; continue; }
+                if (c == '(' && i + 1 < line.Length && line[i + 1] == '*') { blockComment = BlockComment.Paren; i += 2; continue; }
+                if (!simaticSd && c == '/' && i + 1 < line.Length && line[i + 1] == '*') { blockComment = BlockComment.Slash; i += 2; continue; }
                 code.Append(c); i++;
             }
             comment = commentText.ToString();
@@ -336,7 +350,7 @@ namespace TiaMcpServer.ModelContextProtocol
 
         private static string StripCommentsSimple(string line)
         {
-            var dummy = false;
+            var dummy = BlockComment.None;
             return StripComments(line, ref dummy, out _);
         }
 
@@ -345,12 +359,21 @@ namespace TiaMcpServer.ModelContextProtocol
             var depth = 0; var max = 0;
             foreach (var line in codeLines)
             {
-                depth += NestOpenRegex.Matches(line).Count;
+                if (RegionTitleStart(line) >= 0) continue; // REGION and its free-text title open or close nothing that nests
+                var code = PlcDocumentationLogic.StripStrings(line); // keywords inside '...' and "..." do not nest
+                depth += NestOpenRegex.Matches(code).Count;
                 if (depth > max) max = depth;
-                depth -= NestCloseRegex.Matches(line).Count;
+                depth -= NestCloseRegex.Matches(code).Count;
                 if (depth < 0) depth = 0;
             }
             return max;
+        }
+
+        // Index where the free-text title of a "REGION <title>" line begins, or -1 when the code does not start with REGION.
+        internal static int RegionTitleStart(string code)
+        {
+            var match = RegionLineRegex.Match(code);
+            return match.Success ? match.Length : -1;
         }
 
         private static void CollectTextCalls(IEnumerable<string> codeLines, BlockDocument doc)

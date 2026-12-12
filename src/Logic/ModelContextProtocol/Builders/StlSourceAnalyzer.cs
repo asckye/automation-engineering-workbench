@@ -65,7 +65,8 @@ namespace TiaMcpServer.ModelContextProtocol
                 Lines = text.TrimStart('\uFEFF').Replace("\r\n", "\n").Split('\n');
                 code = new string[Lines.Length];
                 comments = new bool[Lines.Length];
-                bool comment = false, attribute = false;
+                var comment = OfflineAnalysisLogic.BlockComment.None;
+                bool attribute = false;
                 Block? current = null;
                 for (int i = 0; i < Lines.Length; i++)
                 {

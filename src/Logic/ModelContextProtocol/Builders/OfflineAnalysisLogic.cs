@@ -70,6 +70,7 @@ namespace TiaMcpServer.ModelContextProtocol
         private static readonly Regex InstanceCallRegex = new Regex(@"#([A-Za-z_][\w]*)(?:\.([A-Za-z_][\w]*))?\s*(\{[^}]*\})?\s*\(", RegexOptions.Compiled);
         private static readonly Regex BareCallRegex = new Regex(@"(?<![#""\w.])([A-Za-z_][\w]*)\s*(\{[^}]*\})?\s*\(", RegexOptions.Compiled);
         private static readonly Regex NestOpenRegex = new Regex(@"\b(IF|CASE|FOR|WHILE|REPEAT)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex RegionLineRegex = new Regex(@"^\s*REGION(?![\w.])", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly Regex NestCloseRegex = new Regex(@"\bEND_(IF|CASE|FOR|WHILE|REPEAT)\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private static readonly HashSet<string> SclKeywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {

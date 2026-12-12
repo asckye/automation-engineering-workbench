@@ -13,8 +13,8 @@ namespace TiaMcpServer.ModelContextProtocol
         private const string Deadend = "state-machine-deadend";
         private const string Identifier = @"(?:[\p{L}_]\w*|""(?:\$[^\n]|""""|[^""$\n])*"")";
         private static readonly Regex Lexeme = new Regex(
-            @"(?<comment>//[^\n]*|\(\*[\s\S]*?(?:\*\)|\z))|'(?:\$[\s\S]|''|[^'$])*'|" +
-            @"(?<region>REGION(?![\w.])(?:(?!\(\*)[^\n])*|END_REGION(?![\w.]))|" +
+            @"(?<comment>//[^\n]*|\(\*[\s\S]*?(?:\*\)|\z)|/\*[\s\S]*?(?:\*/|\z))|'(?:\$[\s\S]|''|[^'$])*'|" +
+            @"(?<region>REGION(?![\w.])(?:(?!\(\*|/\*)[^\n])*|END_REGION(?![\w.]))|" +
             @"(?<literal>(?:L?(?:TIME_OF_DAY|DATE_AND_TIME|TIME|TOD|DATE|DTL|DT|T|D)|S5T(?:IME)?)#[\w.:+-]+)|" +
             @"(?<number>(?:U?[SDL]?INT#[+-]?)?(?:16#[0-9A-F_]+|8#[0-7_]+|2#[01_]+|[0-9][0-9_]*))|" +
             @"(?<name>#?" + Identifier + @"(?:\." + Identifier + @")*)|:=|\.\.|\S", IgnoreCase);
