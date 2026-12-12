@@ -35249,6 +35249,153 @@
           "identifier": "/source-contracts/minimumPassed:614-\u003E613"
         }
       ]
+    },
+    {
+      "task": "ARCH-TAIL-B1",
+      "maintainerDate": "2026-12-08",
+      "reason": "\u7EF4\u62A4\u8005 2026-12-08 \u6279\u51C6 plan row ARCH-TAIL-1 (TAIL-1d, TAIL-1e) and the 2026-12-11 re-review leftovers, applied under the standing approval of 2026-12-03 with lead decisions recorded here. Findings: Test-FoundationProxyIdentity.py deleted as the duplicate of the .cs (same checks over a smaller link list); the .cs program rewritten so it compiles again (19 original checks kept, 2 registry checks added, Refused narrowed to AdapterPreconditionException); extern alias enginefixture renamed offlinefixture (6 \u002B 2 assertion fingerprints); DispatchGuardChecks.SerializedCallGuardTests (13 checks) moved line for line to the net10 xunit test ToolPipeline.Tests SerializedCallGuardTests.Direct_SDK_dispatch_guard_returns_V4 against the real SerializedCallTool; retired with lead decision: PackagedEngineLayout.cs and UnifiedNativeFixture.cs (helpers without assertions whose callers were removed earlier), ScriptInputChecks.cs and the script-inputs-only mode (covered by eng/scripts/checks/Test-CampaignInputs.cs), five Offline.Fixtures duplicates whose bodies exist verbatim in the live Offline.Tests; fixture-changed = two README updates and the unread sha256 fields dropped from oracle-sources.json. Stricter: proxy-identity job in merge-check, every fixture in slnx/slnf, DeadToolReferences reads each file once, AdapterSourceList roots must exist, HmiScreenTraversal (18 checks x2) and HostDomainShapeChecks worker restoration wired into harness/tool-pipeline, OfflineFixtureSources guard now blocks the live adapter/worker assemblies and session sources. Minimums raised: release-tool 895, harness 7423, tool-pipeline 1895, source-contracts 615 (613 \u002B 2). Verified by independent review.",
+      "items": [
+        {
+          "path": "eng/scripts/checks/Test-FoundationProxyIdentity.cs",
+          "kind": "assertion-removed",
+          "identifier": "\u003Ctop-level\u003E:1af21555353e4feacc93afc2727761bd703f1b708ad88784c984dc93c6b9b635:1"
+        },
+        {
+          "path": "eng/scripts/checks/Test-FoundationProxyIdentity.py",
+          "kind": "check-file-deleted",
+          "identifier": "file:a0ae4b7c254e60c584ac738295692b3343d936976bd70efe6c4b5bc01826872b"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Connection_failure_mapping_preserves_the_read_failed_outcome( ):43efd774bd9279d836a35ea1785361004a5f185edb4010c67807db66a41ba92d:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Connection_failure_mapping_preserves_the_read_failed_outcome( ):908f50f582ecd817906011d02505d22994a72f390b499b8ba0793ca625d66f0a:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Partial_address_read_preserves_records_and_next_offset( ):43efd774bd9279d836a35ea1785361004a5f185edb4010c67807db66a41ba92d:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Partial_address_read_preserves_records_and_next_offset( ):908f50f582ecd817906011d02505d22994a72f390b499b8ba0793ca625d66f0a:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Released_hardware_mapping_matches_the_host( string tool , string evidence , bool write , string outcome ):17f8cf9f89bfe3e92296780f30bb1ff9619082448009f8355c9ea546c6e0ff8e:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Hardware/HardwareAddressingParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "HardwareAddressingParityTests/Released_hardware_mapping_matches_the_host( string tool , string evidence , bool write , string outcome ):7af7230c11f9856690646a6749fd950c5e1677bd7f9ca1074db9409e8583ab17:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/BehaviorParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "BehaviorParityTests/Authored_precondition_messages_and_parameters_reach_both_hosts( string tool , string message , string parameter , bool argument ):2551d6cae6e0397e3c0ad9eed09876bf017b4d8daa04c5b3f2bbf925d2c43c66:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Host/BehaviorParityTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "BehaviorParityTests/Dispatch_paths_have_identical_behavior( string scenario , string code , string outcome , string execution ):e0b07597e8f07cdec4583572ca46c62410dbdbd37c5ece92425d1f7134a400bf:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):3fd04caba52754be5b277d23075d21c07c606c9d72742e48358663438e0196ac:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):6e1c1d5e7060d756d5b9a96f31aceb2d521d98b57a156075968e89da32786c2b:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):7addf8ed785e03daccde56e3161854240cf32d6e51a22a55872519e9d917fce2:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):80deefdea3fb6252ddd90c64da5fe5b64f3794e3f450979d29adca49fd9cbf87:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):d3a8d4a4b1649e9bbb7285ecf88f216d62a50d9847a8ed81f476dc84b76c0ecf:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/DispatchGuardChecks.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/SerializedCallGuardTests( ):f92417d6376f5a460b45a4c200667ada3ff5a50ad0183d4eeeb4789b3f78f4d9:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/PackagedEngineLayout.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:6d82f1b29e260e1ab69a72492297a2e9ae9f16656b0f6a51107b47538260664e"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):0c3bad42a7ec9f7a97ba7ae6cac58b72d0ce210505235de10cab2f2fe46ea071:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/README.md",
+          "kind": "fixture-changed",
+          "identifier": "5b21eea45d41ce718314235e03351579e7a9c3217b0d75c813a0403c597399fb-\u003Ea6a8e00f5f5257f98cdb91ccf36ea693c404078bcaa8511538dc81cdaa12f573"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/ScriptInputChecks.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:abfe18e58771ea04b2f989b15a0324b24e253f08d638e1914b7427b898a62886"
+        },
+        {
+          "path": "tests/Host/TiaMcp.Harness/UnifiedNativeFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:b2a38f758fae081d2d08b7d8d8f095f23c8b2b16aa32ffcf71e9f60579db5cdd"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/BundleLayoutData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:b283486470224f04c1d0d11695c2a24b7c992e45c7c7665a61756fe4eb2fced5"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/HardwareAmlTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:c03ea6520c5c95cda1eba3cfe0ee8d464bd32e4f98f16f5f5374140df58377a5"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/ImportStagingTestsFixture.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:32eb4c1b68812fc85020810c1cdc626fe3bb7959834eb4048731a9e628148801"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/McpLocalProcessTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:691a5bfef667926d3957f3490598ab4daa7af11f1b462c782eb5e07e9d40f482"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/README.md",
+          "kind": "fixture-changed",
+          "identifier": "4401836b00dc2731bdb53372b1fac5f964d4d3bd9cf4c733c07951974d81ca3d-\u003E4a507fb4f0ca58b8741b0962439e16c77408aef97cf18e05e7a3dcc9bdbfcab1"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/V4HmiContractTestsData.cs",
+          "kind": "check-file-deleted",
+          "identifier": "file:39a50ce6ccf17546dfd7f6e9685fac793e9a3ad2064e8fdbb5ceb3223e5e1a9d"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.Offline.Fixtures/oracle-sources.json",
+          "kind": "fixture-changed",
+          "identifier": "965dd5e71a8a0f5c17664c368038a14af5cd876f8a0517a2813b98cbe06b6ae0-\u003Eb93b43213b2ea945fb5eb346c5ce64888586adbd5dc4f500b6f3a021c055ec44"
+        }
+      ]
     }
   ]
 }
