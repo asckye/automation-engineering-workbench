@@ -8,8 +8,14 @@
 
 ### Changed
 
-- (filled by the lead)
-- （由主导代理补充）
+- PLC block, UDT and tag table overwrites (`ImportPlcBlock`, `ImportPlcType`, `ImportPlcTagTable` and `BuildAndImportPlcArtifact` with `overwrite=true`) need the `data.evidence.planHash` of a `dryRun` preview of the same call as `expectedPlanHash`, with approval on or off, and recheck the replaced objects before writing: a changed object is refused with `PLAN_STALE` (`target-changed`), and an object whose dates cannot be read is refused with `PLAN_STALE` (`target-state-unreadable`). `BuildAndImportPlcArtifact` has the new optional parameter `expectedPlanHash`; its preview with `softwarePath` lists the objects it will replace in `data.evidence.targetState`, found by case-insensitive name. Overwrites that replace no existing object need no hash.
+- PLC 块、UDT 和变量表的覆盖导入（`ImportPlcBlock`、`ImportPlcType`、`ImportPlcTagTable`，以及 `overwrite=true` 的 `BuildAndImportPlcArtifact`）须把同一调用 `dryRun` 预览的 `data.evidence.planHash` 作为 `expectedPlanHash` 传入，审批开启或关闭都一样；写入前复核被替换的对象：对象已变化时返回 `PLAN_STALE`（`target-changed`），日期无法读取时返回 `PLAN_STALE`（`target-state-unreadable`）。`BuildAndImportPlcArtifact` 新增可选参数 `expectedPlanHash`，带 `softwarePath` 的预览在 `data.evidence.targetState` 中列出将被替换的对象（按不区分大小写的名称查找）。不替换已有对象的覆盖导入不需要哈希。
+- Without an online-target list, `WritePlcWebVars` and `SetPlcWebOperatingMode` need a full IPv4 literal as `host` and refuse a host name with `PRECONDITION_FAILED` (`online-target-not-ipv4`), as `DownloadPlc` and the other online writes already do.
+- 没有在线目标清单时，`WritePlcWebVars` 和 `SetPlcWebOperatingMode` 的 `host` 须为完整的 IPv4 字面量，主机名以 `PRECONDITION_FAILED`（`online-target-not-ipv4`）拒绝，与 `DownloadPlc` 等在线写入一致。
+- The approval card of an online write shows every value it writes in full and masks only the credential parameters the tool declares. A write whose value the card could only show as a hash (over 4096 characters, or under a field named `base64` or ending in `content` or `text`) or would mask (a credential-like field or text) is refused with `INVALID_ARGUMENT` before the card is shown.
+- 在线写入的审批卡完整显示每一个写入值，只遮蔽工具声明的凭据参数。卡片只能以哈希显示的值（超过 4096 个字符，或位于名为 `base64`、以 `content` 或 `text` 结尾的字段下）或会被遮蔽的值（像凭据的字段或文本），在显示审批卡之前以 `INVALID_ARGUMENT` 拒绝。
+- `ManagePlcGitRepository` and the Workbench change review run Git with automatic maintenance and gc switched off and refuse a repository whose Git data or configuration points to a network or non-local path or holds links. Running a local tool no longer waits indefinitely for output held open by a child process.
+- `ManagePlcGitRepository` 和工作台的变更审查运行 Git 时关闭自动维护和 gc；Git 数据或配置指向网络路径、非本地路径或含链接的仓库会被拒绝。运行本地工具时，不再因子进程占用输出而无限等待。
 
 ### Fixed
 
