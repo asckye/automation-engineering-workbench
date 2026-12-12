@@ -35396,6 +35396,28 @@
           "identifier": "965dd5e71a8a0f5c17664c368038a14af5cd876f8a0517a2813b98cbe06b6ae0-\u003Eb93b43213b2ea945fb5eb346c5ce64888586adbd5dc4f500b6f3a021c055ec44"
         }
       ]
+    },
+    {
+      "task": "VC-REFRESH-1",
+      "maintainerDate": "2026-12-03",
+      "reason": "\u7EF4\u62A4\u8005\u6279\u51C6\u7684\u7F3A\u9677\u4FEE\u590D VC-REFRESH-1 (found by the TAIL batch 2 review), applied under the standing approval of 2026-12-03. The McpPanelTests page-command theory asserted that attaching a project does not read version control, which was the defect itself; Connect and OpenProject now must load version-control support and workspaces (no status compare until the page is shown), and the other page commands keep the strict no-version-control assertion. The three removed assertions are replaced by stronger ones; new VciPanelTests fail on the old code.",
+      "items": [
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/McpPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.McpPanelTests/Page_commands_use_the_shared_session_and_preserve_the_V4_result( string action ):04798b375a3b2e7868c2f1cd3ee7b917e147694bd662bb2aee10ba3365fd6480:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/McpPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.McpPanelTests/Page_commands_use_the_shared_session_and_preserve_the_V4_result( string action ):e39c973d094fba6beee44c7428a0302c142ad490ca80d99b5d6afebc8b690c2b:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/McpPanelTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.McpPanelTests/Page_commands_use_the_shared_session_and_preserve_the_V4_result( string action ):eaeb1ec43ee17610948ef0ca4e0f8cd4e5a3e8441a6bc191c88b03258ede7847:1"
+        }
+      ]
     }
   ]
 }
