@@ -11131,6 +11131,55 @@
           "identifier": "compile-include:7b96d212d7a9474a7aa096686472d02af17289c94f184edce288e6a7497b7d80"
         }
       ]
+    },
+    {
+      "task": "SEC-A2",
+      "maintainerDate": "2026-12-11",
+      "reason": "维护者 2026-12-11 批准（按推荐办）：SEC-A2 将 README 承诺 2 与 5 落实到实现，含更严格的行为；授权把相关测试行改为更严格的预期（无法备份目标改按日期比较并记录 blockedReason；无在线目标清单时 Web 写入要求 IPv4 字面量）",
+      "items": [
+        {
+          "path": "tests/Adapters/TiaMcp.Adapters.Contracts.Tests/RuntimeOnlineTargetPolicyTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "RuntimeOnlineTargetPolicyTests/Runtime_tools_share_the_list_and_preserve_unconfigured_behavior( string tool , string parameter ):86484eee77bc7c3d855fd0e2fdd4872a807f5b09e2586520b6919b6ef0f7f3c6:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state( string reason ):10e2011ae0a416e78f7902873ca008a1cf90b762a749dc442b76e53bda266de4:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ImportStagingTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ImportStagingTests/Single_import_hash_binds_the_blocked_target_and_reason_without_reading_its_state( string reason ):a27601693776f130e53d16333af2147f31cf8737b9dfbd511e2e44d2f2bca74b:1"
+        }
+      ]
+    },
+    {
+      "task": "SEC-A3-approval",
+      "maintainerDate": "2026-12-11",
+      "reason": "Maintainer standing approval of 2026-12-03 (apply the lead's recommendations, including check changes for intended behaviour) and the 2026-12-11 decision to fix the re-review findings: an online write whose value the card would show only as a hash is now refused (5000-character case allowed -> refused); RepairAndReimportPlcBlock overwrite without a plan is now refused while SeedProjectFromReference stays the documented exception; the key-like-name masking row moved to a non-online tool (the unregistered WriteFixture, inferred FILE) with its masking expectation unchanged, and its write-target assertions moved unchanged into a new online-write row that shows the value in full",
+      "items": [
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalCardCompletenessTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalCardCompletenessTests/Online_write_refusal_names_the_reason( ):3b9aa65af59b9a73a8b728246e88f2cda6d727d20e8269d7193229780ad4d1f4:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):55e3799634c5d46a4e77526655cd1c5c6e70bac1337abfd6c80ee10e092affdb:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):9bd196841564c3c1757ed9c674a69b91e03cd5a592ee34d08c2441f72dca658d:1"
+        },
+        {
+          "path": "tests/KeptCode/TiaMcp.KeptCode.Tests/ApprovalTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Engine.Tests.ApprovalTests/Approval_card_shows_user_data_with_key_like_names( ):abdbb5539cf7e8f439c058478be82590121dd5fbef9d7191a4223b669821da23:1"
+        }
+      ]
     }
   ]
 }
