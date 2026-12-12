@@ -5,26 +5,32 @@
 面向 Siemens TIA Portal Openness 的 **Windows 桌面工作台与 MCP 服务**，精确覆盖 **V14 SP1、V15.1 及 V16–V21** 共八个版本。无论你只是接手陌生老工程查故障、核对 IO 点表，还是结合 AI 编程助手批量生成程序、做免硬件虚拟调试或跨代技改迁移，都可以在同一套默认受工作台人工审批与哈希链审计保护的环境中完成。
 
 > [!NOTE]
-> **名称与版本说明**：原名 **TIA Portal Openness MCP**。可执行文件 `TiaOpenness.exe`、Claude Code 插件 ID `tia-portal-openness-mcp` 和 MCP 服务名 `tia-portal` 保持不变以兼容已有配置，旧仓库链接由 GitHub 自动重定向。本页对应 4.x 源码（当前版本：[v4.4.1](docs/releases/v4.4.1.md)，GitHub **Latest**）。3.3 更新器不推送 4.x，请按[从 3.3 迁移到 4.0](docs/guides/migrate-3.3-to-4.0.md)并排安装；已下载发布包以包内文档为准。
+> **名称与版本说明**：原名 **TIA Portal Openness MCP**。可执行文件 `TiaOpenness.exe`、Claude Code 插件 ID `tia-portal-openness-mcp` 和 MCP 服务名 `tia-portal` 保持不变以兼容已有配置，旧仓库链接由 GitHub 自动重定向。本页对应 4.x 源码（当前版本：[v4.4.5](docs/releases/v4.4.5.md)，GitHub **Latest**）。3.3 更新器不推送 4.x，请按[从 3.3 迁移到 4.0](docs/guides/migrate-3.3-to-4.0.md)并排安装；已下载发布包以包内文档为准。
 
 ![AI MCP 客户端与工作台项目页共享 FoundationHost 会话，由匹配版本的隔离 PLC worker 操作 TIA Portal](docs/assets/architecture.zh-CN.svg)
 
 ## 能帮你解决哪些真实工程问题
 
 - **接手陌生工程与现场排障**
-  - **离线程序关系与因果分析（不调用 TIA）**：索引导出的 SimaticML XML 与 V20/V21 `SIMATIC SD`（`.s7dcl`），按网络号（`.s7dcl` 另给文件行号）查询调用链、读写点、信号追踪（`trace`）、改动影响面（`impact`）、孤儿定义与只读无源信号。
-  - **可交付的硬件 IO 对账表**：自动对齐机架槽位、模块订货号与 PLC 变量表，直接导出 Excel 点表及“地址冲突、有变量无硬件、有硬件无变量”三份核查清单。
-  - **可读化梯形图**：将 LAD/FBD 网络解读为可读的逻辑表达式（需连接打开的工程），支持静态梯形图渲染与块结构可视化差异对比。
-  - **在线与仿真互锁诊断**：支持从运行中的 PLCSIM Advanced 实例按符号读取写入者的门控条件（含优化 DB 成员，块内 `#` 局部变量不解析）排查“为什么没有输出”，无需接触实体 PLC。
-- **批量开发与工业级静态防错**
-  - **全品类工程读写**：覆盖 PLC 程序块（SCL、LAD、FBD、DB、UDT、软件单元）、监控表与强制表、经典 HMI 与 WinCC Unified、硬件与子网、项目库与全局库、Git / VCI 工作流，支持目录级批量导入（预览后按批准顺序执行，`PlanArtifactImportOrder` 可按声明的依赖排序），编译另行执行。
-  - **工业语义隐患审查**：开启 `semanticRules` 后，在博途常规编译之外离线揪出 `Temp` 临时区误放定时器/边沿实例、同一输出多线圈覆盖、主循环 OB 与循环中断 OB 共写同一点、`CASE` 顺控死状态等高频现场事故隐患。
-- **免硬件闭环虚拟调试与测试报告**
-  - **内置轻量被控对象模型（`plantModel`）**：PLCSIM Advanced 测试场景可直接模拟接触器/阀门数字反馈、单或双限位气缸行程、一阶惯性/积分过程量及标准 PROFIdrive 驱动握手，支持运行中动态注入与清除故障。
-  - **单周期级录波与验收报告**：支持按扫描周期推进、条件等待（`waitUntil`）与单步模式下的逐周期变化差分录波（连维持 1 个周期的瞬态脉冲也能捕获），可导出 JUnit 与 FAT / SAT 测试报告。
-- **跨代技改迁移与上位机对接工具箱**
-  - **标准 DB 偏移地址计算**：按 S7 非优化对齐规则离线算出标准访问全局 DB 与嵌套 UDT 成员的字节与位偏移（LInt、LReal、DT 等 64 位类型暂不计算），生成上位机 / MES / 第三方触摸屏通信点表。
-  - **老项目升级辅助**：离线拆解 S7-300/400 `STL/AWL` 控制流与寄存器寻址风险；自动提示 WinCC Unified JavaScript 脚本中残留的经典 VBS 写法。
+  - **离线程序关系与因果分析（不需要 TIA）**：索引导出的 SimaticML XML 与 V20/V21 SIMATIC SD（`.s7dcl`），按网络号（`.s7dcl` 另给文件行号）查看调用链、每个变量的读写点、信号追踪、改动影响面、未使用的定义，以及只读不写的变量。
+  - **SCL 顺控步序转状态机**：列出 SCL `CASE` 步序的状态和转移及源码行，为每个步序画 Mermaid 状态图，并标出没有出口或没有入口的状态，以及跳到未定义步的转移。
+  - **能和博途对照的梯形图**：工作台项目页按块导出的真实接线绘制 LAD 网络（并联支路、比较、通信指令、F_LAD 安全程序网络），引脚名称与博途一致；AI 客户端也可以把 LAD/FBD 网络读成逻辑表达式，并可视化对比程序块差异。
+  - **可交付的硬件 IO 对账表**：自动对齐机架槽位、模块订货号与 PLC 变量表，直接导出 Excel 点表，以及“地址冲突、有变量无硬件、有硬件无变量”三份核查清单。
+  - **仿真上的互锁诊断**：从运行中的 PLCSIM Advanced 实例按符号读取写入者的门控条件（含优化 DB 成员），排查“为什么没有输出”，不接触实体 PLC。
+- **批量编写 PLC 与 HMI 程序，进工程之前先查一遍**
+  - **常用工程对象全覆盖**：PLC 程序块（SCL、LAD、FBD、DB、UDT、软件单元）、监控表与强制表、经典 HMI 与 WinCC Unified 画面、硬件与子网、项目库与全局库、Git / VCI 版本控制。
+  - **导入前先检查整个目录**：`AuditEngineeringExports(preflight=true)` 在批量导入之前检查整个目录：SCL 语法、SimaticML 是否符合本机 PublicAPI 架构、块名称和编号是否重复，以及语义规则；之后按预览并批准的顺序导入（`PlanArtifactImportOrder` 可按声明的依赖排序），编译另行执行。
+  - **编译能过、现场会出事的隐患**：开启 `semanticRules` 后，离线揪出 `Temp` 里的定时器和边沿实例、同一输出多处线圈、主循环与循环中断共写同一点、`CASE` 中出不去的状态。
+  - **可复用的组件库**：把自己的库部件做成组件库包（SCL、S7DCL 或 SimaticML 源码，或引用本机已安装的全局库），并决定哪些允许 AI 使用。
+- **免硬件虚拟调试**
+  - **内置被控对象模型（`plantModel`）**：PLCSIM Advanced 测试场景可模拟数字反馈、单或双限位气缸、一阶惯性、积分过程和 PROFIdrive 驱动握手，运行中可注入和清除故障。
+  - **逐周期录波与测试报告**：按扫描周期推进、按条件等待（`waitUntil`），单步模式下逐周期记录每个变化（只维持一个周期的脉冲也能抓到），导出 JUnit 和 FAT/SAT 报告。
+- **技改迁移与上位机对接**
+  - **非优化 DB 地址表**：离线算出标准访问全局 DB 与嵌套 UDT 成员的字节和位偏移，用于 SCADA、MES 或第三方触摸屏通信（64 位类型暂不计算）。
+  - **老项目迁移辅助**：拆解 S7-300/400 STL/AWL 的控制流和地址寄存器风险，对比块接口，并提示 WinCC Unified JavaScript 中残留的经典 HMI（VBS 风格）写法。
+- **让 AI 客户端干活，由你把关**
+  - **用你已有的 AI 客户端**：Claude Code、Codex、Gemini CLI、Cursor、VS Code Copilot、OpenCode、通义千问、Kimi、元宝，都可以在工作台的“客户端”页一键配置；`FindTools` 和 `GetToolUsage` 按版本给出经过核实的调用示例，让 AI 选对工具、填对参数。
+  - **每个写操作都等你确认**：写入先预览，在工作台审批卡上列出要写入的每一个值，执行前对照工程再核对一次，按阶段报告结果（`meta.stages`），并记入哈希链审计日志。密码可以留在工作台里输入（`workbench:<名称>`），不经过 AI 客户端。
 
 ## 五道工控安全护栏
 
@@ -43,7 +49,7 @@
 单一中英双语桌面窗口（`TiaOpenness.exe`）提供 **项目**（含程序块与版本控制）、**协作**（待批请求与 AI 调用记录）、**MCP**、**客户端**、**检查**、**审计**、**日志** 七个活动页及 **设置** 面板。工程师既可附着 AI 正在使用的共享会话协同把关，也可不启动任何 AI 客户端独立操作工程。
 
 > [!IMPORTANT]
-> 从 [Releases](https://github.com/asckye/automation-engineering-workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录。试用预发布版请选择标有 **Pre-release** 的条目；正式版位于 **Latest** 下，文件名为 `TIA_MCP_v<版本>_<日期>.zip`（如 `TIA_MCP_v4.4.1_<日期>.zip`）。GitHub 自动生成的 `Source code` 压缩包不含运行二进制。可执行文件尚未代码签名，首次启动时 Windows SmartScreen 可能提示警告。
+> 从 [Releases](https://github.com/asckye/automation-engineering-workbench/releases) 下载交付 ZIP 及其 `.sha256` 校验文件，完整解压到较短的固定本地目录。试用预发布版请选择标有 **Pre-release** 的条目；正式版位于 **Latest** 下，文件名为 `TIA_MCP_v<版本>_<日期>.zip`（如 `TIA_MCP_v4.4.5_<日期>.zip`）。GitHub 自动生成的 `Source code` 压缩包不含运行二进制。可执行文件尚未代码签名，首次启动时 Windows SmartScreen 可能提示警告。
 
 4.x 交付包不携带西门子 TIA Portal 程序集，运行时从本机已安装的 TIA Openness 目录加载；3.x 历史发布附件保持原样。交付包内含运行程序、用户文档、工程模板、Claude Code 插件与生态资源；源码、构建脚本与门禁工具保留在本仓库。
 
@@ -99,10 +105,10 @@
 
 ## 开发和维护
 
-仓库仅维护 `master` 分支，运行二进制通过 GitHub Releases 分发而不纳入 Git 跟踪。配置好文档规定的官方 SDK 目录与固定版本伴随 Python 环境后，可在干净工作树根目录按 `eng/msbuild/Version.props` 当前版本（`4.4.1`）构建并打包全部八个版本：
+仓库仅维护 `master` 分支，运行二进制通过 GitHub Releases 分发而不纳入 Git 跟踪。配置好文档规定的官方 SDK 目录与固定版本伴随 Python 环境后，可在干净工作树根目录按 `eng/msbuild/Version.props` 当前版本（`4.4.5`）构建并打包全部八个版本：
 
 ```powershell
-dotnet run --project eng/release -- prepare -Version 4.4.1 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
+dotnet run --project eng/release -- prepare -Version 4.4.5 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
 ```
 
 `-BuildOnly` 仅编译并生成八版交付目录，不执行完整发布门禁，也不封存正式候选包。

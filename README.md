@@ -5,26 +5,32 @@
 An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness across eight exact releases: **V14 SP1, V15.1, and V16–V21**. Whether you are troubleshooting an unfamiliar legacy project, auditing hardware I/O tables, generating PLC/HMI code with AI coding agents, running hardware-free virtual commissioning, or migrating S7-300 / Classic HMI logic, writes are guarded by default by read-only previews, Workbench human approvals, and hash-chained audit logs.
 
 > [!NOTE]
-> **Name and release status:** Formerly **TIA Portal Openness MCP**. Executables (`TiaOpenness.exe`), the Claude Code plugin ID `tia-portal-openness-mcp`, and the MCP server name `tia-portal` keep their original names so existing configurations continue to work. GitHub redirects old repository links. This page documents the 4.x source (current release: [v4.4.1](docs/releases/v4.4.1.md), GitHub **Latest**). The 3.3 updater does not offer 4.x; install it side by side as described in the [3.3 to 4.0 migration guide](docs/guides/migrate-3.3-to-4.0.md). For a downloaded release, use the documentation bundled inside its archive.
+> **Name and release status:** Formerly **TIA Portal Openness MCP**. Executables (`TiaOpenness.exe`), the Claude Code plugin ID `tia-portal-openness-mcp`, and the MCP server name `tia-portal` keep their original names so existing configurations continue to work. GitHub redirects old repository links. This page documents the 4.x source (current release: [v4.4.5](docs/releases/v4.4.5.md), GitHub **Latest**). The 3.3 updater does not offer 4.x; install it side by side as described in the [3.3 to 4.0 migration guide](docs/guides/migrate-3.3-to-4.0.md). For a downloaded release, use the documentation bundled inside its archive.
 
 ![AI MCP clients and the Workbench Project page share a FoundationHost session with an isolated version-matched PLC worker](docs/assets/architecture.svg)
 
 ## What you can do with it
 
-- **Understand legacy projects and troubleshoot on site**
-  - **Offline cross-references and causal tracing (no TIA calls):** Index exported SimaticML XML and V20/V21 `SIMATIC SD` (`.s7dcl`) to inspect call graphs, network-level read/write points (with file lines for `.s7dcl`), signal traces, change impact, unused definitions, and read-only unwritten symbols.
-  - **Deliverable hardware I/O reconciliation:** Align rack/slot hardware modules and order numbers with PLC tag tables into an Excel report plus three ready-to-check conflict lists (address clashes, unmapped tags, unmapped channels).
-  - **Readable graphical logic:** Describe LAD/FBD networks as readable boolean expressions (with an open TIA project), and render static ladder diagrams and visual block diffs.
-  - **Live interlock root-cause tracing:** Read the gating operands of a tag's writers by symbol from a running PLCSIM Advanced instance (including optimized DB members) without touching physical PLCs.
-- **Author in batches with industrial static hazard checks**
-  - **Full-lifecycle engineering:** Work across PLC blocks (SCL/LAD/FBD/DB/UDT/software units), watch and force tables, Classic HMI and WinCC Unified, hardware and subnets, project and global libraries, and Git / VCI workflows—with previewed directory batch imports in an approved order (`PlanArtifactImportOrder` sorts declared dependencies); compile as a separate step.
-  - **Industrial semantic audits:** With opt-in `semanticRules`, catch field-critical PLC hazards that standard compilation allows—stateful timers/edges placed in `Temp`, duplicate destructive coils, shared writes between program-cycle and cyclic-interrupt OBs, and dead-end `CASE` states.
-- **Run closed-loop virtual commissioning without hardware**
-  - **Built-in behavioral plant models (`plantModel`):** Drive PLCSIM Advanced scenarios with deterministic digital echoes, one- or two-sensor cylinders/actuators, first-order lag and integrator processes, and PROFIdrive status-word handshakes, including dynamic fault injection and clearing.
-  - **Cycle-accurate flight recorder and reports:** Advance by scan cycles, wait on tag conditions (`waitUntil`), record per-cycle delta waveforms in single-step mode (capturing even single-scan pulses), and export JUnit and FAT/SAT reports.
-- **Accelerate retrofits and upstream integration**
-  - **Non-optimized DB offset tables:** Offline byte/bit addresses for standard-access global DBs and nested UDTs (64-bit types are not computed yet) when integrating SCADA, MES, or third-party HMIs.
-  - **Migration assistants:** Break down legacy S7-300/400 `STL/AWL` control flow and address-register hazards, and flag Classic VBS leftovers inside WinCC Unified JavaScript scripts.
+- **Understand an unfamiliar project and troubleshoot on site**
+  - **Offline cross-references and cause tracing, no TIA needed:** Index exported SimaticML XML and V20/V21 SIMATIC SD (`.s7dcl`) files to see call graphs, every read and write of a tag down to the network (and file line for `.s7dcl`), signal traces, change impact, unused definitions and tags that are read but never written.
+  - **SCL step sequences as state machines:** List the states and transitions of SCL `CASE` step sequences with their source lines and draw a Mermaid diagram for each, marking states with no exit or no entry and jumps to undefined steps.
+  - **Ladder logic you can check against TIA:** The Workbench Project page draws LAD networks from the block export with their real wiring (parallel branches, comparisons, communication instructions, F_LAD safety networks) and TIA's pin names; AI clients can also read LAD/FBD networks as boolean expressions and compare blocks visually.
+  - **Hardware I/O reconciliation you can hand over:** Match rack/slot modules and order numbers against the PLC tag tables and get an Excel I/O list plus three ready-to-check conflict lists (address clashes, tags without hardware, channels without tags).
+  - **Live interlock tracing on a simulator:** Read, by symbol, the conditions that gate a tag's writers from a running PLCSIM Advanced instance (optimized DB members included) to answer "why is this output off?" without touching a physical PLC.
+- **Write PLC and HMI code in batches, checked before it reaches the project**
+  - **All the usual engineering objects:** PLC blocks (SCL, LAD, FBD, DB, UDT, software units), watch and force tables, Classic HMI and WinCC Unified screens, hardware and subnets, project and global libraries, and Git / VCI version control.
+  - **Check a directory before importing it:** `AuditEngineeringExports(preflight=true)` checks a directory before a batch import: SCL syntax, SimaticML against the local PublicAPI schemas, duplicate block names and numbers, and the semantic rules; imports then run in the previewed, approved order (`PlanArtifactImportOrder` sorts declared dependencies) and compile as a separate step.
+  - **Field hazards that compile cleanly:** Optional `semanticRules` catch timers and edge detectors in `Temp`, the same output driven by two coils, outputs shared between the main cycle and a cyclic interrupt, and `CASE` states with no way out.
+  - **Reusable component libraries:** Keep your own library parts as component-library packages (SCL, S7DCL or SimaticML sources, or references to an installed global library) and choose which ones the AI may use.
+- **Commission without hardware**
+  - **Built-in plant models (`plantModel`):** Drive PLCSIM Advanced test scenarios with digital feedback, one- or two-sensor cylinders, first-order lags, integrators and PROFIdrive drive handshakes, and inject or clear faults while the scenario runs.
+  - **Scan-cycle recording and test reports:** Step by scan cycles, wait for tag conditions (`waitUntil`), record every change per cycle in single-step mode (one-scan pulses included), and export JUnit and FAT/SAT reports.
+- **Retrofit and connect other systems**
+  - **Address tables for non-optimized DBs:** Work out byte and bit offsets of standard-access global DBs and nested UDTs offline for SCADA, MES or third-party HMI links (64-bit types are not computed yet).
+  - **Migration helpers:** Break down S7-300/400 STL/AWL control flow and address-register risks, compare block signatures, and flag Classic HMI (VBS-style) leftovers in WinCC Unified JavaScript.
+- **Let an AI client do the work, under your control**
+  - **Works with the AI client you already use:** Claude Code, Codex, Gemini CLI, Cursor, VS Code Copilot, OpenCode, Qwen, Kimi and Yuanbao, configured from the Workbench's Clients page; `FindTools` and `GetToolUsage` give the client verified, release-specific examples so it calls the right tool with the right parameters.
+  - **Every write waits for you:** Writes are previewed first, shown on a Workbench approval card with every value they will write, re-checked against the project before they run, reported stage by stage (`meta.stages`), and logged in a hash-chained audit trail. Passwords can stay in the Workbench (`workbench:<name>`) instead of passing through the AI client.
 
 ## Five-layer industrial safety model
 
@@ -43,7 +49,7 @@ An MCP server and Windows desktop Workbench for Siemens TIA Portal Openness acro
 One bilingual (English / Chinese) desktop window (`TiaOpenness.exe`) provides seven top-level pages—**Project** (blocks and version control), **Agent** (pending approvals and AI call journal), **MCP**, **Clients**, **Doctor**, **Audit**, and **Logs**—plus **Prefs** (Settings & Safety). Engineers can attach to an active AI MCP session or work standalone without any AI client.
 
 > [!IMPORTANT]
-> Download the delivery ZIP and its `.sha256` sidecar from [Releases](https://github.com/asckye/automation-engineering-workbench/releases), then extract the entire archive to a short, permanent directory. For a beta or rc, select the entry marked **Pre-release**. Final releases appear under **Latest** as `TIA_MCP_v<version>_<date>.zip`, for example `TIA_MCP_v4.4.1_<date>.zip`. GitHub's `Source code` archives contain no runtime binaries. Because executables are unsigned, Windows SmartScreen may warn on first launch.
+> Download the delivery ZIP and its `.sha256` sidecar from [Releases](https://github.com/asckye/automation-engineering-workbench/releases), then extract the entire archive to a short, permanent directory. For a beta or rc, select the entry marked **Pre-release**. Final releases appear under **Latest** as `TIA_MCP_v<version>_<date>.zip`, for example `TIA_MCP_v4.4.5_<date>.zip`. GitHub's `Source code` archives contain no runtime binaries. Because executables are unsigned, Windows SmartScreen may warn on first launch.
 
 4.x packages omit Siemens TIA Portal assemblies and load Openness from your own TIA installation. Existing 3.x release assets stay as published. The delivery package bundles runtime binaries, user documentation, templates, the Claude Code plugin, and ecosystem resources; development sources, build scripts, and validation tools stay in this repository.
 
@@ -99,10 +105,10 @@ Some cells use records from an older candidate, marked ᵒ in the full table.
 
 ## Development
 
-`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `eng/msbuild/Version.props` (currently `4.4.1`):
+`master` is the maintained branch, and runtime binaries are distributed as release assets rather than tracked Git files. From a clean checkout with the documented SDK layout and pinned companion Python environment, build and package all eight releases using the version in `eng/msbuild/Version.props` (currently `4.4.5`):
 
 ```powershell
-dotnet run --project eng/release -- prepare -Version 4.4.1 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
+dotnet run --project eng/release -- prepare -Version 4.4.5 -BuildOnly -PublicApiRoot <SDK-root> -Python <python.exe>
 ```
 
 `-BuildOnly` compiles and packages all eight versions without running the full validation gates or creating a publishable candidate.
