@@ -126,9 +126,13 @@ namespace TiaMcp.Adapters.Native.Hmi
                 if (dryRun) return "Native export preview; no file written.";
                 ExportFolderRefusal.CreateDirectory(dir.FullName);
                 meta["mayHaveWrittenFiles"] = true;
-                var native = ExportFolderRefusal.RunInFolder(dir, () => PlcGroupOperations.Call(collection, "Export", signature, dir, name));
+                var exported = ExportFolderRefusal.RunInFolder(dir, () =>
+                {
+                    var native = PlcGroupOperations.Call(collection, "Export", signature, dir, name);
+                    return native;
+                });
                 meta["apiCallSuccess"] = true;
-                var files = PlcGroupOperations.Items(native)
+                var files = PlcGroupOperations.Items(exported)
                     .Select(x => x as FileInfo ?? throw new InvalidOperationException("Unexpected native output entry; export not complete.")).ToArray();
                 if (files.Length == 0) throw new InvalidOperationException("Native export returned no files.");
                 var records = new HmiArray();
