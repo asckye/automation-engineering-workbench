@@ -19,7 +19,8 @@ internal static class PlcIoListAnalysis
     private const int RowLimit = 500;
     internal static readonly Definition Definition = new("AnalyzePlcIoList", "AnalyzePlcIoList",
         "[L2][Hardware][READ] Align PLC tags with hardware addresses in a read-only call. Writes io-list.xlsx, address-conflicts.csv, "
-        + "tags-without-hardware.csv and hardware-without-tags.csv in a fresh session directory. "
+        + "tags-without-hardware.csv and hardware-without-tags.csv in a fresh session directory, with io-list.summary.json, "
+        + "which states whether every selected table and address was read. "
         + "With hardware rules in an enabled component library, libraryMatches names the blocks their author recommends for a module. " + Scope,
         [
             new Argument("softwarePath", Description: FoundationTools.ExactSoftwarePath),
@@ -99,7 +100,9 @@ internal static class PlcIoListAnalysis
         var list = IoListBuilder.BuildFromTables(hardware, tables, (string)values["commentCulture"]!);
         notRead.AddRange(list.NotRead);
         var files = new Dictionary<string, string>();
-        foreach (var (name, bytes) in list.WriteFiles(fileLanguage))
+        var written = new Dictionary<string, byte[]>(list.WriteFiles(fileLanguage), StringComparer.Ordinal) {
+            [IoList.SummaryFileName] = IoList.WriteSummary(items.Count, tables.Count, notRead) };
+        foreach (var (name, bytes) in written)
         {
             string path = Path.Combine(directory, name);
             using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
@@ -220,7 +223,7 @@ internal static class PlcIoListAnalysis
             string status = (string)item["Status"]!;
             if (status != "exported")
             {
-                notRead.Add(new IoNotRead(name, "", "Tag-table export: " + status));
+                notRead.Add(new IoNotRead(name, "", "Tag-table export: " + status, IoNotRead.TableNotExported));
                 continue;
             }
             var file = new FileInfo((string)item["OutputFile"]!);
@@ -234,7 +237,7 @@ internal static class PlcIoListAnalysis
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException or ArgumentException or InvalidDataException)
             {
-                notRead.Add(new IoNotRead(name, "", ex.Message));
+                notRead.Add(new IoNotRead(name, "", ex.Message, IoNotRead.TableNotRead));
             }
         }
         return tables;

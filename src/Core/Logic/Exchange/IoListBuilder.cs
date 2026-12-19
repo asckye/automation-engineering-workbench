@@ -85,7 +85,8 @@ namespace TiaMcp.Logic.Exchange
                 ["rows"] = _rows.Count, ["addressConflicts"] = _conflicts.Count, ["tagsWithoutHardware"] = _unmatched.Count,
                 ["hardwareWithoutTags"] = _gaps.Count, ["notRead"] = _notRead.Count
             };
-            return new IoList(_rows, _conflicts, _unmatched, _gaps, _notRead, counts, commentCulture);
+            return new IoList(_rows, _conflicts, _unmatched, _gaps, _notRead, counts, commentCulture,
+                tags.Select(t => t.Table).Distinct(StringComparer.Ordinal).Count());
         }
 
         private List<Interval<IoHardwareRange>> HardwareIntervals(IoHardwareRange[] hardware, out int nonIoHardware)
@@ -103,9 +104,9 @@ namespace TiaMcp.Logic.Exchange
                 string owner = module.OwnerPath.Length == 0 ? module.Station : string.Join("/", module.OwnerPath);
                 var start = module.StartByte >= 0 ? new IoAddress(area, (long)module.StartByte * 8, 1) : null;
                 foreach (string attribute in module.NotRead)
-                    _notRead.Add(new IoNotRead(owner, start?.Text ?? "", attribute + " not read"));
+                    _notRead.Add(new IoNotRead(owner, start?.Text ?? "", attribute + " not read", IoNotRead.HardwareAttribute));
                 if (start == null || module.LengthBits <= 0)
-                    _notRead.Add(new IoNotRead(owner, start?.Text ?? "", "invalid hardware address range"));
+                    _notRead.Add(new IoNotRead(owner, start?.Text ?? "", "invalid hardware address range", IoNotRead.HardwareRange));
                 else
                     modules.Add(new Interval<IoHardwareRange>(module, owner, start, (long)module.LengthBits * BitsPerHardwareLengthUnit));
             }
@@ -128,7 +129,7 @@ namespace TiaMcp.Logic.Exchange
                 if (IoAddress.TryParse(tag.Address, out var address))
                     signals.Add(new Interval<IoTag>(tag, name, address!));
                 else
-                    _notRead.Add(new IoNotRead(name, tag.Address, "address not recognised"));
+                    _notRead.Add(new IoNotRead(name, tag.Address, "address not recognised", IoNotRead.TagAddress));
             }
 
             return signals;
@@ -376,16 +377,26 @@ namespace TiaMcp.Logic.Exchange
 
     public sealed class IoNotRead
     {
-        public IoNotRead(string item, string address, string reason)
+        // Reason categories of the summary file: fixed words, never paths or native text.
+        internal const string HardwareAttribute = "hardware-attribute-not-read", HardwareRange = "hardware-address-range-invalid",
+            TagAddress = "tag-address-not-recognised", TableNotExported = "tag-table-not-exported", TableNotRead = "tag-table-not-read",
+            Other = "other";
+
+        public IoNotRead(string item, string address, string reason) : this(item, address, reason, Other) { }
+
+        internal IoNotRead(string item, string address, string reason, string category)
         {
             Item = item;
             Address = address;
             Reason = reason;
+            Category = category;
         }
 
         public string Item { get; }
         public string Address { get; }
         public string Reason { get; }
+        // Not part of the reply: notRead keeps its fields.
+        internal string Category { get; }
     }
 
     public sealed class IoList
@@ -393,8 +404,10 @@ namespace TiaMcp.Logic.Exchange
         private static readonly Lazy<JsonElement> s_languages = new Lazy<JsonElement>(ReadLanguages);
 
         internal IoList(IReadOnlyList<IoListRow> rows, IReadOnlyList<IoAddressConflict> conflicts, IReadOnlyList<IoTag> unmatched,
-            IReadOnlyList<IoHardwareGap> gaps, IReadOnlyList<IoNotRead> notRead, IReadOnlyDictionary<string, int> counts, string commentCulture)
+            IReadOnlyList<IoHardwareGap> gaps, IReadOnlyList<IoNotRead> notRead, IReadOnlyDictionary<string, int> counts, string commentCulture,
+            int tables)
         {
+            Tables = tables;
             Rows = rows;
             AddressConflicts = conflicts;
             TagsWithoutHardware = unmatched;
@@ -411,6 +424,34 @@ namespace TiaMcp.Logic.Exchange
         public IReadOnlyList<IoNotRead> NotRead { get; }
         public IReadOnlyDictionary<string, int> Counts { get; }
         public string CommentCulture { get; }
+        // The tag tables that contributed tags.
+        internal int Tables { get; }
+
+        // Written next to the four lists, so that a recipient of the files alone can tell a complete list from a partial one (#49).
+        public const string SummaryFileName = "io-list.summary.json";
+
+        // Without the caller's selection: the tables that contributed tags, and this list's own NotRead.
+        internal byte[] WriteSummary() => WriteSummary(Tables, Tables, NotRead);
+
+        internal static byte[] WriteSummary(int selectedTables, int readTables, IReadOnlyCollection<IoNotRead> notRead)
+        {
+            using var buffer = new System.IO.MemoryStream();
+            using (var writer = new Utf8JsonWriter(buffer))
+            {
+                writer.WriteStartObject();
+                writer.WriteNumber("schemaVersion", 1);
+                writer.WriteBoolean("complete", notRead.Count == 0 && readTables == selectedTables);
+                writer.WriteNumber("selectedTables", selectedTables);
+                writer.WriteNumber("readTables", readTables);
+                writer.WriteNumber("notRead", notRead.Count);
+                writer.WriteStartArray("notReadReasons");
+                foreach (string category in notRead.Select(n => n.Category).Distinct(StringComparer.Ordinal).OrderBy(c => c, StringComparer.Ordinal))
+                    writer.WriteStringValue(category);
+                writer.WriteEndArray();
+                writer.WriteEndObject();
+            }
+            return buffer.ToArray();
+        }
 
         private static JsonElement ReadLanguages()
         {

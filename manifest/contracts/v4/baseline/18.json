@@ -1261,7 +1261,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "a73f717d2fa8453008d381f89e301845726427d1a17d51e1de3ec74e1b01c3ac",
+      "descriptionSha256": "27cb45088fc6985e52d5a9b610790ca87e0d1160b506ace3d0268d57924828ac",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1327,7 +1327,7 @@
         ],
         "type": "object"
       },
-      "listedDescriptionSha256": "11dff3cf8dbe4476c157af27790c4f7b04b7dd3de66c452ed6dd1cd91738b288",
+      "listedDescriptionSha256": "f71ffc2da22ea75b00d7853e3b1c476064ac616e3841282e2822c464c3097cdd",
       "name": "AnalyzePlcIoList",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
@@ -4023,7 +4023,7 @@
         "destructiveHint": false,
         "idempotentHint": true,
         "openWorldHint": false,
-        "readOnlyHint": true
+        "readOnlyHint": false
       },
       "descriptionSha256": "c7b7a893a2c003aa38cb49369024f8b60a70f9aa91d1afe87bd4295ce3e188c4",
       "inputSchema": {

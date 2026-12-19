@@ -7296,7 +7296,7 @@
         "fileLanguage",
         "unitName"
       ],
-      "description": "[READ] [L2][Hardware][READ] Align PLC tags with hardware addresses in a read-only call. Writes io-list.xlsx, address-conflicts.csv, tags-without-hardware.csv and hardware-without-tags.csv in a fresh session directory. Only addresses registered at this controller and tag tables of the selected group are covered. HMI, other controllers, iDevice transfer areas, F-I/O addresses outside the process image and DB-mapped signals are excluded. An empty list is not proof that wiring is complete. Examples: GetToolUsage(toolName).",
+      "description": "[READ] [L2][Hardware][READ] Align PLC tags with hardware addresses in a read-only call. Writes io-list.xlsx, address-conflicts.csv, tags-without-hardware.csv and hardware-without-tags.csv in a fresh session directory, with io-list.summary.json, which states whether every selected table and address was read. Only addresses registered at this controller and tag tables of the selected group are covered. HMI, other controllers, iDevice transfer areas, F-I/O addresses outside the process image and DB-mapped signals are excluded. An empty list is not proof that wiring is complete. Examples: GetToolUsage(toolName).",
       "example": "{\"softwarePath\":\"devices/Station/CPU\",\"devicePath\":[\"Station\"],\"itemPath\":[\"CPU\"],\"groupPath\":\"\",\"recursive\":true,\"maxTables\":128,\"commentCulture\":\"\",\"fileLanguage\":\"zh-CN\",\"unitName\":\"\"}"
     },
     {

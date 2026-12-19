@@ -413,7 +413,7 @@ AI 通过 MCP 做的修改不会在工作台上提示未保存，工作台的“
 ```text
 用 GetProjectTree 核对 [工程中的站和 CPU]，取出准确的 softwarePath、devicePath 和地址控制器的 itemPath。
 用 GetToolUsage 查看 AnalyzePlcIoList 的参数，再为 [标签表组，留空表示根组] 导出 IO 表，包含子组。只读工程。
-给出 io-list.xlsx 和三份 CSV 的路径、各清单条数，以及未读到的对象和原因。说明本次选择的控制器和标签表范围。
+给出 io-list.xlsx、三份 CSV 和 io-list.summary.json 的路径、各清单条数，以及未读到的对象和原因。说明本次选择的控制器和标签表范围。
 ```
 
 成功标志是能在 `data.files` 打开工作簿和三份 CSV，并将站、槽、地址、信号和订货号对回工程。`rowsTruncated` 为真时用工作簿查看第 501 行及以后的数据。`address-conflicts.csv` 用来核对别名和重叠范围；另两份 CSV 分别列出找不到硬件的标签和未被标签覆盖的硬件地址。

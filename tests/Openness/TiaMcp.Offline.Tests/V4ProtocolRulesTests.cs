@@ -293,6 +293,18 @@ namespace TiaMcp.Offline.Tests
             Assert.Contains("[" + category + "]", tool.Description);
         }
 
+        // #45: the category stays OFFLINE with its destination approval, but a tool that writes a file is not read-only.
+        [Fact]
+        public void An_offline_tool_that_writes_a_file_is_not_read_only()
+        {
+            var tool = DeclaredToolMetadata.V4(Descriptor("BuildDeviceAmlDocument",
+                "{\"exportFile\":{\"type\":\"string\"},\"outputPath\":{\"type\":\"string\"}}"), true);
+            Assert.Equal("OFFLINE", ToolMetadata.Find("BuildDeviceAmlDocument")!.Operation);
+            Assert.False(tool.Annotations!.ReadOnlyHint);
+            Assert.False(tool.Annotations.DestructiveHint);
+            Assert.Contains("[OFFLINE]", tool.Description);
+        }
+
         [Fact]
         public void Reviewed_tools_are_explicit_and_online_connections_change_state()
         {

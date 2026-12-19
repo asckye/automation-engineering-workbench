@@ -22677,7 +22677,7 @@
         "note": "Bind the PLC software and CPU paths to the intended project before calling. Report files use a fresh session directory. On V16–V21 unitName defaults to the PLC root. To select a standard unit, bind its exact name from GetSoftwareTree, for example Unit1.",
         "resultReading": [
           "data.libraryMatches is present only when an enabled component library has hardware rules. It lists the library blocks that its author recommends for a module, the rule that matched and the conditions that were not checked, for example the telegram number.",
-          "Open the four paths in data.files. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
+          "Open the paths in data.files. io-list.summary.json states whether every selected table and address was read. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
           "Inspect addressConflicts for overlapping tags or modules, tagsWithoutHardware for unmatched I/Q tags, and hardwareWithoutTags for uncovered ranges. Review aliases against the design.",
           "On a partial outcome inspect notRead for each failed export, unreadable attribute or address. Scope covers this controller and selected tag-table group. An empty list is not proof that wiring is complete."
         ]
@@ -46628,7 +46628,7 @@
         "note": "Bind the PLC software and CPU paths to the intended project before calling. Report files use a fresh session directory. On V16–V21 unitName defaults to the PLC root. To select a standard unit, bind its exact name from GetSoftwareTree, for example Unit1.",
         "resultReading": [
           "data.libraryMatches is present only when an enabled component library has hardware rules. It lists the library blocks that its author recommends for a module, the rule that matched and the conditions that were not checked, for example the telegram number.",
-          "Open the four paths in data.files. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
+          "Open the paths in data.files. io-list.summary.json states whether every selected table and address was read. io-list.xlsx contains every row, while data.rows contains the first 500. Check rowsTruncated, counts and commentCulture.",
           "Inspect addressConflicts for overlapping tags or modules, tagsWithoutHardware for unmatched I/Q tags, and hardwareWithoutTags for uncovered ranges. Review aliases against the design.",
           "On a partial outcome inspect notRead for each failed export, unreadable attribute or address. Scope covers this controller and selected tag-table group. An empty list is not proof that wiring is complete."
         ]

@@ -240,7 +240,6 @@
 | PLC companion 的自由参数无法逐主机约束（TIA-SAFE-5 Round 2） | `RunPlcCompanionTool mode=run` 的 net、sim、trace 等命令可能通过参数、配置或脚本连接任意设备，无法保证只连接白名单主机 | 白名单文件存在时（含空、无效或不可读状态），在审批和启动 companion 前以 `online-target-not-allowed` 或 `online-target-list-invalid` 拒绝 mode=run，预览同样拒绝。catalog/help 不执行命令回调，继续允许；文件不存在时保留原有行为。不按自由参数猜测目标，也不提供 MCP 绕过开关 |
 | HTTP 请求的 Origin 与 Host 头 | RELAY-1 已实现每请求校验、403 与审计，含伪造头测试 | 已补齐；新增可信源须显式配置 |
 | 局域网免密钥 HTTP 传输 | MCP 连接不设密码或访问密钥，`--http-api-key` 已移除；维护者 2026-11-23 考虑并否决了局域网可选密钥 | 接受的风险，见 [ADR 0038](decisions/0038-keyless-http-transport.md)。HTTP 默认关闭；宿主拒绝通配和公网绑定地址（SEC-05）；Host/Origin 校验、写入审批和物理在线写入的人工确认照常。仅在可信局域网或虚拟机的仅主机网络中使用 |
-| `BuildDeviceAmlDocument` 分类 | 按文件目标审批，但仍为 OFFLINE / readOnlyHint=true | 单独重分类并重捕获九版基线，本任务不改契约 |
 | 更新包没有签名（S3） | 只有同一发布的 `.sha256`，GitHub 账户被控制后可发布恶意更新 | 4.0 接受的风险（维护者 2026-11-04 接受，2026-11-23 记入 [ADR 0042](decisions/0042-accepted-risks-for-4-0.md)），签名在 4.1 决定 |
 | 密码作为工具参数 | 保管库移除后，密码只能由 AI 客户端作为参数传入，会到达模型服务商和对话记录 | 4.0 的已知风险，写进发布说明（[ADR 0042](decisions/0042-accepted-risks-for-4-0.md)）；4.1 计划工作台专用密码输入 |
 | 局域网传输未加密（S5） | 使用明文 HTTP，链路上的监听者可以读取请求和响应，包括工程数据及直接传入的 PLC 密码 | 维护者 2026-11-04 接受风险，保留明文 HTTP，移出 4.0 前实施清单。只在可信局域网或虚拟机的仅主机网络中使用 |

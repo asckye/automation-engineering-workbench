@@ -47,7 +47,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
             ["BuildClassicHmiMinimalPackage"] = new Classification("L2", "HMI-Classic", "OFFLINE", false, false, false, true, false, true, false),
             ["BuildClassicHmiScreen"] = new Classification("L2", "HMI-Classic", "OFFLINE", false, false, false, true, false, true, false),
             ["BuildClassicHmiTagTable"] = new Classification("L2", "HMI-Classic", "OFFLINE", false, false, false, true, false, true, false),
-            ["BuildDeviceAmlDocument"] = new Classification("L2", "Hardware", "OFFLINE", false, false, false),
+            // OFFLINE with destination approval, but exportFile/outputPath write a file: not read-only (#45).
+            ["BuildDeviceAmlDocument"] = new Classification("L2", "Hardware", "OFFLINE", false, false, false, false, false, true, false),
             ["BuildFlgNetCall"] = new Classification("L2", "PLC-Builders", "OFFLINE", false, false, false),
             ["BuildPlcAliasAlarmLad"] = new Classification("L2", "PLC-Builders", "OFFLINE", false, false, false),
             ["BuildPlcFbBlock"] = new Classification("L2", "PLC-Builders", "OFFLINE", false, false, false),

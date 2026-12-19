@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `GetEnvironmentDiagnostics` now lists the product folder that TIA Portal cannot write, as `tia doctor` and the Workbench check page already did. The finding does not change `ready` ([#37](https://github.com/asckye/automation-engineering-workbench/issues/37), retest by jhzhang09).
+- `GetEnvironmentDiagnostics` 现在也会列出 TIA Portal 无法写入的产品文件夹，与 `tia doctor` 和工作台检查页一致；这一项不影响 `ready`（[#37](https://github.com/asckye/automation-engineering-workbench/issues/37)，jhzhang09 复测）。
+- When TIA Portal cannot write a folder, `ACCESS_DENIED` now names that folder in `details.target`, not only in the message ([#37](https://github.com/asckye/automation-engineering-workbench/issues/37), retest by jhzhang09).
+- TIA Portal 无法写入某个文件夹时，`ACCESS_DENIED` 现在在 `details.target` 中给出该文件夹，而不只写在消息里（[#37](https://github.com/asckye/automation-engineering-workbench/issues/37)，jhzhang09 复测）。
+- More exports to a folder you choose report `ACCESS_DENIED` instead of an internal error when TIA Portal cannot write there and no file was written: `ExportHmiProgram`, classic HMI screen objects, graphics and scripts, Unified tags and script modules, AML and other hardware exports, safety exports and printouts, DCC charts, SiVArc layouts, SINUMERIK and SCADA archives, Test Suite definitions, data block snapshots, certificates and global library archives ([#37](https://github.com/asckye/automation-engineering-workbench/issues/37), reported by jhzhang09).
+- 导出到你选择的文件夹而 TIA Portal 无法写入、且没有写出文件时，更多导出现在返回 `ACCESS_DENIED`，不再是内部错误：`ExportHmiProgram`、经典 HMI 画面对象、图形和脚本、Unified 变量和脚本模块、AML 及其他硬件导出、安全导出和打印、DCC 图表、SiVArc 布局、SINUMERIK 和 SCADA 归档、Test Suite 定义、数据块快照、证书以及全局库归档（[#37](https://github.com/asckye/automation-engineering-workbench/issues/37)，jhzhang09 报告）。
+- `BuildDeviceAmlDocument` is no longer marked read-only (`readOnlyHint` is false), because `exportFile` writes a file. Its category and approval stay the same ([#45](https://github.com/asckye/automation-engineering-workbench/issues/45), reported by renafcampos27).
+- `BuildDeviceAmlDocument` 不再标为只读（`readOnlyHint` 为 false），因为 `exportFile` 会写文件；分类和审批不变（[#45](https://github.com/asckye/automation-engineering-workbench/issues/45)，renafcampos27 报告）。
+- `AnalyzePlcIoList` writes `io-list.summary.json` next to its four files and lists it in `files`. It says how many tag tables were selected and read, how many items were not read and why, and whether the list is complete, so the files alone show a partial list ([#49](https://github.com/asckye/automation-engineering-workbench/issues/49), reported by bulaofen0036-coder).
+- `AnalyzePlcIoList` 在四个文件旁另写 `io-list.summary.json` 并列入 `files`：给出选中和读到的变量表数、未读项数及原因类别，以及清单是否完整，只看文件也能知道清单是否不全（[#49](https://github.com/asckye/automation-engineering-workbench/issues/49)，bulaofen0036-coder 报告）。
+
 ## [4.6.6] - 2026-12-17
 
 [版本说明](docs/releases/v4.6.6.md) · [Release notes](docs/releases/v4.6.6.md#english).

@@ -47,7 +47,7 @@ public sealed class PlcIoListAnalysisTests
         Assert.Equal("DI8", (string?)row["typeName"]);
         Assert.Equal("123", (string?)row["orderNumber"]);
         var paths = data["files"]!.AsObject().Select(p => (string)p.Value!).ToArray();
-        Assert.Equal(new[] { "address-conflicts.csv", "hardware-without-tags.csv", "io-list.xlsx", "tags-without-hardware.csv" },
+        Assert.Equal(new[] { "address-conflicts.csv", "hardware-without-tags.csv", "io-list.summary.json", "io-list.xlsx", "tags-without-hardware.csv" },
             paths.Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.All(paths, p => Assert.True(File.Exists(p)));
         string retained = paths.Single(p => p.EndsWith(".xlsx", StringComparison.Ordinal));
@@ -136,6 +136,32 @@ public sealed class PlcIoListAnalysisTests
         Assert.Equal(1, (int?)body["data"]?["counts"]?["notRead"]);
         Assert.Contains(evidence, Assert.Single(body["data"]!["notRead"]!.AsArray())!.ToJsonString());
         Assert.Equal(3, body["data"]!["rows"]!.AsArray().Count);
+    }
+
+    // #49: the files alone show whether the list is complete; the summary holds no paths or native text.
+    [Theory]
+    [InlineData(false, false, true, "")]
+    [InlineData(true, false, false, "tag-table-not-exported")]
+    [InlineData(false, true, false, "hardware-attribute-not-read")]
+    public async Task The_summary_file_states_whether_every_table_and_address_was_read(bool failedTable, bool unreadOwner, bool complete, string reason)
+    {
+        using var worker = new Worker { FailedTable = failedTable, UnreadOwner = unreadOwner };
+        var data = (await Invoke(worker))["data"]!;
+        string path = (string)data["files"]!["io-list.summary.json"]!;
+        Assert.Equal(Path.Combine((string)data["exportDirectory"]!, "io-list.summary.json"), path);
+        var summary = JsonNode.Parse(File.ReadAllBytes(path))!.AsObject();
+        Assert.Equal(new[] { "schemaVersion", "complete", "selectedTables", "readTables", "notRead", "notReadReasons" }, summary.Select(p => p.Key));
+        Assert.Equal(1, (int?)summary["schemaVersion"]);
+        Assert.Equal(complete, (bool?)summary["complete"]);
+        Assert.Equal((int?)data["counts"]!["selectedTables"], (int?)summary["selectedTables"]);
+        Assert.Equal((int?)data["counts"]!["readTables"], (int?)summary["readTables"]);
+        Assert.Equal(complete ? 0 : 1, (int?)summary["notRead"]);
+        Assert.Equal(reason.Length == 0 ? [] : new[] { reason }, summary["notReadReasons"]!.AsArray().Select(r => (string)r!));
+        // No path of any form: no separator, drive letter or rooted value.
+        string text = File.ReadAllText(path);
+        Assert.DoesNotContain("\\", text);
+        Assert.DoesNotContain(":/", text);
+        Assert.All(summary["notReadReasons"]!.AsArray(), r => Assert.False(((string)r!).StartsWith('/') || ((string)r!).Contains(':')));
     }
 
     [Fact]

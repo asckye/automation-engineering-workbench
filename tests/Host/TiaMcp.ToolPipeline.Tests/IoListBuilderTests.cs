@@ -30,6 +30,27 @@ public sealed class IoListBuilderTests
             orderNumber == null ? ["OrderNumber"] : []);
     private static IoTag Tag(string name, string address, string comment = "") => new("Signals", name, "Bool", address, comment);
 
+    // #49: the four lists stay the same, so only the summary tells a partial list from a complete one.
+    [Fact]
+    public void The_summary_file_tells_a_partial_list_from_a_complete_one()
+    {
+        IoTag[] tags = [Tag("Switch", "%I0.0")];
+        var complete = IoListBuilder.Build([Module("DI", "Input", 0, 16)], tags);
+        var partial = IoListBuilder.Build([Module("DI", "Input", 0, 16), Module("Unread", "Input", -1, 0)], tags);
+        var files = complete.WriteFiles("en");
+        var partialFiles = partial.WriteFiles("en");
+        Assert.Equal(files.Keys.Order(StringComparer.Ordinal), partialFiles.Keys.Order(StringComparer.Ordinal));
+        Assert.All(files, file => Assert.Equal(file.Value, partialFiles[file.Key]));
+
+        var summary = JsonNode.Parse(complete.WriteSummary())!;
+        var partialSummary = JsonNode.Parse(partial.WriteSummary())!;
+        Assert.Equal("io-list.summary.json", IoList.SummaryFileName);
+        Assert.Equal("""{"schemaVersion":1,"complete":true,"selectedTables":1,"readTables":1,"notRead":0,"notReadReasons":[]}""",
+            summary.ToJsonString());
+        Assert.Equal("{\"schemaVersion\":1,\"complete\":false,\"selectedTables\":1,\"readTables\":1,\"notRead\":1,"
+            + "\"notReadReasons\":[\"hardware-address-range-invalid\"]}", partialSummary.ToJsonString());
+    }
+
     [Fact]
     public void Rows_carry_the_slot_path_of_their_hardware_range()
     {
