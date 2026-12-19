@@ -48675,6 +48675,33 @@
           "identifier": "CatalogApprovalBaselines/PreCardRefusals( string release ):e6444a796dbf0b7a594eae2f13ea0b44820ed4792f9c09f7acd5d11487eb0802-\u003E9bf7d7489f813d153cc9ac75ec5cedbe99af0bfa3559cd103482b57a62eda329"
         }
       ]
+    },
+    {
+      "task": "4.6.7",
+      "maintainerDate": "2026-12-19",
+      "reason": "Maintainer approved 2026-12-19 (\u0022\u6279\u51C6\u0022): IO list expected files gain io-list.summary.json (#49); WireGolden v17/v20/v21 regenerated for the AnalyzePlcIoList description and BuildDeviceAmlDocument readOnlyHint=false (#45 point 7); PlcArtifactRefusalTests stand-in now leaves no file before the localized refusal, as the partial-file rule requires.",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Analysis/PlcIoListAnalysisTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "PlcIoListAnalysisTests/Reads_controller_then_previews_and_applies_the_selected_export_and_writes_fresh_files( ):3573954c77aa407d896db3eb3134a1bf8d8fc9f53e88880704714102024a09ad:1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "46921deb65d68618088edcfebac9ba700be514102e2eeeb9bc1244fa6baa0464-\u003E715c2d8b65207606ef4cec159a08619f5974c5a7cde618ab1c302df7d3407892"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "b48e0744c579dc57357999e5e8d647ec23fca85ccf2410e8e10a194e51c201e8-\u003Edcffee45095631b55ce853aae9009bf20c85a90bcb384636d0c1c9fb09459cee"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "2947d86e1c18152dad5ed5701fe148467d398eea2d814b536b155b440235785c-\u003E9760a0c3ffe88fecac8d1304047df077787cfb6a8d490f2b3b8677fa6c3392e8"
+        }
+      ]
     }
   ]
 }
