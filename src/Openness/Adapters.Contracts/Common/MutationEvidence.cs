@@ -61,12 +61,13 @@ namespace TiaMcp.Adapters.Contracts
             meta["v4FailureCode"] = StepFailureCode(error);
             error.Data["foundationKnownNoMutation"] = true;
             if (meta.TryGetValue("phase", out var phase)) error.Data["phase"] = phase;
-            if (error.GetBaseException() is AdapterPreconditionException { IsArgument: false, Condition: string condition }
+            if (error.GetBaseException() is AdapterPreconditionException { IsArgument: false, Condition: string condition } refusal
                 && condition != "not-found")
             {
                 meta["status"] = "PreconditionFailed";
                 meta["precondition"] = condition;
-                meta["refusal"] = error.GetBaseException().Message;
+                meta["refusal"] = refusal.Message;
+                if (refusal.Folder != null) meta[AdapterPreconditionException.FolderField] = refusal.Folder;
             }
         }
     }

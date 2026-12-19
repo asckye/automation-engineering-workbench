@@ -13,6 +13,11 @@
     <Compile Include="../TiaMcp.CaxTransfer.Fixture/CaxStandIns.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareAml.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareAmlPolicy.cs" />
+    <!-- HardwareAml maps a folder that TIA Portal cannot write to the folder refusal. -->
+    <Compile Include="../../../src/Openness/Adapters/Native/Engineering/ExportFolderRefusal.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/DataLocations.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/BundleLayout.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/TiaVersionCatalog.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwareServicesPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" />

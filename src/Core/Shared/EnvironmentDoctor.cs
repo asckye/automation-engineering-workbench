@@ -212,6 +212,20 @@ namespace TiaMcp.Shared.Runtime
                 });
             return checks;
         }
+
+        // A finding only, shared by `tia doctor` and GetEnvironmentDiagnostics: the service works, but TIA Portal cannot write
+        // its exports there. Null when normal programs can write to the product folder.
+        public static Check? ProtectedFolder(TiaMcp.Core.Protocol.Locations.DataLocations data)
+        {
+            if (data.ProtectedFolder is not { } folder) return null;
+            string detail = "Normal programs such as TIA Portal cannot write to " + folder + ". " + (data.OutputRootIsKept
+                ? "TIA_MCP_DATA_DIRECTORY selects it, so it stays in use and exports can fail."
+                : "Exports and temporary files go to the user folder instead: " + data.OutputRoot);
+            const string fix = "Move the product folder to a place where you can write without administrator rights, not Program Files, "
+                + "or set TIA_MCP_DATA_DIRECTORY to such a folder. Then restart.";
+            return new Check { Id = "product-folder", Ok = false, Gating = false, NameEn = "Product folder", NameZh = "Product folder",
+                DetailEn = detail, DetailZh = detail, FixEn = fix, FixZh = fix };
+        }
 #endif
 
         private static string ReleaseNumber(string key, IEnumerable<TiaMcp.Versioning.TiaVersionDescriptor> releases)

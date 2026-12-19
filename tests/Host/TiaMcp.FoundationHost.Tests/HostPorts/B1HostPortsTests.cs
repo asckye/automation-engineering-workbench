@@ -63,6 +63,42 @@ public sealed class B1HostPortsTests
         finally { Host.HostToolServices.Override = prior; }
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public async Task DoctorListsTheProductFolderFindingWithoutChangingReady(bool protectedFolder)
+    {
+        using var scope = EngineHostParity.EnterScope();
+        var prior = Host.HostToolServices.Override;
+        string data = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "tia-doctor-data-" + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            Host.HostToolServices.Override = (operation, _) => operation switch {
+                "environment" => new JsonArray(new JsonObject { ["Id"] = "tia-install", ["Ok"] = true, ["NameEn"] = "TIA Portal installation",
+                    ["DetailEn"] = "detected V21" }),
+                "group" => JsonValue.Create(true),
+                "session.GetState" => new JsonObject { ["IsConnected"] = false, ["Project"] = "-" },
+                _ => throw new InvalidOperationException("Unexpected diagnostic operation: " + operation)
+            };
+            TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = TiaMcp.Core.Protocol.Locations.DataLocations.Resolve(
+                AppContext.BaseDirectory, data, Path.GetTempPath(), Path.GetTempPath(),
+                path => !protectedFolder || !path.StartsWith(data, StringComparison.OrdinalIgnoreCase));
+            var body = (await Host.McpServer.GetEnvironmentDiagnosticsV4(fix: false)).Structured()!["data"]!;
+            Assert.True((bool)body["ready"]!);
+            Assert.Equal("ConnectPortal", (string?)body["recommendedNextTool"]);
+            var folder = body["checks"]!.AsArray().SingleOrDefault(check => (string?)check!["name"] == "Product folder");
+            if (!protectedFolder) { Assert.Null(folder); return; }
+            Assert.False((bool)folder!["ok"]!);
+            Assert.Contains(Path.Combine(data, "temp"), (string)folder["detail"]!);
+            Assert.Contains("TIA_MCP_DATA_DIRECTORY selects it", (string)folder["detail"]!);
+            Assert.Contains("not Program Files", (string)folder["fix"]!);
+        }
+        finally
+        {
+            Host.HostToolServices.Override = prior;
+            TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = null!;
+            Directory.Delete(data, true);
+        }
+    }
+
     [Theory]
     [InlineData("\"[]\"")]
     [InlineData("null")]

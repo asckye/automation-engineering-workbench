@@ -272,9 +272,11 @@ namespace TiaMcp.Adapters.Native.Optional
                             meta["nativeSignature"] = "Statement.MoveInRuntimeSequence(uint)"; chart!.MoveInRuntimeSequence((uint)sequenceIndex); }
                         break;
                     case "delete": meta["nativeSignature"] = "DriveControlChart.Delete()"; chart!.Delete(); break;
-                    case "export": meta["nativeSignature"] = "DriveControlChart.Export(string)"; chart!.Export(file!.FullName); meta["output"] =
+                    case "export": meta["nativeSignature"] = "DriveControlChart.Export(string)";
+                        ExportFolderRefusal.Run(file!.FullName, () => chart!.Export(file!.FullName)); meta["output"] =
                         NativeFileOutput.Verify(file); break;
-                    case "exportAll": meta["nativeSignature"] = "DriveControlChartComposition.Export(string)"; container.Charts.Export(file!.FullName);
+                    case "exportAll": meta["nativeSignature"] = "DriveControlChartComposition.Export(string)";
+                        ExportFolderRefusal.Run(file!.FullName, () => container.Charts.Export(file!.FullName));
                     meta["output"] = NativeFileOutput.Verify(file); break;
                     case "import":
                         {

@@ -62,6 +62,11 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 }
                 bool envOk = checks.All(c => c.Ok);
                 string? firstEnvProblem = checks.FirstOrDefault(c => !c.Ok)?.Name;
+                // The same non-gating product-folder finding as `tia doctor`: it never changes ready.
+                DoctorCheck? folder = null;
+                if (TiaMcp.Shared.Runtime.EnvironmentDoctor.ProtectedFolder(TiaMcp.Core.Protocol.Locations.DataLocations.Current) is { } protectedFolder)
+                    checks.Add(folder = new DoctorCheck {
+                        Name = protectedFolder.NameEn, Ok = false, Detail = protectedFolder.DetailEn, Fix = protectedFolder.FixEn });
 
                 // 2) Openness group membership (+ optional auto-fix)
                 bool groupOk;
@@ -128,7 +133,7 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 else next = "GetProjectTree";
 
                 bool ready = envOk && groupOk;
-                var failed = checks.Where(c => !c.Ok).Select(c => c.Name).ToList();
+                var failed = checks.Where(c => !c.Ok && c != folder).Select(c => c.Name).ToList();
                 string summary = ready && connected && hasProject
                     ? "Environment healthy — project open, ready to work."
                     : ready

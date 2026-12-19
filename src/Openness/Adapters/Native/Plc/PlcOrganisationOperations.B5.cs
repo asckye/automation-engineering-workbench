@@ -137,6 +137,7 @@ namespace TiaMcp.Adapters
                     failure.Evidence["v4FailureCode"] = MutationEvidence.FailureCode(error);
                     failure.Evidence["parameter"] = StepFailureStatus.Parameter(error);
                     failure.Evidence["condition"] = (error as AdapterPreconditionException)?.Condition;
+                    if ((error as AdapterPreconditionException)?.Folder is { } folder) failure.Evidence[AdapterPreconditionException.FolderField] = folder;
                 }
                 return new PlcB5Reply { Failure = failure, MayHaveChanged = adapter.MayHaveChanged, OutcomeUnknown = adapter.MayHaveChanged };
             }

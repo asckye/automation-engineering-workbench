@@ -61,7 +61,7 @@ namespace TiaMcp.Adapters.Native.Hmi
                 throw new NotSupportedException("Native Export(FileInfo, ExportOptions) unavailable on " + target.GetType().FullName + ".");
             if (dryRun) return "Native export preview; no file written.";
             meta["mayHaveWrittenFiles"] = true;
-            PlcGroupOperations.Call(target, "Export", signature, file, exportOption);
+            ExportFolderRefusal.Run(file.FullName, () => PlcGroupOperations.Call(target, "Export", signature, file, exportOption));
             meta["file"] = PlcSourceFileOutput.Verify(file); meta["apiCallSuccess"] = true;
             return "Native XML export written and hashed; content semantics not verified.";
         }
@@ -198,7 +198,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                             // Typed VBScript.Export(FileInfo, ExportOptions).
                             var file = PlcSourceFileOutput.Plan(filePath);
                             if (dryRun) return "Native export preview; no file written.";
-                            meta["mayHaveWrittenFiles"] = true; typedScript.Export(file, exportOption); meta["apiCallSuccess"] = true; meta["file"] =
+                            meta["mayHaveWrittenFiles"] = true; ExportFolderRefusal.Run(file.FullName, () => typedScript.Export(file, exportOption));
+                            meta["apiCallSuccess"] = true; meta["file"] =
                                 PlcSourceFileOutput.Verify(file);
                             return "VB script exported to a new XML file and hashed; no project change.";
                         }

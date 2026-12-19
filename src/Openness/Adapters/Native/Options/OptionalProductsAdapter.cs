@@ -106,7 +106,7 @@ internal sealed class OptionalProductsAdapter
                     return "SINUMERIK device retrieved into the project; native returned identity read. Project not saved.";
                 }
                 meta["mayHaveWrittenFiles"] = true;
-                InvocationJournal.Native("SinumerikArchive." + action, () => {
+                ExportFolderRefusal.Run(file.FullName, () => InvocationJournal.Native("SinumerikArchive." + action, () => {
                     if (action == "archive")
                     {
                         if (secure == null) provider.Archive(plc!, file, archiveMode, comment, author);
@@ -126,7 +126,7 @@ internal sealed class OptionalProductsAdapter
 #else
                     else throw new NotSupportedException("CreateFAddressAssignmentArchive is unavailable on this release.");
 #endif
-                });
+                }));
                 VerifyOptionOutput(file, meta);
                 return "SINUMERIK archive written and hashed; archive content has not been deployed or validated on a controller.";
 #endif
@@ -236,7 +236,7 @@ internal sealed class OptionalProductsAdapter
                 meta["dryRun"] = dryRun; meta["mayHaveWrittenFiles"] = false;
                 if (dryRun) return "SCADA PLC configuration export preview; no ZIP written.";
                 meta["mayHaveWrittenFiles"] = true;
-                InvocationJournal.Native("ScadaExport.Export", () => provider.Export(file));
+                ExportFolderRefusal.Run(file.FullName, () => InvocationJournal.Native("ScadaExport.Export", () => provider.Export(file)));
                 VerifyOptionOutput(file, meta);
                 return "PLC configuration exported to SCADA ZIP and hashed; no runtime deployment.";
 #endif

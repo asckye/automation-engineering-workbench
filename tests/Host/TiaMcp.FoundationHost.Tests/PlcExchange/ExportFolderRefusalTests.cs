@@ -81,4 +81,117 @@ public sealed class ExportFolderRefusalTests : IDisposable
         Assert.Equal("ACCESS_DENIED", (string?)JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(documented))!["code"]);
         Assert.Equal(refusal.Message, documented.Message);
     }
+
+    // The single-file exports of 4.6.7: classic HMI objects, graphics and scripts, hardware services and AML, safety, DCC, SiVArc,
+    // optional products, Test Suite, snapshots and certificates. Partial output or a folder that TIA can write keeps the failure.
+    [Theory, InlineData("protected"), InlineData("partial"), InlineData("writable")]
+    public void A_single_file_export_that_TIA_cannot_write_is_refused(string scenario)
+    {
+        string output = Path.Combine(root, "Export.xml");
+        if (scenario != "writable") Protect(root);
+        var error = Record.Exception(() => ExportFolderRefusal.Run(output, () => {
+            if (scenario == "partial") File.WriteAllText(output, "<Document>");
+            throw new InvalidOperationException("Localized refusal.");
+        }));
+        if (scenario == "protected")
+        {
+            var refusal = Assert.IsType<AdapterPreconditionException>(error);
+            Assert.Equal((AdapterPreconditionException.FolderNotWritableCondition, root), (refusal.Condition, refusal.Folder));
+            Assert.Empty(Directory.GetFileSystemEntries(root));
+        }
+        else Assert.Equal("Localized refusal.", Assert.IsType<InvalidOperationException>(error).Message);
+        Assert.True(ExportFolderRefusal.Run(output, () => true));
+    }
+
+    // Exports whose files TIA names itself (Unified tags and script modules): only a folder without a new entry is refused.
+    [Theory, InlineData("protected"), InlineData("partial"), InlineData("writable")]
+    public void A_folder_export_that_TIA_cannot_write_is_refused_unless_a_new_entry_appeared(string scenario)
+    {
+        File.WriteAllText(Path.Combine(root, "existing.hmi.yml"), "kept");
+        if (scenario != "writable") Protect(root);
+        var error = Record.Exception(() => ExportFolderRefusal.RunInFolder<object>(new DirectoryInfo(root), () => {
+            if (scenario == "partial") File.WriteAllText(Path.Combine(root, "Tags.hmi.yml"), "partial");
+            throw new InvalidOperationException("Localized refusal.");
+        }));
+        if (scenario == "protected") Assert.Equal(root, Assert.IsType<AdapterPreconditionException>(error).Folder);
+        else Assert.Equal("Localized refusal.", Assert.IsType<InvalidOperationException>(error).Message);
+    }
+
+    // ExportUnifiedEngineeringList: a new destination folder is created, then TIA names the files itself.
+    [Theory, InlineData(false), InlineData(true)]
+    public void A_list_export_into_a_new_folder_that_TIA_cannot_write_is_refused(bool partial)
+    {
+        var destination = new DirectoryInfo(Path.Combine(root, "TextLists"));
+        Protect(root);
+        ExportFolderRefusal.CreateDirectory(destination.FullName);
+        var error = Record.Exception(() => ExportFolderRefusal.RunInFolder<object>(destination, () => {
+            if (partial) File.WriteAllText(Path.Combine(destination.FullName, "TextList.xlsx"), "partial");
+            throw new InvalidOperationException("Localized refusal.");
+        }));
+        if (partial) Assert.IsType<InvalidOperationException>(error);
+        else Assert.Equal(destination.FullName, Assert.IsType<AdapterPreconditionException>(error).Folder);
+    }
+
+    // A refusal inside a step tool (hardware, safety, optional products) becomes documented evidence with its folder.
+    [Fact]
+    public void A_step_tool_refusal_reaches_the_client_as_ACCESS_DENIED_with_the_folder()
+    {
+        Protect(root);
+        var refusal = Assert.IsType<AdapterPreconditionException>(Record.Exception(() => ExportFolderRefusal.Run(Path.Combine(root, "Export.dat"),
+            () => throw new InvalidOperationException("Localized refusal."))));
+        var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = false, ["mayHaveWrittenFiles"] = true };
+        MutationEvidence.RecordStepFailure(refusal, meta);
+        var documented = HostBehavior.DocumentedRefusal(System.Text.Json.JsonSerializer.SerializeToNode(meta)!.AsObject(), false, out _)!;
+        var body = JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(documented))!;
+        Assert.Equal(("ACCESS_DENIED", root), ((string?)body["code"], (string?)body["details"]!["target"]));
+
+        // A batch export (ExportHmiProgram) whose first object met the refusal stops with it.
+        var evidence = new Dictionary<string, object?>();
+        ExportFolderRefusal.Record(refusal, evidence);
+        Assert.Equal(root, Assert.Throws<AdapterPreconditionException>(() => ExportFolderRefusal.ThrowRecorded(evidence)).Folder);
+    }
+
+    // A hardware step that met the refusal after it began writing (meta as HmiEngineeringSteps records it) maps to ACCESS_DENIED.
+    [Fact]
+    public void A_hardware_export_refusal_maps_through_the_contract_with_the_folder()
+    {
+        Protect(root);
+        var refusal = Assert.IsType<AdapterPreconditionException>(Record.Exception(() => ExportFolderRefusal.Run(Path.Combine(root, "Diag.dat"),
+            () => throw new InvalidOperationException("Localized refusal."))));
+        var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = false, ["mayHaveWrittenFiles"] = true, ["operationSuccess"] = false,
+            ["apiCallSuccess"] = false, ["action"] = "export", ["dryRun"] = false };
+        MutationEvidence.RecordStepFailure(refusal, meta);
+        using var release = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareContract.UseRelease("21");
+        var response = new TiaMcp.ToolPipeline.ModelContextProtocol.ResponseMessage {
+            Message = "ExchangeSystemDiagnosticsSettings failed", Meta = System.Text.Json.JsonSerializer.SerializeToNode(meta)!.AsObject() };
+        var body = TiaMcp.ToolPipeline.ModelContextProtocol.HardwareToolContract
+            .MapResult("ExchangeSystemDiagnosticsSettings", response, true, true).Structured()!;
+        Assert.Equal(("ACCESS_DENIED", root, "rejected-before-operation"),
+            ((string?)body["error"]!["code"], (string?)body["error"]!["details"]!["target"], (string?)body["meta"]!["outcome"]));
+    }
+
+    // The caller's folder and the product folder both reach details.target, as the worker, the step evidence and the host report them.
+    [Theory, InlineData(true), InlineData(false)]
+    public void The_refusal_names_the_folder_in_details_target(bool callerFolder)
+    {
+        var refusal = callerFolder ? AdapterPreconditionException.ExportFolderNotWritable(root) : AdapterPreconditionException.FolderNotWritable(root);
+        string? Target(TiaMcp.Core.Protocol.V4.Error error) => (string?)JsonNode.Parse(TiaMcp.Core.Protocol.V4.V4Json.Serialize(error))!["details"]!["target"];
+
+        var worker = new WorkerOperationException(refusal.Message, -32603, "rejected-before-operation", TiaMcp.PlcWorker.WorkerJson.Evidence(refusal));
+        var body = FoundationV4Result.Failure("21", "ExportPlcWatchTable", "call", true, true, null, worker).Structured()!;
+        Assert.Equal(("ACCESS_DENIED", root, refusal.Message),
+            ((string?)body["error"]!["code"], (string?)body["error"]!["details"]!["target"], (string?)body["error"]!["message"]));
+
+        Assert.Equal(root, Target(HostBehavior.FolderRefusal(refusal)!));
+
+        var evidence = new Dictionary<string, object?> { ["mayHaveChanged"] = false, ["mayHaveWrittenFiles"] = false };
+        ExportFolderRefusal.Record(refusal, evidence);
+        var documented = HostBehavior.DocumentedRefusal(System.Text.Json.JsonSerializer.SerializeToNode(evidence)!.AsObject(), true, out _)!;
+        Assert.Equal((root, refusal.Message), (Target(documented), documented.Message));
+        Assert.Equal(root, Assert.Throws<AdapterPreconditionException>(() => ExportFolderRefusal.ThrowRecorded(evidence)).Folder);
+
+        // A refusal that does not name its folder keeps target null.
+        var unnamed = AdapterPreconditionException.Failed(refusal.Message, AdapterPreconditionException.FolderNotWritableCondition, null);
+        Assert.Null(Target(HostBehavior.FolderRefusal(unnamed)!));
+    }
 }

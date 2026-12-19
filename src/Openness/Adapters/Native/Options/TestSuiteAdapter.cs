@@ -198,11 +198,14 @@ internal sealed class TestSuiteAdapter
                 switch (action)
                 {
                     case "export":
-                        bool saved = target switch { RuleSet rs => rs.SaveToFile(file!), TestCase tc => tc.SaveToFile(file!), 
+                        // The target type is refused before the native call, so only SaveToFile can become the folder refusal.
+                        Func<bool> save = target switch {
+                            RuleSet rs => () => rs.SaveToFile(file!), TestCase tc => () => tc.SaveToFile(file!),
 #if OPTION_SYSTEM_TEST
-SystemTestCase stc => stc.SaveToFile(file!),
+SystemTestCase stc => () => stc.SaveToFile(file!),
 #endif
 _ => throw new PlcSoftwareException("NotSupportedOnVersion", "SaveToFile is not available on " + target!.GetType().Name + ".") };
+                        bool saved = ExportFolderRefusal.Run(file!.FullName, save);
                         meta["nativeSignature"] = target!.GetType().Name + ".SaveToFile(FileInfo) -> " + saved; meta["nativeResult"] = saved; if (!saved)
                             meta["operationSuccess"] = false;
                         meta["file"] = OptionalProductFiles.Verify(file!);

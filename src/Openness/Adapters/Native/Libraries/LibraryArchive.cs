@@ -12,7 +12,7 @@ internal static class LibraryArchive
     {
         var before = archiveDirectory.Exists ? archiveDirectory.GetFileSystemInfos().Select(f => f.Name).ToArray() : Array.Empty<string>();
         meta["mayHaveWrittenFiles"] = true;
-        archive();
+        ExportFolderRefusal.RunInFolder(archiveDirectory, () => { archive(); return true; });
         meta["writeReturned"] = true;
         if (!ReadbackStep.TryRead(meta, "archiveDirectory", () => {
             archiveDirectory.Refresh();

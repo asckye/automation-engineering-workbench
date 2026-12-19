@@ -109,7 +109,7 @@ internal sealed partial class OnlineDownloadAdapter
                 if (exporting)
                 {
                     meta["mayHaveWrittenFiles"] = true;
-                    OnlinePrimitives.Export(snapshot!, file!, ExportOptions.None);
+                    ExportFolderRefusal.Run(file!.FullName, () => OnlinePrimitives.Export(snapshot!, file!, ExportOptions.None));
                     meta["apiCallSuccess"] = true; meta["file"] = PlcSourceFileOutput.Verify(file!); meta["dataComplete"] = false;
                     return "Snapshot values exported by TIA and hashed; content semantics not verified; no project change.";
                 }

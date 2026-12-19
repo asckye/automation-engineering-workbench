@@ -139,6 +139,7 @@ namespace TiaMcp.Adapters
                     reply.Failure.Evidence["v4FailureCode"] = MutationEvidence.FailureCode(refusal);
                     reply.Failure.Evidence["parameter"] = refusal.ParamName;
                     if (refusal.Condition != null) reply.Failure.Evidence["condition"] = refusal.Condition;
+                    if (refusal.Folder != null) reply.Failure.Evidence[AdapterPreconditionException.FolderField] = refusal.Folder;
                 }
             }
             finally { HmiValues.Renderer = previous; HmiValues.ExportFailure = previousExportFailure; HmiValues.TraceWriter = previousTraceWriter; }

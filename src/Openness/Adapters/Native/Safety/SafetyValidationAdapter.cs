@@ -143,10 +143,11 @@ namespace TiaMcp.Adapters.Native.Safety
         {
             var export = (ExportOptions)Enum.Parse(typeof(ExportOptions), string.Join(",", exportFlags));
             if (documentFlags.Length == 1 && documentFlags[0] == "None") {
-                meta["nativeSignature"] = "Export(FileInfo, ExportOptions." + export + ")"; plain(file, export); }
+                meta["nativeSignature"] = "Export(FileInfo, ExportOptions." + export + ")"; ExportFolderRefusal.Run(file.FullName, () => plain(file, export)); }
             else {
                 var document = (DocumentInfoOptions)Enum.Parse(typeof(DocumentInfoOptions), string.Join(",", documentFlags)); meta["nativeSignature"] =
-                    "Export(FileInfo, ExportOptions." + export + ", DocumentInfoOptions." + document + ")"; withDocument(file, export, document);
+                    "Export(FileInfo, ExportOptions." + export + ", DocumentInfoOptions." + document + ")";
+                ExportFolderRefusal.Run(file.FullName, () => withDocument(file, export, document));
             }
             meta["file"] = NativeFileOutput.Verify(file);
         }
@@ -229,7 +230,8 @@ namespace TiaMcp.Adapters.Native.Safety
                     var printout = existing!.GetService<ActivationTestPrintout>()
                         ?? throw new PlcSoftwareException("NotSupportedOnVersion", "ActivationTestPrintout service not provided by this activation test.");
                     if (dryRun) return "Activation test report preview (ActivationTestPrintout.Generate writes an .xlsx); nothing written.";
-                    meta["mayHaveWrittenFiles"] = true; printout.Generate(file!); meta["file"] = NativeFileOutput.Verify(file!);
+                    meta["mayHaveWrittenFiles"] = true; ExportFolderRefusal.Run(file!.FullName, () => printout.Generate(file!));
+                    meta["file"] = NativeFileOutput.Verify(file!);
                     return "Activation test report generated (ActivationTestPrintout.Generate) and verified by size / SHA-256; project unchanged.";
                 }
                 if (action == "export") {

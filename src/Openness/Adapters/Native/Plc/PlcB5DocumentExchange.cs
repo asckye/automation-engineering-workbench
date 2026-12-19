@@ -163,6 +163,7 @@ namespace TiaMcp.Adapters.Native.Plc
                 {
                     reply.Failure.Evidence["parameter"] = admission.ParamName;
                     reply.Failure.Evidence["condition"] = admission.Condition;
+                    if (admission.Folder != null) reply.Failure.Evidence[AdapterPreconditionException.FolderField] = admission.Folder;
                 }
                 if (reply.Failure.Code == SdBlockOverridePolicy.Failure)
                     foreach (var field in exchange.Events.Where(e => e.Kind == "field")) reply.Failure.Evidence[field.Stage] = field.Value;

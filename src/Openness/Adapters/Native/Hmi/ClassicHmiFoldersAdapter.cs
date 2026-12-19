@@ -195,7 +195,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                 {
                     var file = PlcSourceFileOutput.Plan(filePath);
                     if (dryRun) return label + " export preview; no file written.";
-                    meta["mayHaveWrittenFiles"] = true; export(file, exportOption); meta["apiCallSuccess"] = true; meta["file"] = PlcSourceFileOutput
+                    meta["mayHaveWrittenFiles"] = true; ExportFolderRefusal.Run(file.FullName, () => export(file, exportOption));
+                    meta["apiCallSuccess"] = true; meta["file"] = PlcSourceFileOutput
                         .Verify(file);
                     return label + " exported to a new XML file and hashed; no project change.";
                 }
@@ -407,7 +408,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                 {
                     var file = PlcSourceFileOutput.Plan(filePath);
                     if (dryRun) return "Graphic export preview; no file written.";
-                    meta["mayHaveWrittenFiles"] = true; graphic.Export(file, exportOption); meta["apiCallSuccess"] = true; meta["file"] = PlcSourceFileOutput
+                    meta["mayHaveWrittenFiles"] = true; ExportFolderRefusal.Run(file.FullName, () => graphic.Export(file, exportOption));
+                    meta["apiCallSuccess"] = true; meta["file"] = PlcSourceFileOutput
                         .Verify(file);
                     return "Multilingual graphic exported (XML plus image files beside it); no project change.";
                 }

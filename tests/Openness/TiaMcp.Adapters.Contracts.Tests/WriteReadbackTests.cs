@@ -191,6 +191,31 @@ public sealed class WriteReadbackTests
         finally { if (Directory.Exists(archive.FullName)) Directory.Delete(archive.FullName, true); }
     }
 
+    // #37: an archive into a folder that TIA Portal cannot write is the folder refusal unless an entry appeared there.
+    [Theory, InlineData("protected"), InlineData("partial"), InlineData("writable")]
+    public void Archive_into_a_folder_that_TIA_cannot_write_is_refused(string scenario)
+    {
+        var archive = Directory.CreateTempSubdirectory("global-library-");
+        TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = TiaMcp.Core.Protocol.Locations.DataLocations.Resolve(AppContext.BaseDirectory,
+            Path.GetTempPath(), Path.GetTempPath(), Path.GetTempPath(),
+            path => scenario == "writable" || !path.StartsWith(archive.FullName, StringComparison.OrdinalIgnoreCase));
+        try
+        {
+            var meta = new Dictionary<string, object?> { ["mayHaveChanged"] = false };
+            var error = Record.Exception(() => LibraryArchive.Write(meta, archive, () => {
+                if (scenario == "partial") File.WriteAllText(Path.Combine(archive.FullName, "Library.zal21"), "partial");
+                throw new InvalidOperationException("Localized refusal.");
+            }));
+            if (scenario == "protected")
+            {
+                var refusal = Assert.IsType<AdapterPreconditionException>(error);
+                Assert.Equal((AdapterPreconditionException.FolderNotWritableCondition, archive.FullName), (refusal.Condition, refusal.Folder));
+            }
+            else Assert.Equal("Localized refusal.", Assert.IsType<InvalidOperationException>(error).Message);
+        }
+        finally { TiaMcp.Core.Protocol.Locations.DataLocations.OverrideForTests.Value = null!; archive.Delete(true); }
+    }
+
     [Theory, InlineData("absent"), InlineData("findThrows"), InlineData("exportFailed"), InlineData("exportThrows"), InlineData("verified")]
     public void Document_import_verifies_exact_names_and_the_native_export_result(string result)
     {

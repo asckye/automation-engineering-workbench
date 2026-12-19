@@ -45,11 +45,10 @@ namespace TiaMcp.Adapters.Native.Plc
                 }
 
                 try { PlcBlockPrimitives.Export(block, new FileInfo(TiaMcp.Shared.NativeInputPolicy.FullPath(exportPath)), ExportOptions.None); }
-                catch (Exception error) when (!HmiReadPolicy.ConnectionUnavailable(error) && TiaMcp.Core.Protocol.Locations.DataLocations.Current
-                    .FolderTiaCannotWrite(Path.GetDirectoryName(exportPath)!) is string folder)
+                catch (Exception error) when (ExportFolderRefusal.ForProductOrCaller(exportPath, error) is { } refusal)
                 {
-                    // TIA Portal names this refusal only in localized text, so the rights of the folder decide.
-                    throw AdapterPreconditionException.FolderNotWritable(folder);
+                    // TIA Portal names this refusal only in localized text, so the rights of the folder decide; a file left behind keeps the failure.
+                    throw refusal;
                 }
                 _session.RecordExportPath(exportPath);
 

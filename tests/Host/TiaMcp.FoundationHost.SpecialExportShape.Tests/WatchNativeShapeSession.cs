@@ -133,5 +133,7 @@ namespace TiaMcp.Core.Protocol.Locations
         internal static DataLocations Current { get; } = new();
         internal static readonly AsyncLocal<string?> Protected = new();
         internal string? FolderTiaCannotWrite(string folder) => Protected.Value == folder ? folder : null;
+        internal string? Root => null;
+        internal string OutputRoot => Path.GetTempPath();
     }
 }

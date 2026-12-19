@@ -19,8 +19,8 @@ public sealed class PlcArtifactRefusalTests
         var root = engine.Plc.BlockGroup;
         root.Blocks.Add(new Block { Name = "Main", Parent = root, IsConsistent = true });
         string folder = Directory.CreateDirectory(Path.Combine(AppContext.BaseDirectory, Guid.NewGuid().ToString("N"))).FullName;
-        // The stand-in writes, then TIA's localized refusal follows without a distinguishing type or HRESULT.
-        root.AfterBlockExport = _ => throw new InvalidOperationException("Localized export refusal.");
+        // TIA's localized refusal has no distinguishing type or HRESULT and leaves no file (the stand-in's file is removed).
+        root.AfterBlockExport = file => { file.Delete(); throw new InvalidOperationException("Localized export refusal."); };
         if (!writable) plcpathfixture::TiaMcp.Core.Protocol.Locations.DataLocations.Protected.Value = folder;
         try
         {
@@ -35,6 +35,28 @@ public sealed class PlcArtifactRefusalTests
                 root.AfterBlockExport = _ => throw new ObjectDisposedException("portal");
                 Assert.IsType<PlcSoftwareException>(Assert.ThrowsAny<Exception>(() => engine.DescribePlcBlockLogic("Main", folder)));
             }
+        }
+        finally { plcpathfixture::TiaMcp.Core.Protocol.Locations.DataLocations.Protected.Value = null; Directory.Delete(folder, true); }
+    }
+
+    // A folder the caller chose gets the caller-folder text; a file left behind keeps the failure (#37).
+    [Theory, InlineData(false), InlineData(true)]
+    public void Block_export_to_a_caller_folder_refuses_only_without_a_file(bool partial)
+    {
+        var engine = new PathEngine("21");
+        var root = engine.Plc.BlockGroup;
+        root.Blocks.Add(new Block { Name = "Main", Parent = root, IsConsistent = true });
+        string folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "caller-export-" + Guid.NewGuid().ToString("N"))).FullName;
+        root.AfterBlockExport = file => { if (!partial) file.Delete(); throw new InvalidOperationException("Localized export refusal."); };
+        plcpathfixture::TiaMcp.Core.Protocol.Locations.DataLocations.Protected.Value = folder;
+        try
+        {
+            var error = Assert.ThrowsAny<Exception>(() => engine.DescribePlcBlockLogic("Main", folder));
+            if (partial) { Assert.Equal("ExportFailed", Assert.IsType<PlcSoftwareException>(error).Code); return; }
+            var refusal = Assert.IsType<AdapterPreconditionException>(error);
+            Assert.Equal((AdapterPreconditionException.FolderNotWritableCondition, folder), (refusal.Condition, refusal.Folder));
+            Assert.Contains("Choose a folder", refusal.Message);
+            Assert.DoesNotContain("not Program Files", refusal.Message);
         }
         finally { plcpathfixture::TiaMcp.Core.Protocol.Locations.DataLocations.Protected.Value = null; Directory.Delete(folder, true); }
     }

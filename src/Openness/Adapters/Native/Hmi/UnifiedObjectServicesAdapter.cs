@@ -124,9 +124,9 @@ namespace TiaMcp.Adapters.Native.Hmi
                 if (dir.Exists) throw new InvalidOperationException("Use a new export directory; overwrites refused.");
                 meta["dryRun"] = dryRun; meta["destination"] = dir.FullName; meta["projectModified"] = false;
                 if (dryRun) return "Native export preview; no file written.";
-                dir.Create();
+                ExportFolderRefusal.CreateDirectory(dir.FullName);
                 meta["mayHaveWrittenFiles"] = true;
-                var native = PlcGroupOperations.Call(collection, "Export", signature, dir, name);
+                var native = ExportFolderRefusal.RunInFolder(dir, () => PlcGroupOperations.Call(collection, "Export", signature, dir, name));
                 meta["apiCallSuccess"] = true;
                 var files = PlcGroupOperations.Items(native)
                     .Select(x => x as FileInfo ?? throw new InvalidOperationException("Unexpected native output entry; export not complete.")).ToArray();

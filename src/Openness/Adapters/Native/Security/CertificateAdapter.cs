@@ -154,11 +154,11 @@ namespace TiaMcp.Adapters.Native.Security
                         {
                             meta["mayHaveWrittenFiles"] = true;
 #if SECURITY_CERT_EXPORT_IMPLICIT
-                            certificate!.Export(file);
+                            ExportFolderRefusal.Run(file.FullName, () => certificate!.Export(file));
 #else
-                            certificate!
+                            ExportFolderRefusal.Run(file.FullName, () => certificate!
                                 .Export(file, file.Extension.Equals(".cer", StringComparison.OrdinalIgnoreCase) ? CertificateExportFormat.Cer
-                                    : CertificateExportFormat.Der);
+                                    : CertificateExportFormat.Der));
 #endif
                             file.Refresh(); if (!file.Exists || file.Length == 0) throw new InvalidOperationException("Native export produced no file.");
                             meta["fileBytes"] = file.Length;

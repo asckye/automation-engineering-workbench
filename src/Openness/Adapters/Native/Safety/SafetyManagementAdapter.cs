@@ -589,7 +589,7 @@ namespace TiaMcp.Adapters.Native.Safety
                 meta["mayHaveWrittenFiles"] = true;
                 var filePrinter = (SafetyPrintoutFilePrinter)Enum.Parse(typeof(SafetyPrintoutFilePrinter), request.Printer);
                 var printOption = (SafetyPrintoutOption)Enum.Parse(typeof(SafetyPrintoutOption), request.Option);
-                bool success = service.Print(filePrinter, file, request.Layout, printOption);
+                bool success = ExportFolderRefusal.Run(file.FullName, () => service.Print(filePrinter, file, request.Layout, printOption));
                 meta["nativeResult"] = success;
                 if (!success)
                     throw new PlcSoftwareException("ExportFailed",

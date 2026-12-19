@@ -103,8 +103,8 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
         // A replacement plan refusal: INVALID_ARGUMENT without a preview hash, PLAN_STALE with the worker's reason otherwise.
         private static AdapterPreconditionException? PlanRefusal(string operation, string message, JsonObject? evidence)
         {
-            if ((string?)evidence?["condition"] is AdapterPreconditionException.FolderNotWritableCondition and var folder)
-                return AdapterPreconditionException.Failed(message, folder, null);
+            if ((string?)evidence?["condition"] is AdapterPreconditionException.FolderNotWritableCondition and var folderCondition)
+                return AdapterPreconditionException.Failed(message, folderCondition, null, (string?)evidence?[AdapterPreconditionException.FolderField]);
             if (operation != "BuildAndImportPlcArtifact" || (string?)evidence?["parameter"] != "expectedPlanHash") return null;
             return (string?)evidence!["condition"] is string condition ? AdapterPreconditionException.Failed(message, condition, "expectedPlanHash")
                 : new AdapterPreconditionException(message, "expectedPlanHash");

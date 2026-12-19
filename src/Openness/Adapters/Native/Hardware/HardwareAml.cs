@@ -77,6 +77,7 @@ namespace TiaMcp.Adapters
             }
             catch (Exception ex)
             {
+                if (ExportFolderRefusal.For(target.FullName, ex) is { } refusal) throw refusal;
                 ex.Data["exportPhase"] = "native-export";
                 ex.Data["outputFile"] = target.FullName;
                 throw;

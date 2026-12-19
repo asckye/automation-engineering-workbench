@@ -304,6 +304,22 @@ public sealed class OfflineDocumentOutcomeTests
         Assert.Equal("rejected-before-operation", (string?)body["meta"]!["outcome"]);
     }
 
+    // #37: the worker reply carries the folder, and the client reads it in details.target.
+    [Fact]
+    public void Block_export_refusal_names_the_folder_in_details_target()
+    {
+        const string folder = @"C:\Program Files\Workbench\data\temp";
+        using var worker = new DirectoryImportRegressionTests.Worker((_, _) =>
+            JsonNode.Parse(TiaMcp.PlcWorker.WorkerJson.Serialize(new TiaMcp.Adapters.Contracts.BlockDocumentExportReply {
+                Status = TiaMcp.Adapters.Contracts.AdapterPreconditionException.FolderNotWritableCondition, MayHaveChanged = false,
+                Message = TiaMcp.Adapters.Contracts.AdapterPreconditionException.FolderNotWritable(folder).Message, Folder = folder })));
+        var services = TiaMcp.FoundationHost.FoundationHostPorts.CreateServices(worker, "21", () => new JsonObject(), null);
+        using var pipeline = new TiaMcp.FoundationHost.ToolHostPipeline("21", services, []);
+        using var session = pipeline.EnterSession();
+        var body = new Host.PlcDocumentationTools().RenderPlcBlockDocumentV4(softwarePath: "PLC", blockPath: "Main").Structured()!;
+        Assert.Equal(("ACCESS_DENIED", folder), ((string?)body["error"]!["code"], (string?)body["error"]!["details"]!["target"]));
+    }
+
     [Fact]
     public void Refusal_of_the_second_export_cannot_settle_the_whole_comparison()
     {

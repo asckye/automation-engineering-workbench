@@ -90,6 +90,7 @@ namespace TiaMcp.PlcWorker
             }
             if (unchanged && cause.Data["verifiedAbsent"] is true) node["verifiedAbsent"] = true;
             if (condition != null) node["condition"] = condition;
+            if (TiaMcp.Shared.HostFailurePolicy.Precondition(cause)?.Folder is { } folder) node[AdapterPreconditionException.FolderField] = folder;
             if (ambiguousDevice)
             {
                 node["status"] = "Ambiguous";

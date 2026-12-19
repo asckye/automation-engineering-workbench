@@ -64,12 +64,47 @@ namespace TiaMcp.Adapters
             }
         }
 
+        internal static void Run(string output, Action export) => Run(output, () => { export(); return true; });
+
+        /// <summary>
+        /// As <see cref="For"/>, but an export into the service's own data folders names the product folder as the fix (FolderNotWritable).
+        /// </summary>
+        internal static AdapterPreconditionException? ForProductOrCaller(string output, Exception error)
+        {
+            if (For(output, error) is not { Folder: { } folder } refusal) return null;
+            var data = DataLocations.Current;
+            bool Within(string? root) => root != null && (folder + Path.DirectorySeparatorChar)
+                .StartsWith(Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            return Within(data.Root) || Within(data.OutputRoot) ? AdapterPreconditionException.FolderNotWritable(folder) : refusal;
+        }
+
+        /// <summary>
+        /// An export whose files TIA Portal names itself: the refusal when it cannot write to the caller's folder and no new entry appeared there.
+        /// </summary>
+        internal static T RunInFolder<T>(DirectoryInfo directory, Func<T> export)
+        {
+            string[] Entries()
+            {
+                directory.Refresh();
+                return directory.Exists ? directory.GetFileSystemInfos().Select(entry => entry.Name).ToArray() : Array.Empty<string>();
+            }
+            var before = Entries();
+            try { return export(); }
+            catch (Exception error)
+            {
+                if (For(Path.Combine(directory.FullName, "export"), error) is { } refusal && !Entries().Except(before, StringComparer.OrdinalIgnoreCase).Any())
+                    throw refusal;
+                throw;
+            }
+        }
+
         // The fields of a documented refusal (HostBehavior.DocumentedRefusal).
         internal static void Record(AdapterPreconditionException refusal, IDictionary<string, object?> evidence)
         {
             evidence["status"] = "PreconditionFailed";
             evidence["precondition"] = refusal.Condition;
             evidence["refusal"] = refusal.Message;
+            if (refusal.Folder != null) evidence[AdapterPreconditionException.FolderField] = refusal.Folder;
             evidence["mayHaveChanged"] = false;
             evidence["mayHaveWrittenFiles"] = false;
         }
@@ -77,7 +112,8 @@ namespace TiaMcp.Adapters
         internal static void ThrowRecorded(IDictionary<string, object?> evidence)
         {
             if (evidence.TryGetValue("precondition", out var condition) && Equals(condition, AdapterPreconditionException.FolderNotWritableCondition))
-                throw AdapterPreconditionException.Failed((string)evidence["refusal"]!, AdapterPreconditionException.FolderNotWritableCondition, null);
+                throw AdapterPreconditionException.Failed((string)evidence["refusal"]!, AdapterPreconditionException.FolderNotWritableCondition, null,
+                    evidence.TryGetValue(AdapterPreconditionException.FolderField, out var folder) ? folder as string : null);
         }
     }
 }

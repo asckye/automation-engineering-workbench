@@ -80,7 +80,8 @@ internal sealed class WorkerProjectScaffold
                 if ((string?)failure["Code"] == "INVALID_ARGUMENT") throw new AdapterPreconditionException(message, parameter);
                 if ((string?)failure["Code"] == "PRECONDITION_FAILED")
                     throw AdapterPreconditionException
-                        .Failed(message, (string?)failure["Evidence"]?["condition"] ?? BeforeOperationFailure.Condition, parameter);
+                        .Failed(message, (string?)failure["Evidence"]?["condition"] ?? BeforeOperationFailure.Condition, parameter,
+                            (string?)failure["Evidence"]?[AdapterPreconditionException.FolderField]);
             }
             else if ((bool?)reply["MayHaveChanged"] == true && (string?)failure["Code"] == SdBlockOverridePolicy.Failure
                 && (bool?)failure["Evidence"]?["writeReturned"] == true && failure["Evidence"]?["propertyDifferences"] is JsonArray { Count: > 0 })

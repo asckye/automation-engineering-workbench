@@ -48,6 +48,10 @@
     <Compile Include="../../../src/Core/Logic/Siemens/EngineeringAssemblyIdentity.cs" Link="EngineeringAssemblyIdentity.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Engineering/EngineeringWriteJournal.cs" Link="EngineeringWriteJournal.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Safety/SafetyManagementAdapter.cs" Link="SafetyManagementAdapter.cs" />
+    <!-- SafetyManagementAdapter maps a folder that TIA Portal cannot write to the folder refusal. -->
+    <Compile Include="../../../src/Openness/Adapters/Native/Engineering/ExportFolderRefusal.cs" Link="ExportFolderRefusal.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/DataLocations.cs" Link="DataLocations.cs" />
+    <Compile Include="../../../src/Core/Protocol/Locations/BundleLayout.cs" Link="BundleLayout.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcSoftwareEditing.CreateInstanceDb.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcSoftwareEditing.InstanceDb.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/PlcOrganisationOperations.cs" Link="PlcOrganisationOperations.cs" />

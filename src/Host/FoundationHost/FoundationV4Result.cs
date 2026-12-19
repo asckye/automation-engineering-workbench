@@ -339,7 +339,8 @@ internal static class FoundationV4Result
                 new UnsupportedCapabilityDetails(release, "PLC-Software", name)), true);
         if ((!dispatched || worker?.KnownNoMutation == true)
             && condition == TiaMcp.Adapters.Contracts.AdapterPreconditionException.FolderNotWritableCondition)
-            return Reject(release, name, id, HostBehavior.FolderError(exception.Message), true);
+            return Reject(release, name, id, HostBehavior.FolderError(exception.Message,
+                worker?.Folder ?? TiaMcp.Shared.HostFailurePolicy.Precondition(exception)?.Folder), true);
         var kind = TiaMcp.Shared.HostFailurePolicy.Classify(exception, dispatched, !mutation, worker?.Outcome, worker?.Code, exceptionType);
         string? parameter = worker?.Parameter ?? TiaMcp.Shared.HostFailurePolicy.Parameter(exception);
         bool nativeDiagnostic = !scriptRefusal && !TiaMcp.Shared.HostFailurePolicy.SuppressAdmissionDiagnostic(exception)

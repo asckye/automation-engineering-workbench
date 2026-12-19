@@ -39,7 +39,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             }, McpServer.WorkerDispatchCancellation).GetAwaiter().GetResult()!.AsObject();
             if ((string?)response["Status"] == TiaMcp.Adapters.Contracts.AdapterPreconditionException.FolderNotWritableCondition)
             {
-                var refusal = TiaMcp.Adapters.Contracts.AdapterPreconditionException.Failed((string)response["Message"]!, (string)response["Status"]!, null);
+                var refusal = TiaMcp.Adapters.Contracts.AdapterPreconditionException.Failed((string)response["Message"]!, (string)response["Status"]!, null,
+                    (string?)response["Folder"]);
                 refusal.Data["foundationKnownNoMutation"] = true;
                 throw refusal;
             }

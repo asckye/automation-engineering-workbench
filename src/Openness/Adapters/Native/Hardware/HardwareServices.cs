@@ -237,7 +237,7 @@ namespace TiaMcp.Adapters
                     var file = HardwareAmlPolicy.Plan(filePath); meta["plannedFile"] = file.FullName;
                     if (dryRun) return "System diagnostics settings export preview; no file written.";
                     meta["mayHaveWrittenFiles"] = true;
-                    var result = provider.Export(file);
+                    var result = ExportFolderRefusal.Run(file.FullName, () => provider.Export(file));
                     HardwareOfficialService.AttachResult(meta, result);
                     meta["file"] = HardwareAmlPolicy.Verify(file);
                     if (result?.State.ToString() == "Error") throw new HardwareAddressingException("ExportFailed", "Native export reported Error state.");
@@ -571,7 +571,7 @@ namespace TiaMcp.Adapters
                 {
                     OpcUaExportProvider provider = HardwareRequireUtility<OpcUaExportProvider>("OPCUAExportProvider");
                     meta["mayHaveWrittenFiles"] = true;
-                    provider.Export(item!, file);
+                    ExportFolderRefusal.Run(file.FullName, () => provider.Export(item!, file));
                 }
                 else
                 {
@@ -580,13 +580,13 @@ namespace TiaMcp.Adapters
                     if (string.IsNullOrEmpty(password))
                     {
                         meta["mayHaveWrittenFiles"] = true;
-                        provider.Export(device!, file);
+                        ExportFolderRefusal.Run(file.FullName, () => provider.Export(device!, file));
                     }
 #if PLC_HARDWARE_MRP_INSTANCES
                     else using (var secure = HardwareSecureString(password))
                     {
                         meta["mayHaveWrittenFiles"] = true;
-                        provider.Export(device!, file, secure);
+                        ExportFolderRefusal.Run(file.FullName, () => provider.Export(device!, file, secure));
                     }
 #else
                     else throw new NotSupportedException("Encrypted PSC export requires V20.");

@@ -239,7 +239,7 @@ namespace TiaMcp.Adapters.Native.Optional
                     var file = NativeFileOutput.Plan(filePath); meta["file"] = file.FullName;
                     if (dryRun) return "SiVArc layout export preview; no file written.";
                     meta["mayHaveWrittenFiles"] = true;
-                    layout.Export(file); meta["output"] = NativeFileOutput.Verify(file);
+                    ExportFolderRefusal.Run(file.FullName, () => layout.Export(file)); meta["output"] = NativeFileOutput.Verify(file);
                     return "SiVArc screen layouts exported to the YML file (LayoutData.Export); project unchanged.";
                 }
                 var input = HardwareServicesLogic.RequireExistingInputFile(filePath, "filePath"); meta["file"] = input.FullName;

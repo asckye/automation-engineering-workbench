@@ -153,7 +153,7 @@ internal sealed partial class LegacyOptionalAdapter
             else
             {
                 meta["mayHaveWrittenFiles"] = true;
-                Call(Get(container, "Charts"), "Export", file.FullName);
+                ExportFolderRefusal.Run(file.FullName, () => Call(Get(container, "Charts"), "Export", file.FullName));
                 meta["output"] = SafetyFileOutput.Verify(file);
             }
             return "DCC chart exchange returned; no save.";
@@ -203,7 +203,7 @@ internal sealed partial class LegacyOptionalAdapter
             var file = SafetyFileOutput.Plan(_request.FilePath);
             if (_request.DryRun) return "DCC export preview; nothing written.";
             meta["mayHaveWrittenFiles"] = true;
-            Call(target!, "Export", file.FullName);
+            ExportFolderRefusal.Run(file.FullName, () => Call(target!, "Export", file.FullName));
             meta["output"] = SafetyFileOutput.Verify(file);
             return "DCC object exported and hashed; content semantics not verified.";
         }

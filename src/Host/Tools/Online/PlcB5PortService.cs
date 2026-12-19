@@ -66,7 +66,8 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
                         string? parameter = (string?)error["Evidence"]?["parameter"];
                         if (code == "INVALID_ARGUMENT") throw new AdapterPreconditionException(message, parameter);
                         throw AdapterPreconditionException
-                            .Failed(message, (string?)error["Evidence"]?["condition"] ?? BeforeOperationFailure.Condition, parameter);
+                            .Failed(message, (string?)error["Evidence"]?["condition"] ?? BeforeOperationFailure.Condition, parameter,
+                                (string?)error["Evidence"]?[AdapterPreconditionException.FolderField]);
                     }
                 }
                 if (mayHaveChanged == true || writes && (bool?)reply["OutcomeUnknown"] == true)
@@ -92,7 +93,8 @@ namespace TiaMcp.ToolPipeline.Siemens.Services
                         throw new PortalException(PortalErrorCode.NotFound, message) { Data = { ["foundationKnownNoMutation"] = true } };
                     if ((string?)evidence["v4FailureCode"] == "INVALID_ARGUMENT") throw new AdapterPreconditionException(message, parameter);
                     if ((string?)evidence["v4FailureCode"] == "PRECONDITION_FAILED")
-                        throw AdapterPreconditionException.Failed(message, (string?)evidence["condition"] ?? "generation-admission", parameter ?? "outputPath");
+                        throw AdapterPreconditionException.Failed(message, (string?)evidence["condition"] ?? "generation-admission", parameter ?? "outputPath",
+                            (string?)evidence[AdapterPreconditionException.FolderField]);
                 }
                 var nativeFailure = new PortalException(PortalErrorCode.OpennessError, message);
                 nativeFailure.Data["foundationRequestSent"] = true;

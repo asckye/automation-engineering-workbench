@@ -155,6 +155,7 @@ public sealed partial class ProjectLifecycleOperations
                     meta["mayHaveWrittenFiles"] = Directory.Exists(directory.FullName); meta["mayHaveChanged"] = false;
                     meta["operationSuccess"] = false; meta["apiCallSuccess"] = false;
                     meta["status"] = "PreconditionFailed"; meta["precondition"] = refusal.Condition; meta["refusal"] = refusal.Message;
+                    if (refusal.Folder != null) meta[AdapterPreconditionException.FolderField] = refusal.Folder;
                     return refusal.Message;
                 }
                 (ProjectRetrieved ?? throw new InvalidOperationException("Shared retrieval binding callback unavailable."))(retrieved);

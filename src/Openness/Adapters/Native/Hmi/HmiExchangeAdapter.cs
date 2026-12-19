@@ -141,7 +141,7 @@ namespace TiaMcp.Adapters.Native.Hmi
 
             HmiExchangePolicy.ExportOption(exportOptions);
             HmiExchangePolicy.RequireClassic(_session.ResolveHmiSoftwareOrThrow(softwarePath));
-            Directory.CreateDirectory(exportDir);
+            ExportFolderRefusal.CreateDirectory(exportDir);
 
             if (exportScreens)
             {
@@ -151,7 +151,10 @@ namespace TiaMcp.Adapters.Native.Hmi
                     var safe = _session.MakeSafeFileName(s);
                     var outPath = Path.Combine(exportDir, $"screen_{safe}.xml");
                     try {
-                        var result = ExportHmiScreen(softwarePath, s, outPath, exportOptions); if (result["success"]!.GetValue<bool>()) exported.Add(outPath);
+                        var result = ExportHmiScreen(softwarePath, s, outPath, exportOptions);
+                        // Before any file: a folder that TIA Portal cannot write refuses the whole export.
+                        if (exported.Count == 0) ExportFolderRefusal.ThrowRecorded(result);
+                        if (result["success"]!.GetValue<bool>()) exported.Add(outPath);
                         else failed.Add(result.ToJsonString()); items.Add(new HmiObject { ["target"] = "screen:" + s, ["evidence"] = result.DeepClone() });
                     }
                     catch (PlcSoftwareException) { /* swallow(native-fallback): batch export records the failed object and continues with remaining entries */ failed.Add($"screen:{s}"); items.Add(new HmiObject { ["target"] = "screen:" + s, ["evidence"] = new HmiObject { ["operationSuccess"] = false } }); }
@@ -166,7 +169,9 @@ namespace TiaMcp.Adapters.Native.Hmi
                     var safe = _session.MakeSafeFileName(t);
                     var outPath = Path.Combine(exportDir, $"tagtable_{safe}.xml");
                     try {
-                        var result = ExportHmiTagTable(softwarePath, t, outPath, exportOptions); if (result["success"]!.GetValue<bool>()) exported.Add(outPath);
+                        var result = ExportHmiTagTable(softwarePath, t, outPath, exportOptions);
+                        if (exported.Count == 0) ExportFolderRefusal.ThrowRecorded(result);
+                        if (result["success"]!.GetValue<bool>()) exported.Add(outPath);
                         else failed.Add(result.ToJsonString()); items.Add(new HmiObject { ["target"] = "tagtable:" + t, ["evidence"] = result.DeepClone() });
                     }
                     catch (PlcSoftwareException) { /* swallow(native-fallback): batch export records the failed object and continues with remaining entries */ failed.Add($"tagtable:{t}"); items.Add(new HmiObject { ["target"] = "tagtable:" + t, ["evidence"] = new HmiObject { ["operationSuccess"] = false } }); }

@@ -24,6 +24,8 @@
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedScreenItemsAdapter.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedEngineeringAdapter.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedObjectServicesAdapter.cs" />
+    <!-- ExportUnifiedEngineeringList maps a folder that TIA Portal cannot write to the folder refusal. -->
+    <Compile Include="../../../src/Openness/Adapters/Native/Engineering/ExportFolderRefusal.cs" Link="ExportFolderRefusal.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Plc/AlarmWorkbookReadback.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedUiModelLogic.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedMultilingualText.cs" />

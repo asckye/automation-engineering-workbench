@@ -60,7 +60,7 @@ namespace TiaMcp.Adapters
                 && TiaMcp.Core.Protocol.Locations.DataLocations.Current.FolderTiaCannotWrite(tempDir) is string folder)
             {
                 return new BlockDocumentExportReply { Status = AdapterPreconditionException.FolderNotWritableCondition, MayHaveChanged = false,
-                    Message = AdapterPreconditionException.FolderNotWritable(folder).Message };
+                    Message = AdapterPreconditionException.FolderNotWritable(folder).Message, Folder = folder };
             }
             catch (Exception error)
             {

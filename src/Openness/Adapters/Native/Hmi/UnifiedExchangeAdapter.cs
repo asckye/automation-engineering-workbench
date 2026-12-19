@@ -61,8 +61,8 @@ namespace TiaMcp.Adapters.Native.Hmi
                         meta["files"] = new HmiArray();
                         return "No tags to export. No file written.";
                     }
-                    dir.Create(); meta["mayHaveWrittenFiles"] = true;
-                    var native = name.Length == 0 ? tags.Export(dir) : tags.Export(dir, name);
+                    ExportFolderRefusal.CreateDirectory(dir.FullName); meta["mayHaveWrittenFiles"] = true;
+                    var native = ExportFolderRefusal.RunInFolder(dir, () => name.Length == 0 ? tags.Export(dir) : tags.Export(dir, name));
                     meta["apiCallSuccess"] = true; meta["files"] = UnifiedExchangeLogic.VerifyNativeFiles(native, dir); meta["directoryListing"] =
                         UnifiedExchangeLogic.DirectoryListing(dir); meta["dataComplete"] = false;
                     return "Unified tags exported by TIA (WinCC ML) and hashed; content not parsed. No project change.";
@@ -122,8 +122,9 @@ namespace TiaMcp.Adapters.Native.Hmi
                         meta["files"] = new HmiArray();
                         return "No script modules to export. No file written.";
                     }
-                    dir.Create(); meta["mayHaveWrittenFiles"] = true;
-                    var native = module == null ? modules.Export(dir) : name.Length == 0 ? module.Export(dir) : module.Export(dir, name);
+                    ExportFolderRefusal.CreateDirectory(dir.FullName); meta["mayHaveWrittenFiles"] = true;
+                    var native = ExportFolderRefusal.RunInFolder(dir,
+                        () => module == null ? modules.Export(dir) : name.Length == 0 ? module.Export(dir) : module.Export(dir, name));
                     meta["apiCallSuccess"] = true; meta["files"] = UnifiedExchangeLogic.VerifyNativeFiles(native, dir); meta["directoryListing"] =
                         UnifiedExchangeLogic.DirectoryListing(dir); meta["dataComplete"] = false;
                     return "Unified script module(s) exported by TIA and hashed; script content not parsed. No project change.";
