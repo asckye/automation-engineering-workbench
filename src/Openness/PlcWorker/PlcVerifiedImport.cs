@@ -113,8 +113,14 @@ namespace TiaMcp.PlcWorker.ModelContextProtocol
             var planned = Candidate(() => PlcDocumentEditing.PrepareImport(before, candidateXml, preserved, restored));
             var verificationPlan = PlcDocumentEditing.Parse(planned);
             var expected = PlcDocumentEditing.Canonical(verificationPlan, verificationPlan);
+            // A candidate that only adds networks also proves after readback that every original network is unchanged.
+            var beforeDocument = PlcDocumentEditing.Parse(before);
+            var insertedNetworks = PlcDocumentEditing.InsertedNetworkPlan(beforeDocument, verificationPlan, out var notPreserved);
+            var preservation = insertedNetworks == null ? null : PlcDocumentEditing.NetworkPreservation(insertedNetworks);
+            if (preservation != null) meta["networkPreservation"] = preservation;
+            else if (notPreserved != null) meta["networkPreservation"] = PlcDocumentEditing.NetworkPreservationUnavailable(notPreserved);
             var tokenData = new JsonObject { ["session"] = Session, ["binding"] = binding, ["compileRequested"] = compile != null,
-                ["before"] = PlcDocumentEditing.Canonical(PlcDocumentEditing.Parse(before)), ["planned"] = expected };
+                ["before"] = PlcDocumentEditing.Canonical(beforeDocument), ["planned"] = expected };
             var declarations = new Dictionary<string, XElement>(StringComparer.Ordinal);
             if (compile != null && exportType != null)
             {
@@ -227,6 +233,13 @@ namespace TiaMcp.PlcWorker.ModelContextProtocol
                 matches = reason == null;
                 if (reason != null) comparison["reason"] = reason;
             }
+            string? networkDifference = null;
+            if (preservation != null)
+            {
+                var changed = PlcDocumentEditing.ChangedOriginalNetworks(beforeDocument, insertedNetworks!, readback);
+                preservation["changedNetworks"] = new JsonArray(changed.Select(label => (JsonNode)JsonValue.Create(label)!).ToArray());
+                if (changed.Count > 0) { matches = false; networkDifference = changed[0]; }
+            }
             meta["verificationSuccess"] = matches; meta["operationSuccess"] = matches;
             meta["status"] = matches ? "DocumentReadbackMatched" : "DocumentReadbackMismatch";
             if (matches) meta.Remove("cleanupRequired");
@@ -237,6 +250,10 @@ namespace TiaMcp.PlcWorker.ModelContextProtocol
                 var full = PlcDocumentEditing.ReadbackDetail(expected, actual);
                 meta["readbackDifference"] = full.ExtraInUdt && noneLabel != null ? noneLabel : full.Label;
             }
+            // Keep the document difference and add the changed original network beside it.
+            if (networkDifference != null)
+                meta["readbackDifference"] = meta["readbackDifference"] is JsonValue label && label.TryGetValue<string>(out var text)
+                    && text.Length > 0 && text != networkDifference ? text + "; " + networkDifference : networkDifference;
             meta["phase"] = "complete";
             return matches
                 ? "Imported and re-exported document matches after identifier normalization. Inspect compileRequested/compileReturned for compilation; " +

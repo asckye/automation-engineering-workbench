@@ -112,6 +112,12 @@ namespace TiaMcp.Logic.V4.Inputs
                 ["culture"] = "Language tag, e.g. zh-CN.",
                 ["expectedValue"] = "Current value; the change is refused when it differs.",
                 ["value"] = "New value.",
+                ["position"] = "insertBlockCallNetwork: 0-based index of the new network; the network count appends.",
+                ["calleeName"] = "Name of the called FB or FC.",
+                ["instanceDb"] = "Global instance DB of the FB call.",
+                ["inputs"] = "Input or InOut pin name to operand, e.g. {\"Start\":{\"global\":[\"DB_Line\",\"Start\"]}}.",
+                ["outputs"] = "Output pin name to operand.",
+                ["calleeFilePath"] = "Absolute SimaticML export of the callee; gives every call parameter with its section and type.",
             },
             [typeof(PlcArtifactSpec)] = new Dictionary<string, string>
             {

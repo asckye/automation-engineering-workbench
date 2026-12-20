@@ -76,12 +76,18 @@ namespace TiaMcp.Logic.V4.Domain
     {
         internal BlockEdit(JsonElement json) : base(json) { }
         public string Action => Required<string>("action");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal abstract class ValueEdit : BlockEdit
+    {
+        internal ValueEdit(JsonElement json) : base(json) { }
         public string ExpectedValue => Required<string>("expectedValue");
         public string Value => Required<string>("value");
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]
-    internal sealed class BlockTextEdit : BlockEdit
+    internal sealed class BlockTextEdit : ValueEdit
     {
         internal BlockTextEdit(JsonElement json) : base(json) { }
         public string Field => Required<string>("field");
@@ -89,7 +95,7 @@ namespace TiaMcp.Logic.V4.Domain
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]
-    internal sealed class NetworkTextEdit : BlockEdit
+    internal sealed class NetworkTextEdit : ValueEdit
     {
         internal NetworkTextEdit(JsonElement json) : base(json) { }
         public int NetworkIndex => Required<int>("networkIndex");
@@ -98,7 +104,7 @@ namespace TiaMcp.Logic.V4.Domain
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]
-    internal sealed class MemberStartValueEdit : BlockEdit
+    internal sealed class MemberStartValueEdit : ValueEdit
     {
         internal MemberStartValueEdit(JsonElement json) : base(json) { }
         public string Section => Required<string>("section");
@@ -106,12 +112,23 @@ namespace TiaMcp.Logic.V4.Domain
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]
-    internal sealed class MemberCommentEdit : BlockEdit
+    internal sealed class MemberCommentEdit : ValueEdit
     {
         internal MemberCommentEdit(JsonElement json) : base(json) { }
         public string Section => Required<string>("section");
         public string MemberPath => Required<string>("memberPath");
         public string Culture => Required<string>("culture");
+    }
+
+    [JsonConverter(typeof(DomainDtoConverter))]
+    internal sealed class NetworkInsertEdit : BlockEdit
+    {
+        internal NetworkInsertEdit(JsonElement json) : base(json) { }
+        public int Position => Required<int>("position");
+        public string CalleeName => Required<string>("calleeName");
+        public string CalleeType => Required<string>("calleeType");
+        public string? InstanceDb => Optional<string?>("instanceDb", null);
+        public string CalleeFilePath => Required<string>("calleeFilePath");
     }
 
     [JsonConverter(typeof(DomainDtoConverter))]

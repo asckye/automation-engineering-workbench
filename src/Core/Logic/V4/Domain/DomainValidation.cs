@@ -176,7 +176,7 @@ namespace TiaMcp.Logic.V4.Domain
         // Document-dependent selectors, expected values and read-only/library checks use
         // the existing offline patch validator. This returns a candidate; it performs no write.
         public static string BlockEdits(IReadOnlyList<BlockEdit> edits, string xml, string expectedFingerprint) =>
-            PlcDocumentEditing.Patch(xml, V4Json.Serialize(Read<BlockEdit[]>(V4Json.Serialize(edits))), expectedFingerprint);
+            PlcNetworkInsertion.Patch(xml, V4Json.Serialize(Read<BlockEdit[]>(V4Json.Serialize(edits))), expectedFingerprint).Xml;
         public static IReadOnlyList<PlcTemplateExpansion.Document> TemplateRows(IReadOnlyList<TemplateRow> rows, string templatePath) =>
             PlcTemplateExpansion.Expand(templatePath, V4Json.Serialize(Read<TemplateRow[]>(V4Json.Serialize(rows))));
 

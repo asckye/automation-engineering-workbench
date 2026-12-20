@@ -34,7 +34,8 @@ namespace TiaMcp.Logic.V4.Domain
             };
             if (type == typeof(BlockEdit)) return value.GetProperty("action").GetString() switch
             { "setBlockText" => typeof(BlockTextEdit), "setNetworkText" => typeof(NetworkTextEdit),
-                "setMemberComment" => typeof(MemberCommentEdit), _ => typeof(MemberStartValueEdit) };
+                "setMemberComment" => typeof(MemberCommentEdit), "insertBlockCallNetwork" => typeof(NetworkInsertEdit),
+                _ => typeof(MemberStartValueEdit) };
             if (type == typeof(DccPartnerSpec)) return value.TryGetProperty("chartInterface", out _) ? typeof(DccInterfacePartner) : typeof(DccPinPartner);
             if (type == typeof(PlcPlantComponent)) return value.GetProperty("kind").GetString() switch
             {
@@ -83,7 +84,13 @@ namespace TiaMcp.Logic.V4.Domain
                 Object(("action", String(0, null, "setMemberStartValue")), ("section", text), ("memberPath", text), ("expectedValue", text), ("value", text));
             d[typeof(MemberCommentEdit)] = Object(("action", String(0, null, "setMemberComment")), ("section", text),
                 ("memberPath", text), ("culture", text), ("expectedValue", text), ("value", text));
-            d[typeof(BlockEdit)] = Union(d[typeof(BlockTextEdit)], d[typeof(NetworkTextEdit)], d[typeof(MemberStartValueEdit)], d[typeof(MemberCommentEdit)]);
+            // Operands use the BuildPlcLadFcBlock operand syntax; the patch validates each one against that construction schema.
+            var operands = Map(new InputSchema(V4Json.Data(new { type = "object" })!.Value), 0, 64);
+            d[typeof(NetworkInsertEdit)] = Object(("action", String(0, null, "insertBlockCallNetwork")), ("position", count),
+                ("calleeName", name), ("calleeType", String(0, null, "FB", "FC")), ("instanceDb?", name), ("inputs?", operands),
+                ("outputs?", operands), ("title?", text), ("comment?", text), ("culture?", text), ("calleeFilePath", name));
+            d[typeof(BlockEdit)] = Union(d[typeof(BlockTextEdit)], d[typeof(NetworkTextEdit)], d[typeof(MemberStartValueEdit)], d[typeof(MemberCommentEdit)],
+                d[typeof(NetworkInsertEdit)]);
             d[typeof(BlockEdit[])] = Array(d[typeof(BlockEdit)], 1, 100);
             d[typeof(TemplateRow)] = Object(("fileName", name), ("values", Map(text)));
             d[typeof(TemplateRow[])] = Array(d[typeof(TemplateRow)], 1, 100);

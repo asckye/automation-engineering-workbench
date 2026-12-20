@@ -21884,7 +21884,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "descriptionSha256": "3414489110a06c16f5f30fdeffebd7bb5bf13c3cb6e120c8b0f715bdf2ea09c6",
+      "descriptionSha256": "19c36c95ccfcd0807659ffda77678a0c172dc321f917af00a4ea6e1be8289f24",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -21909,7 +21909,7 @@
         },
         "type": "object"
       },
-      "listedDescriptionSha256": "4923d496e6b7bc153eb6dd5456d0a13362f9c3381fd49a850f42fced0035428d",
+      "listedDescriptionSha256": "75125cf4d984670718674be50b5c19f57bb2dcc2ba6cacc27cca5aabc37a1e80",
       "name": "GetPlcBlockEditCapabilities",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
@@ -25271,7 +25271,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "b981cfd236ba516a7654da9bc730128d658b7510ad219c0725b4934e0fbf50bc",
+      "descriptionSha256": "fd7e5542c7f2e1fb242e43e8c66323300b9d733b78995478f28052aab9e4a3de",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -25333,7 +25333,7 @@
         ],
         "type": "object"
       },
-      "listedDescriptionSha256": "a881386a80496f7e4396652b5fe27f25d70fcdf1ab4705d78b3be7196d35c50f",
+      "listedDescriptionSha256": "48f7bc5bb6cad1915fdef0056590729ebd081c1d492b0db2f70645d1da7390fa",
       "name": "ImportPlcBlockVerified",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },
@@ -38281,12 +38281,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "233457c5ff52724454147b7d477bff5464a7752d0df8af1cec97eda67768d2e3",
+      "descriptionSha256": "a264e3e9a62f6e0c5d3be229ae30c94f818aa0241786d143e06eaee74d8849e0",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "changes": {
-            "description": "JSON array of objects with action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment, exact target fields, expectedValue and value. The selector key is action. Example: [{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]. UDT members use section=None; empty value removes that culture's comment.",
+            "description": "JSON array of objects with action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment/insertBlockCallNetwork, exact target fields, expectedValue and value. The selector key is action. Example: [{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]. UDT members use section=None; empty value removes that culture's comment.",
             "items": {
               "oneOf": [
                 {
@@ -38461,6 +38461,86 @@
                     "value"
                   ],
                   "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "minProperties": 0,
+                  "properties": {
+                    "action": {
+                      "enum": [
+                        "insertBlockCallNetwork"
+                      ],
+                      "minLength": 0,
+                      "type": "string"
+                    },
+                    "calleeFilePath": {
+                      "description": "Absolute SimaticML export of the callee; gives every call parameter with its section and type.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "calleeName": {
+                      "description": "Name of the called FB or FC.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "calleeType": {
+                      "enum": [
+                        "FB",
+                        "FC"
+                      ],
+                      "minLength": 0,
+                      "type": "string"
+                    },
+                    "comment": {
+                      "minLength": 0,
+                      "type": "string"
+                    },
+                    "culture": {
+                      "minLength": 0,
+                      "type": "string"
+                    },
+                    "inputs": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "description": "Input or InOut pin name to operand, e.g. {\"Start\":{\"global\":[\"DB_Line\",\"Start\"]}}.",
+                      "maxProperties": 64,
+                      "minProperties": 0,
+                      "type": "object"
+                    },
+                    "instanceDb": {
+                      "description": "Global instance DB of the FB call.",
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "outputs": {
+                      "additionalProperties": {
+                        "type": "object"
+                      },
+                      "description": "Output pin name to operand.",
+                      "maxProperties": 64,
+                      "minProperties": 0,
+                      "type": "object"
+                    },
+                    "position": {
+                      "description": "insertBlockCallNetwork: 0-based index of the new network; the network count appends.",
+                      "maximum": 2147483647,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "title": {
+                      "minLength": 0,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "position",
+                    "calleeName",
+                    "calleeType",
+                    "calleeFilePath"
+                  ],
+                  "type": "object"
                 }
               ]
             },
@@ -38500,7 +38580,7 @@
         ],
         "type": "object"
       },
-      "listedDescriptionSha256": "f9671971bee3168ce0909778972a80b9f9c47df61dca8a722d288a0b584bdbf8",
+      "listedDescriptionSha256": "935e51dcbca2673008cb3994b4d2a77b75b1d75d64b225ec1be59f84129c76cd",
       "name": "PatchPlcBlockDocument",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },

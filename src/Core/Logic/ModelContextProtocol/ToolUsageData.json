@@ -23332,6 +23332,48 @@
         }
       },
       "operations": {
+        "insertBlockCallNetwork": {
+          "argumentsMode": "complete",
+          "arguments": {
+            "filePath": "C:\\Examples\\exports\\Main.xml",
+            "expectedDocumentHash": "<fingerprint from GetPlcBlockEditCapabilities>",
+            "dryRun": true,
+            "changes": [
+              {
+                "action": "insertBlockCallNetwork",
+                "position": 2,
+                "calleeName": "FB5",
+                "calleeType": "FB",
+                "instanceDb": "DB5",
+                "inputs": {
+                  "Start": {
+                    "global": [
+                      "DB_Line",
+                      "Start"
+                    ]
+                  }
+                },
+                "outputs": {
+                  "Done": {
+                    "global": [
+                      "DB_Line",
+                      "Done"
+                    ]
+                  }
+                },
+                "title": "Call FB5",
+                "culture": "en-US",
+                "calleeFilePath": "C:\\Examples\\exports\\FB5.xml"
+              }
+            ]
+          },
+          "releaseKeys": [
+            "21",
+            "21.1"
+          ],
+          "validation": "Offline tests only; not verified on a real TIA Portal.",
+          "note": "Main.xml is a V21 LAD OB1 export with two networks; position 2 appends the call after the existing FB03 call. Create DB5 first with CreatePlcInstanceDb and export FB5 with ExportPlcBlock: calleeFilePath is required and gives every parameter of the call. Check networkInsertion.networksAfter and unchangedNetworks, write exportFile with dryRun=false, then ImportPlcBlockVerified: preview, apply with its previewToken after approval and compileAfterImport=true; networkPreservation proves the other networks after readback. The whole block is replaced on import."
+        },
         "nestedUdtMember": {
           "argumentsMode": "complete",
           "arguments": {
@@ -37750,6 +37792,48 @@
             }
           },
           "operations": {
+            "insertBlockCallNetwork": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "filePath": "C:\\Examples\\exports\\Main.xml",
+                "expectedDocumentHash": "<fingerprint from GetPlcBlockEditCapabilities>",
+                "dryRun": true,
+                "changes": [
+                  {
+                    "action": "insertBlockCallNetwork",
+                    "position": 2,
+                    "calleeName": "FB5",
+                    "calleeType": "FB",
+                    "instanceDb": "DB5",
+                    "inputs": {
+                      "Start": {
+                        "global": [
+                          "DB_Line",
+                          "Start"
+                        ]
+                      }
+                    },
+                    "outputs": {
+                      "Done": {
+                        "global": [
+                          "DB_Line",
+                          "Done"
+                        ]
+                      }
+                    },
+                    "title": "Call FB5",
+                    "culture": "en-US",
+                    "calleeFilePath": "C:\\Examples\\exports\\FB5.xml"
+                  }
+                ]
+              },
+              "releaseKeys": [
+                "21",
+                "21.1"
+              ],
+              "validation": "Offline tests only; not verified on a real TIA Portal.",
+              "note": "Main.xml is a V21 LAD OB1 export with two networks; position 2 appends the call after the existing FB03 call. Create DB5 first with CreatePlcInstanceDb and export FB5 with ExportPlcBlock: calleeFilePath is required and gives every parameter of the call. Check networkInsertion.networksAfter and unchangedNetworks, write exportFile with dryRun=false, then ImportPlcBlockVerified: preview, apply with its previewToken after approval and compileAfterImport=true; networkPreservation proves the other networks after readback. The whole block is replaced on import."
+            },
             "nestedUdtMember": {
               "argumentsMode": "complete",
               "arguments": {
@@ -69001,6 +69085,48 @@
             }
           },
           "operations": {
+            "insertBlockCallNetwork": {
+              "argumentsMode": "complete",
+              "arguments": {
+                "filePath": "C:\\Examples\\exports\\Main.xml",
+                "expectedDocumentHash": "<fingerprint from GetPlcBlockEditCapabilities>",
+                "dryRun": true,
+                "changes": [
+                  {
+                    "action": "insertBlockCallNetwork",
+                    "position": 2,
+                    "calleeName": "FB5",
+                    "calleeType": "FB",
+                    "instanceDb": "DB5",
+                    "inputs": {
+                      "Start": {
+                        "global": [
+                          "DB_Line",
+                          "Start"
+                        ]
+                      }
+                    },
+                    "outputs": {
+                      "Done": {
+                        "global": [
+                          "DB_Line",
+                          "Done"
+                        ]
+                      }
+                    },
+                    "title": "Call FB5",
+                    "culture": "en-US",
+                    "calleeFilePath": "C:\\Examples\\exports\\FB5.xml"
+                  }
+                ]
+              },
+              "releaseKeys": [
+                "21",
+                "21.1"
+              ],
+              "validation": "Offline tests only; not verified on a real TIA Portal.",
+              "note": "Main.xml is a V21 LAD OB1 export with two networks; position 2 appends the call after the existing FB03 call. Create DB5 first with CreatePlcInstanceDb and export FB5 with ExportPlcBlock: calleeFilePath is required and gives every parameter of the call. Check networkInsertion.networksAfter and unchangedNetworks, write exportFile with dryRun=false, then ImportPlcBlockVerified: preview, apply with its previewToken after approval and compileAfterImport=true; networkPreservation proves the other networks after readback. The whole block is replaced on import."
+            },
             "nestedUdtMember": {
               "argumentsMode": "complete",
               "arguments": {

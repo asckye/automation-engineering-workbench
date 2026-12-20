@@ -161,7 +161,9 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 "blockPath (+softwarePath). filePath also accepts a single-UDT export from ExportPlcType; blockPath exports blocks only. " +
                 "For an instance DB, instanceOfName names the FB or UDT that holds its member comments. " +
                 "Describes the supported offline patch operations; never claims a generic rung editor or target CPU/native import " +
-                "validation. No compile/save/write to project. Current native policy; real-machine verification status: see behaviorCapabilities; this does " +
+                "validation. The single logic edit, outside supportedPatchActions, is PatchPlcBlockDocument insertBlockCallNetwork: one new network " +
+                "with one FB/FC call in a V21/V21.1 LAD block. No compile/save/write to project. " +
+                "Current native policy; real-machine verification status: see behaviorCapabilities; this does " +
                     "not change Workbench write approval.")]
         public CallToolResult ReadPlcBlockEditCapabilitiesV4(
             [Description("Absolute exported single-block or single-UDT SimaticML XML; mutually exclusive with blockPath.")] string filePath = "",
@@ -348,7 +350,10 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 "import, then re-exports for strict document verification preserving wiring and literal values. Requires Offline and consistent exports. " +
                 "Refuses library-bound blocks, InstanceDB, changed name/type/number/layout/language and empty replacement logic. Missing interface " +
                 "members/networks still mean deletion. compileAfterImport=false by default; true explicitly compiles the imported block before readback, " +
-                "rejecting compile errors. Without compile, inconsistent readback remains failed/unverified. No save/download/rollback/retry; failures may " +
+                "rejecting compile errors. Without compile, inconsistent readback remains failed/unverified. When the file only adds networks to the " +
+                "backup, networkPreservation reports unchangedNetworks and insertedNetworks, and a changed original network fails verification; " +
+                "a file that adds networks but also changes more gets networkPreservation.available=false with the reason. " +
+                "No save/download/rollback/retry; failures may " +
                 "leave changes. Native V20/V21 execution not yet validated. Current native policy; real-machine verification status: see " +
                     "behaviorCapabilities; this does not change Workbench write approval.")]
         public CallToolResult ImportPlcBlockVerifiedV4(

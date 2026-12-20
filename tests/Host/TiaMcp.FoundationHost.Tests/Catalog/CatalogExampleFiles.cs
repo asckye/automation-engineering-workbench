@@ -28,6 +28,7 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
         BindObject(tool, args, root, outputs);
         BindCommentExports(tool, args, root);
         BindAlarmExports(tool, args, root);
+        BindNetworkInsert(tool, args, root);
         if (tool == "PatchPlcBlockDocument" && ((string?)args["expectedDocumentHash"])?.StartsWith('<') == true)
         {
             string xml = PlcDocumentEditing.Read((string)args["filePath"]!);
@@ -332,6 +333,17 @@ internal sealed class CatalogExampleFiles(string release, string fixtureRoot, st
             table.Rows[0][Array.IndexOf(table.Columns, column)] = value;
         File.WriteAllBytes(edited, TableFile.WriteXlsx(table, HmiAlarmExchange.Sheet));
         args["inputPath"] = edited;
+    }
+
+    // insertBlockCallNetwork patches a V21 LAD OB export and reads the callee export; both are the offline insert fixtures.
+    private static void BindNetworkInsert(string tool, JsonObject args, string root)
+    {
+        if (tool != "PatchPlcBlockDocument" || (string?)args["changes"]?[0]?["action"] != PlcNetworkInsertion.Action) return;
+        string fixtures = Path.Combine(Repository, "tests/Openness/TiaMcp.Offline.Tests/Fixtures/NetworkInsert");
+        File.Copy(Path.Combine(fixtures, "Main.xml"), (string)args["filePath"]!, true);
+        string callee = Path.Combine(root, "FB5.xml");
+        File.Copy(Path.Combine(fixtures, "FB5.xml"), callee, true);
+        args["changes"]![0]!["calleeFilePath"] = callee;
     }
 
     private void WriteXml(string tool, string path)

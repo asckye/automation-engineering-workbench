@@ -17,6 +17,16 @@
 
 通过 `GetToolUsage(toolName="BuildPlcLadFcBlock")` 查看契约与默认调用；完整的基础 rung、定时器、计数器和 FB 调用输入及导入、读回步骤见 `GetToolUsage(exampleId="sequence/plc-lad-rung-build-import")`。通用 `operation` 选择器要求目标工具具有 action/operation 参数，当前不能用它选择维护库中的 `rung`/`rung-boxes` 命名示例。公开输出仍仅限 V21，原生导入与编译验收为 **NOT RUN**。内部生成器已有九版格式及对应 XSD 检查：V14 SP1 使用 FlgNet/v1、V15.1 使用 v3、V16–V18 使用 v4、V19–V21 使用 v5；V14 SP1 拒绝数组下标。V14 SP1–V20 须逐版完成 VM 导入和编译验收后才开放注册及输出选择，XSD 通过不代替原生验收。任意算术、库或系统指令使用完整文档/同版本导出块。V20 的 SIMATIC SD 使用还取决于对应安装/更新；本包这些完整文档示例限定 V21。V14 SP1–V19 基础目录没有 V20/V21 的文档导入入口。
 
+## 在已有 OB 中插入块调用
+
+Openness 没有按网络写入的接口，只能整块导出、整块导入。V21/V21.1 的 LAD 块可以用 `PatchPlcBlockDocument` 的 `insertBlockCallNetwork` 加一个新网络，调用一个 FB（带实例 DB）或 FC，其余网络保持不变：
+
+1. 用 `CreatePlcInstanceDb` 为 FB 创建全局实例 DB，例如 FB5 的 DB5（FC 不需要）。
+2. 用 `ExportPlcBlock` 导出目标块（例如 OB1），再用 `GetPlcBlockEditCapabilities` 取得 `documentFingerprint`。同时导出被调用块，作为必填的 `calleeFilePath` 传入：新网络按它的接口列出全部参数及其节和类型（与 TIA 导出一致），并检查所给引脚的名称和方向。调用 `PatchPlcBlockDocument`，`changes` 中只放一个 `insertBlockCallNetwork`：`position` 是新网络从 0 开始的序号（等于网络数时追加在末尾），`inputs`/`outputs` 是引脚到操作数的映射，写法同 `BuildPlcLadFcBlock`。先预览，检查 `networkInsertion` 中前后网络列表和 `unchangedNetworks`，再用 `dryRun=false` 写出新文件。完整参数见 `GetToolUsage(toolName="PatchPlcBlockDocument", operation="insertBlockCallNetwork")`。
+3. 用 `ImportPlcBlockVerified` 导入：先 `dryRun=true` 预览，审批后用返回的 `previewToken` 和 `compileAfterImport=true` 执行。文件只比备份多出网络时，结果中的 `networkPreservation` 给出 `unchangedNetworks` 和 `insertedNetworks`；读回后任一原有网络不同，验证即失败，备份保留。文件多出网络但还改了别处时，`networkPreservation.available` 为 false 并给出原因。
+
+限制：导入仍替换整个块；“其他网络未变”是导出文件比较得出的结论。只支持 V21/V21.1 导出的 LAD OB、FB 和 FC，每次调用只插入一个网络。未接线的参数不接线，编译结果才是依据。此功能只有离线测试，尚未在真实 TIA Portal 上验证。
+
 ## V21 文档练习
 
 1. 读取 `GetToolUsage(exampleId="lad-contacts-edge")` 或 `exampleId="fbd-and"`。中文标题配套资源见 `exampleId="lad-chinese-resources"`。

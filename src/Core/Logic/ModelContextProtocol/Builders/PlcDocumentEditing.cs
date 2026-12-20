@@ -82,6 +82,105 @@ namespace TiaMcp.Logic.ModelContextProtocol
         }
         public static string Name(XDocument d) => Value(Child(Block(d), "AttributeList"), "Name");
         public static XElement[] Networks(XDocument d) => Block(d).Descendants().Where(e => e.Name.LocalName == "SW.Blocks.CompileUnit").ToArray();
+
+        // One network without object IDs, with its wire UIds renumbered and attributes sorted. Equal shapes mean equal program text,
+        // wiring and network texts; only the position and the document-wide IDs may differ. Informative content (WithReadOnly, such as
+        // BlockNumber or ParameterModifiedTS of a call) and Informative="false" defaults are dropped, so a backup exported WithDefaults |
+        // WithReadOnly compares with a candidate exported with ExportOptions.None. AttributeList children are sorted as in Canonical.
+        internal static string NetworkShape(XElement network)
+        {
+            var copy = new XElement(network);
+            copy.Descendants().Where(e => string.Equals((string?)e.Attribute("Informative"), "true", StringComparison.OrdinalIgnoreCase)).Remove();
+            copy.DescendantsAndSelf().Attributes("Informative").Where(a => a.Value.Equals("false", StringComparison.OrdinalIgnoreCase)).Remove();
+            foreach (var list in copy.DescendantsAndSelf().Where(e => e.Name.LocalName == "AttributeList").ToArray())
+                list.ReplaceNodes(list.Nodes().Where(n => n is not XElement).Concat(list.Elements()
+                    .OrderBy(e => e.Name.LocalName, StringComparer.Ordinal).ThenBy(e => (string?)e.Attribute("Name"), StringComparer.Ordinal)).ToArray());
+            copy.DescendantsAndSelf().Attributes("ID").Remove();
+            var uids = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var a in copy.DescendantsAndSelf().Attributes("UId"))
+            {
+                if (!uids.TryGetValue(a.Value, out var mapped)) { mapped = "u" + uids.Count; uids.Add(a.Value, mapped); }
+                a.Value = mapped;
+            }
+            foreach (var e in copy.DescendantsAndSelf())
+            {
+                if (e.HasElements && !e.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value))
+                    && !e.AncestorsAndSelf().Any(p => (string?)p.Attribute(XNamespace.Xml + "space") == "preserve"))
+                    e.Nodes().OfType<XText>().Where(t => t is not XCData && string.IsNullOrWhiteSpace(t.Value)).Remove();
+                var attrs = e.Attributes().OrderBy(a => a.Name.ToString(), StringComparer.Ordinal).ToArray();
+                e.RemoveAttributes(); e.Add(attrs);
+            }
+            return NormalizeEmptyElements(copy).ToString(SaveOptions.DisableFormatting);
+        }
+
+        // The block without its networks, in the canonical form of Canonical.
+        private static string BlockWithoutNetworks(XDocument document)
+        {
+            var copy = new XDocument(document);
+            foreach (var network in Networks(copy)) network.Remove();
+            return Canonical(copy);
+        }
+
+        /// <summary>
+        /// When <paramref name="planned"/> equals <paramref name="before"/> except for added networks, returns for each planned network
+        /// the index of the unchanged original network it keeps (or -1 for an inserted network). Otherwise null with the reason;
+        /// the reason is also null when the file adds no network.
+        /// </summary>
+        internal static int[]? InsertedNetworkPlan(XDocument before, XDocument planned, out string? reason)
+        {
+            reason = null;
+            var original = Networks(before).Select(NetworkShape).ToArray();
+            var candidate = Networks(planned).Select(NetworkShape).ToArray();
+            if (candidate.Length <= original.Length) return null;
+            var map = new int[candidate.Length];
+            int next = 0;
+            for (int i = 0; i < candidate.Length; i++)
+                map[i] = next < original.Length && candidate[i] == original[next] ? next++ : -1;
+            if (next != original.Length)
+            {
+                reason = "Original network " + next.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + " of the backup is not unchanged in the file; the file does more than add networks.";
+                return null;
+            }
+            if (BlockWithoutNetworks(before) != BlockWithoutNetworks(planned))
+            {
+                reason = "The file also changes the block outside its networks (interface, attributes or block texts).";
+                return null;
+            }
+            return map;
+        }
+
+        public static JsonObject NetworkPreservationUnavailable(string reason) => new JsonObject { ["available"] = false, ["reason"] = reason };
+
+        public static JsonObject NetworkPreservation(int[] plan) => new JsonObject {
+            ["available"] = true,
+            ["unchangedNetworks"] = plan.Count(i => i >= 0),
+            ["insertedNetworks"] = new JsonArray(plan.Select((original, index) => (original, index)).Where(p => p.original < 0)
+                .Select(p => (JsonNode)JsonValue.Create(p.index)!).ToArray())
+        };
+
+        /// <summary>
+        /// Compares every original network with the network at its planned position in <paramref name="after"/>. Returns one label per
+        /// changed or missing original network, such as "network 2 (original 1): changed".
+        /// </summary>
+        internal static List<string> ChangedOriginalNetworks(XDocument before, int[] plan, XDocument after)
+        {
+            var original = Networks(before);
+            var actual = Networks(after);
+            var changed = new List<string>();
+            for (int i = 0; i < plan.Length; i++)
+            {
+                if (plan[i] < 0) continue;
+                string label = "network " + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + " (original "
+                    + plan[i].ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+                if (i >= actual.Length) changed.Add(label + ": missing");
+                else if (NetworkShape(actual[i]) != NetworkShape(original[plan[i]])) changed.Add(label + ": changed");
+            }
+            if (actual.Length != plan.Length && changed.Count == 0)
+                changed.Add("networks: count " + actual.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) + " instead of "
+                    + plan.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            return changed;
+        }
         public static bool LibraryBound(XDocument d) => Child(Block(d), "AttributeList").Elements().Any(e =>
             new[] { "LibraryType", "LibraryTypeGuid", "LibraryTypeVersionGuid" }.Contains(e.Name.LocalName) && !string.IsNullOrWhiteSpace(e.Value));
 
