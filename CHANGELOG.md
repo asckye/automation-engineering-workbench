@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [4.6.9] - 2026-12-20
+
+[版本说明](docs/releases/v4.6.9.md) · [Release notes](docs/releases/v4.6.9.md#english).
+
 ### Changed
 
 - In drawn ladder networks, coils are two open arcs that meet the wire, and the letters S, R, P and N in them are larger and easier to read ([#41](https://github.com/asckye/automation-engineering-workbench/pull/41), by BoykaHe).
@@ -14,6 +18,11 @@
 - 梯形图中，串联的较高块调用前后的并联支路保持紧凑，不再被该调用的高度拉开（[#43](https://github.com/asckye/automation-engineering-workbench/pull/43)，BoykaHe 贡献）。
 - In drawn ladder networks, nested parallel branches of contacts are closer together; a row with a long operand or comment still gets the room it needs ([#44](https://github.com/asckye/automation-engineering-workbench/pull/44), by BoykaHe).
 - 梯形图中，嵌套的触点并联支路排得更紧凑；操作数或注释较长的行仍留出所需的空间（[#44](https://github.com/asckye/automation-engineering-workbench/pull/44)，BoykaHe 贡献）。
+
+### Fixed
+
+- When a stdio client closes stdin and reads stdout to the end, it now receives the last `notifications/tiamcp/sessionState` with `endReason` `session-ended` and the recent calls, also when the host is stopped. A call that was already answered as in progress and is still running can still prevent this. Before, the host closed its output first, so the state was lost and stderr showed `Operator endpoint: ObjectDisposedException`. If the client no longer reads stdout, sending this state delays the exit by at most about three seconds ([#50](https://github.com/asckye/automation-engineering-workbench/issues/50), reported by wavous).
+- stdio 客户端关闭 stdin 并把 stdout 读到结尾时，现在能收到最后一条 `notifications/tiamcp/sessionState`，其中 `endReason` 为 `session-ended` 并列出最近的调用；主动停止主机时也一样。如果有已答复“进行中”而仍在运行的调用，这条状态仍可能收不到。此前主机先关闭输出，这条状态会丢失，stderr 出现 `Operator endpoint: ObjectDisposedException`。客户端不再读取 stdout 时，发送这条状态最多使退出推迟约三秒（[#50](https://github.com/asckye/automation-engineering-workbench/issues/50)，wavous 报告）。
 
 ## [4.6.8] - 2026-12-19
 

@@ -70,7 +70,8 @@ internal sealed class WireHost : IDisposable
     private WireHost(Process process, string image, string directory, string transport)
     { this.process = process; this.image = image; Directory = directory; Transport = transport; }
 
-    internal static async Task<WireHost> Start(string release, string transport, bool inject = false)
+    // stopReadingAfter: the stdio client reads nothing after the first line that matches, until ReadToEnd.
+    internal static async Task<WireHost> Start(string release, string transport, bool inject = false, Func<string, bool>? stopReadingAfter = null)
     {
         string root = TestPaths.RepositoryRoot(AppContext.BaseDirectory);
         string directory = Path.Combine(root, "bin-build", "wire-golden-tests", Guid.NewGuid().ToString("N"));
@@ -114,7 +115,13 @@ internal sealed class WireHost : IDisposable
         {
             _ = Task.Run(async () =>
             {
-                while (await process.StandardOutput.ReadLineAsync() is { } line) await host.lines.Writer.WriteAsync(line);
+                while (await process.StandardOutput.ReadLineAsync() is { } line)
+                {
+                    await host.lines.Writer.WriteAsync(line);
+                    if (stopReadingAfter?.Invoke(line) != true) continue;
+                    await host.readAgain.Task;
+                    stopReadingAfter = null;
+                }
                 host.lines.Writer.TryComplete();
             });
             return host;
@@ -203,6 +210,28 @@ internal sealed class WireHost : IDisposable
     }
 
     internal HttpClient CreateClient() => new(handler, disposeHandler: false) { BaseAddress = new Uri(Url), Timeout = TestDeadlines.Hang };
+
+    private readonly TaskCompletionSource readAgain = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // Every remaining stdout line up to the end of the stream.
+    internal async Task<List<string>> ReadToEnd()
+    {
+        readAgain.TrySetResult();
+        using var deadline = new CancellationTokenSource(TestDeadlines.Hang);
+        var rest = new List<string>();
+        try { await foreach (string line in lines.Reader.ReadAllAsync(deadline.Token)) rest.Add(line); }
+        catch (OperationCanceledException) { throw new TimeoutException("The wire host did not close stdout: " + Diagnostics()); }
+        return rest;
+    }
+
+    internal int ExitCode => process.ExitCode;
+
+    // Complete once WaitForExit returned true: the process class drains stderr before it reports the exit.
+    internal string ErrorOutput()
+    {
+        string log = Path.Combine(Directory, "host-error.log");
+        return File.Exists(log) ? File.ReadAllText(log) : "";
+    }
 
     internal void CloseInput() => process.StandardInput.Close();
 

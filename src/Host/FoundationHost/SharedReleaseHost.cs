@@ -102,8 +102,17 @@ internal static class SharedReleaseHost
             using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken, operatorEndpoint?.ShutdownToken ?? CancellationToken.None);
             // Registration is visible before transport startup. A control request
             // during startup must join normal shutdown after StartAsync completes.
-            await host.StartAsync(stoppingToken);
-            await host.WaitForShutdownAsync(lifetime.Token);
+            try
+            {
+                await host.StartAsync(stoppingToken);
+                await host.WaitForShutdownAsync(lifetime.Token);
+            }
+            finally
+            {
+                // The server has stopped, but its transport can write until the host is disposed: send the final session state now.
+                registration?.Dispose();
+                hostSession.Dispose();
+            }
         }
         return 0;
     }

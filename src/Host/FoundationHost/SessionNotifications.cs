@@ -41,7 +41,10 @@ internal sealed class SessionNotifications : IAsyncDisposable
     {
         session.StateChanged -= Publish;
         pending.Writer.TryComplete();
-        stopping.CancelAfter(TimeSpan.FromSeconds(2));
+        var limit = TimeSpan.FromSeconds(2);
+        stopping.CancelAfter(limit);
+        // A stdio frame that has started ignores cancellation. When the client no longer reads, leave it to the transport's disposal to cut.
+        if (await Task.WhenAny(sending, Task.Delay(limit)).ConfigureAwait(false) != sending) return;
         await sending.ConfigureAwait(false);
         stopping.Dispose();
     }

@@ -16,6 +16,8 @@ internal static class WireGoldenHost
 {
     internal const string Argument = "--wire-golden-fixture";
     internal const string Inject = "--wire-inject";
+    // A file in the stdio host's data directory that stops the host while stdin stays open.
+    internal const string StopRequest = "wire-stop";
 
     internal static int Run(string[] args)
     {
@@ -30,6 +32,13 @@ internal static class WireGoldenHost
             // stdin belongs to the parent only on HTTP; its end stops the host. On stdio the SDK owns stdin and ends at EOF.
             new Thread(() => { while (Console.In.ReadLine() != null) { } stopping.Cancel(); })
                 { IsBackground = true, Name = "Wire golden fixture input" }.Start();
+        }
+        else
+        {
+            // The caller's stop request (as a console or service stop), raised by a file because the SDK reads stdin.
+            string stop = Path.Combine(Environment.GetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY")!, StopRequest);
+            new Thread(() => { while (!File.Exists(stop)) Thread.Sleep(20); stopping.Cancel(); })
+                { IsBackground = true, Name = "Wire golden fixture stop" }.Start();
         }
         using var logger = new TiaMcp.FoundationHost.HostFileLogger(options.ReleaseKey);
         return TiaMcp.FoundationHost.SharedReleaseHost.RunForTest(options, logger, source => source, stopping.Token,
@@ -56,6 +65,8 @@ internal static class WireFaultTools
     // Files in the host's data directory (the test's WireHost.Directory) that the hang mode writes for the cancellation test.
     internal const string HangEntered = "wire-hang-entered";
     internal const string HangCancelled = "wire-hang-cancelled";
+    // The hold mode writes HangEntered and returns its success reply once the test writes this file.
+    internal const string HoldRelease = "wire-hold-release";
 
     internal static IReadOnlyList<McpServerTool> Install(TiaMcp.FoundationHost.IFoundationSessionWorker worker, IReadOnlyList<McpServerTool> tools)
     {
@@ -142,6 +153,12 @@ internal static class WireFaultTools
                 File.WriteAllText(Path.Combine(directory, HangEntered), "");
                 try { await Task.Delay(Timeout.Infinite, cancellationToken); }
                 finally { if (cancellationToken.IsCancellationRequested) File.WriteAllText(Path.Combine(directory, HangCancelled), ""); }
+            }
+            if (mode == "hold")
+            {
+                string directory = Environment.GetEnvironmentVariable("TIA_MCP_DATA_DIRECTORY")!;
+                File.WriteAllText(Path.Combine(directory, HangEntered), "");
+                while (!File.Exists(Path.Combine(directory, HoldRelease))) await Task.Delay(20, cancellationToken);
             }
             return v4 ? V4Success(name, "subclass", mode)
                 : new CallToolResult { Content = [new TextContentBlock { Text = "{\"success\":true,\"value\":\"" + mode + "\"}" }] };
