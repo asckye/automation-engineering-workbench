@@ -48751,6 +48751,58 @@
           "identifier": "TiaMcp.Offline.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):772cfd0201b03e59671c2aa65b1b4856bdb99ee46cde0c619ae9aad5b3867e97:1"
         }
       ]
+    },
+    {
+      "task": "4.6.9",
+      "maintainerDate": "2026-12-20",
+      "reason": "Maintainer approved 2026-12-20 (\u0022\u6279\u51C6\u0022): the open-arc coil style of pull request #41 by BoykaHe; nine PlcRender atlas samples change only in coil paths, stroke width and letter size.",
+      "items": [
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Catalog/Primer.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "ce17e1d64904a9acd465004c114661668a69663ad4756397b722fceee1dfc78e-\u003E6760670f3ba4d52618422595c2f0416b327737fa982a35d45f7e0188db2325a2"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Catalog/cookbook.html",
+          "kind": "fixture-changed",
+          "identifier": "8bd40ed0262219254457ca04fa1c49cde8d708238120efb39610eb1403729d9d-\u003Eeadd8b638de00c29a5ee15ece591d5f9d43c022b174f27e5494f888f6bfa95fd"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Parts/BranchShapes.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "471d4b3d0167262465c955d8a0d68fecd82bce41bd78a6d0ad99f42f23993bd6-\u003E39e767760bb7aaf71a589a4c9d444379221333813d49ad6fddebd1f56bb50045"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Parts/EdgeParts.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "b4c04ccdda5fcc7bedad318c6cab2cbdb717ed0bbf1bb7abc00e153883c599df-\u003Ed8fcf960f8b1bdf07b8c4c016c582dc251d20f2a8ec0a88ccf4b666807fa39ec"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/Parts/RoutingParts.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "cfa92cb970380bf52166865db194905ee1e80abc0ab57e2d2792eba88b454e50-\u003E47e18be75d0876e83b8b17f524e9e7ccbad7c4f29fd04df9850a2ebe2652f89a"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/templates_mcp-full-e2e-verify_plc_blocks_MCPVerify_FB_LAD_v3.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "60a1ea9b87608359558d85f79ac6dfce0165fdbc0b7b507c826b89b968dc0b03-\u003E71c8e1ece4dad3c898e7311b05fe9d0ea22ed825b842db3cd219fa091b1e4d73"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/templates_mcp-full-e2e-verify_plc_blocks_MCPVerify_FC_LAD.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "98076b801a45af5133655de803abf225e0de75f6a8aab678588709247487e8d5-\u003E1c61b97c4c8adebd6a446d08a06c03fdf532021c677f7a2aefa7895c9edb3c89"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/templates_mcp-full-e2e-verify_plc_blocks_MCPVerify_FC_LAD_v2.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "0d35426ae382d58d798a7f42b0c319985d30b8ec0b6d9b942eb36161a3ab49ff-\u003E129aa3ce35256d96c28a2cf5450b4946f7ee907d7496a5733d50abdf96fdc70a"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/Fixtures/PlcRender/templates_mcp-full-e2e-verify_plc_blocks_MCPVerify_FC_LAD_v3.xml.html",
+          "kind": "fixture-changed",
+          "identifier": "a19aa3633c922262bc81c6478bf6ba19e180a0187322fb17b8088aa57146f2c3-\u003Ed30878fee29fd0e93c716a462964bed758297fb88476780fe38d675c1433da1c"
+        }
+      ]
     }
   ]
 }
