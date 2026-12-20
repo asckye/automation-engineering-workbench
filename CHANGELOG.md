@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [4.6.8] - 2026-12-19
+
+[版本说明](docs/releases/v4.6.8.md) · [Release notes](docs/releases/v4.6.8.md#english).
+
 ### Added
 
 - `PatchPlcBlockDocument` has the action `insertBlockCallNetwork` for LAD OBs, FBs and FCs exported from V21 or V21.1. It adds one network that calls an FB with its instance DB or an FC at the position you give and leaves every other network unchanged. The required `calleeFilePath` (the callee export) supplies every parameter of the call with its section and type, as TIA exports write them, and the given pins are checked against it. The preview lists the networks before and after and proves by comparison that the old ones are unchanged. `ImportPlcBlockVerified` reports `networkPreservation` when a file only adds networks and fails the verification if an original network differs after readback. The import still replaces the whole block. Offline tests only; not yet tested on a real TIA Portal ([#48](https://github.com/asckye/automation-engineering-workbench/issues/48), requested by SunnyLi-2000).
