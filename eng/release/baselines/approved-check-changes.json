@@ -48803,6 +48803,23 @@
           "identifier": "a19aa3633c922262bc81c6478bf6ba19e180a0187322fb17b8088aa57146f2c3-\u003Ed30878fee29fd0e93c716a462964bed758297fb88476780fe38d675c1433da1c"
         }
       ]
+    },
+    {
+      "task": "4.6.9",
+      "maintainerDate": "2026-12-20",
+      "reason": "Maintainer approved 2026-12-20 (\u0022\u6279\u51C6\u0022): the stdio test harness gains optional functions for #50, a client that stops reading (WireHost.Start stopReadingAfter) and a stop request by file (WireGoldenHost.Run); default behaviour and all assertions are unchanged.",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Transport/WireGoldenClient.cs",
+          "kind": "helper-changed",
+          "identifier": "WireHost/Start( string release , string transport , bool inject = false ):30e096335dd3d75980bec424c9335768f8578c507697c387b461d3c0252475b0-\u003E4da6047c63ff08dcb55965b781f24ec71751eb19064b713578a3dfa289af541d"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Transport/WireGoldenHost.cs",
+          "kind": "helper-changed",
+          "identifier": "WireGoldenHost/Run( string [  ] args ):8c866b885f9bcb5ac6eb1584bfcf1a099795c6d322d283a909461b94f9e488bd-\u003E8bad2ada4bb75823fc53226ee74ea6941e027c7045bef2efb633c155885a5914"
+        }
+      ]
     }
   ]
 }
