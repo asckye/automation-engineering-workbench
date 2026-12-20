@@ -48702,6 +48702,28 @@
           "identifier": "2947d86e1c18152dad5ed5701fe148467d398eea2d814b536b155b440235785c-\u003E9760a0c3ffe88fecac8d1304047df077787cfb6a8d490f2b3b8677fa6c3392e8"
         }
       ]
+    },
+    {
+      "task": "4.6.8",
+      "maintainerDate": "2026-12-19",
+      "reason": "Maintainer approved 2026-12-19 (\u0022\u6279\u51C6\u0022): WireGolden tools-list samples v17/v20/v21 regenerated with TIA_MCP_UPDATE_GOLDEN=1 for the new descriptions of PatchPlcBlockDocument (insertBlockCallNetwork), ImportPlcBlockVerified (networkPreservation) and GetPlcBlockEditCapabilities (#48).",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "715c2d8b65207606ef4cec159a08619f5974c5a7cde618ab1c302df7d3407892-\u003E5f5f5d1645c498048eadc9f990e31fa2ba11e9ca830fdbc04dc9d14a6beb9af1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "dcffee45095631b55ce853aae9009bf20c85a90bcb384636d0c1c9fb09459cee-\u003E6ea6c358e1093059558221b7d003597d21d7b59f7e2ceebb9a7fbdd229c56bbc"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "9760a0c3ffe88fecac8d1304047df077787cfb6a8d490f2b3b8677fa6c3392e8-\u003E1677bcc41bdcc9b2c60978eb9087c471e7ab25dc3e8d7f8d0cc80ea96376f6bf"
+        }
+      ]
     }
   ]
 }
