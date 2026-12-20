@@ -35318,12 +35318,12 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "descriptionSha256": "a264e3e9a62f6e0c5d3be229ae30c94f818aa0241786d143e06eaee74d8849e0",
+      "descriptionSha256": "0424f5f1d73e06760e819c9d054f024e3a9b7a9bbc5147ba6d0494cd08f7535e",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
           "changes": {
-            "description": "JSON array of objects with action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment/insertBlockCallNetwork, exact target fields, expectedValue and value. The selector key is action. Example: [{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]. UDT members use section=None; empty value removes that culture's comment.",
+            "description": "Array of changes selected by action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment/insertBlockCallNetwork, each with its exact fields. Example: [{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\",\"expectedValue\":\"\",\"value\":\"Motor speed\"}]. UDT members use section=None; empty value removes that culture's comment.",
             "items": {
               "oneOf": [
                 {
@@ -35617,7 +35617,7 @@
         ],
         "type": "object"
       },
-      "listedDescriptionSha256": "935e51dcbca2673008cb3994b4d2a77b75b1d75d64b225ec1be59f84129c76cd",
+      "listedDescriptionSha256": "84e22027c6786cd95e57b6ae0a310939740ba5929d00ce0c5e51bea83112afe8",
       "name": "PatchPlcBlockDocument",
       "outputSchemaSha256": "ad7dbb0cd0995f75c79c80524e10f48dbc51236beb673e58fd1514003bb7dda1"
     },

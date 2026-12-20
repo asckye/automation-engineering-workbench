@@ -324,7 +324,8 @@ namespace TiaMcp.Offline.Tests
             Assert.Equal(8, DomainSchemas.Get<MotionTarget>()["oneOf"]!.AsArray().Count);
             Assert.False(DomainSchemas.Get<Artifact>()["additionalProperties"]!.GetValue<bool>());
             Assert.Equal(256, DomainSchemas.Get<Artifact[]>()["maxItems"]!.GetValue<int>());
-            Assert.Equal(4, DomainSchemas.Get<BlockEdit>()["oneOf"]!.AsArray().Count);
+            // Five branches since 4.6.8: the four text/value edits and insertBlockCallNetwork.
+            Assert.Equal(5, DomainSchemas.Get<BlockEdit>()["oneOf"]!.AsArray().Count);
             Assert.Equal(6, DomainSchemas.Get<PlcSimStep>()["oneOf"]!.AsArray().Count);
             Assert.Equal(5, DomainSchemas.Get<OpenPipeRequest>()["oneOf"]!.AsArray().Count);
             Assert.NotNull(DomainSchemas.Get<GraphicGeometry>()["properties"]!["Left"]);

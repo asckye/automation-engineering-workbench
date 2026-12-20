@@ -67,9 +67,14 @@ namespace TiaMcp.Logic.ModelContextProtocol
             foreach (var pair in change)
                 if (!Fields.Contains(pair.Key)) throw Invalid(pair.Key, "Unknown patch property " + pair.Key + " for " + Action + ".");
 
-            // The import window parser reads "V21" and the dotted "V21.1" spelling; no V21.1 export fixture exists yet.
+            // The document must come from a release of the default LAD output format's family (V21 and V21.1). The import window parser
+            // reads the plain and the dotted spelling; no V21.1 export fixture exists yet.
+            var format = new FlgNetFormat();
+            int family = TiaMcp.Adapters.Contracts.TiaRelease.Get(format.Declaration.ReleaseKey).MajorVersion;
             string? version = TiaMcp.Adapters.Contracts.SimaticMlImportWindow.ReadVersion(d);
-            if (!TiaMcp.Adapters.Contracts.SimaticMlImportWindow.TryParse(version, out var parsed) || parsed.Major != 21 || parsed.Minor > 1)
+            if (!TiaMcp.Adapters.Contracts.SimaticMlImportWindow.TryParse(version, out var parsed)
+                || !TiaMcp.Adapters.Contracts.TiaRelease.All.Any(row => row.MajorVersion == family
+                    && TiaMcp.Adapters.Contracts.SimaticMlImportWindow.ApiVersion(row.Key) == parsed))
                 throw Unsupported("action", Action + " supports SimaticML exported by TIA Portal V21 or V21.1 only; this document has Engineering version '"
                     + version + "'.");
             var block = PlcDocumentEditing.Block(d);
@@ -143,7 +148,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             var rung = new JsonObject { ["series"] = new JsonArray(), ["outputs"] = new JsonArray(call) };
             XElement flgNet;
             using (var json = JsonDocument.Parse(rung.ToJsonString()))
-                flgNet = FlgNetRungXmlBuilder.Build(new LadRung(json.RootElement), FlgNetFormat.ForRelease("21"), Array.Empty<string>());
+                flgNet = FlgNetRungXmlBuilder.Build(new LadRung(json.RootElement), format, Array.Empty<string>());
             // The builder writes the wired pins. List every callee parameter in interface order; unwired ones get no wire.
             var info = flgNet.Descendants(flgNet.Name.Namespace + "CallInfo").Single();
             var wired = info.Elements(flgNet.Name.Namespace + "Parameter").ToDictionary(e => (string)e.Attribute("Name")!, StringComparer.Ordinal);

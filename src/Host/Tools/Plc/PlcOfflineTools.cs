@@ -84,7 +84,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 "setMemberComment(section,memberPath,culture,expectedValue,value), e.g. Static/Motor/Speed in zh-CN with expectedValue=\"\". " +
                 "insertBlockCallNetwork (V21/V21.1 LAD OB, FB or FC only, alone in its call) adds one network that calls an FB with instanceDb or an FC: " +
                 "position (0-based, the network count appends), calleeName, calleeType FB/FC, calleeFilePath (callee export, required: every " +
-                "parameter with section and type), inputs/outputs pin->operand as in BuildPlcLadFcBlock, optional title/comment with culture. " +
+                "parameter with section and type), inputs/outputs pin->operand " +
+                "such as {\"global\":[\"DB3\",\"Start\"]}, optional title/comment with culture. " +
                 "Not verified on a real TIA Portal. The result lists networks before and " +
                 "after and proves the other networks unchanged; import with ImportPlcBlockVerified compileAfterImport=true. " +
                 "Copy section and memberPath from the same capabilities row. An expanded UDT member can use section None with memberPath Grp/Inner/Speed. " +
@@ -98,11 +99,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
                 "Default dryRun=true previews; false writes outputPath. No native calls/import/compile; input remains unchanged.")]
         public CallToolResult PatchPlcBlockDocumentV4(
             [Description("Absolute existing single-block or single-UDT SimaticML XML file.")] string filePath,
-            [Description("JSON array of objects with action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment/insertBlockCallNetwork, " +
-                "exact target fields, " +
-                "expectedValue and value. "
-                        +
-                "The selector key is action. Example: " +
+            [Description("Array of changes selected by action=setBlockText/setNetworkText/setMemberStartValue/setMemberComment/" +
+                "insertBlockCallNetwork, each with its exact fields. Example: " +
                     "[{\"action\":\"setMemberComment\",\"section\":\"Static\",\"memberPath\":\"Motor/Speed\",\"culture\":\"zh-CN\","
                     +
                 "\"expectedValue\":\"\",\"value\":\"Motor speed\"}]. UDT members use section=None; empty value removes that culture's " +
