@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- In drawn ladder networks, coils are two open arcs that meet the wire, and the letters S, R, P and N in them are larger and easier to read ([#41](https://github.com/asckye/automation-engineering-workbench/pull/41), by BoykaHe).
+- 梯形图中，线圈画成与连线相接的两段开口弧，其中的字母 S、R、P、N 更大、更易读（[#41](https://github.com/asckye/automation-engineering-workbench/pull/41)，BoykaHe 贡献）。
+- In drawn ladder networks, a long data block path breaks between its members: the block name has its own line, and short members at the end share a line where they fit. Only a very long member is split. Comments and titles wrap as before ([#42](https://github.com/asckye/automation-engineering-workbench/pull/42), by BoykaHe).
+- 梯形图中，较长的数据块路径在成员之间换行：块名单独一行，末尾较短的成员在放得下时共用一行；只有特别长的成员才会拆开。注释和标题的换行方式不变（[#42](https://github.com/asckye/automation-engineering-workbench/pull/42)，BoykaHe 贡献）。
+- In drawn ladder networks, parallel branches before or after a tall block call in series stay close together; the height of the call no longer pushes them apart ([#43](https://github.com/asckye/automation-engineering-workbench/pull/43), by BoykaHe).
+- 梯形图中，串联的较高块调用前后的并联支路保持紧凑，不再被该调用的高度拉开（[#43](https://github.com/asckye/automation-engineering-workbench/pull/43)，BoykaHe 贡献）。
+- In drawn ladder networks, nested parallel branches of contacts are closer together; a row with a long operand or comment still gets the room it needs ([#44](https://github.com/asckye/automation-engineering-workbench/pull/44), by BoykaHe).
+- 梯形图中，嵌套的触点并联支路排得更紧凑；操作数或注释较长的行仍留出所需的空间（[#44](https://github.com/asckye/automation-engineering-workbench/pull/44)，BoykaHe 贡献）。
+
 ## [4.6.8] - 2026-12-19
 
 [版本说明](docs/releases/v4.6.8.md) · [Release notes](docs/releases/v4.6.8.md#english).

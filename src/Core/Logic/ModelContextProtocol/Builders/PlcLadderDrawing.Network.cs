@@ -308,28 +308,28 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }
         }
 
-        private static int HeaderHeight(DiagramNode node) => 28 + (Wrap(node.Title, 22).Count() - 1) * 16 + Wrap(node.Preset, 22).Count() * 16;
+        private static int HeaderHeight(DiagramNode node) => 28 + (WrapText(node.Title, 22).Count() - 1) * 16 + WrapText(node.Preset, 22).Count() * 16;
 
         internal static int TextWidth(string line) => line.Sum(c => c <= 255 ? 7 : 14);
-        private static int LabelWidth(string value, int wrap)
-            => Wrap(value, wrap).Select(TextWidth).DefaultIfEmpty(0).Max();
+        private static int LabelWidth(string value, int wrap) => WrapText(value, wrap).Select(TextWidth).DefaultIfEmpty(0).Max();
+        private static int OperandWidth(string value, int wrap) => WrapOperand(value, wrap).Select(TextWidth).DefaultIfEmpty(0).Max();
 
         private static void Measure(DiagramNode node)
         {
             node.BoxWidth = Math
                 .Max(132, Math.Min(200, Math.Max(node.Title.Length, node.Pins.Select(p => p.Label.Length * 2).DefaultIfEmpty(0).Max()) * 7 + 28));
-            int operandLines = Wrap(node.Operand, 22).Count(), commentLines = Wrap(node.Comment, 24).Count();
-            int instanceLines = Wrap(node.Instance, 24).Count();
+            int operandLines = WrapOperand(node.Operand, 22).Count(), commentLines = WrapText(node.Comment, 24).Count();
+            int instanceLines = WrapOperand(node.Instance, 24).Count();
             MeasurePinRows(node);
-            int lowerLines = Wrap(node.LowerOperand, 22).Count();
+            int lowerLines = WrapOperand(node.LowerOperand, 22).Count();
             node.Above = node.IsBox ? HeaderHeight(node) + 28 + node.RowsAbove + instanceLines * 16
                 : Math.Max(42, operandLines * 16 + (node.Symbol == "compare" ? 36 : 22));
             node.Below = node.IsBox ? Math.Max(0, node.PinSpan) + node.RowsBelow + 30
                 + (commentLines + lowerLines) * 16
                 : Math.Max(34, (commentLines + lowerLines) * 16 + (node.Symbol == "compare" ? 46 : 26));
-            int left = node.Side(false).Select(p => LabelWidth(p.Value, PinValueWidth) + 22).DefaultIfEmpty(28).Max();
-            int right = node.Side(true).Select(p => LabelWidth(p.Value, PinValueWidth) + 22).DefaultIfEmpty(28).Max();
-            int symbolText = Math.Max(LabelWidth(node.LowerOperand, 22), Math.Max(LabelWidth(node.Operand, 22), LabelWidth(node.Comment, 24)));
+            int left = node.Side(false).Select(p => OperandWidth(p.Value, PinValueWidth) + 22).DefaultIfEmpty(28).Max();
+            int right = node.Side(true).Select(p => OperandWidth(p.Value, PinValueWidth) + 22).DefaultIfEmpty(28).Max();
+            int symbolText = Math.Max(OperandWidth(node.LowerOperand, 22), Math.Max(OperandWidth(node.Operand, 22), LabelWidth(node.Comment, 24)));
             int pinNames = node.Side(false).Select(p => LabelWidth(p.Label, 100)).DefaultIfEmpty(0).Max()
                 + node.Side(true).Select(p => LabelWidth(p.Label, 100)).DefaultIfEmpty(0).Max();
             node.BoxWidth = Math.Max(node.BoxWidth, Math.Max(pinNames + 24, LabelWidth(node.Title, 22) + 16));
@@ -338,7 +338,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             // A TON is later drawn at its own width; that growth may use up the spare distance to the neighbouring column.
             int half = Math.Max(node.BoxWidth, node.Title == "TON" ? TimerWidth : 0) / 2;
             node.Resize = half - node.BoxWidth / 2;
-            int boxText = Math.Max(symbolText, Math.Max(LabelWidth(node.Instance, 24), LabelWidth(node.Preset, 22)));
+            int boxText = Math.Max(symbolText, Math.Max(OperandWidth(node.Instance, 24), LabelWidth(node.Preset, 22)));
             node.LeftExtent = node.IsBox ? Math.Max(half + left, (boxText + 1) / 2) : Math.Max(node.SymbolHalfWidth, (symbolText + 1) / 2);
             node.RightExtent = node.IsBox ? Math.Max(half + right, (boxText + 1) / 2) : node.LeftExtent;
             node.CellWidth = node.IsBox ? Math.Max(node.BoxWidth + 2 * Math.Max(left, right), boxText) + 24 : Math.Max(140, symbolText + 24);
@@ -347,11 +347,11 @@ namespace TiaMcp.Logic.ModelContextProtocol
         // Left and right pins share a row in their order. The pin lies in the middle of a row as high as its longest operand.
         private static void MeasurePinRows(DiagramNode node)
         {
-            var sides = new[] { false, true }.Select(output => node.Side(output).Select(p => Wrap(p.Value, PinValueWidth).Count()).ToArray()).ToArray();
+            var sides = new[] { false, true }.Select(output => node.Side(output).Select(p => WrapOperand(p.Value, PinValueWidth).Count()).ToArray()).ToArray();
             node.PinRows = new int[sides.Max(side => side.Length)];
             if (!node.HasOwnRowHeights)
             {
-                int pitch = Math.Max(28, node.Pins.Select(p => Wrap(p.Value, PinValueWidth).Count() * 15 + 8).DefaultIfEmpty(28).Max());
+                int pitch = Math.Max(28, node.Pins.Select(p => WrapOperand(p.Value, PinValueWidth).Count() * 15 + 8).DefaultIfEmpty(28).Max());
                 for (int i = 0; i < node.PinRows.Length; i++) node.PinRows[i] = i * pitch;
                 node.PinSpan = (node.PinRows.Length - 1) * pitch;
                 return;
@@ -635,7 +635,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
         private static void DrawSymbol(StringBuilder b, DiagramNode node)
         {
             int x = node.X, y = node.Y;
-            Text(b, "operand", x, y - (node.Symbol == "compare" ? 39 : 25) - (Wrap(node.Operand, 22).Count() - 1) * 16, node.Operand, "middle", 22);
+            OperandText(b, "operand", x, y - (node.Symbol == "compare" ? 39 : 25) - (WrapOperand(node.Operand, 22).Count() - 1) * 16,
+                node.Operand, "middle", 22);
             if (node.Symbol == "compare" || node.Symbol == "not")
             {
                 int plate = node.Symbol == "compare" ? 26 : 22, halfHeight = node.Symbol == "compare" ? 26 : 15;
@@ -654,8 +655,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
             }
             else DrawCoil(b, node);
             int lowerY = y + (node.Symbol == "compare" ? 49 : 34);
-            Text(b, node.Symbol == "compare" ? "compare-operand" : "edge-memory", x, lowerY, node.LowerOperand, "middle", 22);
-            Text(b, "symbol-comment", x, lowerY + Wrap(node.LowerOperand, 22).Count() * 16, node.Comment, "middle", 24);
+            OperandText(b, node.Symbol == "compare" ? "compare-operand" : "edge-memory", x, lowerY, node.LowerOperand, "middle", 22);
+            Text(b, "symbol-comment", x, lowerY + WrapOperand(node.LowerOperand, 22).Count() * 16, node.Comment, "middle", 24);
             if (node.Finding.Length > 0) b.Append("<circle class=\"finding\" cx=\"").Append(x + 23).Append("\" cy=\"").Append(y - 18)
                 .Append("\" r=\"4\"><title>").Append(E(node.Finding)).Append("</title></circle>");
         }
@@ -666,10 +667,10 @@ namespace TiaMcp.Logic.ModelContextProtocol
             b.Append("<rect class=\"box\" x=\"").Append(node.Left).Append("\" y=\"").Append(node.Top).Append("\" width=\"").Append(node.Right - node.Left)
                 .Append("\" height=\"").Append(bottom - node.Top).Append("\"/>");
             Path(b, "box-divider", $"M {node.Left} {node.Top + header} H {node.Right}");
-            Text(b, "instance", node.X, node.Top - 12 - (Wrap(node.Instance, 24).Count() - 1) * 16, node.Instance, "middle", 24);
+            OperandText(b, "instance", node.X, node.Top - 12 - (WrapOperand(node.Instance, 24).Count() - 1) * 16, node.Instance, "middle", 24);
             Text(b, "instruction-name", node.X, node.Top + 19, node.Title, "middle", 22);
             if (node.Preset.Length > 0)
-                Text(b, "instruction-type", node.X, node.Top + header - 7 - (Wrap(node.Preset, 22).Count() - 1) * 16, node.Preset, "middle", 22);
+                Text(b, "instruction-type", node.X, node.Top + header - 7 - (WrapText(node.Preset, 22).Count() - 1) * 16, node.Preset, "middle", 22);
             foreach (var pin in node.Pins)
             {
                 int edge = pin.Output ? node.Right : node.Left, outer = edge + (pin.Output ? 16 : -16);
@@ -679,23 +680,30 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 string label = pin.Label.Length > 0 ? pin.Label : pin.Name;
                 if (pin.Mark.Length > 0) b.Append("<g data-pin=\"").Append(E(label)).Append("\"><title>").Append(E(label))
                     .Append(pin.Mark == OpenPinClass ? ": not connected" : ": operand could not be resolved").Append("</title>");
-                int first = pin.Y + 4 - (node.HasOwnRowHeights ? Math.Max(0, Wrap(pin.Value, PinValueWidth).Count() - 1) * 8 : 0);
-                Text(b, pin.Mark.Length > 0 ? pin.Mark : "pin-value", outer + (pin.Output ? 5 : -5), first, pin.Value, pin.Output ? "start" : "end", PinValueWidth);
+                int first = pin.Y + 4 - (node.HasOwnRowHeights ? Math.Max(0, WrapOperand(pin.Value, PinValueWidth).Count() - 1) * 8 : 0);
+                OperandText(b, pin.Mark.Length > 0 ? pin.Mark : "pin-value", outer + (pin.Output ? 5 : -5), first, pin.Value,
+                    pin.Output ? "start" : "end", PinValueWidth);
                 if (pin.Mark.Length > 0) b.Append("</g>");
             }
-            Text(b, "edge-memory", node.X, bottom + 20, node.LowerOperand, "middle", 22);
-            Text(b, "symbol-comment", node.X, bottom + 20 + Wrap(node.LowerOperand, 22).Count() * 16, node.Comment, "middle", 24);
+            OperandText(b, "edge-memory", node.X, bottom + 20, node.LowerOperand, "middle", 22);
+            Text(b, "symbol-comment", node.X, bottom + 20 + WrapOperand(node.LowerOperand, 22).Count() * 16, node.Comment, "middle", 24);
         }
 
         private static void Path(StringBuilder b, string kind, string path, string attributes = "")
             => b.Append("<path class=\"").Append(kind).Append("\" d=\"").Append(path).Append('"').Append(attributes).Append("/>");
 
         private static void Text(StringBuilder b, string kind, int x, int y, string value, string anchor, int wrap = 100)
+            => TextLines(b, kind, x, y, value, anchor, WrapText(value, wrap));
+
+        private static void OperandText(StringBuilder b, string kind, int x, int y, string value, string anchor, int wrap)
+            => TextLines(b, kind, x, y, value, anchor, WrapOperand(value, wrap));
+
+        private static void TextLines(StringBuilder b, string kind, int x, int y, string value, string anchor, IEnumerable<string> wrapped)
         {
             if (string.IsNullOrWhiteSpace(value)) return;
             b.Append("<text class=\"").Append(kind).Append("\" x=\"").Append(x).Append("\" y=\"").Append(y).Append("\" text-anchor=\"").Append(anchor)
                 .Append("\">");
-            var lines = Wrap(value, wrap).ToArray();
+            var lines = wrapped.ToArray();
             if (lines.Length == 1) b.Append(E(lines[0]));
             else for (int i = 0; i < lines.Length; i++) b.Append("<tspan x=\"").Append(x).Append("\" dy=\"").Append(i == 0 ? 0 : 16).Append("\">")
                 .Append(E(lines[i])).Append("</tspan>");
@@ -704,7 +712,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
 
         // Keep long global operands readable at the same member boundaries in measurement and drawing.
         // Short paths still follow the normal operand width, including the narrower pin fallback.
-        private static IEnumerable<string> Wrap(string text, int width)
+        // Only operands, instance names and pin values are paths; titles, presets and comments use WrapText.
+        private static IEnumerable<string> WrapOperand(string text, int width)
         {
             if (text.Length > Math.Max(22, width) && text[0] == '"' && text.IndexOf('.') >= 0
                 && text.IndexOf('\n') < 0 && text.IndexOf('\r') < 0)
@@ -723,8 +732,12 @@ namespace TiaMcp.Logic.ModelContextProtocol
             return WrapText(text, width);
         }
 
-        // Keep the DB on its own line. Prefer a qualifying member beside the final
-        // value (for example .Status.JogPermitted), never splitting a component.
+        // A member wider than this is split. It is the width a box may take for its own names, and it
+        // keeps every member of up to 28 Latin characters whole.
+        private const int MemberLimit = 200;
+
+        // Keep the DB on its own line. Prefer the qualifying members that fit beside the final
+        // value (for example .Status.JogPermitted); only a member over the limit is split.
         private static List<string> JoinAdjacentMembers(List<string> parts, int width)
         {
             int budget = width * TextWidth("M");
@@ -732,16 +745,19 @@ namespace TiaMcp.Logic.ModelContextProtocol
             for (int i = parts.Count - 1; i > 0; i--)
             {
                 string row = parts[i];
-                if (i > 1 && TextWidth(parts[i - 1]) + TextWidth(row) <= budget)
-                {
-                    row = parts[i - 1] + row;
-                    i--;
-                }
-                rows.Add(row);
+                while (i > 1 && TextWidth(parts[i - 1]) + TextWidth(row) <= budget) row = parts[--i] + row;
+                rows.AddRange(MemberRows(row, width).Reverse());
             }
-            rows.Add(parts[0]);
+            rows.AddRange(MemberRows(parts[0], width).Reverse());
             rows.Reverse();
             return rows;
+        }
+
+        // The separator stays with the first characters of the member; WrapText alone would leave it on a line of its own.
+        private static IEnumerable<string> MemberRows(string member, int width)
+        {
+            if (TextWidth(member) <= MemberLimit) return new[] { member };
+            return member[0] == '.' ? WrapText(member.Substring(1), width - 1).Select((line, i) => i == 0 ? "." + line : line) : WrapText(member, width);
         }
 
         // A dot inside a quoted component or an array index belongs to that component.

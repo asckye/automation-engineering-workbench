@@ -123,5 +123,88 @@ namespace TiaMcp.Offline.Tests
             Assert.Equal(spacing, Y(three, "3.in") - Y(three, "2.in"));
             Assert.Equal(spacing, Y(three, "4.in") - Y(three, "3.in"));
         }
+
+        // The nested paths with another instruction on the middle leg, after optional instructions before the group.
+        private static XElement NestedPathsWith(XElement middle, string input, string output, params XElement[] extra) => Network(
+            new[] { Part(1, "Contact"), Part(2, "Contact"), Part(3, "Contact"), middle, Part(5, "Contact"), Part(6, "O"), Part(7, "Contact"),
+                Part(8, "Coil") }.Concat(extra).ToArray(),
+            Wire("rail", "1.in"), Wire("1.out", "2.in", "3.in"), Wire("3.out", "4." + input, "5.in"), Wire("2.out", "6.in1"),
+            Wire("4." + output, "6.in2"), Wire("5.out", "6.in3"), Wire("6.out", "7.in"), Wire("7.out", "8.in"));
+
+        [Fact]
+        public void A_compare_box_inside_a_nested_group_keeps_its_operands_clear()
+        {
+            var network = NestedPathsWith(Part(4, "Gt"), "pre", "out",
+                Access(50, "TemperatureOfTheSecondHeatingZone"), Access(51, "MaximumTemperatureOfTheHeatingZone"));
+            network.Element("Wires")!.Add(Operand(50, 4, "in1"), Operand(51, 4, "in2"));
+            const string where = "compare in a nested group";
+            var svg = Draw(network);
+            Assert.Equal(new[] { "1.in|left rail", "1.out|2.in|3.in", "2.out|4.out|5.out|7.in", "3.out|4.in|5.in", "7.out|8.in", "8.out|right rail" },
+                Connections(svg, where));
+            AssertClear(svg, where);
+            AssertLabels(svg, where);
+            AssertJunctions(svg, where);
+            Assert.Equal("TemperatureOfTheSecondHeatingZone", Assert.Single(Kind(svg, "operand")).Value.TrimStart('#'));
+            Assert.Equal("MaximumTemperatureOfTheHeatingZone", Assert.Single(Kind(svg, "compare-operand")).Value.TrimStart('#'));
+        }
+
+        [Fact]
+        public void A_constant_contact_inside_a_nested_group_keeps_its_finding_mark_clear()
+        {
+            var constant = XElement.Parse("<Access Scope='LiteralConstant' UId='50'><Constant><ConstantType>Bool</ConstantType>"
+                + "<ConstantValue>TRUE</ConstantValue></Constant></Access>");
+            var network = NestedPathsWith(Part(4, "Contact"), "in", "out", constant);
+            network.Element("Wires")!.Add(Operand(50, 4, "operand"));
+            AssertMergedWires(network, "finding in a nested group");
+            var svg = Draw(network);
+            var mark = Assert.Single(Kind(svg, "finding"));
+            int x = (int)mark.Attribute("x")!, y = (int)mark.Attribute("y")!;
+            var area = new Box("finding", "", x, y, x + (int)mark.Attribute("width")!, y + (int)mark.Attribute("height")!);
+            Assert.All(Labels(svg), label => Assert.False(label.Overlaps(area), label.ToString()));
+            Assert.All(Conductors(svg), line => Assert.False(area.Overlaps(line), line.ToString()));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(14)]
+        public void A_nested_group_beside_series_calls_clears_a_tall_box_in_the_fork_column(int inputs)
+        {
+            // The calls in series split the network into sections; the tall call stands where the nested group forks.
+            var network = Network(new[] { Part(1, "Contact"), TallCall(20, "InfeedCheck", 14), Part(21, "Contact"), Block(10, inputs, 0),
+                    Part(2, "Contact"), Part(3, "Contact"), Part(4, "Contact"), Part(5, "Contact"), Part(6, "O"), Part(7, "Contact"), Part(8, "Coil") },
+                Wire("rail", "1.in"), Wire("1.out", "20.en"), Wire("20.eno", "21.in"), Wire("21.out", "10.en"),
+                Wire("10.eno", "2.in", "3.in"), Wire("3.out", "4.in", "5.in"), Wire("2.out", "6.in1"), Wire("4.out", "6.in2"), Wire("5.out", "6.in3"),
+                Wire("6.out", "7.in"), Wire("7.out", "8.in"));
+            AssertMergedWires(network, "tall call at the fork");
+            var pins = Terminals(Draw(network));
+            int Y(string pin) => pins.Single(p => p.Value == pin).Key.y;
+            Assert.True(Y("2.in") < Y("4.in") && Y("4.in") < Y("5.in"));
+            // Neither call reserves height above the nested rows.
+            Assert.InRange(Y("4.in") - Y("2.in"), 28, 90);
+            Assert.InRange(Y("5.in") - Y("4.in"), 28, 90);
+        }
+
+        [Fact]
+        public void A_tall_box_on_the_outer_leg_at_the_inner_fork_stays_clear_of_the_nested_rows()
+        {
+            var network = Network(new[] { Part(1, "Contact"), TallCall(2, "InfeedCheck", 14), Part(3, "Contact"), Part(4, "Contact"),
+                    Part(5, "Contact"), Part(6, "O"), Part(7, "Contact"), Part(8, "Coil") },
+                Wire("rail", "1.in"), Wire("1.out", "2.en", "3.in"), Wire("3.out", "4.in", "5.in"), Wire("2.eno", "6.in1"),
+                Wire("4.out", "6.in2"), Wire("5.out", "6.in3"), Wire("6.out", "7.in"), Wire("7.out", "8.in"));
+            AssertMergedWires(network, "tall call at the inner fork");
+            var svg = Draw(network);
+            var box = Kind(svg, "box").Single();
+            Assert.True(Terminals(svg).Single(p => p.Value == "4.in").Key.y > (int)box.Attribute("y")! + (int)box.Attribute("height")!);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void A_disconnected_instruction_beside_a_nested_group_stays_clear_of_it(bool box)
+        {
+            var network = NestedPathsWith(Part(4, "Contact"), "in", "out", box ? TallCall(30, "Unused", 6) : Part(30, "Contact"));
+            AssertMergedWires(network, "disconnected instruction");
+            Assert.Single(Draw(network).Descendants(), e => (string?)e.Attribute("data-uid") == "30");
+        }
     }
 }

@@ -106,5 +106,123 @@ namespace TiaMcp.Offline.Tests
                 AssertClear(svg, MemberPaths);
             }
         }
+
+        private static XElement Member(string name, string index = "") => new("Component", new XAttribute("Name", name), index.Length == 0 ? null
+            : new XElement("Access", new XAttribute("Scope", "LiteralConstant"),
+                new XElement("Constant", new XElement("ConstantType", "DInt"), new XElement("ConstantValue", index))));
+        private static XElement Tag(int id, params XElement[] members) => new("Access", new XAttribute("UId", id),
+            new XAttribute("Scope", "GlobalVariable"), new XElement("Symbol", members.Cast<object>()));
+        private static XElement Note(XElement part, string comment)
+        {
+            part.Add(new XElement("Comment", new XElement("Text", comment)));
+            return part;
+        }
+
+        // The same tag at a coil (22 characters) and at an input of a call (18 characters), each drawn clear of its neighbours.
+        private static (string[] symbol, string[] pin) OperandRows(string where, params XElement[] members)
+        {
+            var svg = Draw(Network(new[] { Tag(50, members), Tag(51, members), Part(1, "Contact"), Block(2, 2, 0), Part(3, "Coil") },
+                Wire("rail", "1.in"), Wire("1.out", "2.en"), Wire("2.eno", "3.in"), Operand(50, 3, "operand"), Operand(51, 2, "I1")));
+            AssertClear(svg, where);
+            AssertLabels(svg, where, "2");
+            return (Lines(Assert.Single(Kind(svg, "operand"))), Lines(Assert.Single(Kind(svg, "pin-value"))));
+        }
+
+        [Fact]
+        public void Comments_keep_their_line_width_when_they_look_like_a_DB_path()
+        {
+            const string note = "\"电机\"启动条件：所有安全门关闭且急停复位并且气压正常.延时三秒后允许本站自动运行";
+            const string plain = "（电机）启动条件：所有安全门关闭且急停复位并且气压正常，延时三秒后允许本站自动运行";
+            XElement Circuit(string text) => Draw(Network(new[] { Note(Part(1, "Contact"), text), Note(Part(2, "Move"), text), Part(3, "Coil") },
+                Wire("rail", "1.in"), Wire("1.out", "2.en"), Wire("2.eno", "3.in")));
+            var svg = Circuit(note);
+            var comments = Kind(svg, "symbol-comment").ToArray();
+            Assert.Equal(2, comments.Length);
+            foreach (var comment in comments)
+            {
+                Assert.Equal(note, string.Concat(Lines(comment)));
+                Assert.All(Lines(comment), line => Assert.InRange(line.Length, 1, 24));
+            }
+            Assert.True(Rails(svg).right <= Rails(Circuit(plain)).right);
+            AssertClear(svg, "comment");
+            AssertLabels(svg, "comment");
+        }
+
+        [Fact]
+        public void A_member_too_long_for_any_label_is_split_without_losing_text()
+        {
+            const string path = "\"DB_Line\".AutomaticSequenceStepEnableConditionForTransferUnit";
+            var (symbol, pin) = OperandRows("long member", Member("DB_Line"), Member("AutomaticSequenceStepEnableConditionForTransferUnit"));
+            foreach (var (rows, width) in new[] { (symbol, 22), (pin, 19) })
+            {
+                Assert.Equal(path, string.Concat(rows));
+                Assert.Equal("\"DB_Line\"", rows[0]);
+                Assert.StartsWith(".Automatic", rows[1]);
+                Assert.All(rows, row => Assert.InRange(row.Length, 1, width));
+            }
+        }
+
+        [Theory]
+        [InlineData(27, 2)]
+        [InlineData(28, 3)]
+        public void A_member_is_split_only_above_the_width_limit(int length, int rows)
+        {
+            // With its separator the first name is as long as .VeryLong_UnbrokenMemberName (28 characters), the second one character longer.
+            string name = new string('A', length);
+            var (symbol, pin) = OperandRows("limit " + length, Member("DB_Line"), Member(name));
+            Assert.Equal(rows, symbol.Length);
+            Assert.Equal(rows, pin.Length);
+            Assert.Equal("\"DB_Line\"." + name, string.Concat(symbol));
+            Assert.Equal("\"DB_Line\"." + name, string.Concat(pin));
+        }
+
+        [Fact]
+        public void Short_members_share_a_line_from_the_leaf_while_they_fit()
+        {
+            var (symbol, pin) = OperandRows("short members",
+                Member("L"), Member("St", "1"), Member("Ax", "2"), Member("Ctl"), Member("Sts"), Member("Run"));
+            Assert.Equal(new[] { "\"L\"", ".St[1]", ".Ax[2].Ctl.Sts.Run" }, symbol);
+            Assert.Equal(symbol, pin);
+        }
+
+        [Fact]
+        public void Wrapped_operands_keep_their_whole_text()
+        {
+            var samples = new (string text, XElement[] members)[]
+            {
+                ("\"Line.01.A\".\"Station.B\".\"Axis.Z.StatusWordOfTheSecondConveyorDrive\".Run",
+                    new[] { Member("Line.01.A"), Member("Station.B"), Member("Axis.Z.StatusWordOfTheSecondConveyorDrive"), Member("Run") }),
+                ("\"DB_Recipe\".Steps[12].Parameters[3].RequestedTemperatureOfTheHeatingZone[4].Actual", new[] { Member("DB_Recipe"),
+                    Member("Steps", "12"), Member("Parameters", "3"), Member("RequestedTemperatureOfTheHeatingZone", "4"), Member("Actual") }),
+                ("\"Line data\".\"Motor status of the second conveyor\".\"Is running\"",
+                    new[] { Member("Line data"), Member("Motor status of the second conveyor"), Member("Is running") }),
+                ("\"输送线数据\".二号缓存位空闲并收到下游接收许可后允许本批物料转入.允许启动",
+                    new[] { Member("输送线数据"), Member("二号缓存位空闲并收到下游接收许可后允许本批物料转入"), Member("允许启动") }),
+                ("\"GlobalDataBlockOfTheWholeProductionLineNorth\".Run", new[] { Member("GlobalDataBlockOfTheWholeProductionLineNorth"), Member("Run") })
+            };
+            foreach (var (text, members) in samples)
+            {
+                var (symbol, pin) = OperandRows(text, members);
+                foreach (var (rows, width) in new[] { (symbol, 22), (pin, 19) })
+                {
+                    Assert.Equal(text, string.Concat(rows));
+                    Assert.DoesNotContain(".", rows);
+                    // Only a member of at most 200 units may be longer than the line width.
+                    Assert.All(rows, row => Assert.True(row.Length <= width || row.Sum(c => c <= 255 ? 7 : 14) <= 200, row));
+                }
+            }
+        }
+
+        [Fact]
+        public void An_absolute_address_stays_on_one_line()
+        {
+            XElement Address(int id) => new("Access", new XAttribute("UId", id), new XAttribute("Scope", "Address"), new XElement("Address",
+                new XAttribute("Area", "Memory"), new XAttribute("Type", "Bool"), new XAttribute("BitOffset", 12345)));
+            var svg = Draw(Network(new[] { Address(50), Address(51), Part(1, "Contact"), Block(2, 1, 0), Part(3, "Coil") },
+                Wire("rail", "1.in"), Wire("1.out", "2.en"), Wire("2.eno", "3.in"), Operand(50, 3, "operand"), Operand(51, 2, "I1")));
+            Assert.Equal(new[] { "%M1543.1" }, Lines(Assert.Single(Kind(svg, "operand"))));
+            Assert.Equal(new[] { "%M1543.1" }, Lines(Assert.Single(Kind(svg, "pin-value"))));
+            AssertLabels(svg, "address");
+        }
     }
 }
