@@ -48724,6 +48724,33 @@
           "identifier": "9760a0c3ffe88fecac8d1304047df077787cfb6a8d490f2b3b8677fa6c3392e8-\u003E1677bcc41bdcc9b2c60978eb9087c471e7ab25dc3e8d7f8d0cc80ea96376f6bf"
         }
       ]
+    },
+    {
+      "task": "4.6.8",
+      "maintainerDate": "2026-12-19",
+      "reason": "Maintainer approved 2026-12-19 (\u0022\u6279\u51C6\u0022): WireGolden v17/v20/v21 regenerated again after the PatchPlcBlockDocument changes text was shortened under 400 characters; V4DomainBoundaryTests expects 5 BlockEdit oneOf branches (new insertBlockCallNetwork) instead of 4 (#48).",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "715c2d8b65207606ef4cec159a08619f5974c5a7cde618ab1c302df7d3407892-\u003Ed2486c58c0ca8128a6341e4db0ea297e62e428245e4deb50b8224cfba9dfa4a1"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "dcffee45095631b55ce853aae9009bf20c85a90bcb384636d0c1c9fb09459cee-\u003E6f5e10f46fd53bfb63fb3a1c41aa656b199697179b87382b88ce3d37a6ac9cb2"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "9760a0c3ffe88fecac8d1304047df077787cfb6a8d490f2b3b8677fa6c3392e8-\u003E64ec09be3c22a50a4d5b398063783e3cffd8fd7c8f3f73097f40cb60e5e88aed"
+        },
+        {
+          "path": "tests/Openness/TiaMcp.Offline.Tests/V4DomainBoundaryTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaMcp.Offline.Tests.V4DomainBoundaryTests/Schema_contains_closed_unions_limits_and_exact_dictionary_keys( ):772cfd0201b03e59671c2aa65b1b4856bdb99ee46cde0c619ae9aad5b3867e97:1"
+        }
+      ]
     }
   ]
 }
