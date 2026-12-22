@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Child process for self-referencing Unified YAML, on the runtime and with the package of the V19 to V21.1 workers. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" PrivateAssets="all" />
+    <PackageReference Include="Esprima" />
+    <PackageReference Include="System.Text.Json" />
+    <PackageReference Include="YamlDotNet" />
+    <ProjectReference Include="../../../src/Openness/Adapters.Contracts/TiaMcp.Adapters.Contracts.csproj" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedDocumentCodec.cs" Link="UnifiedDocumentCodec.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedScriptFileCodec.cs" Link="UnifiedScriptFileCodec.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedYamlLoader.cs" Link="UnifiedYamlLoader.cs" />
+    <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" Link="NativeInputPolicy.cs" />
+    <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" Link="NativePathSelection.cs" />
+    <Compile Include="../../Shared/FixtureCrashGuard.cs" Link="Shared/FixtureCrashGuard.cs" />
+  </ItemGroup>
+</Project>

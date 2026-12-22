@@ -49,6 +49,7 @@
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedScriptAccess.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedGlobalScriptEdit.cs" />
     <Compile Include="../../../src/Openness/PlcWorker/UnifiedScriptFileCodec.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedYamlLoader.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/NativeExportCapture.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hardware/HardwarePath.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Libraries/LibraryPolicy.cs" />

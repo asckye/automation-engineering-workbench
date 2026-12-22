@@ -26,6 +26,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(TiaReleaseKey)' == '19' Or '$(TiaReleaseKey)' == '20' Or '$(TiaReleaseKey)' == '21' Or '$(TiaReleaseKey)' == '21.1'">
     <Compile Include="$(WorkerSourceRoot)/UnifiedScriptFileCodec.cs" />
+    <Compile Include="$(WorkerSourceRoot)/UnifiedYamlLoader.cs" />
     <Compile Include="../../Core/Shared/NativeInputPolicy.cs" />
     <Compile Include="../../Core/Shared/NativePathSelection.cs" />
     <Compile Include="$(WorkerSourceRoot)/UnifiedDocumentCodec.cs" />

@@ -87,8 +87,7 @@ namespace TiaMcp.PlcWorker.Siemens.Services
             var yamlPath = files.SingleOrDefault(f => f.EndsWith(".hmi.yml", StringComparison.OrdinalIgnoreCase))
                 ?? throw new NotSupportedException("A native .hmi.yml manifest is required.");
             var yaml = File.ReadAllBytes(yamlPath);
-            var stream = new YamlStream();
-            using (var reader = new StringReader(Decode(yaml, out _, out _))) stream.Load(reader);
+            var stream = UnifiedYamlLoader.Load(Decode(yaml, out _, out _));
             if (stream.Documents.Count != 1 || !(stream.Documents[0].RootNode is YamlMappingNode root) || root.Children.Count != 1
                 || !(Child(root, "ScriptModules") is YamlMappingNode modules) || modules.Children.Count != 1
                 || !(Child(modules, moduleName) is YamlMappingNode module) || module.Children.Count != 1

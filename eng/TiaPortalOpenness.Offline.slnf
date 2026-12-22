@@ -51,6 +51,7 @@
       "tests/TestFixtures/TiaMcp.NativeWrites.Fixture/TiaMcp.NativeWrites.Fixture.csproj",
       "tests/TestFixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj",
       "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj",
+      "tests/TestFixtures/TiaMcp.UnifiedYaml.Fixture/TiaMcp.UnifiedYaml.Fixture.csproj",
       "tests/TestFixtures/TiaMcp.UnifiedWorker.Fixture/TiaMcp.UnifiedWorker.Fixture.csproj",
       "tests/Tooling/TiaMcp.ShippedTools.Tests/TiaMcp.ShippedTools.Tests.csproj",
       "eng/native-call-weaver/NativeCallWeaver.csproj",

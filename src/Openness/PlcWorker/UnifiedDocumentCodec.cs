@@ -2,6 +2,7 @@ using TiaMcp.Adapters.Contracts;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Xml;
 using System.Xml.Linq;
 using YamlDotNet.RepresentationModel;
@@ -23,7 +24,7 @@ namespace TiaMcp.PlcWorker.Siemens.Services
             try
             {
                 if (extension.Equals(".yml", StringComparison.OrdinalIgnoreCase) || extension.Equals(".yaml", StringComparison.OrdinalIgnoreCase))
-                { var stream = new YamlStream(); stream.Load(new StringReader(text)); doc = stream; }
+                    doc = UnifiedYamlLoader.Load(text);
                 else if (extension.Equals(".xml", StringComparison.OrdinalIgnoreCase))
                 {
                     using var reader = XmlReader.Create(new StringReader(text), new XmlReaderSettings {
@@ -36,8 +37,16 @@ namespace TiaMcp.PlcWorker.Siemens.Services
             catch (Exception ex) { error = UnifiedDocumentCodec.Failure(path, "NativeParseFailed", ex); }
             if (error != null) { yield return error; yield break; }
             if (doc is YamlStream yaml) for (int i = 0; i < yaml.Documents.Count; i++)
-                foreach (var row in Yaml(yaml.Documents[i].RootNode, path + "/documents/" + i, new HashSet<YamlNode>())) yield return row;
+                foreach (var row in Yaml(yaml.Documents[i].RootNode, path + "/documents/" + i,
+                    new HashSet<YamlNode>(NodeReferences.Instance))) yield return row;
             if (doc is XDocument xml && xml.Root != null) foreach (var row in Xml(xml.Root, path + "/" + xml.Root.Name)) yield return row;
+        }
+        // YamlNode compares and hashes whole subtrees; the ancestor check needs the node itself.
+        private sealed class NodeReferences : IEqualityComparer<YamlNode>
+        {
+            internal static readonly NodeReferences Instance = new NodeReferences();
+            public bool Equals(YamlNode? x, YamlNode? y) => ReferenceEquals(x, y);
+            public int GetHashCode(YamlNode node) => RuntimeHelpers.GetHashCode(node);
         }
         private static IEnumerable<Dictionary<string, object?>> Yaml(YamlNode node, string path, HashSet<YamlNode> ancestors)
         {

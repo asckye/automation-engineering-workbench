@@ -101,6 +101,7 @@
     <Project Path="tests/TestFixtures/TiaMcp.PlcPath.Fixture/TiaMcp.PlcPath.Fixture.csproj" />
     <Project Path="tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj" />
     <Project Path="tests/TestFixtures/TiaMcp.UnifiedWorker.Fixture/TiaMcp.UnifiedWorker.Fixture.csproj" />
+    <Project Path="tests/TestFixtures/TiaMcp.UnifiedYaml.Fixture/TiaMcp.UnifiedYaml.Fixture.csproj" />
     <Project Path="tests/TestFixtures/TiaMcp.WorkerChannel.TransportFixture/TiaMcp.WorkerChannel.TransportFixture.csproj" />
   </Folder>
   <Folder Name="/Tests/Tooling/">

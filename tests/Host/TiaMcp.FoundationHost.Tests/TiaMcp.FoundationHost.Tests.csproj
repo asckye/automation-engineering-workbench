@@ -47,6 +47,9 @@
     <ProjectReference Include="../../Openness/TiaMcp.VerifiedImport.Net48.Tests/TiaMcp.VerifiedImport.Net48.Tests.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="VerifiedFixtureExe" SkipGetTargetFrameworkProperties="true"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
+    <ProjectReference Include="../../TestFixtures/TiaMcp.UnifiedYaml.Fixture/TiaMcp.UnifiedYaml.Fixture.csproj"
+                      ReferenceOutputAssembly="false" OutputItemType="UnifiedYamlExe" SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;DefineConstants" />
     <ProjectReference Include="../../TestFixtures/TiaMcp.PlcWorker.FaultFixture/TiaMcp.PlcWorker.FaultFixture.csproj" ReferenceOutputAssembly="false" AdditionalProperties="TiaMcpPlcWorkerSdkFixture=true" />
     <ProjectReference Include="../../../src/Host/FoundationHost/TiaMcp.FoundationHost.csproj" GlobalPropertiesToRemove="DefineConstants" />
     <ProjectReference Include="../../../src/Host/TiaMcp.ToolPipeline.csproj" GlobalPropertiesToRemove="DefineConstants" />
@@ -89,6 +92,8 @@
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/HmiContentTokenPolicy.cs" Link="Native/Hmi/HmiContentTokenPolicy.cs" />
     <Compile Include="../../../src/Openness/Adapters/Native/Hmi/UnifiedCodecs.cs" Link="Native/Hmi/UnifiedCodecs.cs" />
     <Compile Include="../../../src/Openness/PlcWorker/UnifiedScriptFileCodec.cs" Link="UnifiedScriptFileCodec.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedYamlLoader.cs" Link="UnifiedYamlLoader.cs" />
+    <Compile Include="../../../src/Openness/PlcWorker/UnifiedDocumentCodec.cs" Link="UnifiedDocumentCodec.cs" />
     <Compile Include="../../../src/Core/Shared/NativeInputPolicy.cs" Link="NativeInputPolicy.cs" />
     <Compile Include="../../../src/Core/Shared/NativePathSelection.cs" Link="NativePathSelection.cs" />
     <PackageReference Include="Esprima" />
@@ -153,6 +158,13 @@
     <Error Condition="'@(VerifiedFixtureExe->Count())' != '1' or !Exists('@(VerifiedFixtureExe)')" Text="Missing verified import fixture from this build." />
     <ItemGroup><VerifiedFixtureFiles Include="%(VerifiedFixtureExe.RootDir)%(VerifiedFixtureExe.Directory)*" /></ItemGroup>
     <Copy SourceFiles="@(VerifiedFixtureFiles)" DestinationFolder="$(TargetDir)verified-net48" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
+  <Target Name="CopyUnifiedYamlFixture" AfterTargets="Build">
+    <Error Condition="'@(UnifiedYamlExe->Count())' != '1' or !Exists('@(UnifiedYamlExe)')" Text="Missing Unified YAML fixture from this build." />
+    <ItemGroup><UnifiedYamlFiles Include="%(UnifiedYamlExe.RootDir)%(UnifiedYamlExe.Directory)*" /></ItemGroup>
+    <Copy SourceFiles="@(UnifiedYamlFiles)" DestinationFolder="$(TargetDir)unified-yaml-net48" SkipUnchangedFiles="true">
       <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
     </Copy>
   </Target>

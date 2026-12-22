@@ -53,6 +53,28 @@ public sealed class UnifiedScriptModuleCodecTests : IDisposable
         Assert.Equal(2, Directory.GetFileSystemEntries(directory).Length);
     }
 
+    // The manifest bytes TIA Portal imports; a YamlDotNet update must not change them.
+    [Theory]
+    [InlineData("Navigation", "  \"Navigation\":\n    ScriptFile: \"Navigation.hmi.js\"\n")]
+    [InlineData("状态 模块", "  \"状态 模块\":\n    ScriptFile: \"状态 模块.hmi.js\"\n")]
+    [InlineData("It's #global", "  \"It's #global\":\n    ScriptFile: \"It's #global.hmi.js\"\n")]
+    [InlineData("“a`b”, [c] {d} &e !f", "  \"“a`b”, [c] {d} &e !f\":\n    ScriptFile: \"“a`b”, [c] {d} &e !f.hmi.js\"\n")]
+    [InlineData("x\U0001F600y", "  \"x\\U0001F600y\":\n    ScriptFile: \"x\\U0001F600y.hmi.js\"\n")]
+    [InlineData("a\u2028b", "  ? \"a\\Lb\"\n  : ScriptFile: \"a\\Lb.hmi.js\"\n")]
+    public void Compose_writes_the_exact_manifest_bytes(string name, string module)
+    {
+        var pair = UnifiedScriptFileCodec.ComposePair(directory, name, "export const x = 1;\n");
+        Assert.Equal(Encoding.UTF8.GetBytes("ScriptModules:\n" + module), pair.Yaml);
+    }
+
+    [Fact]
+    public void Compose_does_not_fold_a_long_name_with_spaces()
+    {
+        string name = string.Join(" ", Enumerable.Repeat("abcdefg", 16));
+        var pair = UnifiedScriptFileCodec.ComposePair(directory, name, "export const x = 1;\n");
+        Assert.Equal(Encoding.UTF8.GetBytes("ScriptModules:\n  \"" + name + "\":\n    ScriptFile: \"" + name + ".hmi.js\"\n"), pair.Yaml);
+    }
+
     public static IEnumerable<object[]> InvalidNames()
     {
         foreach (var name in new[] { "", new string('n', 129), " leading", "trailing ", "\tname", "name\n", "a\0b", "a\u007fb" })

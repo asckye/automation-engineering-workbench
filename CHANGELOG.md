@@ -25,6 +25,11 @@
 - The setup guide no longer asks for access to TIA Portal again and again although the connection works. After “Yes” instead of “Yes to all”, or when TIA Portal could not store the permission, the setup now goes on and notes that TIA Portal may ask again and what to do then. The environment check says what a missing AllowList entry means: TIA Portal may ask, and someone has to answer on that computer. The user’s SID is no longer kept in the setup file or exported with diagnostics, and the activity log says that the guide ended its test connection on purpose ([#52](https://github.com/asckye/automation-engineering-workbench/issues/52), reported by limo05109856-ship-it).
 - 连接已经成功时，配置向导不再反复要求 TIA Portal 授权。选了“是”而不是“全部是”，或 TIA Portal 没能保存许可时，配置会继续完成，并说明 TIA Portal 可能会再次询问以及届时怎样处理。环境检查写明缺少允许列表条目的含义：TIA Portal 可能会询问，必须有人在那台电脑上回答。配置向导的状态文件不再保存用户 SID，诊断包也不再导出它；运行日志写明测试连接由向导主动结束（[#52](https://github.com/asckye/automation-engineering-workbench/issues/52)，limo05109856-ship-it 报告）。
 
+### Security
+
+- YamlDotNet is updated from 13.7.1 to 18.1.2 ([GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)). Before, a small self-referencing YAML file ended the worker process with a stack overflow when an exported WinCC Unified file was read; very deep nesting did the same. A mapping key that is not plain text (a list, a mapping, or an alias that does not stand for text defined before it) is now refused with an ordinary error before the file is loaded; a self-reference used as a value gives a failed row. YAML nested 100 levels or deeper is refused. Only V19, V20, V21 and V21.1 use this component; 4.6.9 and earlier are affected too.
+- YamlDotNet 从 13.7.1 更新到 18.1.2（[GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h)）。此前读取导出的 WinCC Unified 文件时，很小的自引用 YAML 就会让 worker 进程因栈溢出而退出，嵌套极深的 YAML 也一样。现在映射键不是普通文本（列表、映射，或不指向前面已定义文本的别名）的文件在加载前就以普通错误拒绝；自引用用作值时返回一条失败记录。嵌套达到 100 层的 YAML 会被拒绝。只有 V19、V20、V21 和 V21.1 使用这个组件；4.6.9 及更早版本同样受影响。
+
 ## [4.6.9] - 2026-12-20
 
 [版本说明](docs/releases/v4.6.9.md) · [Release notes](docs/releases/v4.6.9.md#english).
