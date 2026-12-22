@@ -51,6 +51,8 @@ internal static partial class Strings
             "当前会话中此页为只读。请使用 MCP 版本控制工具进行更改。"),
         ("Session.Title", "Shared MCP session", "共享 MCP 会话"),
         ("Session.Attached", "MCP panel session: {0}", "MCP 面板会话：{0}"),
+        ("Session.GuideEnded", "The setup guide ended its own test connection on purpose. This is a normal step, not a fault.",
+            "配置向导已主动断开自己的测试连接。这是正常步骤，不是故障。"),
         ("Session.Detached", "The MCP panel detached. Select a session key to attach again.", "MCP 面板已分离。请选择会话键重新附着。"),
         ("Session.Cancel", "Cancel panel request", "取消面板请求"),
         ("Session.Unverified", "(unverified)", "（未验证）"),

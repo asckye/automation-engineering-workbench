@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using TiaMcp.Core.Protocol.Locations;
@@ -19,7 +21,15 @@ namespace TiaOpenness.Gui.Configuration
     // OneClick: the one-button setup was on screen instead of the steps. Files of 4.6.0 and 4.6.1 do not say.
     // Waiting: a click on the one-button setup that waits for the next sign-in.
     public sealed record SetupWizardState(SetupWizardRole Role, SetupWizardStep Step, bool Dismissed, bool AwaitingLogon, bool OneClick = false,
-        OneClickWait? Waiting = null);
+        OneClickWait? Waiting = null)
+    {
+        // Connections that worked although TIA Portal keeps no permission for them; null when there are none.
+        public SetupConnections? Connected { get; init; }
+    }
+
+    // Per release, the worker file (OpennessAllowList.Fingerprint) that connected to TIA Portal without an AllowList entry. Another file has to
+    // be allowed again, and so has another user or computer. User is SetupWizardStore.UserId.
+    public sealed record SetupConnections(string User, string Computer, IReadOnlyDictionary<string, string> Workers);
 
     // What the user agreed to with the click: who, for which answer, release and address, the changes the page had listed, and until when.
     // Changes is compared with the list of the new sign-in, so the setup never does more than was shown.
@@ -70,7 +80,7 @@ namespace TiaOpenness.Gui.Configuration
                 if (!Enum.TryParse<SetupWizardStep>(name, out var step) || !StepsOf(role).Contains(step))
                     return new SetupWizardState(SetupWizardRole.None, SetupWizardStep.Path, dismissed, false);
                 return new SetupWizardState(role, step, dismissed, (bool?)root["awaitingLogon"] == true,
-                    (bool?)root["oneClick"] == true, Waiting(root["waiting"] as JsonObject, role));
+                    (bool?)root["oneClick"] == true, Waiting(root["waiting"] as JsonObject, role)) { Connected = Connected(root["connected"] as JsonObject) };
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException
                 or FormatException)
@@ -85,9 +95,25 @@ namespace TiaOpenness.Gui.Configuration
             string Text(string name) => (string?)mark?[name] ?? "";
             return mark != null && DateTimeOffset.TryParse(Text("until"), System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.RoundtripKind, out var until)
-                ? new(Text("user"), role, Text("release"), Text("address"), Text("port"), Text("changes"), until,
+                ? new(UserId(Text("user")), role, Text("release"), Text("address"), Text("port"), Text("changes"), until,
                     Text("computer")) : null;
         }
+
+        private static SetupConnections? Connected(JsonObject? mark)
+        {
+            try
+            {
+                return mark?["workers"] is JsonObject workers ? new(UserId((string?)mark["user"] ?? ""), (string?)mark["computer"] ?? "",
+                    workers.ToDictionary(row => row.Key, row => (string?)row.Value ?? "")) : null;
+            }
+            catch (Exception error) when (error is InvalidOperationException or ArgumentException or FormatException)
+            { /* swallow(probe-optional): without the stored connections TIA Portal is only asked once more; the guide keeps its place */ return null; }
+        }
+
+        // Tells one Windows user from another. A hash: the file goes into the diagnostic package and the SID identifies the account. Files of
+        // 4.6.9 and earlier hold the SID itself; reading and saving replace it.
+        public static string UserId(string sid) => !sid.StartsWith("S-1-", StringComparison.Ordinal) ? sid
+            : Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("setup " + sid)), 0, 16);
 
         // False when the file could not be written.
         public bool Save(SetupWizardState state)
@@ -98,8 +124,11 @@ namespace TiaOpenness.Gui.Configuration
                 ["version"] = FormatVersion, ["role"] = state.Role.ToString(), ["step"] = state.Step.ToString(), ["dismissed"] = state.Dismissed,
                 ["awaitingLogon"] = state.AwaitingLogon, ["oneClick"] = state.OneClick };
             if (state.Waiting is { } waiting) root["waiting"] = new JsonObject {
-                ["user"] = waiting.User, ["release"] = waiting.Release, ["address"] = waiting.Address, ["port"] = waiting.Port,
+                ["user"] = UserId(waiting.User), ["release"] = waiting.Release, ["address"] = waiting.Address, ["port"] = waiting.Port,
                 ["changes"] = waiting.Changes, ["until"] = waiting.Until.ToString("O"), ["computer"] = waiting.Computer };
+            if (state.Connected is { } connected) root["connected"] = new JsonObject {
+                ["user"] = UserId(connected.User), ["computer"] = connected.Computer,
+                ["workers"] = new JsonObject(connected.Workers.Select(row => KeyValuePair.Create(row.Key, (JsonNode?)row.Value))) };
             try
             {
                 ConfigCore.AtomicBytes(FilePath, ConfigCore.TextBytes(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true })), null);

@@ -42,7 +42,7 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
     {
         var notNeeded = Wizard.ChecksNotNeeded;
         var inHand = Wizard.ChecksInHand;
-        _groups = Environment.Groups.Select(g => new EnvironmentGroupRow(g) { NotNeeded = notNeeded, InHand = inHand }).ToArray();
+        _groups = CheckGroups.Select(g => new EnvironmentGroupRow(g) { NotNeeded = notNeeded, InHand = inHand }).ToArray();
         RefreshEnvironmentSelection();
     }
     /// <summary>The setup guide's role changed: the same results, judged by what this computer needs.</summary>
@@ -51,11 +51,14 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
         LoadEnvironment();
         NotifyEnvironment();
     }
+    // The service's results, with what the connections of the setup guide showed about the AllowList check.
+    private IEnumerable<EnvironmentGroup> CheckGroups => Environment.Groups.Select(group => group with
+        { Rows = group.Rows.Select(row => EnvironmentCheckCatalogue.WithConnections(row, Wizard.AccessEvidence)).ToArray() });
     private EnvironmentCheck[] NeededChecks()
     {
         var notNeeded = Wizard.ChecksNotNeeded;
         var inHand = Wizard.ChecksInHand;
-        return Environment.Groups.SelectMany(g => g.Rows).Where(r => !notNeeded.Contains(r.Id)).Select(r => Waiting(r, inHand)).ToArray();
+        return CheckGroups.SelectMany(g => g.Rows).Where(r => !notNeeded.Contains(r.Id)).Select(r => Waiting(r, inHand)).ToArray();
     }
     // A failed check that the one-button setup takes care of is open, not an alarm.
     internal static EnvironmentCheck Waiting(EnvironmentCheck check, IReadOnlyCollection<string> inHand)
@@ -84,6 +87,7 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
     public string EnvironmentSummary => EnvironmentTone == FeatureTone.Success
         ? Loc.Current.T("Env.AllPassedCount", EnvironmentPassedCount)
         : !EnvironmentNeedsAction && EnvironmentRows.Count(r => r.InHand) is > 0 and var open ? Loc.Current.T("Env.OneClickInHandCount", open)
+        : EnvironmentTone == FeatureTone.Unchecked && EnvironmentRows.Any(r => r.Check.Noted) ? PendingHeader
         : CheckSummary(NeededChecks());
     public FeatureTone EnvironmentTone => EnvironmentNeedsAction ? FeatureTone.Error : CheckTone(NeededChecks());
     /// <summary>Shows the warning Alert above the groups while any check warns or fails.</summary>
@@ -106,7 +110,7 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
     public void Export() =>
         Run(() =>
         {
-            string message = Diagnostics.Export(Wizard.ChecksNotNeeded);
+            string message = Diagnostics.Export(Wizard.ChecksNotNeeded, Wizard.AccessEvidence);
             return message.Length == 0 ? LocalizedText.Empty : LocalizedText.Key(message);
         }, "diagnostics", ToastKind.Info);
     internal static FeatureTone CheckTone(IReadOnlyList<EnvironmentCheck> rows) => rows.Any(r => r.Status == CheckStatus.Checking) ? FeatureTone.Accent
@@ -124,6 +128,7 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
     {
         if (Host.IsDirty(Environment))
         {
+            Wizard.RememberConnection();
             LoadEnvironment();
             // The one-button setup checks several times and shows each result itself.
             if (Host.Raised(Environment, nameof(IEnvironmentCheckService.LogTail)) && !Wizard.OneClick.Running)
@@ -158,6 +163,12 @@ public sealed partial class CheckViewModel : FeaturePageViewModel
         Wizard.OnLanguageChanged();
     }
 
-    internal override void OnReleaseChanged() { Raise(nameof(EnvironmentSnapshot)); Wizard.RefreshAll(); }
+    internal override void OnReleaseChanged()
+    {
+        Wizard.RefreshAll();
+        // The AllowList row depends on whether the selected release connected.
+        LoadEnvironment();
+        NotifyEnvironment();
+    }
     internal override void OnDisposed() => Wizard.Dispose();
 }

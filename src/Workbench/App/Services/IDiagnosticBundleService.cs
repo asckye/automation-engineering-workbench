@@ -9,6 +9,7 @@ public interface IDiagnosticBundleService : INotifyPropertyChanged
 {
     public DiagnosticProgress Progress { get; }
     /// <summary>Checks in <paramref name="notNeeded"/> stay out of report.html, as on the Check page; checks.json keeps every check.</summary>
-    public string Export(IReadOnlyCollection<string>? notNeeded = null);
+    // access: what the setup guide's connections showed about the AllowList check, so that the report says the same as the page.
+    public string Export(IReadOnlyCollection<string>? notNeeded = null, AccessConnections access = AccessConnections.None);
     public LocalizedText OpenFolder();
 }

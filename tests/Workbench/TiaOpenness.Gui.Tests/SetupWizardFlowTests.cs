@@ -104,6 +104,52 @@ public sealed class SetupWizardFlowTests(WpfContext wpf) : IDisposable
         finally { leftBehind?.Dispose(); wpf.Run(() => window!.Close()); await client!.DisposeAsync(); }
     }
 
+    // Issue #52: the log said "The MCP panel detached. Select a session key to attach again." and looked like a fault.
+    [Theory]
+    [InlineData(AppLanguage.Chinese, "配置向导已主动断开自己的测试连接")]
+    [InlineData(AppLanguage.English, "The setup guide ended its own test connection on purpose")]
+    public async Task The_log_says_that_the_guide_ended_its_connection_on_purpose(AppLanguage language, string expected)
+    {
+        await using var fixture = new McpOperatorFixture("21");
+        McpSessionClient? client = null; MainViewModel? model = null; MainWindow? window = null;
+        Task run = Task.CompletedTask;
+        AppLanguage previous = default;
+        string[] Log() => model!.Activity.Entries.Select(entry => entry.Message).ToArray();
+        wpf.Run(() =>
+        {
+            previous = Loc.Current.Language;
+            Loc.Current.Language = language;
+            model = new MainViewModel(new McpProjectClient(client = fixture.Client()), new FakeDialogService { SelectedProcessId = 123 });
+            window = Window(model, new FeaturePageFixtures.Environment());
+            model.SelectedReleaseKey = "21";
+            var wizard = window.Features.CheckPage.Wizard;
+            wizard.ChooseRole(SetupWizardRole.SameComputer);
+            wizard.GoTo(SetupWizardStep.AllowList);
+            run = wizard.Execute(wizard.PrimaryAction);
+        });
+        try
+        {
+            await run.WaitAsync(TimeSpan.FromSeconds(60));
+            wpf.Run(() =>
+            {
+                WpfContext.Drain();
+                Assert.Single(Log(), line => line.Contains(expected, StringComparison.Ordinal));
+                Assert.DoesNotContain(Log(), line => line.Contains(Loc.Current["Session.Detached"], StringComparison.Ordinal));
+            });
+            // A session that the user ends says so as before.
+            await client!.CreateAsync("21");
+            wpf.Run(() => { WpfContext.Drain(); model!.Activity.ClearLog(); });
+            await client.DetachAsync();
+            wpf.Run(() =>
+            {
+                WpfContext.Drain();
+                Assert.Contains(Log(), line => line.Contains(Loc.Current["Session.Detached"], StringComparison.Ordinal));
+                Assert.DoesNotContain(Log(), line => line.Contains(expected, StringComparison.Ordinal));
+            });
+        }
+        finally { wpf.Run(() => { Loc.Current.Language = previous; window!.Close(); }); await client!.DisposeAsync(); }
+    }
+
     // HOTFIX-API-DIR: the step shows why the call was refused and what to do, in the language of the Workbench, not the error code's
     // sentence. The first call already fails when the worker cannot start.
     [Theory]

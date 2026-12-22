@@ -346,6 +346,20 @@ public static class EnvironmentCheckCatalogue
             { Evidence = evidence, Issue = issue, CanRepair = allowFix && action.HasValue };
     }
 
+    /// <summary>
+    /// The failed AllowList check beside the connections of the setup guide. When all workers without an entry connected, it passed with a
+    /// note. When only the selected release did, another one is unconfirmed: no alarm, since warnings and failures look the same in the list,
+    /// but not passed either. The finding itself stays as it is.
+    /// </summary>
+    internal static EnvironmentCheck WithConnections(EnvironmentCheck check, AccessConnections access)
+    {
+        if (check.Id != "openness-allowlist" || check.Status != CheckStatus.Fail || access == AccessConnections.None) return check;
+        if (access == AccessConnections.Selected) return check with { Status = CheckStatus.Unchecked, Noted = true };
+        var result = LocalizedText.Key("Env.AllowListNotRemembered");
+        return check with { Status = CheckStatus.Pass, Noted = true, Result = result,
+            Detail = LocalizedText.Key("Env.CheckDetail", result, Fix(check.Id), check.Evidence) };
+    }
+
     private static EnvironmentIssue? BannerIssue(EnvironmentFinding finding)
     {
         if (finding.Status != EnvironmentFindingStatus.Fail) return null;

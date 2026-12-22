@@ -57,6 +57,14 @@ namespace TiaOpenness.Core.Environment
             };
         }
 
+        // One value for the three that TIA Portal compares. A hash, so that it can be stored without the path.
+        public static string Fingerprint(AllowListEntry entry)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            string text = (entry.Path ?? "").ToUpperInvariant() + "\n" + entry.DateModified + "\n" + entry.FileHash;
+            return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(text)));
+        }
+
         // "match", "missing", or the first differing value: "path", "date", "hash".
         public static string Compare(AllowListEntry expected, AllowListEntry? actual)
         {

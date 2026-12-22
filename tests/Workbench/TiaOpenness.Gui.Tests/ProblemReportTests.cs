@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Versioning;
 using TiaOpenness.Core.Environment;
+using TiaOpenness.Gui.Configuration;
 using TiaOpenness.Gui.Localization;
 using TiaOpenness.Gui.Services;
 using Xunit;
@@ -145,6 +146,30 @@ public sealed class ProblemReportTests(WpfContext wpf) : IDisposable
         Assert.Equal(3, ProblemReport.Findings(findings, []).Count);
         Assert.Equal(Strings.English["Env.Data"], Assert.Single(ProblemReport.Findings(findings, ["installations", "engines"])).Name);
     });
+
+    // The setup guide's file holds a hash now; a file of 4.6.9 holds the SID, and logs can name one too.
+    [Fact]
+    public async Task Bundle_contains_no_account_SID()
+    {
+        const string sid = "S-1-5-21-1111-2222-3333-1001", entra = "S-1-12-1-4444-5555-6666-7777";
+        string file = Path.Combine(_root, "setup-wizard.json"), old = Path.Combine(_root, "old.json"), log = Path.Combine(_root, "host.log");
+        var store = new SetupWizardStore(file);
+        var wait = new OneClickWait(sid, SetupWizardRole.SameComputer, "21", "", "8765", "group", DateTimeOffset.UtcNow.AddHours(1), "computer");
+        Assert.True(store.Save(new(SetupWizardRole.SameComputer, SetupWizardStep.Service, false, false, true, wait)
+            { Connected = new(sid, "computer", new Dictionary<string, string> { ["21"] = "worker" }) }));
+        string text = File.ReadAllText(file);
+        Assert.DoesNotContain(sid, text);
+        File.WriteAllText(old, text.Replace(SetupWizardStore.UserId(sid), sid, StringComparison.Ordinal));
+        Assert.Contains(sid, File.ReadAllText(old));
+        File.WriteAllText(log, "owner " + sid + " and " + entra + ", hive " + sid + "_Classes, service S-1-5-18");
+        await Export(AppLanguage.English, new("config", file, "config/setup-wizard.json"), new("config", old, "config/old.json"),
+            new("host-log", log, "logs/host.log", true));
+        using var archive = ZipFile.OpenRead(Directory.GetFiles(Path.Combine(_root, "data", "reports"), "*.zip").Single());
+        string all = string.Join("\n", archive.Entries.Select(entry => { using var reader = new StreamReader(entry.Open()); return reader.ReadToEnd(); }));
+        Assert.DoesNotContain("S-1-5-21-", all); Assert.DoesNotContain("S-1-12-1-", all);
+        Assert.Contains("owner [SID] and [SID], hive [SID]_Classes, service S-1-5-18", all);
+        Assert.Contains(SetupWizardStore.UserId(sid), all);
+    }
 
     [Fact]
     public async Task Bundle_report_leaves_out_unneeded_checks_and_checks_json_keeps_them()

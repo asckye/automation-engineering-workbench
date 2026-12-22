@@ -91,6 +91,8 @@ public sealed record EnvironmentCheck(string Id, CheckStatus Status, LocalizedTe
 {
     internal string Evidence { get; init; } = "";
     internal bool CanRepair { get; init; }
+    /// <summary>Not raised as an alarm, but a problem report still names it.</summary>
+    internal bool Noted { get; init; }
     internal EnvironmentIssue? Issue { get; init; }
 }
 
@@ -98,6 +100,9 @@ internal sealed record EnvironmentIssue(string Id, Uri? Endpoint, LocalizedText 
 {
     public string ActionName => Action.Resolve().TrimEnd(' ', '→');
 }
+/// <summary>Installed releases without an AllowList entry that connected to TIA Portal in the setup guide with their present worker.</summary>
+public enum AccessConnections { None, Selected, All }
+
 public sealed record EnvironmentGroup(LocalizedText Name, IReadOnlyList<EnvironmentCheck> Rows);
 
 public interface IEnvironmentCheckService : INotifyPropertyChanged

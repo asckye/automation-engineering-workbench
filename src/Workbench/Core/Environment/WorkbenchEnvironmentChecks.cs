@@ -20,6 +20,9 @@ namespace TiaOpenness.Core.Environment
         // Per installed release key, where a check inspects releases: "installed" for installations; "match", "missing", "path", "date"
         // or "hash" for the Openness AllowList. Empty for other checks.
         public IReadOnlyDictionary<string, string> ReleaseStates { get; set; } = new Dictionary<string, string>();
+        // Per release of the AllowList check: which worker file it looked at (OpennessAllowList.Fingerprint). Another file, for example
+        // after an update, has another value.
+        public IReadOnlyDictionary<string, string> ReleaseWorkers { get; set; } = new Dictionary<string, string>();
         public EnvironmentFinding(string id, EnvironmentFindingStatus status, string result, string? evidence = "")
         { Id = id; Status = status; Result = result; Evidence = evidence ?? ""; }
     }
@@ -369,6 +372,7 @@ namespace TiaOpenness.Core.Environment
                     Path.GetFullPath(TiaMcp.Core.Protocol.Locations.BundleLayout.WorkerPath(context.BundleRoot, v.Key))))
                 .Where(worker => sources.FileExists(worker.Value)).ToArray();
             var states = new Dictionary<string, string>();
+            var files = new Dictionary<string, string>();
             if (workers.Length == 0) return Unknown("No bundled worker executable is present for the installed releases.");
             var lines = new List<string>();
             var missing = new List<KeyValuePair<string, AllowListEntry>>();
@@ -380,12 +384,14 @@ namespace TiaOpenness.Core.Environment
                 string state = WorkerAllowListState(name, expected, sources.AllowListEntry(name), out string line);
                 lines.Add(name + ": " + line);
                 states[release] = state;
+                files[release] = OpennessAllowList.Fingerprint(expected);
                 if (state != "match") missing.Add(new KeyValuePair<string, AllowListEntry>(name, expected));
             }
             string evidence = string.Join("\n", lines) + skippedLine;
             var result = missing.Count == 0 ? finding(EnvironmentFindingStatus.Pass, "Pass", evidence)
                 : finding(EnvironmentFindingStatus.Fail, "Fail", evidence + "\n" + OpennessAllowList.AdministratorSteps(missing));
             result.ReleaseStates = states;
+            result.ReleaseWorkers = files;
             return result;
         }
 

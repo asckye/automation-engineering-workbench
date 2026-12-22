@@ -82,14 +82,20 @@ public sealed class OneClickSetupViewTests(WpfContext wpf)
             guide.SelectedAddress = guide.Addresses.Single(address => address.Address == "192.168.56.10");
 
             computer.Reached = part => { if (part == OneClickPart.Service) Capture("4-running", Loc.Current["Env.OneClickRunning"]); };
-            computer.TiaRuns = false; computer.Answers.Enqueue("yes"); computer.Answers.Enqueue("all");
+            computer.TiaRuns = false; computer.Answers.Enqueue("yes");
             setup.Start();
             Until(() => setup.IsStartTia);
             Capture("6-start-tia", setup.Title);
             computer.TiaRuns = true; computer.Reached = null;
-            Until(() => setup.YesOnly);
-            Capture("7-tia-question-again", Loc.Current["Env.OneClickDialog"]);
-            setup.ConnectAgain(); Complete(setup);
+            Complete(setup);
+            WpfContext.Complete(guide.EvidenceRefresh);
+            Capture("8-done-access-not-remembered", Loc.Current["Env.OneClickDone"]);
+            Assert.Equal((Visibility.Visible, setup.AccessNote, Visibility.Visible),
+                (view.AccessNotePanel.Visibility, view.AccessNoteText.Text, view.AccessCopyReg.Visibility));
+            // After an update of the Workbench the question comes again, and "Yes to all" leaves nothing to note.
+            computer.WorkerFile = "worker 2"; computer.Recheck(); WpfContext.Drain();
+            guide.OpenOneClick(); setup.Start(); Complete(setup);
+            Assert.Equal((OneClickPhase.Done, Visibility.Collapsed), (setup.Phase, view.AccessNotePanel.Visibility));
             WpfContext.Complete(guide.EvidenceRefresh);
             computer.Shell.Live.Start(); computer.Shell.Live.Show(true, "", []);
             Capture("8-done", Loc.Current["Env.OneClickDone"]);
@@ -131,6 +137,67 @@ public sealed class OneClickSetupViewTests(WpfContext wpf)
             Assert.Equal(Visibility.Visible, view.NoticeBox.Visibility);
             setup.Start(); Complete(setup);
             Capture("6-sign-out", Loc.Current["Env.OneClickSignOut"]);
+            Assert.True(string.IsNullOrWhiteSpace(trace.Text), trace.Text);
+        }
+        finally { (themes.Theme, themes.HighContrastOverride) = previous; window.Close(); }
+    });
+
+    // Issue #52: the access without an entry in the row of a stopped setup, in the step and in the checks.
+    [Theory]
+    [InlineData(AppLanguage.Chinese, "Light")]
+    [InlineData(AppLanguage.Chinese, "Dark")]
+    [InlineData(AppLanguage.English, "Light")]
+    [InlineData(AppLanguage.English, "Dark")]
+    public void Access_without_an_entry_is_a_note_in_the_row_the_step_and_the_checks(AppLanguage language, string theme) => wpf.RunWithLanguage(language, () =>
+    {
+        var themes = ThemeManager.Current;
+        var previous = (themes.Theme, themes.HighContrastOverride);
+        themes.HighContrastOverride = false; themes.Theme = theme == "Dark" ? AppTheme.Dark : AppTheme.Light;
+        using var trace = new BindingPathTests.BindingTrace();
+        var computer = new OneClickSetupTests.Computer(SetupWizardRole.SameComputer);
+        var window = Window(computer);
+        try
+        {
+            var guide = window.Features.CheckPage.Wizard;
+            var setup = guide.OneClick;
+            var host = WorkbenchRenderTests.CreateHost(window, 1200, 900);
+            var steps = window.EnvironmentContent.SetupWizard;
+            void Capture(string name)
+            {
+                guide.PageVisible = true; guide.RefreshAll();
+                host.UpdateLayout(); WpfContext.Drain(); host.UpdateLayout();
+                if (Environment.GetEnvironmentVariable("TIA_WORKBENCH_RENDER_DIR") is not { Length: > 0 } output) return;
+                WorkbenchRenderTests.SaveRender(host, Path.Combine(Directory.CreateDirectory(output).FullName, $"access-{name}-{language}-{theme}.png"),
+                    1200, 900);
+            }
+            window.Navigate("Environment");
+            computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+            computer.Recheck(); WpfContext.Drain();
+            setup.Choose(SetupWizardRole.SameComputer); setup.Start(); Complete(setup);
+            Capture("1-done");
+            // The access works, and another part stops the setup later.
+            computer.Break(OneClickPart.Service, "failed"); guide.OpenOneClick(); setup.Start(); Complete(setup);
+            Capture("2-row");
+            Assert.Contains(Descendants<TextBlock>(steps.OneClick.RowList), text => text.ActualHeight > 0 && text.Text == setup.AccessNote);
+            computer.Repair(); setup.Start(); Complete(setup); guide.OpenOneClick();
+            Capture("6-start");
+            Assert.EndsWith(guide.AccessSummary, steps.OneClick.ChangeLine.Text);
+            setup.Start(); Complete(setup);
+            steps.OneClick.AccessStepButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); WpfContext.Drain();
+            Assert.Equal((true, SetupWizardStep.AllowList), (guide.ShowStepByStep, guide.Step));
+            Capture("3-step");
+            Assert.Equal((guide.AccessNote, Visibility.Collapsed), (steps.StepStatus.Text, steps.QuestionPicture.Visibility));
+            steps.CannotConnect.IsExpanded = true;
+            Capture("4-step-help");
+            Assert.Equal((Visibility.Visible, Loc.Current["Env.WizardAsksAgain"]),
+                (steps.CopyRegButton.Visibility, AutomationProperties.GetName(steps.CannotConnect)));
+            guide.Dismiss();
+            window.Features.CheckPage.SelectedEnvironment = window.Features.CheckPage.EnvironmentRows.Single(row => row.Check.Id == "openness-allowlist");
+            Capture("5-checks");
+            // Another installed release that never connected.
+            computer.OtherReleaseAllowed = false; computer.Installed = ["20", "21"]; computer.Recheck(); WpfContext.Drain();
+            Assert.Equal(1, window.Features.CheckPage.EnvironmentPendingCount);
+            Capture("7-checks-unconfirmed");
             Assert.True(string.IsNullOrWhiteSpace(trace.Text), trace.Text);
         }
         finally { (themes.Theme, themes.HighContrastOverride) = previous; window.Close(); }
@@ -245,6 +312,39 @@ public sealed class OneClickSetupViewTests(WpfContext wpf)
 [Collection(WpfCollection.Name)]
 public sealed class OneClickSetupFocusTests(WpfContext wpf)
 {
+    // The checks after a connection decide what the step says, so nothing is read out before they are done.
+    [Fact]
+    public void A_connection_in_the_step_reads_out_its_final_state() => wpf.Run(() =>
+    {
+        var computer = new OneClickSetupTests.Computer(SetupWizardRole.SameComputer);
+        computer.Break(OneClickPart.Access, "change");
+        var window = OneClickSetupViewTests.Window(computer);
+        var announced = new List<(string Name, string Text)>();
+        // The lines of the one-button setup, which is hidden here, follow the checks as well.
+        void Announced(FrameworkElement element)
+        { if (element is TextBlock { Name: "StepStatus" or "ActionResult" } text) announced.Add((text.Name, text.Text)); }
+        Controls.AccessibleStatus.Announced += Announced;
+        try
+        {
+            computer.Recheck(); window.Navigate("Environment");
+            WpfContext.ShowWindow(window); WpfContext.Drain();
+            var guide = window.Features.CheckPage.Wizard;
+            var view = window.EnvironmentContent.SetupWizard;
+            guide.ChooseRole(SetupWizardRole.SameComputer); guide.GoTo(SetupWizardStep.AllowList); WpfContext.Drain();
+            foreach (string answer in new[] { "no", "yes" })
+            {
+                announced.Clear(); computer.Answers.Enqueue(answer);
+                UnifiedDesktopTests.ClickControl(view.PrimaryButton);
+                OneClickSetupViewTests.Until(() => announced.Any(entry => entry.Name == nameof(view.ActionResult)));
+                WpfContext.Drain();
+                Assert.Equal(answer == "no" ? [(nameof(view.ActionResult), Loc.Current["Env.WizardAttachDenied"])]
+                    : [(nameof(view.StepStatus), guide.AccessNote), (nameof(view.ActionResult), Loc.Current["Env.WizardAttachConnected"])], announced);
+            }
+            Assert.NotEqual("", guide.AccessNote);
+        }
+        finally { Controls.AccessibleStatus.Announced -= Announced; window.Close(); }
+    });
+
     [Fact]
     public void The_focus_moves_to_what_needs_the_user_and_never_away_from_another_page() => wpf.Run(() =>
     {
@@ -264,15 +364,16 @@ public sealed class OneClickSetupFocusTests(WpfContext wpf)
             Controls.AccessibleStatus.Announced += Announced;
             try
             {
-                // "Yes" only: the note is read out and its button has the focus. A failure reads its reason out.
+                // "Yes" only: the last page has the focus on its title and reads the note out. A failure reads its reason out.
                 computer.TiaRuns = true; computer.Answers.Enqueue("yes"); computer.Answers.Enqueue("no");
                 UnifiedDesktopTests.ClickControl(view.StartButton);
-                OneClickSetupViewTests.Until(() => setup.YesOnly);
+                OneClickSetupViewTests.Until(() => setup.IsDone);
                 WpfContext.Drain();
-                Assert.Same(view.ConnectAgainButton, FocusManager.GetFocusedElement(window));
-                Assert.Contains(nameof(view.YesOnlyText), announced);
+                Assert.Same(view.ScreenTitle, FocusManager.GetFocusedElement(window));
+                Assert.Contains(nameof(view.AccessNoteText), announced);
                 announced.Clear();
-                UnifiedDesktopTests.ClickControl(view.ConnectAgainButton);
+                computer.WorkerFile = "worker 2"; computer.Recheck(); guide.OpenOneClick(); WpfContext.Drain();
+                UnifiedDesktopTests.ClickControl(view.StartButton);
                 OneClickSetupViewTests.Complete(setup); WpfContext.Drain();
                 Assert.Contains(nameof(view.RowList), announced);
                 Assert.Equal(setup.Rows[3].AccessibleName, AutomationProperties.GetName(view.RowList));

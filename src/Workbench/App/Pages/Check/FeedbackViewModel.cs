@@ -46,7 +46,7 @@ internal sealed class FeedbackViewModel : ObservableObject, IDisposable
     /// <summary>The whole text to share, as shown and as copied.</summary>
     public string Text => ProblemReport.Text(new(MainViewModel.AppVersion, RuntimeInformation.OSDescription,
         ProblemReport.Releases(_check.Environment.Findings, Checks), ProblemReport.Mode(_check.Host.Journal.Connection.Address),
-        _check.EnvironmentRows.Where(row => row.Warning || row.InHand)
+        _check.EnvironmentRows.Where(row => row.Warning || row.InHand || row.Check.Noted && !row.NotNeeded)
             .Select(row => new ReportFinding(row.Name, row.Check.Result.Resolve(), "")).ToArray(), [], Checks), Description, SelectedCall.Call, _redactor);
 
     internal string IssueAddress => ProblemReport.IssueAddress(MainViewModel.AppVersion,

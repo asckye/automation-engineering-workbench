@@ -36,7 +36,8 @@ public sealed record EnvironmentRow(EnvironmentCheck Check) : ListRow
         : Check.Result.Resolve() + (InHand ? " · " + Loc.Current["Env.OneClickInHand"] : "");
     public bool Passed => !NotNeeded && Check.Status == CheckStatus.Pass;
     public bool ShowResult => !Passed || Result != Status;
-    public string Status => Loc.Current[NotNeeded ? "Env.NotNeeded" : InHand ? "Env.OneClickInHand" : Check.Status switch
+    public string Status => Loc.Current[NotNeeded ? "Env.NotNeeded" : InHand ? "Env.OneClickInHand" : Check.Noted && !Passed ? "Env.WizardStepOpen"
+        : Check.Status switch
     {
         CheckStatus.Pass => "Env.Passed", CheckStatus.Warn => "Env.StatusWarning", CheckStatus.Fail => "Env.Failed",
         CheckStatus.Checking => "Env.Checking", _ => "Env.Unchecked",

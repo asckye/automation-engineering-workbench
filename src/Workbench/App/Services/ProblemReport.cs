@@ -35,10 +35,15 @@ public static class ProblemReport
     private static readonly string[] NotSucceeded = ["failed", "read-failed", "partial", "unknown", "rejected-before-operation"];
     private static readonly Regex VersionForm = new(@"\Av?\d{1,4}(\.\d{1,4}){1,3}(-[a-z]{1,10}(\.\d{1,5})?)?\z", RegexOptions.CultureInvariant);
 
-    /// <summary>The checks the Check page shows as a warning or failure, with the same sentences and without those the setup role does not need.</summary>
-    public static IReadOnlyList<ReportFinding> Findings(IEnumerable<EnvironmentFinding> findings, IReadOnlyCollection<string> notNeeded) => findings
+    /// <summary>
+    /// The checks the Check page shows as a warning or failure or with a note, with the same sentences and without those the setup role does
+    /// not need.
+    /// </summary>
+    public static IReadOnlyList<ReportFinding> Findings(IEnumerable<EnvironmentFinding> findings, IReadOnlyCollection<string> notNeeded,
+        AccessConnections access = AccessConnections.None) => findings
         .Where(f => f.Id != "confirmation" && !notNeeded.Contains(f.Id.StartsWith("engine-", StringComparison.Ordinal) ? "engines" : f.Id))
-        .Select(f => (Finding: f, Row: EnvironmentCheckCatalogue.Row(f))).Where(f => f.Row.Status is CheckStatus.Warn or CheckStatus.Fail)
+        .Select(f => (Finding: f, Row: EnvironmentCheckCatalogue.WithConnections(EnvironmentCheckCatalogue.Row(f), access)))
+        .Where(f => f.Row.Noted || f.Row.Status is CheckStatus.Warn or CheckStatus.Fail)
         .Select(f => new ReportFinding(f.Row.Name.Resolve(), f.Row.Result.Resolve(), EnvironmentCheckCatalogue.Fix(f.Finding).Resolve())).ToArray();
 
     public static string Releases(IEnumerable<EnvironmentFinding> findings, ReportChecks checks = ReportChecks.Done)

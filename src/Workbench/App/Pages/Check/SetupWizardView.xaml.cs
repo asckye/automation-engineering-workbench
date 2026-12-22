@@ -74,6 +74,15 @@ public partial class SetupWizardView : UserControl
         {
             if (button.IsVisible && button.IsEnabled) button.Focus(); else StepTitle.Focus();
         }
+        if (action == SetupWizardAction.AttachTia)
+        {
+            // The checks that follow a connection decide what the step says.
+            if (Model.Checking) await Model.NextChecks();
+            if (!IsVisible || Model.Step != step || !Model.ShowStepByStep) return;
+            if (Model.ShowStatus) AccessibleStatus.Announce(StepStatus);
+            if (Model.HasActionResult) AccessibleStatus.Announce(ActionResult);
+            return;
+        }
         AccessibleStatus.Announce(action == SetupWizardAction.CopyEndpoint && Model.AddressCopied ? step == SetupWizardStep.Connect ? ConnectUrlCopied
             : ServiceUrlCopied : Model.HasActionResult ? ActionResult : StepStatus);
     }

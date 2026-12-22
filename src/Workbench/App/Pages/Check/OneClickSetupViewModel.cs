@@ -23,6 +23,9 @@ public sealed class OneClickRow(OneClickPart part) : ObservableObject
     public OneClickState State { get; private set; }
     /// <summary>Why the row failed and what to do; empty otherwise.</summary>
     public string Reason { get; private set; } = "";
+    /// <summary>What to know about a row that is done; empty otherwise.</summary>
+    public string Note { get; private set; } = "";
+    public bool HasNote => Note.Length > 0;
     public bool HasReason => State == OneClickState.Failed && Reason.Length > 0;
     public string Title => Loc.Current[Part switch
     {
@@ -42,10 +45,10 @@ public sealed class OneClickRow(OneClickPart part) : ObservableObject
     }];
     public string Glyph => State switch { OneClickState.Done => "✓", OneClickState.Failed => "!", OneClickState.Waiting => "",
         OneClickState.NotChecked => "?", _ => "…" };
-    public string AccessibleName => Title + " · " + Word + (HasReason ? " · " + Reason : "");
+    public string AccessibleName => Title + " · " + Word + (HasReason ? " · " + Reason : HasNote ? " · " + Note : "");
 
     internal void Update(OneClickState state, string reason = "") { State = state; Reason = reason; Raise(string.Empty); }
-    internal void Refresh() => Raise(string.Empty);
+    internal void Refresh(string note) { Note = State == OneClickState.Done ? note : ""; Raise(string.Empty); }
 }
 
 /// <summary>
@@ -57,7 +60,6 @@ public sealed class OneClickSetupViewModel : ObservableObject
 {
     private readonly SetupWizardViewModel _guide;
     private CancellationTokenSource? _stop;
-    private TaskCompletionSource? _connectAgain;
     private bool _stopping, _resuming, _detected, _detecting;
     // What the page listed when the button was clicked.
     private string _agreed = "";
@@ -76,6 +78,8 @@ public sealed class OneClickSetupViewModel : ObservableObject
 
     internal Func<DateTimeOffset> Now { get; set; } = () => DateTimeOffset.UtcNow;
     internal Func<string> UserSid { get; set; } = () => System.Security.Principal.WindowsIdentity.GetCurrent().User?.Value ?? "";
+    /// <summary>The user as the guide's file names it.</summary>
+    internal string UserId => SetupWizardStore.UserId(UserSid());
     internal Func<string> ComputerId { get; set; } = WindowsEnvironmentSources.ComputerId;
     internal static readonly TimeSpan WaitLimit = TimeSpan.FromHours(24);
     internal Func<bool> VirtualMachine { get; set; } = WindowsEnvironmentSources.IsVirtualMachine;
@@ -218,7 +222,9 @@ public sealed class OneClickSetupViewModel : ObservableObject
         || change.Code == "sign-out" && listed.Contains("group")) == true;
     private bool NeedsGroup => _guide.ToneOf(SetupWizardStep.Membership) != FeatureTone.Success && _guide.MembershipResult != "NewLogon";
     private bool ServiceRuns => _guide.RoleUrl.Length > 0 && AtChosenAddress;
-    public string ChangeText => Checking || NoTia || !Here && !Elsewhere || !PermissionKnown ? "" : Changes.Count == 0 ? Loc.Current["Env.OneClickNoChange"]
+    // A connection from before proves nothing about today's TIA Portal, so its note stands beside the list, also beside an empty one.
+    public string ChangeText => ChangeList.Length > 0 && _guide.AccessSummary.Length > 0 ? ChangeList + "\n" + _guide.AccessSummary : ChangeList;
+    private string ChangeList => Checking || NoTia || !Here && !Elsewhere || !PermissionKnown ? "" : Changes.Count == 0 ? Loc.Current["Env.OneClickNoChange"]
         : Loc.Current.T("Env.OneClickChanges", string.Join(Loc.Current["Config.ListSeparator"], Changes));
     public bool HasChangeText => ChangeText.Length > 0;
     /// <summary>The exact command behind the short line, for its tooltip.</summary>
@@ -240,8 +246,9 @@ public sealed class OneClickSetupViewModel : ObservableObject
     public string Address => _guide.RoleUrl;
     public bool ApprovalOff => _guide.Shell?.ApprovalEnabled == false;
 
-    /// <summary>TIA Portal was told "Yes", which allows one connection only; the user connects once more.</summary>
-    public bool YesOnly => _connectAgain != null;
+    /// <summary>The last test connection worked, but TIA Portal did not remember the permission; empty otherwise.</summary>
+    public string AccessNote => Row(OneClickPart.Access).Note;
+    public bool HasAccessNote => AccessNote.Length > 0;
 
     /// <summary>Where the run is, in one line for a screen reader: the rows that changed are read, not the whole list.</summary>
     public string Progress => IsRunning && (RowIn(OneClickState.Failed) ?? RowIn(OneClickState.Working)
@@ -254,7 +261,7 @@ public sealed class OneClickSetupViewModel : ObservableObject
     /// <summary>Takes over a click from before the sign-in: only of this user, and only for a day.</summary>
     internal void Load(OneClickWait? waiting)
     {
-        Waiting = waiting is { } click && click.User.Length > 0 && click.User == UserSid()
+        Waiting = waiting is { } click && click.User.Length > 0 && click.User == UserId
             && click.Computer.Length > 0 && click.Computer == ComputerId()
             // Further ahead than a click can reach, so the clock was set back.
             && click.Until > Now() && click.Until <= Now() + WaitLimit ? click : null;
@@ -365,8 +372,6 @@ public sealed class OneClickSetupViewModel : ObservableObject
         Raise(string.Empty);
     }
 
-    public void ConnectAgain() => _connectAgain?.TrySetResult();
-
     /// <summary>The step of the guide that handles what stopped the setup.</summary>
     internal SetupWizardStep FallbackStep => Rows.FirstOrDefault(row => row.State is OneClickState.Failed or OneClickState.Attention)?.Part switch
     {
@@ -437,7 +442,7 @@ public sealed class OneClickSetupViewModel : ObservableObject
         catch (Exception error) when (error is not OutOfMemoryException) { Fail(current, error.Message); }
         finally
         {
-            _stop = null; _connectAgain = null; _stopping = false;
+            _stop = null; _stopping = false;
             _guide.SaveOneClick();
             Present(completed ? OneClickPhase.Done : _phase);
         }
@@ -509,7 +514,7 @@ public sealed class OneClickSetupViewModel : ObservableObject
         if (_guide.MembershipResult != "NewLogon") return Fail(row, _guide.Reason(SetupWizardStep.Membership));
         // The membership counts from the next sign-in on; the setup goes on by itself then.
         row.Update(OneClickState.Attention);
-        Waiting = new(UserSid(), _guide.Role, _guide.SelectedRelease, _guide.SelectedAddress?.Address ?? "", _guide.Port.Trim(), _agreed,
+        Waiting = new(UserId, _guide.Role, _guide.SelectedRelease, _guide.SelectedAddress?.Address ?? "", _guide.Port.Trim(), _agreed,
             Now() + WaitLimit, ComputerId());
         _phase = OneClickPhase.SignOut;
         return false;
@@ -551,13 +556,9 @@ public sealed class OneClickSetupViewModel : ObservableObject
             }
             // Connected but not seen to be free again: the AI client could not use it. The step's own words say which.
             if (result.Outcome != FirstAttachOutcome.Connected || result.Released != true) return Fail(row, said);
-            // An access setting that cannot be read is no reason to ask again: the connection itself worked.
-            if (_guide.ToneOf(SetupWizardStep.AllowList) != FeatureTone.Warning) return true;
-            _connectAgain = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            Present(OneClickPhase.TiaDialog);
-            await _connectAgain.Task.WaitAsync(token);
-            _connectAgain = null;
-            polls = 0;
+            // The connection worked, whether TIA Portal remembers it or not. In the one case seen (V20, issue #52) TIA Portal did not ask
+            // again after that, so waiting for an entry could go on for ever.
+            return true;
         }
     }
 
@@ -593,7 +594,8 @@ public sealed class OneClickSetupViewModel : ObservableObject
             .Select(_releaseRows.Keep).ToArray();
         // The same list instance keeps the selection of the list on screen.
         if (!releases.SequenceEqual(Releases)) Releases = releases;
-        foreach (var row in Rows) row.Refresh();
+        // While the checks run again nothing new is known, so the note stays.
+        foreach (var row in Rows) row.Refresh(row.Part != OneClickPart.Access ? "" : _guide.Checking ? row.Note : _guide.AccessSummary);
         _shown = Codes;
         Raise(string.Empty);
     }

@@ -163,6 +163,8 @@ namespace TiaOpenness.Core.Environment
             string MaskAccount() { Count("user-name"); return "[USER]"; }
             string Profile(string value)
             {
+                // The SID of a local, domain or Microsoft Entra account; well-known SIDs such as S-1-5-18 name nobody.
+                value = Replace(value, @"\bS-1-(?:5-21|12-1)(?:-\d+)+(?!\d)", "user-sid", _ => "[SID]");
                 if (!string.IsNullOrWhiteSpace(profileDirectory))
                     value = Replace(value, Regex.Escape(profileDirectory).Replace(@"\\", @"[\\/]+") + @"(?=[\\/\s""']|$)",
                         "user-profile", _ => "%USERPROFILE%");

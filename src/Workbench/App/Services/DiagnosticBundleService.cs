@@ -48,7 +48,7 @@ public class DiagnosticBundleService : ObservableObject, IDiagnosticBundleServic
 
     internal static string OutputDirectory(string dataRoot) => Path.Combine(dataRoot, "reports");
 
-    public string Export(IReadOnlyCollection<string>? notNeeded = null)
+    public string Export(IReadOnlyCollection<string>? notNeeded = null, AccessConnections access = AccessConnections.None)
     {
         if (Interlocked.CompareExchange(ref _running, 1, 0) != 0) return "";
         Update(new(DiagnosticState.Running, LocalizedText.Key("Env.BundleChecks"), 5));
@@ -116,7 +116,7 @@ public class DiagnosticBundleService : ObservableObject, IDiagnosticBundleServic
                     limits = new { logTailBytes = 262144, logTailLines = 200, configBytes = 2097152 },
                     redaction = new[] {
                         "secret-field", "xml-secret", "auth-scheme", "url-userinfo", "query-secret", "text-secret", "private-key", "known-secret",
-                            "unparseable-hidden", "user-name", "user-profile"
+                            "unparseable-hidden", "user-name", "user-profile", "user-sid"
                     },
                     items = manifest.Select(item => item with
                     {
@@ -127,7 +127,7 @@ public class DiagnosticBundleService : ObservableObject, IDiagnosticBundleServic
                 entries.Add(("manifest.json", manifestText));
                 entries.Insert(0, ("report.html", ProblemReport.Html(
                     new(ViewModels.MainViewModel.AppVersion, RuntimeInformation.OSDescription, ProblemReport.Releases(findings),
-                        ProblemReport.Mode(context.HttpPrefix), ProblemReport.Findings(findings, notNeeded ?? []), ProblemReport.Calls(journals)),
+                        ProblemReport.Mode(context.HttpPrefix), ProblemReport.Findings(findings, notNeeded ?? [], access), ProblemReport.Calls(journals)),
                     entries.Select(entry => entry.Name).ToArray(), DateTimeOffset.Now, redactor)));
                 string listing = string.Join(Environment.NewLine, entries.Select(entry =>
                     Loc.Current.T("Env.BundleFileSize", entry.Name, Encoding.UTF8.GetByteCount(entry.Content))));

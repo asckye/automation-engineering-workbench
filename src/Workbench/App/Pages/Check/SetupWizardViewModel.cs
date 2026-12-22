@@ -58,6 +58,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             _oneClick = state.OneClick || state.Dismissed || state.Role == SetupWizardRole.None;
             OneClick.Load(_oneClick && !_dismissed ? state.Waiting : null);
             _recorded = OneClick.Waiting;
+            ReadConnections(state.Connected);
             BuildSteps();
             _page.OnRoleChanged();
         }
@@ -84,7 +85,11 @@ public sealed partial class SetupWizardViewModel : ObservableObject
         // Another window used the click up since this one read it; writing it again would let it count twice.
         if (OneClick.Waiting is { } click && click == _recorded && Store.Load()?.Waiting != click) OneClick.Forget();
         _recorded = OneClick.Waiting;
-        return Store.Save(new SetupWizardState(_role, _step, _dismissed, _awaitingLogon, _oneClick, _recorded));
+        MergeConnections();
+        bool saved = Store.Save(new SetupWizardState(_role, _step, _dismissed, _awaitingLogon, _oneClick, _recorded)
+            { Connected = StoredConnections });
+        if (saved) _connectionEdits.Clear();
+        return saved;
     }
 
     /// <summary>The page shows this guide. While it is hidden or put away, nothing is read or evaluated.</summary>
@@ -162,6 +167,10 @@ public sealed partial class SetupWizardViewModel : ObservableObject
                             installed.ReleaseStates.Keys.Select(key => TiaMcp.Versioning.TiaVersionCatalog.Get(key).Label(Loc.Current.IsChinese))));
                 case SetupWizardStep.Membership when _awaitingLogon && Row("membership") is { Passed: false }:
                     return Loc.Current["Env.WizardSignOut"];
+                case SetupWizardStep.AllowList when AccessNote.Length > 0:
+                    return AccessNote;
+                case SetupWizardStep.AllowList when ConnectedUnread:
+                    return Loc.Current.T("Env.WizardAccessUnread", ReleaseName);
                 case SetupWizardStep.AllowList when Known("openness-allowlist") != null:
                     return ReleaseState("openness-allowlist") switch
                     {
@@ -222,7 +231,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     {
         get
         {
-            if (Tone == FeatureTone.Success) return "";
+            if (Tone == FeatureTone.Success && !(IsAllowList && ConnectedWithoutEntry)) return "";
             switch (_step)
             {
                 case SetupWizardStep.Release:
@@ -315,6 +324,9 @@ public sealed partial class SetupWizardViewModel : ObservableObject
             // Judged by the selected release: another installed release does not help this setup.
             case SetupWizardStep.Release when Known("installations") != null:
                 return ReleaseState("installations") != null ? FeatureTone.Success : FeatureTone.Warning;
+            // The step tests the access, and that test passed. That TIA Portal did not remember it is a note, not an open step.
+            case SetupWizardStep.AllowList when ConnectedWithoutEntry || ConnectedUnread:
+                return FeatureTone.Success;
             case SetupWizardStep.AllowList when Known("openness-allowlist") != null:
                 return ReleaseState("openness-allowlist") switch { "match" => FeatureTone.Success, null => FeatureTone.Unchecked, _ => FeatureTone.Warning };
             // A TIA Portal that is not running proves nothing about its user.
@@ -523,7 +535,7 @@ public sealed partial class SetupWizardViewModel : ObservableObject
     internal IReadOnlyCollection<string> ChecksInHand => Shell == null || !ShowOneClick || !FixesAvailable || OneClick.Release == null ? []
         : [ "membership",
             // The access of a release that is not selected is not asked for here.
-            .. ReleaseState("openness-allowlist") == "match" ? Array.Empty<string>() : ["openness-allowlist"],
+            .. ReleaseState("openness-allowlist") == "match" || ConnectedWithoutEntry ? Array.Empty<string>() : ["openness-allowlist"],
             .. _role == SetupWizardRole.VirtualMachine ? ["url", "firewall"] : Array.Empty<string>()];
     private string _inHand = "";
     /// <summary>A check the one-button setup took over that still fails, with its own words; null when there is none.</summary>

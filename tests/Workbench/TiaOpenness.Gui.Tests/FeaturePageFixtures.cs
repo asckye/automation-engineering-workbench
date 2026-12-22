@@ -113,7 +113,7 @@ internal static class FeaturePageFixtures
         public DiagnosticProgress Progress { get => _progress; set => Set(ref _progress, value); }
         internal int OpenCount;
         internal IReadOnlyCollection<string>? NotNeeded;
-        public string Export(IReadOnlyCollection<string>? notNeeded = null)
+        public string Export(IReadOnlyCollection<string>? notNeeded = null, AccessConnections access = AccessConnections.None)
         {
             NotNeeded = notNeeded;
             Progress = new(DiagnosticState.Running, Text("Collecting logs", "收集日志"), 35);

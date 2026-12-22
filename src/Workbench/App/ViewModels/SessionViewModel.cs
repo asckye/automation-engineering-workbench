@@ -350,14 +350,18 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
     /// The setup guide's first connection: it makes TIA Portal ask for the Openness permission and then lets go of TIA Portal, whatever
     /// the outcome, because a TIA process has one owner at a time (ADR 0011) and the AI client needs it next. Without a session it
     /// creates the Workbench's own ("Create own session"), lists the processes, lets the user pick one and connects without opening a
-    /// project; then it disconnects and ends that session, so the next attempt runs in a new worker and TIA Portal asks again.
+    /// project; then it disconnects and ends that session. The next attempt runs in a new worker; TIA Portal
+    /// need not ask again then. Seen on one V20 installation (issue #52): asked once, then connected without a question and without an entry.
     /// The guide acts only in a session it created: while any other session is joined, an AI client's or the user's own, it does nothing.
     /// </summary>
     internal async Task<FirstAttachResult> AttachFirstAsync(McpSessionPanel panel)
     {
         if (panel.Attached || IsConnected) return new(FirstAttachOutcome.SessionJoined);
         if (_activity.Busy || _client is not McpProjectClient client) return new(FirstAttachOutcome.Busy);
-        if (!await panel.CreateOwnSessionAsync()) return new(FirstAttachOutcome.NoSession);
+        // Creating a session first closes the previous one. There is none here, so there is nothing to report.
+        _sessionEnd = SessionEnd.Unreported;
+        try { if (!await panel.CreateOwnSessionAsync()) return new(FirstAttachOutcome.NoSession); }
+        finally { _sessionEnd = SessionEnd.Detached; }
         var result = new FirstAttachResult(FirstAttachOutcome.Failed);
         await _activity.Guarded("Status.Connecting", async () =>
         {
@@ -409,8 +413,10 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
             try { await client.DisconnectAsync(); }
             catch (Exception error) when (error is not OutOfMemoryException) { _activity.AppendLocalized("Log.Error", error.Message); }
         }
+        _sessionEnd = SessionEnd.Guide;
         try { await panel.LeaveAsync(); }
         catch (Exception error) when (error is not OutOfMemoryException) { _activity.AppendLocalized("Log.Error", error.Message); }
+        finally { _sessionEnd = SessionEnd.Detached; }
         if (attempted is not { } pid) return true;
         // The worker process ends shortly after its host.
         var deadline = System.Diagnostics.Stopwatch.StartNew();
@@ -574,15 +580,27 @@ public sealed class SessionViewModel : ObservableObject, IDisposable
         if (ProjectPath.Length > 0) await OpenProjectAsync();
     }
 
+    // How the activity log reports the end of a session. The setup guide ends its own test connection on purpose.
+    private enum SessionEnd { Detached, Guide, Unreported }
+    private SessionEnd _sessionEnd;
+
     private void OnSessionExited(object? sender, EventArgs e)
     {
-        if (!_dispatcher.CheckAccess())
-        { _dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => OnSessionExited(sender, e))); return; }
+        // Read now: the guide may have finished when the dispatcher gets to it.
+        var end = _sessionEnd;
+        if (_dispatcher.CheckAccess()) SessionExited(end);
+        else _dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => SessionExited(end)));
+    }
+
+    private void SessionExited(SessionEnd end)
+    {
         if (_disposed) return;
         if (_client is McpProjectClient && _client.IsRunning) return;
         IsConnected = false;
         ClearProcessList();
-        if (_client is McpProjectClient) _activity.AppendLocalized("Session.Detached");
+        if (_client is not McpProjectClient) return;
+        if (end == SessionEnd.Guide) _activity.AppendLocalized("Session.GuideEnded");
+        else if (end == SessionEnd.Detached) _activity.AppendLocalized("Session.Detached");
     }
 
     private void OnActivityChanged(object? sender, PropertyChangedEventArgs e)

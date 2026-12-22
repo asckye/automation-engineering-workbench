@@ -12,8 +12,8 @@ namespace TiaOpenness.Gui.Views;
 public partial class OneClickSetupView : UserControl
 {
     private OneClickSetupViewModel? _model;
-    private (OneClickPhase Phase, bool YesOnly, bool Cancelled) _shown;
-    private (OneClickPhase, bool, bool) Screen => (Model.Phase, Model.YesOnly, Model.Stopping);
+    private (OneClickPhase Phase, bool Cancelled) _shown;
+    private (OneClickPhase, bool) Screen => (Model.Phase, Model.Stopping);
 
     public OneClickSetupView()
     {
@@ -38,7 +38,6 @@ public partial class OneClickSetupView : UserControl
     private void OnElsewhere(object sender, RoutedEventArgs e) => Model.Choose(SetupWizardRole.VirtualMachine);
     private void OnStart(object sender, RoutedEventArgs e) => Model.Start();
     private void OnCancel(object sender, RoutedEventArgs e) => Model.Cancel();
-    private void OnConnectAgain(object sender, RoutedEventArgs e) => Model.ConnectAgain();
     private void OnShowTia(object sender, RoutedEventArgs e)
     {
         Model.ShowTia();
@@ -63,6 +62,13 @@ public partial class OneClickSetupView : UserControl
         AccessibleStatus.Announce(AddressCopied);
     }
 
+    private void OnAccessStep(object sender, RoutedEventArgs e) => Model.Guide.LeaveOneClick(SetupWizardStep.AllowList);
+    private async void OnCopyReg(object sender, RoutedEventArgs e)
+    {
+        await Model.Guide.Execute(SetupWizardAction.CopyReg);
+        if (IsVisible && !IsKeyboardFocusWithin) AccessCopyReg.Focus();
+    }
+
     // The focus goes to the title of a screen that needs the user or ends the setup. Somebody who works on another page is not disturbed.
     private void OnPresented(object? sender, EventArgs e)
     {
@@ -72,12 +78,12 @@ public partial class OneClickSetupView : UserControl
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () =>
         {
             if (!IsVisible) return;
-            if (Model.YesOnly && !Model.Stopping) { ConnectAgainButton.Focus(); AccessibleStatus.Announce(YesOnlyText); return; }
             // With a failure, the help text of the title and the live rows carry the reason.
             ScreenTitle.Focus();
             AccessibleStatus.Announce(ScreenTitle);
             if (Model.HasFailure) AccessibleStatus.Announce(RowList);
             else if (Model.ShowResumed) AccessibleStatus.Announce(ResumedNote);
+            else if (Model.IsDone && Model.HasAccessNote) AccessibleStatus.Announce(AccessNoteText);
         });
     }
 }

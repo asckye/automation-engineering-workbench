@@ -241,7 +241,9 @@ public sealed partial class SetupWizardViewModel
                 return JoinGroup(confirm: !OneClick.Running).Resolve();
             case SetupWizardAction.AttachTia:
                 LastAttach = null;
+                string release = _page.Host.Release;
                 LastAttach = await shell.AttachProcessAsync();
+                NoteConnection(release, LastAttach);
                 string attached = await AttachMessage(LastAttach);
                 // The access check reads the registry, so it shows at once whether the choice was remembered.
                 _page.Run(_page.Environment.Recheck);

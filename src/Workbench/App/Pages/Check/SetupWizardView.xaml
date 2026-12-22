@@ -209,11 +209,11 @@
               Visibility="{Binding ShowSecondary, Converter={StaticResource BoolToVisibility}}" Click="OnSecondary"/>
         </WrapPanel>
         <Expander x:Name="CannotConnect" Style="{StaticResource Primer.Expander}" HorizontalContentAlignment="Left" Padding="0,4,0,0" Margin="0,8,0,0"
-            AutomationProperties.Name="{l:Tr Env.WizardCannotConnect}"
+            AutomationProperties.Name="{Binding AccessHelpTitle}"
             Visibility="{Binding IsAllowList, Converter={StaticResource BoolToVisibility}}">
           <Expander.Header>
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{l:Tr Env.WizardCannotConnect}" Style="{StaticResource Primer.Text}" Foreground="{DynamicResource Primer.accent}"
+              <TextBlock Text="{Binding AccessHelpTitle}" Style="{StaticResource Primer.Text}" Foreground="{DynamicResource Primer.accent}"
                   VerticalAlignment="Center"/>
               <Path Style="{StaticResource Primer.ExpanderChevron}" Margin="5,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>

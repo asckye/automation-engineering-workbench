@@ -99,6 +99,24 @@ public sealed class WorkbenchEnvironmentChecksTests
 
     // P8-81c F6: the Openness firewall AllowList check against a synthetic registry view (read only).
     [Fact]
+    public void AllowList_finding_names_the_worker_file_without_its_path()
+    {
+        var fixture = new ProbeFixture();
+        var before = fixture.Check("openness-allowlist").ReleaseWorkers;
+        Assert.Equal("21", Assert.Single(before).Key);
+        Assert.Equal(before, fixture.Check("openness-allowlist").ReleaseWorkers);
+        Assert.All(before.Values, value => Assert.Equal(32, Convert.FromBase64String(value).Length));
+        // Path, time and hash each make another file of it, as they do for TIA Portal.
+        var entry = OpennessAllowList.Expected(@"C:\a\worker.exe", ProbeFixture.Modified, new byte[32]);
+        string same = OpennessAllowList.Fingerprint(entry);
+        Assert.Equal(same, OpennessAllowList.Fingerprint(OpennessAllowList.Expected(@"c:\A\Worker.exe", ProbeFixture.Modified, new byte[32])));
+        foreach (var other in new[] { OpennessAllowList.Expected(@"C:\b\worker.exe", ProbeFixture.Modified, new byte[32]),
+            OpennessAllowList.Expected(@"C:\a\worker.exe", ProbeFixture.Modified.AddSeconds(1), new byte[32]),
+            OpennessAllowList.Expected(@"C:\a\worker.exe", ProbeFixture.Modified, Enumerable.Repeat((byte)1, 32).ToArray()) })
+            Assert.NotEqual(same, OpennessAllowList.Fingerprint(other));
+    }
+
+    [Fact]
     public void AllowList_values_follow_the_firewall_topic_format()
     {
         var entry = OpennessAllowList.Expected(@"C:\Program Files\CustomerApplication\bin\CustomerApplication.exe",

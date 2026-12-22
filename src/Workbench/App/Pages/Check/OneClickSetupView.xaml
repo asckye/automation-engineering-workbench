@@ -137,6 +137,8 @@
                 <Border Style="{StaticResource Primer.Alert.Error}" Margin="34,8,0,0" Visibility="{Binding HasReason, Converter={StaticResource BoolToVisibility}}">
                   <TextBlock Text="{Binding Reason}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None"/>
                 </Border>
+                <TextBlock Text="{Binding Note}" Style="{StaticResource Primer.Muted}" TextWrapping="Wrap" TextTrimming="None" Margin="34,4,0,0"
+                    Visibility="{Binding HasNote, Converter={StaticResource BoolToVisibility}}"/>
               </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -161,16 +163,7 @@
         <TextBlock x:Name="CancelledHelp" Text="{l:Tr Env.OneClickDialogCancelledHelp}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap"
             TextTrimming="None" Margin="0,8,0,0" Visibility="{Binding IsDialogCancelled, Converter={StaticResource BoolToVisibility}}"/>
         <StackPanel x:Name="QuestionPage" Visibility="{Binding IsQuestion, Converter={StaticResource BoolToVisibility}}">
-        <TextBlock Text="{l:Tr Env.OneClickDialogHelp}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0"
-            Visibility="{Binding YesOnly, Converter={StaticResource NotBoolToVisibility}}"/>
-        <Border x:Name="YesOnlyNote" Style="{StaticResource Primer.Alert.Warning}" Margin="0,12,0,0"
-            Visibility="{Binding YesOnly, Converter={StaticResource BoolToVisibility}}">
-          <DockPanel>
-            <Button x:Name="ConnectAgainButton" DockPanel.Dock="Right" Content="{l:Tr Env.OneClickConnectAgain}" Margin="12,0,0,0" VerticalAlignment="Center"
-                AutomationProperties.Name="{l:Tr Env.OneClickConnectAgain}" Style="{StaticResource Primer.Button.Primary.Small}" Click="OnConnectAgain"/>
-            <TextBlock x:Name="YesOnlyText" Text="{l:Tr Env.OneClickYesOnly}" AutomationProperties.LiveSetting="Polite" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Center"/>
-          </DockPanel>
-        </Border>
+        <TextBlock Text="{l:Tr Env.OneClickDialogHelp}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0"/>
         <views:TiaQuestionPicture Margin="0,16,0,0" HorizontalAlignment="Left"/>
         </StackPanel>
         <WrapPanel Margin="0,14,0,0">
@@ -206,6 +199,16 @@
           <TextBlock x:Name="StillNoClientLine" Text="{Binding StillNoClient}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None"
               Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
               Visibility="{Binding Guide.Connections.WaitedLong, Converter={StaticResource BoolToVisibility}}"/>
+        </StackPanel>
+        <!-- Access works without a permission that TIA Portal keeps: a note, and the way to make it last. -->
+        <StackPanel x:Name="AccessNotePanel" Margin="0,8,0,0" Visibility="{Binding HasAccessNote, Converter={StaticResource BoolToVisibility}}">
+          <TextBlock x:Name="AccessNoteText" Text="{Binding AccessNote}" Style="{StaticResource Primer.Text}" TextWrapping="Wrap" TextTrimming="None"
+              AutomationProperties.LiveSetting="Polite"/>
+          <Button x:Name="AccessCopyReg" Content="{l:Tr Env.WizardCopyReg}" AutomationProperties.Name="{l:Tr Env.WizardCopyReg}"
+              Style="{StaticResource Primer.Link}" Padding="0" MinHeight="24" HorizontalAlignment="Left" Click="OnCopyReg"
+              Visibility="{Binding Guide.CanImportAccess, Converter={StaticResource BoolToVisibility}}"/>
+          <Button x:Name="AccessStepButton" Content="{l:Tr Env.OneClickOpenAccess}" AutomationProperties.Name="{l:Tr Env.OneClickOpenAccess}"
+              Style="{StaticResource Primer.Link}" Padding="0" MinHeight="24" HorizontalAlignment="Left" Click="OnAccessStep"/>
         </StackPanel>
         <TextBlock x:Name="ApprovalOffLine" Text="{l:Tr Config.ApprovalOff}" Style="{StaticResource Primer.Text}" Foreground="{DynamicResource Primer.warn}"
             TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0" Visibility="{Binding ApprovalOff, Converter={StaticResource BoolToVisibility}}"/>

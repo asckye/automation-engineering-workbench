@@ -320,7 +320,17 @@ internal static partial class Strings
         ("Env.DataReadOnly", "The current account cannot write to the data directory.", "当前账户无法写入数据目录。"),
         ("Env.UrlMissing", "The configured HTTP address has no URL reservation.", "已配置的 HTTP 地址缺少 URL 保留。"),
         ("Env.FirewallMissing", "No inbound rule allows the configured TCP port, so remote clients may time out.", "未检测到允许所配置 TCP 端口入站的规则，远程客户端可能连接超时。"),
-        ("Env.AllowListMismatch", "At least one bundled worker lacks a matching Openness AllowList entry.", "至少一个随包 worker 缺少与其文件匹配的 Openness 允许列表条目。"),
+        ("Env.AllowListMismatch",
+            "TIA Portal has no stored permission for at least one worker, so it may ask when that worker connects. Someone has to answer on the TIA " +
+            "computer, or the connection times out. For unattended use, choose “Yes to all” or have an administrator import the entry.",
+            "TIA Portal 没有保存至少一个 worker 的访问许可，该 worker 连接时可能会询问。必须有人在 TIA 所在的电脑上回答，否则连接会超时。" +
+            "需要无人值守时，请选择“全部是”，或由管理员导入条目。"),
+        ("Env.AllowListNotRemembered",
+            "The last test connection worked, but TIA Portal has not stored the permission and may ask again, for example after a restart or a " +
+            "Workbench update. If an AI client cannot connect, look for the question on the TIA computer; someone has to answer it. For unattended " +
+            "use, choose “Yes to all” or have an administrator import the entry.",
+            "上次测试连接成功，但 TIA Portal 没有保存访问许可，可能会再次询问，例如重启 TIA Portal 或更新工作台后。" +
+            "AI 客户端连不上时，请查看 TIA 所在的电脑是否正在询问，必须有人回答。需要无人值守时，请选择“全部是”，或由管理员导入条目。"),
         ("Env.ProxyUnreachable", "A configured remote endpoint failed its HTTP health check.", "至少一个已配置的远程地址未通过 HTTP 健康检查。"),
         ("Env.FilesMissing", "Required service or worker files are missing from the bundle.", "交付包缺少所需的服务或 worker 文件。"),
         ("Env.NothingToDo", "Nothing to do.", "无需处理。"),
@@ -415,10 +425,12 @@ internal static partial class Strings
                 "关闭该 TIA Portal，再用运行工作台的同一账户从开始菜单启动。" +
                 "不要使用“以管理员身份运行”或“以其他用户身份运行”，也不要在另一个远程桌面会话中启动。"),
         ("Env.FixOpennessAllowList",
+                "Without a matching entry TIA Portal may ask whether the worker may connect, and waits until someone answers. " +
                 "The Workbench reads the Entry and numbered Entry (N) records under AllowList and, for V16, also under 16.0\\Whitelist. " +
                 "A single entry must match the worker's path, modification time and SHA-256 hash. " +
                 "To register a worker, verify its path in the TIA Portal Openness dialog and choose “Yes to all”. " +
                 "The Workbench only reads these entries; it never writes the registry.",
+                "没有匹配的条目时，TIA Portal 可能会询问是否允许连接，并等待有人回答。" +
                 "工作台只读检查 AllowList 下的 Entry 和 Entry (N) 等编号记录，V16 还会检查 16.0\\Whitelist。" +
                 "同一条记录的路径、修改时间和 SHA-256 哈希均须匹配当前 worker。" +
                 "如需长期授权，请在 TIA Portal 的 Openness 对话框核对 worker 路径后选择“全部是”。工作台只读取这些条目，从不写注册表。"),

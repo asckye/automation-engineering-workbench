@@ -547,28 +547,324 @@ public sealed class OneClickSetupTests(WpfContext wpf) : IDisposable
         Assert.Equal((OneClickPhase.Running, Loc.Current.T("Env.WizardAttachInvisible", "V21")), (setup.Phase, setup.Rows[3].Reason));
     });
 
+    // Issue #52: TIA Portal can connect without storing an entry, after "Yes" or when the entry could not be written. On the V20 seen there it
+    // did not ask again either. The connection worked, so the setup goes on; waiting for the entry could go on for ever.
+    [Theory]
+    [InlineData(AppLanguage.Chinese, "上次测试连接成功", "可能会再次询问", "由管理员导入")]
+    [InlineData(AppLanguage.English, "The last test connection worked", "may ask again", "have an administrator import")]
+    public void A_connection_without_an_entry_goes_on_once_and_is_remembered(AppLanguage language, string works, string again, string import)
+        => wpf.RunWithLanguage(language, () =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer);
+        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+        using (var pages = Pages(computer))
+        {
+            var guide = Guide(pages, computer);
+            var setup = guide.OneClick;
+            setup.Choose(SetupWizardRole.SameComputer);
+            setup.Start(); Complete(setup);
+            Assert.Equal((OneClickPhase.Done, 1, false), (setup.Phase, computer.Attached, setup.HasFailure));
+            Assert.All(setup.Rows, row => Assert.Equal((OneClickState.Done, ""), (row.State, row.Reason)));
+            // The last page says it in short; the step and the check row keep the whole advice.
+            foreach (string part in new[] { works, again, Loc.Current["Env.OneClickYesToAll"] })
+            { Assert.Contains(part, setup.AccessNote); Assert.Contains(part, guide.AccessNote); }
+            Assert.DoesNotContain(import, setup.AccessNote); Assert.Contains(import, guide.AccessNote);
+            Assert.Contains(setup.AccessNote, setup.Rows[3].AccessibleName);
+            Assert.True(guide.CanImportAccess);
+            WpfContext.Complete(guide.Execute(SetupWizardAction.CopyReg));
+            Assert.StartsWith("copy Windows Registry Editor", computer.Shell.Log.Last());
+            // The checks list keeps it as a note, neither as an alarm nor as work the setup would still do.
+            var check = pages.CheckPage.EnvironmentRows.Single(row => row.Check.Id == "openness-allowlist");
+            Assert.Equal((true, true, false, Loc.Current["Env.AllowListNotRemembered"]), (check.Passed, check.ShowResult, check.InHand, check.Result));
+            Assert.Equal(0, pages.CheckPage.EnvironmentAttentionCount);
+            Assert.Contains(works, check.Result);
+            // Later checks and another run ask nothing.
+            computer.Recheck(); WpfContext.Drain();
+            guide.OpenOneClick();
+            // An old connection proves nothing about today, so "nothing to change" never stands alone.
+            Assert.Equal(Loc.Current["Env.OneClickNoChange"] + "\n" + guide.AccessSummary, setup.ChangeText);
+            setup.Start(); Complete(setup);
+            Assert.Equal((OneClickPhase.Done, 1), (setup.Phase, computer.Attached));
+        }
+        // Nor does a restarted Workbench. The file identifies nobody.
+        Assert.DoesNotContain("S-1-", File.ReadAllText(StatePath));
+        using (var pages = Pages(computer))
+        {
+            var setup = Guide(pages, computer, load: true).OneClick;
+            setup.Guide.OpenOneClick(); setup.Start(); Complete(setup);
+            Assert.Equal((OneClickPhase.Done, 1, true), (setup.Phase, computer.Attached, setup.HasAccessNote));
+        }
+        // An updated worker, another Windows user and a copy on another computer have to be allowed again.
+        foreach (Action change in new Action[] { () => computer.WorkerFile = "worker 2",
+            () => { computer.WorkerFile = "worker 1"; computer.User = "S-1-5-21-2"; },
+            () => { computer.User = "S-1-5-21-1"; computer.Id = "computer 2"; } })
+        {
+            change();
+            using var pages = Pages(computer);
+            var setup = Guide(pages, computer, load: true).OneClick;
+            Assert.Equal([Loc.Current["Env.OneClickChangeAccess"]], setup.Changes);
+            Assert.Equal(CheckStatus.Fail, pages.CheckPage.Environment.Groups[0].Rows.Single(row => row.Id == "openness-allowlist").Status);
+        }
+    });
+
     [Fact]
-    public void Yes_only_asks_for_one_more_connection_and_no_ends_with_its_reason() => wpf.Run(() =>
+    public void After_the_sign_out_a_connection_without_an_entry_goes_on_too() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { SignOutNeeded = true };
+        computer.Break(OneClickPart.Group, "change"); computer.Break(OneClickPart.Access, "change");
+        using (var pages = Pages(computer))
+        {
+            var setup = Guide(pages, computer).OneClick;
+            setup.Choose(SetupWizardRole.SameComputer); setup.Start(); Complete(setup);
+            Assert.Equal((OneClickPhase.SignOut, 0), (setup.Phase, computer.Attached));
+        }
+        computer.SignIn(member: true); computer.Answers.Enqueue("yes");
+        using var next = Pages(computer, rechecked: false);
+        var resumed = Guide(next, computer, load: true).OneClick;
+        computer.Recheck(); WpfContext.Drain(); Complete(resumed);
+        Assert.Equal((OneClickPhase.Done, 1, true), (resumed.Phase, computer.Attached, resumed.HasAccessNote));
+    });
+
+    // The same step by step: the step is done and its button says "Next". Whatever ends the access opens it again.
+    [Theory]
+    [InlineData(AppLanguage.Chinese)]
+    [InlineData(AppLanguage.English)]
+    public void The_access_step_is_done_after_a_connection_without_an_entry(AppLanguage language) => wpf.RunWithLanguage(language, () =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { Installed = ["20", "21"] };
+        computer.Break(OneClickPart.Access, "change");
+        using var pages = Pages(computer);
+        var guide = Guide(pages, computer);
+        var toasts = new List<ToastKind>();
+        pages.Feedback += (_, feedback) => { if (feedback.Source == "environment") toasts.Add(feedback.Kind); };
+        computer.ReportsChecks = true;
+        guide.ChooseRole(SetupWizardRole.SameComputer);
+        guide.GoTo(SetupWizardStep.AllowList);
+        void Connect(string answer)
+        {
+            computer.Answers.Enqueue(answer);
+            WpfContext.Complete(guide.Execute(guide.PrimaryAction)); WpfContext.Drain();
+        }
+        void Open(string key)
+        {
+            Assert.Equal((FeatureTone.Warning, Loc.Current["Env.WizardSkip"], true, "", Loc.Current["Env.WizardCannotConnect"]),
+                (guide.Tone, guide.NextLabel, guide.ShowQuestion, guide.AccessNote, guide.AccessHelpTitle));
+            Assert.StartsWith(Loc.Current[key], guide.ActionResult);
+        }
+        foreach (var (answer, key) in new[] { ("no", "Env.WizardAttachDenied"), ("held", "Env.WizardAttachWorked"), ("timeout", "Env.WizardAttachFailed") })
+        {
+            Connect(answer); Open(key);
+            Assert.Equal(ToastKind.Error, toasts[^1]);
+            Connect("yes");
+            // The result of these checks already knows of the connection.
+            Assert.Equal(ToastKind.Success, toasts[^1]);
+            Assert.Equal((FeatureTone.Success, Loc.Current["Env.WizardNext"], false, true, guide.AccessNote, Loc.Current["Env.WizardAttachConnected"]),
+                (guide.Tone, guide.NextLabel, guide.ShowQuestion, guide.ShowStatus, guide.Status, guide.ActionResult));
+            Assert.Equal((true, true, Loc.Current["Env.WizardAsksAgain"]), (guide.CanCopyReg, guide.HasGuidance, guide.AccessHelpTitle));
+            guide.GoTo(SetupWizardStep.Connect);
+            Assert.DoesNotContain(guide.OpenSteps, row => row.Step == SetupWizardStep.AllowList);
+            guide.GoTo(SetupWizardStep.AllowList);
+        }
+        // An answer that did not come from the question says nothing about the access.
+        Connect("used");
+        Assert.Equal(FeatureTone.Success, guide.Tone);
+        // The entry is there after "Yes to all": nothing is left to say.
+        Connect("all");
+        Assert.Equal((FeatureTone.Success, "", Loc.Current.T("Env.WizardAccessAllowed", "V21")), (guide.Tone, guide.AccessNote, guide.Status));
+        Assert.Null(new SetupWizardStore(StatePath).Load()!.Connected);
+    });
+
+    // The check covers every installed release. One that never connected is unconfirmed: not passed, and no alarm either.
+    [Fact]
+    public void A_release_that_never_connected_is_unconfirmed_without_an_alarm() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { Installed = ["20", "21"], OtherReleaseAllowed = false };
+        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+        using var pages = Pages(computer);
+        var setup = Guide(pages, computer).OneClick;
+        setup.Choose(SetupWizardRole.SameComputer); setup.Start(); Complete(setup);
+        Assert.Equal((OneClickPhase.Done, true), (setup.Phase, setup.HasAccessNote));
+        var check = Assert.Single(pages.CheckPage.PendingChecks);
+        Assert.Equal(("openness-allowlist", false, false, Loc.Current["Env.WizardStepOpen"]), (check.Check.Id, check.Passed, check.Warning, check.Status));
+        Assert.Equal((0, pages.CheckPage.PendingHeader), (pages.CheckPage.EnvironmentAttentionCount, pages.CheckPage.EnvironmentSummary));
+        Assert.Equal(EnvironmentFindingStatus.Fail, computer.Findings.Single(finding => finding.Id == "openness-allowlist").Status);
+    });
+
+    // A .reg import or an AI client's connection brings the entry without this guide. The next check ends the mark, for good.
+    [Fact]
+    public void An_entry_from_elsewhere_ends_the_mark() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer);
+        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+        using var pages = Pages(computer);
+        var setup = Guide(pages, computer).OneClick;
+        setup.Choose(SetupWizardRole.SameComputer); setup.Start(); Complete(setup);
+        Assert.NotNull(new SetupWizardStore(StatePath).Load()!.Connected);
+        computer.Allow(); computer.Recheck(); WpfContext.Drain();
+        Assert.Null(new SetupWizardStore(StatePath).Load()!.Connected);
+        computer.Break(OneClickPart.Access, "change"); computer.Recheck(); WpfContext.Drain();
+        setup.Guide.OpenOneClick();
+        Assert.Equal([Loc.Current["Env.OneClickChangeAccess"]], setup.Changes);
+    });
+
+    // Without the registry nobody knows whether TIA Portal remembers it. The connection itself still counts, in this window.
+    [Fact]
+    public void A_connection_counts_while_the_registry_cannot_be_read() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { AccessReadable = false };
+        using var pages = Pages(computer);
+        var guide = Guide(pages, computer);
+        guide.ChooseRole(SetupWizardRole.SameComputer); guide.GoTo(SetupWizardStep.AllowList);
+        Assert.Equal((FeatureTone.Unchecked, Loc.Current.T("Env.WizardAccessUnknown", "V21")), (guide.Tone, guide.Status));
+        void Connect(string answer)
+        { computer.Answers.Enqueue(answer); WpfContext.Complete(guide.Execute(guide.PrimaryAction)); WpfContext.Drain(); }
+        Connect("yes");
+        Assert.Equal((FeatureTone.Success, Loc.Current.T("Env.WizardAccessUnread", "V21"), Loc.Current["Env.WizardNext"]),
+            (guide.Tone, guide.Status, guide.NextLabel));
+        Connect("no");
+        Assert.Equal(FeatureTone.Unchecked, guide.Tone);
+    });
+
+    // The row of the checks follows the selected release at once, and so does the text of "Report a problem".
+    [Fact]
+    public void Another_release_changes_the_access_row_at_once() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { Installed = ["20", "21"], OtherReleaseAllowed = false };
+        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+        using var pages = Pages(computer);
+        var guide = Guide(pages, computer);
+        guide.ChooseRole(SetupWizardRole.SameComputer); guide.GoTo(SetupWizardStep.AllowList);
+        WpfContext.Complete(guide.Execute(guide.PrimaryAction)); WpfContext.Drain();
+        using var feedback = pages.CheckPage.CreateFeedback();
+        int texts = 0;
+        feedback.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(feedback.Text)) texts++; };
+        EnvironmentRow Row() => pages.CheckPage.EnvironmentRows.Single(row => row.Check.Id == "openness-allowlist");
+        Assert.Equal((false, 0), (Row().Warning, pages.CheckPage.EnvironmentAttentionCount));
+        pages.CollaborationPage.Release = "20";
+        Assert.Equal((true, 1), (Row().Warning, pages.CheckPage.EnvironmentAttentionCount));
+        Assert.True(texts > 0); Assert.Contains("not fine", feedback.Text);
+        pages.CollaborationPage.Release = "21";
+        Assert.Equal((false, 0), (Row().Warning, pages.CheckPage.EnvironmentAttentionCount));
+    });
+
+    // Each window stores only what it changed itself.
+    [Fact]
+    public void Two_windows_keep_each_others_connections() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { Installed = ["20", "21"], OtherReleaseAllowed = false };
+        computer.Break(OneClickPart.Access, "change");
+        using var first = Pages(computer);
+        using var second = Pages(computer);
+        SetupWizardViewModel one = Guide(first, computer), two = Guide(second, computer);
+        one.ChooseRole(SetupWizardRole.SameComputer); two.ChooseRole(SetupWizardRole.SameComputer);
+        second.CollaborationPage.Release = "20";
+        void Connect(SetupWizardViewModel guide, string answer)
+        {
+            guide.GoTo(SetupWizardStep.AllowList);
+            computer.Answers.Enqueue(answer); WpfContext.Complete(guide.Execute(guide.PrimaryAction)); WpfContext.Drain();
+        }
+        string[] Stored() => new SetupWizardStore(StatePath).Load()!.Connected?.Workers.Keys.Order().ToArray() ?? [];
+        Connect(one, "yes"); Connect(two, "yes");
+        Assert.Equal(["20", "21"], Stored());
+        Connect(one, "no");
+        Assert.Equal(["20"], Stored());
+        // The other window saves its place and does not bring the refused one back.
+        two.GoTo(SetupWizardStep.Service);
+        Assert.Equal(["20"], Stored());
+        // A refusal counts for a connection that only the other window knows of.
+        Connect(one, "yes");
+        Assert.Equal(["20", "21"], Stored());
+        second.CollaborationPage.Release = "21";
+        Connect(two, "no");
+        Assert.Equal(["20"], Stored());
+        Assert.Equal((FeatureTone.Warning, ""), (two.Tone, two.AccessNote));
+    });
+
+    [Fact]
+    public void Cancelling_while_TIA_Portal_is_waited_for_ends_the_wait() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { TiaRuns = false };
+        computer.Break(OneClickPart.Access, "change");
+        using var pages = Pages(computer);
+        var setup = Guide(pages, computer).OneClick;
+        setup.PollDelay = TimeSpan.FromHours(1);
+        setup.Choose(SetupWizardRole.SameComputer); setup.Start();
+        Until(() => setup.IsStartTia);
+        Assert.True(setup.CanCancel);
+        setup.Cancel(); Complete(setup);
+        Assert.Equal((OneClickPhase.Start, false, false, 0), (setup.Phase, setup.Running, setup.HasFailure, computer.Attached));
+    });
+
+    // 4.6.9 stored the SID of the user whose setup waits for the sign-in. That setup goes on, and the SID leaves the file.
+    [Fact]
+    public void A_wait_stored_with_the_SID_goes_on() => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { SignOutNeeded = true };
+        computer.Break(OneClickPart.Group, "change");
+        using (var pages = Pages(computer))
+        {
+            var setup = Guide(pages, computer).OneClick;
+            setup.Choose(SetupWizardRole.SameComputer); setup.Start(); Complete(setup);
+        }
+        string file = File.ReadAllText(StatePath), hash = SetupWizardStore.UserId(computer.User);
+        Assert.Contains(hash, file); Assert.DoesNotContain(computer.User, file);
+        File.WriteAllText(StatePath, file.Replace(hash, computer.User, StringComparison.Ordinal));
+        computer.SignIn(member: true);
+        using var next = Pages(computer, rechecked: false);
+        var resumed = Guide(next, computer, load: true).OneClick;
+        computer.Recheck(); WpfContext.Drain(); Complete(resumed);
+        Assert.Equal((OneClickPhase.Done, true), (resumed.Phase, resumed.Resumed));
+        Assert.DoesNotContain(computer.User, File.ReadAllText(StatePath));
+    });
+
+    [Theory]
+    [InlineData("""{"user":"u","computer":"c","workers":{"21":21}}""")]
+    [InlineData("""{"user":5,"computer":"c","workers":{"21":"w"}}""")]
+    [InlineData("""{"user":"u","computer":"c","workers":{"21":"w","21":"x"}}""")]
+    [InlineData("\"text\"")]
+    public void Damaged_connections_do_not_lose_the_place(string connected)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(StatePath)!);
+        File.WriteAllText(StatePath, "{\"version\":2,\"role\":\"SameComputer\",\"step\":\"Service\",\"dismissed\":false,\"oneClick\":true,\"connected\":"
+            + connected + "}");
+        Assert.Equal(new SetupWizardState(SetupWizardRole.SameComputer, SetupWizardStep.Service, false, false, true), new SetupWizardStore(StatePath).Load());
+    }
+
+    // The text of "Report a problem" and the report in the diagnostic package name the same checks with the same words.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Both_reports_name_the_missing_entry_after_a_connection(bool otherAllowed) => wpf.Run(() =>
+    {
+        var computer = new Computer(SetupWizardRole.SameComputer) { Installed = ["20", "21"], OtherReleaseAllowed = otherAllowed };
+        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
+        using var pages = Pages(computer);
+        var guide = Guide(pages, computer);
+        guide.OneClick.Choose(SetupWizardRole.SameComputer); guide.OneClick.Start(); Complete(guide.OneClick);
+        using var feedback = pages.CheckPage.CreateFeedback();
+        string words = Loc.Current[otherAllowed ? "Env.AllowListNotRemembered" : "Env.AllowListMismatch"];
+        // The scripted checks name a failure "not fine"; the report builds its words from the finding.
+        Assert.Contains(otherAllowed ? words : "not fine", feedback.Text);
+        var access = computer.Findings.Where(finding => finding.Id == "openness-allowlist");
+        Assert.Equal(words, Assert.Single(ProblemReport.Findings(access, guide.ChecksNotNeeded, guide.AccessEvidence)).Result);
+    });
+
+    [Fact]
+    public void Yes_only_is_done_with_one_connection_and_no_ends_with_its_reason() => wpf.Run(() =>
     {
         var computer = new Computer(SetupWizardRole.SameComputer);
         computer.Break(OneClickPart.Access, "change");
-        computer.Answers.Enqueue("yes"); computer.Answers.Enqueue("all");
+        computer.Answers.Enqueue("yes");
         using var pages = Pages(computer);
         var setup = Guide(pages, computer).OneClick;
         setup.Choose(SetupWizardRole.SameComputer);
-        setup.Start();
-        Until(() => setup.YesOnly);
-        Assert.Equal((OneClickPhase.TiaDialog, 1), (setup.Phase, computer.Attached));
-        setup.ConnectAgain(); Complete(setup);
-        Assert.Equal((OneClickPhase.Done, 2, false), (setup.Phase, computer.Attached, setup.YesOnly));
+        setup.Start(); Complete(setup);
+        Assert.Equal((OneClickPhase.Done, 1, true), (setup.Phase, computer.Attached, setup.HasAccessNote));
 
-        // Cancelling while TIA Portal waits for an answer ends the wait at once.
-        computer.Break(OneClickPart.Access, "change"); computer.Answers.Enqueue("yes");
-        computer.Recheck(); WpfContext.Drain();
-        setup.Guide.OpenOneClick(); setup.Start();
-        Until(() => setup.YesOnly);
-        setup.Cancel(); Complete(setup);
-        Assert.Equal((OneClickPhase.Start, 3), (setup.Phase, computer.Attached));
+        // After an update the new worker file is asked for again.
+        computer.WorkerFile = "worker 2"; computer.Recheck(); WpfContext.Drain();
+        setup.Guide.OpenOneClick();
+        Assert.Equal((OneClickPhase.Start, 1), (setup.Phase, computer.Attached));
 
         foreach (var (answer, key) in new[] { ("no", "Env.WizardAttachDenied"), ("timeout", "Env.WizardAttachFailed"), ("used", "Env.WizardAttachInUse"),
             ("held", "Env.WizardStillHeld") })
@@ -799,7 +1095,7 @@ public sealed class OneClickSetupTests(WpfContext wpf) : IDisposable
         internal Remote Shell { get; }
         internal string Endpoint { get; }
         internal List<string> Cards { get; } = ["192.168.56.10"];
-        internal string[] Installed { get; init; } = ["21"];
+        internal string[] Installed { get; set; } = ["21"];
         internal List<OneClickPart> Changes { get; } = [];
         internal Queue<string> Answers { get; } = new();
         internal Action<OneClickPart>? Reached;
@@ -809,6 +1105,12 @@ public sealed class OneClickSetupTests(WpfContext wpf) : IDisposable
         internal bool Url = true, Firewall = true, HelperWorks = true, TiaInFront = true, OtherReleaseAllowed = true;
         internal string User = "S-1-5-21-1", Id = "computer 1", BlockedBy = "", MaybeBlockedBy = "";
         internal bool UrlTaken, Readable = true;
+        // The real service raises its log with every finished check, which shows the notification.
+        internal bool ReportsChecks;
+        internal string WorkerFile = "worker 1";
+        internal bool AccessReadable = true;
+        /// <summary>The entry is there, whoever made it.</summary>
+        internal void Allow() => _broken.Remove(OneClickPart.Access);
         internal DateTimeOffset Now = SetupWizardTests.Now;
         internal volatile bool TiaRuns = true;
         internal int Attached, WindowsOpenAfter;
@@ -848,12 +1150,18 @@ public sealed class OneClickSetupTests(WpfContext wpf) : IDisposable
                     { ReleaseStates = Installed.ToDictionary(key => key, _ => "installed") },
                 new("membership", group ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, _membership ?? (group ? "Pass" : "Fail"), Reason),
                 new("tia-process-user", OtherUser ? EnvironmentFindingStatus.Guidance : EnvironmentFindingStatus.Pass, OtherUser ? "OtherUser" : "Pass"),
-                new("openness-allowlist", access ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, access ? "Pass" : "Fail")
+                new("openness-allowlist", access ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, access ? "Pass" : "Fail",
+                    access ? "" : "no AllowList entry\nWindows Registry Editor Version 5.00\n\n[HKEY_LOCAL_MACHINE\\" + OpennessAllowList.RegistryKey + "\\"
+                        + EnvironmentBundleFiles.WorkerExecutable("21") + "\\Entry]")
                     { ReleaseStates = Installed.ToDictionary(key => key, key => key != "21" ? OtherReleaseAllowed ? "match" : "missing"
-                        : access ? "match" : "missing") },
+                        : access ? "match" : "missing"),
+                      ReleaseWorkers = Installed.ToDictionary(key => key, key => key + " " + WorkerFile) },
                 new("url", Url ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, Url ? "Pass" : "Fail"),
                 new("firewall", Firewall ? EnvironmentFindingStatus.Pass : EnvironmentFindingStatus.Fail, Firewall ? "Pass" : "Fail")];
+            if (!AccessReadable) Findings = [.. Findings.Where(finding => finding.Id != "openness-allowlist"),
+                new("openness-allowlist", EnvironmentFindingStatus.Unknown, "Unknown", "denied")];
             Groups = Rows(null); Raise(nameof(Groups));
+            if (ReportsChecks) Raise(nameof(LogTail));
         });
 
         private IReadOnlyList<EnvironmentGroup> Rows(CheckStatus? all) => [new(LocalizedText.Literal("TIA Portal"),
