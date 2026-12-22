@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-## [4.6.10] - 2026-12-21
+## [4.6.10] - 2026-12-22
 
 [版本说明](docs/releases/v4.6.10.md) · [Release notes](docs/releases/v4.6.10.md#english).
 
