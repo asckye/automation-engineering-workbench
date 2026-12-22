@@ -108,6 +108,10 @@ namespace TiaMcp.Offline.Tests
         [InlineData("-(#Button)", false)]
         [InlineData("\"DB\".Button", false)]
         [InlineData("'a' + \"Button\"", false)]
+        [InlineData("a\n\t<&\"' 中文 b", true)]
+        [InlineData("5\"", true)]
+        [InlineData("#\"open", true)]
+        [InlineData("\"open #Button", false)]
         public void Only_a_literal_that_names_a_variable_is_refused(string literal, bool accepted)
         {
             foreach (var (json, field) in new[]

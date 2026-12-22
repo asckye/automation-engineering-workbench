@@ -190,7 +190,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "NOT", "AND", "OR", "XOR", "MOD" };
 
         // Otherwise only text that can never belong to a literal counts: a quoted name or #name outside a string.
-        // The # of a typed literal (T#5s, 16#FF, P#DB1.DBX0.0) follows its prefix directly.
+        // The # of a typed literal (T#5s, 16#FF, P#DB1.DBX0.0) follows its prefix directly. A quote without a partner names nothing.
         internal static string? LiteralProblem(string value)
         {
             if (NamedConstant.IsMatch(value.Trim())) return null;
@@ -207,11 +207,13 @@ namespace TiaMcp.Logic.ModelContextProtocol
                 else if (c == '"')
                 {
                     int close = value.IndexOf('"', i + 1);
-                    if (before != '#' || close < 0) return LiteralNamesVariable;
+                    if (close < 0) continue;
+                    if (before != '#') return LiteralNamesVariable;
                     i = close;
                 }
                 else if (c == '#' && before != '#' && NoTypePrefix(value, i)
-                    && i + 1 < value.Length && (char.IsLetter(value[i + 1]) || value[i + 1] == '_' || value[i + 1] == '"'))
+                    && i + 1 < value.Length && (char.IsLetter(value[i + 1]) || value[i + 1] == '_'
+                        || (value[i + 1] == '"' && value.IndexOf('"', i + 2) >= 0)))
                     return LiteralNamesVariable;
             }
             return null;
