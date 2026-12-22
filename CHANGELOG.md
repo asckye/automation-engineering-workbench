@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [4.6.10] - 2026-12-21
+
+[版本说明](docs/releases/v4.6.10.md) · [Release notes](docs/releases/v4.6.10.md#english).
+
 ### Fixed
 
 - `BuildPlcFbBlock`, `BuildPlcFcBlock`, `BuildStructuredText` and `BuildAndImportPlcArtifact` now name the field when `condition`, `source`, `target`, `name` or a `sym` item holds an expression, `TRUE` or `FALSE` instead of one variable name, for example `/fbBlock/structuredText/operations/0/condition`. The message says what is accepted and that an expression is written as op `line`; the parameter schema says the same. Before, the first three tools returned a general message with an empty field ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47), reported by SunnyLi-2000).
