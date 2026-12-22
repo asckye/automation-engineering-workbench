@@ -99,7 +99,8 @@ internal sealed class HostSession : IHostSession
                 mcpSessionId = server.SessionId ?? SessionKey;
                 registerAi?.Invoke(mcpSessionId); registerAi = null;
             }
-            aiNotifications ??= new SessionNotifications(this, server, OperatorEndpoint.Report);
+            // The client's transport closes after Dispose; an ended session starts no notifier.
+            if (!disposed) aiNotifications ??= new SessionNotifications(this, server, OperatorEndpoint.Report);
         }
     }
     // Stamps the first tools/list the SDK answered for this session's AI client; first-connect evidence for the setup wizard.
@@ -366,9 +367,20 @@ internal sealed class HostSession : IHostSession
         try { closed.Cancel(); }
         finally
         {
-            lock (sync) closeSignalled = true;
-            FinishDisposal();
+            try { StopAiNotifications(); }
+            finally
+            {
+                lock (sync) closeSignalled = true;
+                FinishDisposal();
+            }
         }
+    }
+    // The AI client's transport closes when Dispose returns, but a running call defers FinishDisposal. Later states reach only operators.
+    private void StopAiNotifications()
+    {
+        SessionNotifications? notifications;
+        lock (sync) notifications = aiNotifications;
+        notifications?.DisposeAsync().AsTask().GetAwaiter().GetResult();
     }
     private void FinishDisposal()
     {
@@ -378,7 +390,6 @@ internal sealed class HostSession : IHostSession
             resourcesDisposed = true;
             finalWorkerState = workerState();
         }
-        if (aiNotifications != null) aiNotifications.DisposeAsync().AsTask().GetAwaiter().GetResult();
         stagingRegistration?.Dispose(); dispose();
         LateResults.Clear();
         closed.Dispose();

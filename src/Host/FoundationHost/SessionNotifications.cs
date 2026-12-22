@@ -16,9 +16,11 @@ internal sealed class SessionNotifications : IAsyncDisposable
     { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
     private readonly CancellationTokenSource stopping = new();
     private readonly Task sending;
+    private readonly Lazy<Task> stopped;
     internal SessionNotifications(IHostSession session, SdkMcpServer server, Action<Exception> report)
     {
         this.session = session; this.server = server; this.report = report;
+        stopped = new(Stop);
         session.StateChanged += Publish;
         sending = Send();
     }
@@ -37,7 +39,9 @@ internal sealed class SessionNotifications : IAsyncDisposable
         catch (Exception error) when (error is IOException or OperationCanceledException or ObjectDisposedException or InvalidOperationException or McpException)
         { if (!stopping.IsCancellationRequested) report(error); }
     }
-    public async ValueTask DisposeAsync()
+    // Every caller waits for the one stop. A handler captured before it finds the channel complete and sends nothing.
+    public ValueTask DisposeAsync() => new(stopped.Value);
+    private async Task Stop()
     {
         session.StateChanged -= Publish;
         pending.Writer.TryComplete();

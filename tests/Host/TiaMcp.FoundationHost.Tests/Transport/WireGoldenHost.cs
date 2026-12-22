@@ -41,8 +41,11 @@ internal static class WireGoldenHost
                 { IsBackground = true, Name = "Wire golden fixture stop" }.Start();
         }
         using var logger = new TiaMcp.FoundationHost.HostFileLogger(options.ReleaseKey);
-        return TiaMcp.FoundationHost.SharedReleaseHost.RunForTest(options, logger, source => source, stopping.Token,
-            inject ? WireFaultTools.Install : null).GetAwaiter().GetResult();
+        using var workbench = inject ? new WireWorkbench(options) : null;
+        int exit = TiaMcp.FoundationHost.SharedReleaseHost.RunForTest(options, logger, source => source, stopping.Token,
+            workbench == null ? null : workbench.Install).GetAwaiter().GetResult();
+        workbench?.Finish();
+        return exit;
     }
 }
 

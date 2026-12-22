@@ -16,6 +16,8 @@
 - 常量中含有变量或表达式时（例如 `literalValue` 写成 `NOT #Ready`）现在会被拒绝；此前会当作常量写入 XML（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
 - `BuildPlcUdt`, `BuildPlcGlobalDb`, `BuildPlcTagTable` and the block builders name the field for a duplicate name, a tag address without `%` and a number below 1 ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47)).
 - `BuildPlcUdt`、`BuildPlcGlobalDb`、`BuildPlcTagTable` 和各块构建工具在名称重复、变量地址缺少 `%` 或编号小于 1 时会指出出错的字段（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
+- When a stdio client closes stdin while a call from an attached Workbench is still running, stderr no longer shows `Operator endpoint: ObjectDisposedException`. The host now stops sending session states to the client before it closes its output; the last state reports the call as in progress if it is still running. The attached Workbench still receives the state after the call ends, as long as its connection is open ([#51](https://github.com/asckye/automation-engineering-workbench/issues/51), reported by wavous).
+- 已连接的工作台仍有调用在运行时，如果 stdio 客户端关闭 stdin，stderr 不再出现 `Operator endpoint: ObjectDisposedException`。主机现在先停止向客户端发送会话状态，再关闭输出；调用仍在运行时，最后一条状态会如实标明“进行中”。只要连接还在，工作台仍会收到调用结束后的状态（[#51](https://github.com/asckye/automation-engineering-workbench/issues/51)，wavous 报告）。
 
 ## [4.6.9] - 2026-12-20
 
