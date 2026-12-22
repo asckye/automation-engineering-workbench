@@ -48820,6 +48820,73 @@
           "identifier": "WireGoldenHost/Run( string [  ] args ):8c866b885f9bcb5ac6eb1584bfcf1a099795c6d322d283a909461b94f9e488bd-\u003E8bad2ada4bb75823fc53226ee74ea6941e027c7045bef2efb633c155885a5914"
         }
       ]
+    },
+    {
+      "task": "4.6.10",
+      "maintainerDate": "2026-12-21",
+      "reason": "Maintainer approved the 12 listed test changes: tool description samples (#47), the wire golden host helper (#51) and the setup guide tests that follow the new access step (#52).",
+      "items": [
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v17.txt",
+          "kind": "fixture-changed",
+          "identifier": "d2486c58c0ca8128a6341e4db0ea297e62e428245e4deb50b8224cfba9dfa4a1-\u003E86de721e3e457e584daff166113260a79980ff58d0eeaae1cafb7824ec2a908d"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v20.txt",
+          "kind": "fixture-changed",
+          "identifier": "6f5e10f46fd53bfb63fb3a1c41aa656b199697179b87382b88ce3d37a6ac9cb2-\u003E4d2af81be92fe02e7f01d0c45a23b6465482ce8825531a19e9c3e30b04a3355e"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/tools-list-content-v21.txt",
+          "kind": "fixture-changed",
+          "identifier": "64ec09be3c22a50a4d5b398063783e3cffd8fd7c8f3f73097f40cb60e5e88aed-\u003E356906efa7ac2b9387b16a7be1575d856d836e1b6ea5c45fb4ff62508208bf25"
+        },
+        {
+          "path": "tests/Host/TiaMcp.FoundationHost.Tests/Transport/WireGoldenHost.cs",
+          "kind": "helper-changed",
+          "identifier": "WireGoldenHost/Run( string [  ] args ):8bad2ada4bb75823fc53226ee74ea6941e027c7045bef2efb633c155885a5914-\u003E05621d5758fce825ce03d8d113dc0b1173194851997dea5b7b62b6d373092880"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupTests.cs",
+          "kind": "helper-changed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupTests.Computer/Publish( ):bda8a41a54ff54c27ab4bc7f5ae3c1f4a478a9ce52b8c9b185e406430feebe82-\u003E2a0ce56070e414c728c04a73ca898ed60b3b9025a388a25c7822d0dce54144a3"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupTests.cs",
+          "kind": "test-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupTests/Yes_only_asks_for_one_more_connection_and_no_ends_with_its_reason( ):dce5434085b851dafa142077169eab68221fd75597e749ba0e9395f31c4fa71b"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupFocusTests/The_focus_moves_to_what_needs_the_user_and_never_away_from_another_page( ):206c0dc2f8f596ecf4c9e7aba4f327a9ecd9d46257423dd4f4357887bd8abdf6:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupFocusTests/The_focus_moves_to_what_needs_the_user_and_never_away_from_another_page( ):32ef465dc856e779662a6d9a05d5c425ec2cc0054fccd8455acb9baee8c2ee47:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupFocusTests/The_focus_moves_to_what_needs_the_user_and_never_away_from_another_page( ):510b454f3ede193536e11541da1b26bcbe0f41e1f947a11280f40cc87218f8f7:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupFocusTests/The_focus_moves_to_what_needs_the_user_and_never_away_from_another_page( ):63386dfed21c7cc4ee25b0e0043dc5d312cb15b91e16e337c14283b6b31e9962:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupViewTests/Every_screen_renders_whole( AppLanguage language , string theme , int width , int height ):ca9f0aa473157b585b5883fd9ace7579b5f7adcf55e2ed79ddc9a47d1421c424:1"
+        },
+        {
+          "path": "tests/Workbench/TiaOpenness.Gui.Tests/OneClickSetupViewTests.cs",
+          "kind": "assertion-removed",
+          "identifier": "TiaOpenness.Gui.Tests.OneClickSetupViewTests/Every_screen_renders_whole( AppLanguage language , string theme , int width , int height ):ccd35ee9ecfb12d846df8f02a62edd04b1e35a025f6e8ce925f682ec9b7b7d3c:1"
+        }
+      ]
     }
   ]
 }
