@@ -15,6 +15,9 @@ public partial class MainWindow
     private IApprovalNotification _approvalNotification = new WindowsApprovalNotification();
     private bool _featuresDisposed;
 
+    /// <summary>Whether the main window or one of its dialogs is active; tests replace it because their windows never come to the foreground.</summary>
+    internal Func<bool> HasActiveWindow { get; set; } = static () => Application.Current.Windows.OfType<Window>().Any(window => window.IsActive);
+
     private void InitializeFeaturePages()
     {
         ConfigureFeaturePages(new CallJournalService(_model.SelectedReleaseKey), new AuditLogService(),
@@ -108,15 +111,14 @@ public partial class MainWindow
         var help = LocalizedText.Key("Approval.ToastHelp");
         if (request.Actor == "workbench" && request.OperatorCallId != null && _model.Panel?.Attached == true)
         { OpenDrawer("Approvals"); ApprovalsContent.FocusRequest(request.Id); }
-        if (WindowState == WindowState.Minimized)
+        if (!HasActiveWindow())
         {
             try
             {
                 _approvalNotification.Show(title.Resolve(), help.Resolve(), () => Dispatcher.Invoke(() =>
                 {
                     if (_featuresDisposed) return;
-                    WindowState = WindowState.Normal;
-                    Activate();
+                    RestoreAndActivate();
                     OpenDrawer("Approvals");
                     ApprovalsContent.FocusRequest(request.Id);
                 }));
@@ -124,6 +126,14 @@ public partial class MainWindow
             catch (Exception ex) { System.Diagnostics.Trace.TraceWarning("Approval notification failed: {0}", ex.Message); }
         }
     }
+
+    /// <summary>Brings the window to the front. Leaving the minimized state returns to the state before it, so a maximized window is maximized again.</summary>
+    internal void RestoreAndActivate()
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
     private void DisposeFeaturePages()
     {
         _featuresDisposed = true;

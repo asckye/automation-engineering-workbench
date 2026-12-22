@@ -341,6 +341,7 @@ public sealed class FeaturePageTests(WpfContext wpf)
             var approvals = FeaturePageFixtures.Approvals(false); var notification = new FeaturePageFixtures.Notification();
             var window = new MainWindow(FakeProjectClient.Model(new FakeDialogService()), false, approvals);
             window.ConfigureFeaturePages(new FeaturePageFixtures.Journal(), new FeaturePageFixtures.Audit(), new FeaturePageFixtures.Environment(), notification, () => FeaturePageFixtures.Now);
+            window.HasActiveWindow = () => window.WindowState != WindowState.Minimized;
             try
             {
                 WpfContext.ShowWindow(window);

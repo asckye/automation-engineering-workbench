@@ -9,7 +9,7 @@ public interface IApprovalNotification : IDisposable
     public void Hide();
 }
 
-/// <summary>The native notification is created only for an incoming request while minimised.</summary>
+/// <summary>The native notification is created only for an incoming request while no workbench window is active.</summary>
 public sealed class WindowsApprovalNotification : IApprovalNotification
 {
     private readonly Action<NotifyIcon> _showBalloon;

@@ -62,9 +62,7 @@ public partial class App : Application
         var instance = new WorkbenchInstance("TiaOpenness.Workbench", () =>
             Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() =>
             {
-                if (MainWindow is not { } window) return;
-                if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-                window.Activate();
+                if (MainWindow is MainWindow window) window.RestoreAndActivate();
             })));
         if (!instance.IsFirst) { instance.Dispose(); Shutdown(); return; }
 

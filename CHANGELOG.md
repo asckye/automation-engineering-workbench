@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The workbench now shows its Windows notification for a new approval request whenever none of its windows is active, for example behind TIA Portal or the AI client; before, it did so only while minimized, so requests could time out unnoticed. Clicking the notification no longer shrinks a maximized window ([#53](https://github.com/asckye/automation-engineering-workbench/issues/53)).
+- 只要工作台没有活动窗口（例如被 TIA Portal 或 AI 客户端挡住），收到新的审批请求时就会显示 Windows 通知；此前只在最小化时显示，请求可能在无人注意时超时。点击通知不再把最大化的窗口缩小（[#53](https://github.com/asckye/automation-engineering-workbench/issues/53)）。
+
 ## [4.6.10] - 2026-12-22
 
 [版本说明](docs/releases/v4.6.10.md) · [Release notes](docs/releases/v4.6.10.md#english).
