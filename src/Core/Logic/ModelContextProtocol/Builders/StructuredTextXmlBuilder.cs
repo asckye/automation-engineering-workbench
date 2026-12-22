@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using TiaMcp.Adapters.Contracts;
 
@@ -64,7 +65,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
             {
                 if (string.IsNullOrWhiteSpace(c))
                     throw new ArgumentException("An SCL local-variable path segment must not be empty.", nameof(components));
-                EnsureLocalSymbolSegment(c);
+                Refuse(LocalSegmentProblem(c));
             }
 
             _xml.Append("<Access Scope=\"LocalVariable\" UId=\"").Append(Next()).AppendLine("\">");
@@ -126,49 +127,113 @@ namespace TiaMcp.Logic.ModelContextProtocol
         {
             if (string.IsNullOrWhiteSpace(nameSpec))
                 throw new ArgumentException("An SCL variable name must not be empty.", nameof(nameSpec));
-            var trimmed = nameSpec.Trim();
-            if (trimmed.StartsWith("#", StringComparison.Ordinal)) trimmed = trimmed.Substring(1);
-            var hasQuote = trimmed.Contains('"');
-            // 去除所有引号，再按 . 分段
-            var stripped = trimmed.Replace("\"", "");
-            var parts = stripped.Split('.');
-            if (hasQuote) return GlobalVariable(parts);
-            if (parts.Length > 1) return LocalVariable(parts);
-            return LocalVariable(stripped);
+            Refuse(SymbolProblem(nameSpec));
+            var parts = SymbolParts(nameSpec, out bool global);
+            return global ? GlobalVariable(parts) : LocalVariable(parts);
         }
 
-        // 护栏：局部变量段必须是合法 SCL 标识符。condition / source / line 的 {sym} 全部经此校验，
-        // 把「整段表达式被当成单个变量名」的静默错误从 TIA 编译期提前到离线 dryRun 阶段。
-        // 全局（带引号）符号名允许空格/特殊字符，故只校验局部段，不在 GlobalVariable 调用。
-        private static void EnsureLocalSymbolSegment(string segment)
+        private static string[] SymbolParts(string nameSpec, out bool global)
+        {
+            var trimmed = nameSpec.Trim();
+            if (trimmed.StartsWith("#", StringComparison.Ordinal)) trimmed = trimmed.Substring(1);
+            global = trimmed.Contains('"');
+            // 去除所有引号，再按 . 分段
+            return trimmed.Replace("\"", "").Split('.');
+        }
+
+        // The builder enforces the rules below, and the input validation asks the same methods for the field it names.
+        // The Foundation profile adds narrower rules of its own: it takes "DB.member", but not the "DB".member the builder also reads.
+        // The texts are fixed and never contain the caller's value.
+        internal const string OneVariable = "one variable name";
+        internal const string OneGlobalName = "one quoted global name";
+        internal const string OneConstant = "one constant";
+        internal const string NotOneGlobalName = "One global name is required here. Put the whole path in one pair of quotes, for example " +
+            "\"DB_Line.Ready\", without # before it. Write an expression as op line with one sym, token or lit item for each part, " +
+            "and an array element or a quoted local name as SCL source.";
+        private const string NotOneVariable = "One variable name is required here, not an expression, array element or constant. " +
+            "Write an expression as op line with one sym, token or lit item for each part, assign a constant with literalValue, " +
+            "and write anything else as SCL source.";
+        private const string BooleanIsNoVariable =
+            "TRUE and FALSE are constants, not variable names. Assign them with literalValue, or use a lit item in op line.";
+        private const string LiteralNamesVariable = "A constant cannot contain a variable or an expression. " +
+            "Write an expression as op line: each variable as a sym item, each operator as a token item and each constant as a lit item.";
+
+        // 局部变量段必须是合法 SCL 标识符；全局（带引号）符号名允许空格/特殊字符，故只校验局部段。
+        internal static string? LocalSegmentProblem(string segment)
         {
             var s = segment.Trim();
-            bool valid = s.Length > 0 && (char.IsLetter(s[0]) || s[0] == '_');
-            for (var i = 1; valid && i < s.Length; i++)
-                if (!char.IsLetterOrDigit(s[i]) && s[i] != '_')
-                    valid = false;
+            bool valid = s.Length > 0 && (char.IsLetter(s[0]) || s[0] == '_') && s.All(c => char.IsLetterOrDigit(c) || c == '_');
+            if (!valid) return NotOneVariable;
+            return string.Equals(s, "TRUE", StringComparison.OrdinalIgnoreCase) || string.Equals(s, "FALSE", StringComparison.OrdinalIgnoreCase)
+                ? BooleanIsNoVariable : null;
+        }
 
-            if (!valid)
-                throw new ArgumentException(
-                    "Invalid SCL local symbol: \"" + segment
-                        + "\". It contains operators/whitespace/parentheses and appears to be an expression rather than a single variable name." +
-                    "condition / source / {sym} accept only a single variable name; for complex expressions use op:\"line\" + items[], " +
-                    "For CASE/FOR/WHILE or function calls (ABS/LIMIT/TON, etc.), use external SCL (ImportPlcExternalSource + " +
-                        "GenerateBlocksFromExternalSource).",
-                    nameof(segment));
+        internal static string? SymbolProblem(string nameSpec)
+        {
+            var parts = SymbolParts(nameSpec, out bool global);
+            return global ? parts.Any(string.IsNullOrWhiteSpace) || !GlobalPath.IsMatch(nameSpec.Trim()) ? NotOneGlobalName : null
+                : parts.Select(LocalSegmentProblem).FirstOrDefault(problem => problem != null);
+        }
 
-            if (string.Equals(s, "TRUE", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(s, "FALSE", StringComparison.OrdinalIgnoreCase))
-                throw new ArgumentException(
-                    "SCL Boolean literal \"" + segment + "\" cannot be used as a symbol. For assignments use literalValue/value; inline use {lit:\"" + s
-                        .ToUpperInvariant() + "\"}.",
-                    nameof(segment));
+        internal static string? GlobalPathProblem(string path) =>
+            path.Split('.').Any(string.IsNullOrWhiteSpace) ? "Every part of the global path needs a name." : null;
+
+        // Quoted parts may hold any text; outside the quotes only dots and plain identifiers are allowed.
+        private static readonly Regex GlobalPath = new Regex(
+            @"\A(?:""[^""]+""|[\p{L}_][\p{L}\p{Nd}_]*)(?:\.(?:""[^""]+""|[\p{L}_][\p{L}\p{Nd}_]*))*\z", RegexOptions.CultureInvariant);
+
+        // "Limit", #Limit and "Type"#Value alone can be a named constant. TIA exports write it with another scope, but the schema
+        // allows this form, so it stays accepted.
+        private static readonly Regex NamedConstant = new Regex(
+            @"\A(?:#?""[^""]+""|#[\p{L}_][\p{L}\p{Nd}_]*|""[^""]+""#(?:""[^""]+""|[\p{L}_][\p{L}\p{Nd}_]*))\z", RegexOptions.CultureInvariant);
+        private static readonly HashSet<string> Operators =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "NOT", "AND", "OR", "XOR", "MOD" };
+
+        // Otherwise only text that can never belong to a literal counts: a quoted name or #name outside a string.
+        // The # of a typed literal (T#5s, 16#FF, P#DB1.DBX0.0) follows its prefix directly.
+        internal static string? LiteralProblem(string value)
+        {
+            if (NamedConstant.IsMatch(value.Trim())) return null;
+            bool text = false;
+            for (var i = 0; i < value.Length; i++)
+            {
+                char c = value[i], before = i == 0 ? ' ' : value[i - 1];
+                if (text)
+                {
+                    if (c == '$') i++;
+                    else if (c == '\'') text = false;
+                }
+                else if (c == '\'') text = true;
+                else if (c == '"')
+                {
+                    int close = value.IndexOf('"', i + 1);
+                    if (before != '#' || close < 0) return LiteralNamesVariable;
+                    i = close;
+                }
+                else if (c == '#' && before != '#' && NoTypePrefix(value, i)
+                    && i + 1 < value.Length && (char.IsLetter(value[i + 1]) || value[i + 1] == '_' || value[i + 1] == '"'))
+                    return LiteralNamesVariable;
+            }
+            return null;
+        }
+
+        private static bool NoTypePrefix(string value, int end)
+        {
+            int start = end;
+            while (start > 0 && (char.IsLetterOrDigit(value[start - 1]) || value[start - 1] == '_')) start--;
+            return start == end || Operators.Contains(value.Substring(start, end - start));
+        }
+
+        private static void Refuse(string? problem)
+        {
+            if (problem != null) throw new ArgumentException(problem);
         }
 
         public StructuredTextXmlBuilder LiteralConstant(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 throw new ArgumentException("An SCL constant must not be empty.", nameof(value));
+            Refuse(LiteralProblem(value));
 
             _xml.Append("<Access Scope=\"LiteralConstant\" UId=\"").Append(Next()).AppendLine("\">");
             _xml.Append("<Constant UId=\"").Append(Next()).AppendLine("\">");
@@ -221,6 +286,17 @@ namespace TiaMcp.Logic.ModelContextProtocol
             if (indent > 0) Blank(indent);
             Token("END_IF").Token(";").NewLine();
             return this;
+        }
+
+        private static readonly HashSet<string> BranchKeywords =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "THEN", "ELSE", "DO", "OF", "REPEAT" };
+
+        // Ends op line. lastToken is null after a symbol or constant; a semicolon after a branch keyword would be an empty statement.
+        internal StructuredTextXmlBuilder EndLine(string? lastToken)
+        {
+            string last = lastToken?.Trim() ?? "";
+            if (last != ";" && !BranchKeywords.Contains(last)) Token(";");
+            return NewLine();
         }
 
         public string BuildInnerXml()

@@ -114,7 +114,7 @@ internal sealed class FoundationV4Tool : McpServerTool
                 var refusal = input.Error ?? (input.Value as LadFcBlockSpec)?.EdgeContactRefusal();
                 return refusal != null ? (null, refusal) : (ConstructionAdapter.ToBuilderJson(input.Value!), null);
             };
-            return ReplaceJsonParameter(key, contract.Schema);
+            return ReplaceJsonParameter(key, TypedToolInput.For(typeof(T))!.Schema);
         }
         // Snapshot-ToolContracts reads the tool and parameter names from each construction case.
         switch (source.Name)
@@ -620,7 +620,8 @@ internal sealed class FoundationV4Tool : McpServerTool
         catch (WorkerOperationException ex) when (ex.Condition == "worker-call-running")
         { return await Recorded(FoundationV4Result.Failure(release, tool.Name, id, false, write, null, ex)); }
         catch (McpProtocolException ex) when (ex.ErrorCode == McpErrorCode.InvalidParams)
-        { return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, FoundationV4Result.Invalid(""))); }
+        // Only the name of the typed parameter is added; the builder's text may repeat the caller's values.
+        { return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, FoundationV4Result.Invalid(parameter ?? ""))); }
         catch (UnregisteredUsageToolException error)
         { return await Recorded(FoundationV4Result.Reject(release, tool.Name, id, new Error(error.Message, new InvalidArgumentDetails("toolName", [])))); }
         catch (Exception ex) when (ex is ArgumentException or JsonException or InvalidOperationException)

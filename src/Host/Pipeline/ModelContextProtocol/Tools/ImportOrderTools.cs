@@ -7,6 +7,7 @@ using System.Linq;
 using System.IO;
 using System.Collections.Generic;
 using TiaMcp.Logic.V4.Domain;
+using TiaMcp.Logic.V4.Inputs;
 using TiaMcp.Logic.V4.Construction;
 using ModelContextProtocol.Protocol;
 using System;
@@ -63,7 +64,13 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
         {
             try
             {
-                return ConstructionAdapter.ToBuilderJson(input.Resolve(kind));
+                var spec = input.Resolve(kind);
+                FoundationConstructionValidation.BuilderRules(spec);
+                return ConstructionAdapter.ToBuilderJson(spec);
+            }
+            catch (ArgumentException error) when (error.InnerException is InputRejectionException { IsLimit: false, HasLocation: true } located)
+            {
+                throw new Rejected(located.ToError(parameter));
             }
             catch (ArgumentException)
             {

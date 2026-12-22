@@ -6892,7 +6892,7 @@
         "fbBlock"
       ],
       "description": "[OFFLINE] In-memory V21 SCL block composition with existing helpers. Registered on V21 only. V21 candidate XML only. Not import-ready. No file reads/writes, connection or worker calls. Supply a typed object/array with exact camelCase fields, never a JSON string. Examples: GetToolUsage(toolName).",
-      "example": "{\"outputReleaseKey\":\"21\",\"fbBlock\":{\"blockName\":\"FB_Ready\",\"blockNumber\":11,\"inputs\":[],\"outputs\":[{\"name\":\"Ready\",\"datatype\":\"Bool\"}],\"structuredText\":{\"operations\":[{\"op\":\"assign\",\"target\":\"#Ready\",\"literalValue\":\"TRUE\"}]}}}"
+      "example": "{\"outputReleaseKey\":\"21\",\"fbBlock\":{\"blockName\":\"FB_Ready\",\"blockNumber\":11,\"inputs\":[{\"name\":\"Start\",\"datatype\":\"Bool\"},{\"name\":\"Stop\",\"datatype\":\"Bool\"}],\"outputs\":[{\"name\":\"Ready\",\"datatype\":\"Bool\"}],\"structuredText\":{\"operations\":[{\"op\":\"line\",\"items\":[{\"token\":\"IF\"},{\"sym\":\"#Start\"},{\"token\":\"AND\"},{\"token\":\"NOT\"},{\"sym\":\"#Stop\"},{\"token\":\"THEN\"}]},{\"op\":\"assign\",\"target\":\"#Ready\",\"literalValue\":\"TRUE\",\"indent\":4},{\"op\":\"else\"},{\"op\":\"assign\",\"target\":\"#Ready\",\"literalValue\":\"FALSE\",\"indent\":4},{\"op\":\"endif\"}]}}}"
     },
     {
       "name": "BuildPlcAliasAlarmLad",

@@ -2093,12 +2093,13 @@
                                       "type": "string"
                                     },
                                     "source": {
+                                      "description": "One variable name; no expression. Use literalValue for a constant and op line for an expression.",
                                       "maxLength": 4096,
                                       "minLength": 0,
                                       "type": "string"
                                     },
                                     "target": {
-                                      "description": "Variable that is assigned.",
+                                      "description": "One variable name that is assigned.",
                                       "maxLength": 4096,
                                       "minLength": 0,
                                       "pattern": "\\S",
@@ -2122,7 +2123,7 @@
                                       "type": "integer"
                                     },
                                     "literalValue": {
-                                      "description": "Literal to assign, instead of source.",
+                                      "description": "One constant to assign instead of source, e.g. TRUE or T#5s; no variable.",
                                       "maxLength": 4096,
                                       "minLength": 0,
                                       "type": "string"
@@ -2155,6 +2156,7 @@
                               "minProperties": 0,
                               "properties": {
                                 "condition": {
+                                  "description": "One variable name, e.g. #Ready; no expression, TRUE or FALSE. Write an expression as op line.",
                                   "maxLength": 4096,
                                   "minLength": 0,
                                   "pattern": "\\S",
@@ -2341,6 +2343,7 @@
                                   "type": "integer"
                                 },
                                 "items": {
+                                  "description": "Parts of one SCL line in order, e.g. {\"token\":\"IF\"},{\"sym\":\"#A\"},{\"token\":\"AND\"},{\"sym\":\"#B\"},{\"token\":\"THEN\"}. A final ; is added, except after THEN, ELSE, DO, OF and REPEAT.",
                                   "items": {
                                     "anyOf": [
                                       {
@@ -2348,6 +2351,7 @@
                                         "minProperties": 0,
                                         "properties": {
                                           "sym": {
+                                            "description": "One variable name: #local or \"DB.member\" in quotes.",
                                             "maxLength": 4096,
                                             "minLength": 0,
                                             "pattern": "\\S",
@@ -2364,6 +2368,7 @@
                                         "minProperties": 0,
                                         "properties": {
                                           "token": {
+                                            "description": "One keyword or operator, e.g. AND.",
                                             "maxLength": 4096,
                                             "minLength": 0,
                                             "pattern": "\\S",
@@ -2380,6 +2385,7 @@
                                         "minProperties": 0,
                                         "properties": {
                                           "lit": {
+                                            "description": "One constant, e.g. TRUE.",
                                             "maxLength": 4096,
                                             "minLength": 0,
                                             "pattern": "\\S",
@@ -2396,6 +2402,7 @@
                                         "minProperties": 0,
                                         "properties": {
                                           "raw": {
+                                            "description": "Like token, without a space before it.",
                                             "maxLength": 4096,
                                             "minLength": 0,
                                             "pattern": "\\S",

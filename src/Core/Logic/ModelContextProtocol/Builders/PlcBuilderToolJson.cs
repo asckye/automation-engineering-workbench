@@ -319,7 +319,7 @@ namespace TiaMcp.Logic.ModelContextProtocol
                         //   {token:"AND"}    关键字 / 运算符 token（前后自动加 Blank，除 ( ) , ; ）
                         //   {lit:"FALSE"}    字面常量
                         //   {raw:"("}        裸 token（不自动加 Blank）
-                        // 末尾自动追加 ; + newline（除非最后一项已是 ; 或 raw=";"）
+                        // 末尾自动追加 ; + newline（除非最后一项已是 ; 或 THEN/ELSE/DO/OF/REPEAT）
                         if (indent > 0) builder.Blank(indent);
                         EmitLine(builder, op, i);
                         break;
@@ -373,10 +373,8 @@ namespace TiaMcp.Logic.ModelContextProtocol
                     throw new ArgumentException("$.operations[" + opIndex + "].items[" + k + "] requires one of sym / token / lit / raw");
                 }
             }
-            // 末尾若不是 ; 则补 ;
-            if (lastTokenText != ";")
-                builder.Token(";");
-            builder.NewLine();
+            // 末尾若不是 ; 或 THEN/ELSE/DO/OF/REPEAT 则补 ;
+            builder.EndLine(lastTokenText);
         }
 
         private static FlgNetCallParameter ReadFlgNetParameter(JsonObject parameter, int index)

@@ -445,6 +445,7 @@ public sealed class VersionControlAdmissionTests
             tools = catalogForTest == null ? pipeline.AllTools : pipeline.Tools.ToArray();
         }
         internal IDisposable EnterSession() => pipeline.EnterSession();
+        internal JsonElement Schema(string name) => tools.Single(t => t.ProtocolTool.Name == name).ProtocolTool.InputSchema;
         internal Task<CallToolResult> Call(string name, object args) => tools.Single(t => t.ProtocolTool.Name == name).InvokeAsync(
             new RequestContext<CallToolRequestParams>(SdkRequests.NewDetached(), SdkRequests.JsonRpc("tools/call"), new() {
                     Name = name, Arguments = Arguments(JsonSerializer.Serialize(args)) }))

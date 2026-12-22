@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using TiaMcp.Logic.ModelContextProtocol;
 using TiaMcp.Logic.V4.Inputs;
 
 namespace TiaMcp.Logic.V4.Construction
@@ -74,6 +75,80 @@ namespace TiaMcp.Logic.V4.Construction
                     }
                 }
             }
+            BuilderRules(spec);
+        }
+
+        // Rules the builders enforce themselves, checked before building so that a refusal names its field.
+        // Nothing here is stricter than the builder, so the full profile can use it as well.
+        internal static void BuilderRules(ConstructionSpec spec)
+        {
+            switch (spec)
+            {
+                case UdtSpec udt: Unique(udt.Members.Select((m, i) => (m.Name, At("/members", i)))); break;
+                case GlobalDbSpec db:
+                    Positive(db.DbNumber, "/dbNumber");
+                    Unique(db.StaticMembers.Select((m, i) => (m.Name, At("/staticMembers", i))));
+                    break;
+                case PlcTagTableSpec table:
+                    Unique(table.Tags.Select((t, i) => (t.Name, At("/tags", i))));
+                    for (int i = 0; i < table.Tags.Count; i++)
+                        Require(table.Tags[i].LogicalAddress.StartsWith("%", StringComparison.Ordinal), "An absolute address starts with %.",
+                            At("/tags", i) + "/logicalAddress", "absolute address such as %I0.0");
+                    break;
+                case StructuredTextSpec st: Operations(st, ""); break;
+                case SclBlockSpec block:
+                    Positive(block.BlockNumber, "/blockNumber");
+                    var fb = block as FbBlockSpec;
+                    Unique(Rows(block.Inputs, block.Outputs, fb?.Inouts, fb?.Statics, fb?.Temps).Select(row => (row.Member.Name, row.Place)));
+                    Operations(block.StructuredText, "/structuredText");
+                    break;
+                case LadFcBlockSpec lad: Positive(lad.BlockNumber, "/blockNumber"); break;
+            }
+        }
+
+        private static void Operations(StructuredTextSpec spec, string at)
+        {
+            void Variable(string value, string place) => Accept(StructuredTextXmlBuilder.SymbolProblem(value), place,
+                value.Contains('"') ? StructuredTextXmlBuilder.OneGlobalName : StructuredTextXmlBuilder.OneVariable);
+            void Constant(string value, string place) => Accept(StructuredTextXmlBuilder.LiteralProblem(value), place, StructuredTextXmlBuilder.OneConstant);
+            void Accept(string? problem, string place, string expected) => Require(problem == null, problem ?? "", place, expected);
+            for (int i = 0; i < spec.Operations.Count; i++)
+            {
+                string here = At(at + "/operations", i);
+                switch (spec.Operations[i])
+                {
+                    case AssignmentStatement assignment:
+                        Variable(assignment.Target, here + "/target");
+                        if (assignment.Source != null) Variable(assignment.Source, here + "/source");
+                        else Constant(assignment.LiteralValue!, here + "/literalValue");
+                        break;
+                    case ConditionStatement condition: Variable(condition.Condition, here + "/condition"); break;
+                    case LiteralStatement literal: Constant(literal.Value, here + "/value"); break;
+                    case SymbolStatement { Op: "local" } local:
+                        Accept(StructuredTextXmlBuilder.LocalSegmentProblem(local.Name), here + "/name", StructuredTextXmlBuilder.OneVariable);
+                        break;
+                    case SymbolStatement { Op: "global" } global:
+                        Accept(StructuredTextXmlBuilder.GlobalPathProblem(global.Name), here + "/name", "one global name");
+                        break;
+                    case SymbolStatement { Op: "symbol" } symbol: Variable(symbol.Name, here + "/name"); break;
+                    case LineStatement line:
+                        for (int j = 0; j < line.Items.Count; j++)
+                        {
+                            var item = line.Items[j];
+                            if (item.Kind == LineItemKind.Symbol) Variable(item.Text, At(here + "/items", j));
+                            else if (item.Kind == LineItemKind.Literal) Constant(item.Text, At(here + "/items", j));
+                        }
+                        break;
+                }
+            }
+        }
+
+        private static void Positive(int number, string at) => Require(number > 0, "The number must be greater than zero.", at, "integer from 1");
+        private static void Unique(IEnumerable<(string Name, string Place)> rows)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (name, place) in rows)
+                Require(names.Add(name), "The name is already used in this list; upper and lower case are the same.", place + "/name", "unique name");
         }
 
         private static IEnumerable<(FlgNetCallSpec Call, string At)> Calls(ConstructionSpec spec) => spec is LadFcBlockSpec lad
@@ -86,9 +161,7 @@ namespace TiaMcp.Logic.V4.Construction
             int count = 0;
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (reserveReturn) names.Add("Ret_Val");
-            var rows = sections.SelectMany((section, s) => (section ?? Array.Empty<Member>())
-                .Select((member, i) => (Member: member, Place: At(SectionNames[s], i))));
-            foreach (var (member, place) in rows)
+            foreach (var (member, place) in Rows(sections))
             {
                 ConstructionJson.Limit(++count, ConstructionJson.MaxItems);
                 Require(names.Add(member.Name), "Duplicate or reserved interface name.", place + "/name");
@@ -97,6 +170,9 @@ namespace TiaMcp.Logic.V4.Construction
                 if (ladder) { Identifier(member.Name, place + "/name"); DataType(member.Datatype, place + "/datatype"); }
             }
         }
+
+        private static IEnumerable<(Member Member, string Place)> Rows(params IReadOnlyList<Member>?[] sections) =>
+            sections.SelectMany((section, s) => (section ?? Array.Empty<Member>()).Select((member, i) => (member, At(SectionNames[s], i))));
 
         private static void StructuredText(StructuredTextSpec spec, string at)
         {
@@ -163,15 +239,18 @@ namespace TiaMcp.Logic.V4.Construction
         private static void Symbol(string value, string at)
         {
             Attribute(value, at);
-            Require(!string.IsNullOrWhiteSpace(value) && value == value.Trim(), "Unsupported symbol whitespace.", at);
+            Require(!string.IsNullOrWhiteSpace(value) && value == value.Trim(), "Unsupported symbol whitespace.", at,
+                StructuredTextXmlBuilder.OneVariable);
             var text = value.StartsWith("#", StringComparison.Ordinal) ? value.Substring(1) : value;
             if (text.Contains('"'))
             {
                 Require(!value.StartsWith("#", StringComparison.Ordinal) && text.Length >= 3 && text[0] == '"'
-                    && text[text.Length - 1] == '"' && text.Count(c => c == '"') == 2, "Unsupported quoted symbol path.", at);
+                    && text[text.Length - 1] == '"' && text.Count(c => c == '"') == 2,
+                    StructuredTextXmlBuilder.NotOneGlobalName, at, StructuredTextXmlBuilder.OneGlobalName);
                 text = text.Substring(1, text.Length - 2);
             }
-            Require(!text.Split('.').Any(s => string.IsNullOrWhiteSpace(s) || s != s.Trim()), "Invalid symbol path.", at);
+            Require(!text.Split('.').Any(s => string.IsNullOrWhiteSpace(s) || s != s.Trim()), "Invalid symbol path.", at,
+                value.Contains('"') ? StructuredTextXmlBuilder.OneGlobalName : StructuredTextXmlBuilder.OneVariable);
         }
         private static void Identifier(string text, string at) => Require(InputGuard.Identifier(text) && (char.IsLetter(text[0]) || text[0] == '_'),
             "Simple PLC identifier required.", at, "simple PLC identifier");

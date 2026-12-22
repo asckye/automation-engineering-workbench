@@ -134,8 +134,7 @@ internal static class OfflineCompositionBuilders
                             lastToken = key is "token" or "raw" ? text : null;
                             if (i % 32 == 31) RequireOutputBound(builder.BuildInnerXml());
                         }
-                        if (lastToken != ";") builder.Token(";");
-                        builder.NewLine(); break;
+                        builder.EndLine(lastToken); break;
                     default: throw new ArgumentException("Unsupported operation.");
                 }
                 RequireOutputBound(builder.BuildInnerXml());

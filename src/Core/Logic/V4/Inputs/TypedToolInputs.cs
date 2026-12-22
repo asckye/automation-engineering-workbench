@@ -69,6 +69,20 @@ namespace TiaMcp.Logic.V4.Inputs
             return JsonSerializer.SerializeToElement(root);
         }
 
+        private static readonly Dictionary<string, string> OperationTexts = new Dictionary<string, string>
+        {
+            ["condition"] = "One variable name, e.g. #Ready; no expression, TRUE or FALSE. Write an expression as op line.",
+            ["target"] = "One variable name that is assigned.",
+            ["source"] = "One variable name; no expression. Use literalValue for a constant and op line for an expression.",
+            ["literalValue"] = "One constant to assign instead of source, e.g. TRUE or T#5s; no variable.",
+            ["items"] = "Parts of one SCL line in order, e.g. {\"token\":\"IF\"},{\"sym\":\"#A\"},{\"token\":\"AND\"},{\"sym\":\"#B\"},{\"token\":\"THEN\"}. " +
+                "A final ; is added, except after THEN, ELSE, DO, OF and REPEAT.",
+            ["sym"] = "One variable name: #local or \"DB.member\" in quotes.",
+            ["token"] = "One keyword or operator, e.g. AND.",
+            ["lit"] = "One constant, e.g. TRUE.",
+            ["raw"] = "Like token, without a space before it.",
+        };
+
         private static readonly IReadOnlyDictionary<Type, IReadOnlyDictionary<string, string>> FieldTexts =
             new Dictionary<Type, IReadOnlyDictionary<string, string>>
         {
@@ -130,9 +144,10 @@ namespace TiaMcp.Logic.V4.Inputs
                 ["staticMembers"] = "Members of the data block.",
                 ["blockName"] = "fc and fb: name of the block.",
                 ["structuredText"] = "Body as ordered operations.",
-                ["literalValue"] = "Literal to assign, instead of source.",
-                ["target"] = "Variable that is assigned.",
-            },
+            }.Concat(OperationTexts).ToDictionary(text => text.Key, text => text.Value),
+            [typeof(FcBlockSpec)] = OperationTexts,
+            [typeof(FbBlockSpec)] = OperationTexts,
+            [typeof(StructuredTextSpec)] = OperationTexts,
         };
 
         private static TypedToolInput? BuildContract(Type type)

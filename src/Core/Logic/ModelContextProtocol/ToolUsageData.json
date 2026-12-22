@@ -27272,7 +27272,16 @@
         "fbBlock": {
           "blockName": "FB_Ready",
           "blockNumber": 11,
-          "inputs": [],
+          "inputs": [
+            {
+              "name": "Start",
+              "datatype": "Bool"
+            },
+            {
+              "name": "Stop",
+              "datatype": "Bool"
+            }
+          ],
           "outputs": [
             {
               "name": "Ready",
@@ -27282,9 +27291,45 @@
           "structuredText": {
             "operations": [
               {
+                "op": "line",
+                "items": [
+                  {
+                    "token": "IF"
+                  },
+                  {
+                    "sym": "#Start"
+                  },
+                  {
+                    "token": "AND"
+                  },
+                  {
+                    "token": "NOT"
+                  },
+                  {
+                    "sym": "#Stop"
+                  },
+                  {
+                    "token": "THEN"
+                  }
+                ]
+              },
+              {
                 "op": "assign",
                 "target": "#Ready",
-                "literalValue": "TRUE"
+                "literalValue": "TRUE",
+                "indent": 4
+              },
+              {
+                "op": "else"
+              },
+              {
+                "op": "assign",
+                "target": "#Ready",
+                "literalValue": "FALSE",
+                "indent": 4
+              },
+              {
+                "op": "endif"
               }
             ]
           }
@@ -45956,7 +46001,16 @@
             "fbBlock": {
               "blockName": "FB_Ready",
               "blockNumber": 11,
-              "inputs": [],
+              "inputs": [
+                {
+                  "name": "Start",
+                  "datatype": "Bool"
+                },
+                {
+                  "name": "Stop",
+                  "datatype": "Bool"
+                }
+              ],
               "outputs": [
                 {
                   "name": "Ready",
@@ -45966,9 +46020,45 @@
               "structuredText": {
                 "operations": [
                   {
+                    "op": "line",
+                    "items": [
+                      {
+                        "token": "IF"
+                      },
+                      {
+                        "sym": "#Start"
+                      },
+                      {
+                        "token": "AND"
+                      },
+                      {
+                        "token": "NOT"
+                      },
+                      {
+                        "sym": "#Stop"
+                      },
+                      {
+                        "token": "THEN"
+                      }
+                    ]
+                  },
+                  {
                     "op": "assign",
                     "target": "#Ready",
-                    "literalValue": "TRUE"
+                    "literalValue": "TRUE",
+                    "indent": 4
+                  },
+                  {
+                    "op": "else"
+                  },
+                  {
+                    "op": "assign",
+                    "target": "#Ready",
+                    "literalValue": "FALSE",
+                    "indent": 4
+                  },
+                  {
+                    "op": "endif"
                   }
                 ]
               }
@@ -45976,7 +46066,7 @@
           },
           "parameters": {
             "fbBlock": {
-              "meaning": "Typed fbBlock value with exact camelCase fields; see inputSchema. structuredText.operations needs at least one entry."
+              "meaning": "Typed fbBlock value with exact camelCase fields; see inputSchema. structuredText.operations needs at least one entry. condition, source and target take one variable name; the example writes an expression as op line."
             },
             "outputReleaseKey": {
               "exampleValue": "21",
@@ -45984,7 +46074,7 @@
             }
           },
           "operations": {},
-          "validation": "Reviewer VM evidence: V14 SP1, V15.1, V16; 2026-10-06/07. Offline in-memory builder executed on each host with outputReleaseKey=21; this is output-generation evidence, not native import acceptance. V17, V18 and V19 native execution NOT RUN. These examples do not change the current behavior policy or certify safe-v4.",
+          "validation": "Reviewer VM evidence: V14 SP1, V15.1, V16; 2026-10-06/07. Offline in-memory builder executed on each host with outputReleaseKey=21; this is output-generation evidence, not native import acceptance. V17, V18 and V19 native execution NOT RUN. These examples do not change the current behavior policy or certify safe-v4. The example with op line replaced the VM-tested one in 4.6.10 and was checked offline only; its import into TIA has NOT RUN.",
           "executionTest": "offline-in-memory",
           "note": "Available on V20/V21 only; withheld on V14 SP1–V19 because this builder emits V21 documents. The VM-tested Foundation builder examples produce V21 candidate SimaticML only (outputReleaseKey:\"21\"). Other composition builders allow only 21. UDT/GlobalDB schemas also advertise explicit older declaration targets, but those outputs were not exercised by this VM campaign. Do not import this V21 output into a V14-V19 project or infer native acceptance from successful generation.",
           "resultContract": {
@@ -73708,7 +73798,16 @@
             "fbBlock": {
               "blockName": "FB_Ready",
               "blockNumber": 11,
-              "inputs": [],
+              "inputs": [
+                {
+                  "name": "Start",
+                  "datatype": "Bool"
+                },
+                {
+                  "name": "Stop",
+                  "datatype": "Bool"
+                }
+              ],
               "outputs": [
                 {
                   "name": "Ready",
@@ -73718,9 +73817,45 @@
               "structuredText": {
                 "operations": [
                   {
+                    "op": "line",
+                    "items": [
+                      {
+                        "token": "IF"
+                      },
+                      {
+                        "sym": "#Start"
+                      },
+                      {
+                        "token": "AND"
+                      },
+                      {
+                        "token": "NOT"
+                      },
+                      {
+                        "sym": "#Stop"
+                      },
+                      {
+                        "token": "THEN"
+                      }
+                    ]
+                  },
+                  {
                     "op": "assign",
                     "target": "#Ready",
-                    "literalValue": "TRUE"
+                    "literalValue": "TRUE",
+                    "indent": 4
+                  },
+                  {
+                    "op": "else"
+                  },
+                  {
+                    "op": "assign",
+                    "target": "#Ready",
+                    "literalValue": "FALSE",
+                    "indent": 4
+                  },
+                  {
+                    "op": "endif"
                   }
                 ]
               }
@@ -73728,7 +73863,7 @@
           },
           "parameters": {
             "fbBlock": {
-              "meaning": "Typed fbBlock value with exact camelCase fields; see inputSchema. structuredText.operations needs at least one entry."
+              "meaning": "Typed fbBlock value with exact camelCase fields; see inputSchema. structuredText.operations needs at least one entry. condition, source and target take one variable name; the example writes an expression as op line."
             },
             "outputReleaseKey": {
               "exampleValue": "21",
@@ -73736,7 +73871,7 @@
             }
           },
           "operations": {},
-          "validation": "Reviewer VM evidence: V14 SP1, V15.1, V16; 2026-10-06/07. Offline in-memory builder executed on each host with outputReleaseKey=21; this is output-generation evidence, not native import acceptance. V17, V18 and V19 native execution NOT RUN. These examples do not change the current behavior policy or certify safe-v4.",
+          "validation": "Reviewer VM evidence: V14 SP1, V15.1, V16; 2026-10-06/07. Offline in-memory builder executed on each host with outputReleaseKey=21; this is output-generation evidence, not native import acceptance. V17, V18 and V19 native execution NOT RUN. These examples do not change the current behavior policy or certify safe-v4. The example with op line replaced the VM-tested one in 4.6.10 and was checked offline only; its import into TIA has NOT RUN.",
           "executionTest": "offline-in-memory",
           "note": "The VM-tested Foundation builder examples produce V21 candidate SimaticML only (outputReleaseKey:\"21\"). Other composition builders allow only 21. UDT/GlobalDB schemas also advertise explicit older declaration targets, but those outputs were not exercised by this VM campaign. Do not import this V21 output into a V14-V19 project or infer native acceptance from successful generation.",
           "resultContract": {

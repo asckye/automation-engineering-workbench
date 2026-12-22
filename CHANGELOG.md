@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `BuildPlcFbBlock`, `BuildPlcFcBlock`, `BuildStructuredText` and `BuildAndImportPlcArtifact` now name the field when `condition`, `source`, `target`, `name` or a `sym` item holds an expression, `TRUE` or `FALSE` instead of one variable name, for example `/fbBlock/structuredText/operations/0/condition`. The message says what is accepted and that an expression is written as op `line`; the parameter schema says the same. Before, the first three tools returned a general message with an empty field ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47), reported by SunnyLi-2000).
+- `BuildPlcFbBlock`、`BuildPlcFcBlock`、`BuildStructuredText` 和 `BuildAndImportPlcArtifact`：`condition`、`source`、`target`、`name` 或 `sym` 项写成表达式、`TRUE` 或 `FALSE` 而不是单个变量名时，现在会指出出错的字段，例如 `/fbBlock/structuredText/operations/0/condition`，并说明可接受的写法以及表达式应写成 op `line`；参数 schema 也写明这一点。此前前三个工具只返回笼统的消息和空字段（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)，SunnyLi-2000 报告）。
+- `BuildAndImportPlcArtifact` refuses quoted names combined with other text, such as `"Start" AND #Stop`, `#"My Var"` or `"DB".x[2].y`; before, it wrote them as one wrong global name ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47)).
+- `BuildAndImportPlcArtifact` 现在拒绝带引号的名称与其他文字混写，例如 `"Start" AND #Stop`、`#"My Var"` 或 `"DB".x[2].y`；此前会写成一个错误的全局名称（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
+- An op `line` that ends with `THEN`, `ELSE`, `DO`, `OF` or `REPEAT` no longer gets a semicolon ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47)).
+- op `line` 以 `THEN`、`ELSE`、`DO`、`OF` 或 `REPEAT` 结尾时不再自动加分号（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
+- A constant that contains a variable or an expression, such as `NOT #Ready` in `literalValue`, is refused; before, it was written into the XML as a constant ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47)).
+- 常量中含有变量或表达式时（例如 `literalValue` 写成 `NOT #Ready`）现在会被拒绝；此前会当作常量写入 XML（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
+- `BuildPlcUdt`, `BuildPlcGlobalDb`, `BuildPlcTagTable` and the block builders name the field for a duplicate name, a tag address without `%` and a number below 1 ([#47](https://github.com/asckye/automation-engineering-workbench/issues/47)).
+- `BuildPlcUdt`、`BuildPlcGlobalDb`、`BuildPlcTagTable` 和各块构建工具在名称重复、变量地址缺少 `%` 或编号小于 1 时会指出出错的字段（[#47](https://github.com/asckye/automation-engineering-workbench/issues/47)）。
+
 ## [4.6.9] - 2026-12-20
 
 [版本说明](docs/releases/v4.6.9.md) · [Release notes](docs/releases/v4.6.9.md#english).
