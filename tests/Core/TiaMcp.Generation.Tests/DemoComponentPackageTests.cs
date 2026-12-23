@@ -184,8 +184,12 @@ public sealed class DemoComponentPackageTests : IDisposable
         InstallOldDemo(edited ? library => library["types"]![0]!["title"] = new JsonObject { ["en-US"] = "My valve", ["zh-CN"] = "My valve" } : null);
         Store.AddPending("lib:tiamcp.demo-components/FB_MotorDol");
         string hash = Store.Load(StandardPackageStore.DemoPackageId, "1.0.0").ContentHash, state = File.ReadAllText(StateFile);
-        using (new FileStream(Path.Combine(Old, "sources", "plc", "FB_MotorDol.scl"), FileMode.Open, FileAccess.Read, FileShare.Read))
-            Assert.ThrowsAny<IOException>(() => InstallDemo(Store));
+        // Linux lets a folder with an open file be moved, so only Windows can fail the install this way.
+        if (OperatingSystem.IsWindows())
+        {
+            using (new FileStream(Path.Combine(Old, "sources", "plc", "FB_MotorDol.scl"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.ThrowsAny<IOException>(() => InstallDemo(Store));
+        }
         Assert.Equal(hash, Store.Load(StandardPackageStore.DemoPackageId, "1.0.0").ContentHash);
         Assert.Equal(state, File.ReadAllText(StateFile));
         Assert.Single(Demos());

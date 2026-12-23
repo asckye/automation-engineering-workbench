@@ -34,6 +34,9 @@ tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/CausalTraceParity/**/*.json text
 # MCP wire goldens (ADR 0058, 7A-1) are compared byte for byte, LF on every checkout.
 tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/WireGolden/** text eol=lf
 
+# Signal trace target goldens are compared byte for byte, LF on every checkout.
+tests/Host/TiaMcp.FoundationHost.Tests/Fixtures/SignalTrace/** text eol=lf
+
 # Release-tool vectors keep their original bytes, including LF review subjects.
 tests/Release/TiaMcp.ReleaseTool.Tests/Vectors/** -text
 

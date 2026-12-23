@@ -806,6 +806,7 @@ public sealed class SetupWizardFocusTests(WpfContext wpf)
             var wizard = window.Features.CheckPage.Wizard;
             wizard.ChooseRole(SetupWizardRole.SameComputer);
             window.Navigate("Environment");
+            WpfContext.UseDesignSize(window);
             WpfContext.ShowWindow(window); WpfContext.Drain();
             var view = window.EnvironmentContent.SetupWizard;
             var first = (ListBoxItem)view.StepList.ItemContainerGenerator.ContainerFromIndex(0);
