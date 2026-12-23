@@ -48887,6 +48887,18 @@
           "identifier": "TiaOpenness.Gui.Tests.OneClickSetupViewTests/Every_screen_renders_whole( AppLanguage language , string theme , int width , int height ):ccd35ee9ecfb12d846df8f02a62edd04b1e35a025f6e8ce925f682ec9b7b7d3c:1"
         }
       ]
+    },
+    {
+      "task": "CI-OFFLINE",
+      "maintainerDate": "2026-12-22",
+      "reason": "Maintainer approved checking the file-in-use refusal of the demo replacement on Windows only: Linux lets a folder with an open file be moved.",
+      "items": [
+        {
+          "path": "tests/Core/TiaMcp.Generation.Tests/DemoComponentPackageTests.cs",
+          "kind": "assertion-guarded",
+          "identifier": "TiaMcp.Generation.Tests.DemoComponentPackageTests/A_file_in_use_leaves_the_old_demo_complete_and_the_retry_works( bool edited ):bc7cda3f61d1873f85356a1e414e26ee85aa820be3ecb8c78a177d53ce1ae0bf:1:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-\u003E7b36cec8db783910a05f34aea5a1bffca1e3b8b0e6a3e67ed2063e16db58059b"
+        }
+      ]
     }
   ]
 }
