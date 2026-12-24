@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+## [4.6.12] - 2026-12-24
+
+[版本说明](docs/releases/v4.6.12.md) · [Release notes](docs/releases/v4.6.12.md#english).
+
+### Fixed
+
+- `AttachOpenProject` binds a multiuser local session that is open in TIA Portal V17–V21.1. It accepts both the `.amcNN` path that `ListPortalProcessProjects` suggests and the session's `.alsNN` file, and so does `--preset-project-file`. If an argument does not match, the error names the wrong field and lists the open sessions. Before, no open session could be bound ([#54](https://github.com/asckye/automation-engineering-workbench/issues/54), reported by mitarbeiteriws75).
+- `AttachOpenProject` 可以绑定已在 TIA Portal V17–V21.1 中打开的多用户本地会话。`ListPortalProcessProjects` 建议的 `.amcNN` 路径和会话的 `.alsNN` 文件都接受，`--preset-project-file` 也一样。参数不符时，错误会指出哪个字段不对，并列出已打开的会话。此前任何已打开的会话都无法绑定（[#54](https://github.com/asckye/automation-engineering-workbench/issues/54)，mitarbeiteriws75 报告）。
+- A bound local session can be read, exported and previewed. Saving, changing, compiling, downloading and committing are refused with `local-session-read-only` before TIA Portal is called, because their effect on the server project is not verified ([#54](https://github.com/asckye/automation-engineering-workbench/issues/54)).
+- 绑定的本地会话可以读取、导出和预览。保存、修改、编译、下载和提交会在调用 TIA Portal 之前以 `local-session-read-only` 拒绝，因为它们对服务器项目的影响尚未验证（[#54](https://github.com/asckye/automation-engineering-workbench/issues/54)）。
+- Classic HMI screen imports are no longer refused when only the size attributes of the existing screens cannot be read. One existing screen is exported to a temporary file and its size is read from there, at most once per directory import. A size mismatch is still refused before the import; if the size still cannot be confirmed, the error lists why each method failed ([#55](https://github.com/asckye/automation-engineering-workbench/issues/55), reported by LPD283 on V15.1).
+- 导入经典 HMI 画面时，不再只因读不到已有画面的宽高属性而拒绝：现在会把一幅已有画面导出到临时文件并从中读取尺寸，目录导入最多导出一次。尺寸不符仍会在导入前拒绝；仍无法确认时，错误会列出每种方法失败的原因（[#55](https://github.com/asckye/automation-engineering-workbench/issues/55)，LPD283 在 V15.1 上报告）。
+
 ## [4.6.11] - 2026-12-22
 
 [版本说明](docs/releases/v4.6.11.md) · [Release notes](docs/releases/v4.6.11.md#english).
