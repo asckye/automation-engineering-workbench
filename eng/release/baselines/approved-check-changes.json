@@ -48899,6 +48899,28 @@
           "identifier": "TiaMcp.Generation.Tests.DemoComponentPackageTests/A_file_in_use_leaves_the_old_demo_complete_and_the_retry_works( bool edited ):bc7cda3f61d1873f85356a1e414e26ee85aa820be3ecb8c78a177d53ce1ae0bf:1:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855-\u003E7b36cec8db783910a05f34aea5a1bffca1e3b8b0e6a3e67ed2063e16db58059b"
         }
       ]
+    },
+    {
+      "task": "4.6.12",
+      "maintainerDate": "2026-12-24",
+      "reason": "Maintainer approved the three fault fixture changes for #54: the fixture reports a multiuser local session by its inner project file and has a scenario that proves the write refusal.",
+      "items": [
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/Program.cs",
+          "kind": "assertion-removed",
+          "identifier": "Program/Run( string [  ] args ):78a8c78277b01b21c9c0f329aae5523e6324b0dbe0cfa8def4b714fff4a9995c:1"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/Program.cs",
+          "kind": "helper-changed",
+          "identifier": "Program/Run( string [  ] args ):b2e639fdbb6c3177d414ab63210696d9ec3c09abb72b1aca6ac142babd945bc0-\u003E648bbf6fcf4b7aec55bad3a90e6a5fd550778822d4e5210861e602b6d61c65e2"
+        },
+        {
+          "path": "tests/TestFixtures/TiaMcp.PlcWorker.FaultFixture/ProjectClosedFixture.cs",
+          "kind": "helper-changed",
+          "identifier": "ProjectClosedFixture/Run( string scenario ):950ff919e9576a92dc46f406b868bf72c45f6bc0f2cee6d024fc7c3926d0ba0a-\u003E81898c3751970bdf128a4c814caee5b5ae14d83a98ea3fb3d6e882ab250546a9"
+        }
+      ]
     }
   ]
 }
