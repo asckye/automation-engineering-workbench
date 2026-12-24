@@ -194,6 +194,9 @@ public sealed class BundleRootTests : IDisposable
     [InlineData("21", ".als21")]
     [InlineData("21.1", ".ap21_1")]
     [InlineData("21.1", ".ap21")]
+    [InlineData("17", ".amc17")]
+    [InlineData("21", ".amc21")]
+    [InlineData("21.1", ".amc21")]
     public void Host_presets_validate_the_exact_release_file_and_PLC_path(string release, string extension)
     {
         Put("manifest/package-manifest.json", "fixture"); Put("Project" + extension, "fixture");
@@ -212,7 +215,8 @@ public sealed class BundleRootTests : IDisposable
                 "--preset-plc-software", invalid }, scratch));
     }
 
-    [Theory, InlineData("14sp1", ".als14"), InlineData("15.1", ".als15_1"), InlineData("16", ".als16"), InlineData("15.1", ".ap15")]
+    [Theory, InlineData("14sp1", ".als14"), InlineData("15.1", ".als15_1"), InlineData("16", ".als16"), InlineData("15.1", ".ap15"), InlineData("16", ".amc16"),
+        InlineData("21", ".amc20")]
     public void Host_presets_refuse_unavailable_local_sessions_and_the_old_V15_extension(string release, string extension)
     {
         Put("manifest/package-manifest.json", "fixture"); Put("Project" + extension, "fixture");

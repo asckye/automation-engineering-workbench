@@ -464,6 +464,83 @@ public sealed class EnforcedParameterPresetTests
         }
     }
 
+    private const string SessionFile = "C:/Sessions/MyProject_LS_1/MyProject_LS_1.als21", ReportedSession = "C:/Sessions/MyProject_LS_1/LS/MyProject.amc21";
+
+    private static bool SessionRefused(CallToolResult result)
+        => (string?)result.Structured()!["error"]?["details"]?["condition"] == TiaMcp.Adapters.Contracts.LocalSessionRules.ReadOnlyCondition;
+
+    // Issue #54: with a multiuser local session bound, the host refuses every applied change before an approval or the worker.
+    [Fact]
+    public async Task Every_applied_write_to_a_bound_local_session_is_refused()
+    {
+        using var fixture = new ProjectFixture("21");
+        fixture.Worker.Project = ReportedSession;
+        var passed = new List<string>();
+        foreach (string name in Context.Current.Catalog!.All.Values.Where(tool => tool.Classification?.Operation is "WRITE" or "ONLINE-WRITE"
+            || tool.Name.StartsWith("Compile", StringComparison.Ordinal)).Select(tool => tool.Name).ToArray())
+            if (!SessionRefused(await fixture.Call(name, new JsonObject { ["dryRun"] = false }, bridge: true))) passed.Add(name);
+        // The same tools as for an older project: they do not change the bound project, or the worker decides. Reflection reads by default.
+        Assert.Equal(new[] { "ApplyToolBatch", "ClearExportHandles", "CreateProject", "DeleteExportHandle", "InvokeObject",
+            "InvokeService", "InvokeUnifiedOpenPipe",
+            "ManageMultiuserSession", "ManagePlcSimAdvancedInstance", "RestartOpennessWorker", "RetrieveProjectArchive", "RunPlcCompanionTool",
+            "RunPlcSimAdvancedTestScenario", "RunPlcTestLibrary", "SetPlcWebOperatingMode", "WritePlcSimAdvancedTags", "WritePlcWebVars",
+            "WriteUnifiedRuntimeTags" }, passed.OrderBy(name => name, StringComparer.Ordinal));
+        // A commit is refused before an approval; its preview, the reads and an older project are left to the worker.
+        foreach (bool bridge in new[] { false, true })
+            Assert.True(SessionRefused(await fixture.Call("ManageMultiuserSession", new JsonObject { ["action"] = "commit", ["dryRun"] = false,
+                ["confirmChange"] = true }, bridge)));
+        Assert.False(SessionRefused(await fixture.Call("ManageMultiuserSession", new JsonObject { ["action"] = "commit" })));
+        Assert.False(SessionRefused(await fixture.Call("ManageMultiuserSession", new JsonObject { ["action"] = "read", ["dryRun"] = false })));
+        foreach (string name in new[] { "InvokeObject", "InvokeService" })
+            Assert.True(SessionRefused(await fixture.Call(name, new JsonObject { ["dryRun"] = false, ["allowWrite"] = true }, bridge: true)));
+        Assert.True(SessionRefused(await fixture.Call("SaveProject", new JsonObject { ["dryRun"] = true })));
+        Assert.False(SessionRefused(await fixture.Call(fixture.WriteTool, new JsonObject { ["dryRun"] = true })));
+        Assert.Empty(fixture.Worker.Dispatched);
+    }
+
+    [Fact]
+    public void A_preset_for_a_session_accepts_both_of_its_files_and_no_other_session()
+    {
+        var presets = new Dictionary<string, string> { ["expectedProjectFile"] = SessionFile };
+        var supplied = new JsonObject { ["expectedProjectFile"] = ReportedSession };
+        Assert.Null(ParameterPresets.Refusal("AttachOpenProject", supplied, new[] { "expectedProjectFile" }, presets));
+        supplied["expectedProjectFile"] = ReportedSession.Replace("LS_1", "LS_2");
+        Assert.NotNull(ParameterPresets.Refusal("AttachOpenProject", supplied, new[] { "expectedProjectFile" }, presets));
+        foreach (string preset in new[] { SessionFile, ReportedSession })
+        {
+            Assert.True(PresetProjectPath.Same(preset, ReportedSession));
+            TiaMcp.Adapters.Contracts.ProjectFilePreset.RequireTarget(preset, ReportedSession);
+        }
+        Assert.False(PresetProjectPath.Same("C:/P/Line1.ap21", "C:/P/LS/Line1.amc21"));
+    }
+
+    // The preset fills in the .als file; the worker reports the bound session by its inner file.
+    [Theory]
+    [InlineData(SessionFile, true)]
+    [InlineData(ReportedSession, true)]
+    [InlineData("C:/Sessions/MyProject_LS_2/MyProject_LS_2.als21", false)]
+    public void An_exchange_reply_belongs_to_the_session_that_either_file_names(string expected, bool same)
+    {
+        var reply = new JsonObject { ["Executed"] = true, ["ProjectFile"] = ReportedSession };
+        var refused = Record.Exception(() => WorkerProtocol.ValidateExchangeResult("BindProject",
+            new JsonObject { ["projectName"] = "MyProject", ["expectedProjectFile"] = expected }, reply));
+        Assert.Equal(same, refused == null);
+        Assert.Equal(same, WorkerProtocol.SameProject(expected, ReportedSession));
+    }
+
+    [Theory]
+    [InlineData("GetSessionState", "21", ReportedSession, true)]
+    [InlineData("AttachOpenProject", "17", "C:/S/LS/P.amc17", true)]
+    [InlineData("ListPlcBlocks", "21", ReportedSession, false)]
+    [InlineData("GetSessionState", "21.1", ReportedSession, false)]
+    public void Session_replies_say_that_a_local_session_is_bound_for_reading(string tool, string release, string project, bool stated)
+    {
+        var body = JsonNode.Parse(V4Json.Serialize(Envelope.Create(new JsonObject(), null, new Meta(DateTimeOffset.UtcNow, release, tool, "id",
+            Outcome.Succeeded, Execution.ReadOnly, BehaviorPolicy.NotApplicable, Completeness.Complete, null, Array.Empty<Warning>()))))!;
+        var warnings = PresetProjectGuard.WithOlderProject(tool, body, release, project)["meta"]!["warnings"]!.AsArray();
+        Assert.Equal(stated, warnings.Any(row => ((string)row!["message"]!).StartsWith("The bound project is a multiuser local session.")));
+    }
+
     [Theory]
     [InlineData("GetSessionState", "21.1", "C:/Line1.ap21", true)]
     [InlineData("GetProjectInfo", "21.1", "C:/Line1.als21", true)]

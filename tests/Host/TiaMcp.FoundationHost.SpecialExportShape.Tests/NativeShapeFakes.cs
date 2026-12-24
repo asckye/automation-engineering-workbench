@@ -172,7 +172,8 @@ namespace TiaMcp.Adapters
     }
     internal static class PlcLifecyclePolicy
     {
-        internal static void RequireLocalSessionExecution(bool local, bool dryRun) { if(!local) throw new InvalidOperationException(); }
+        // As the product policy. The fake lifecycle is a bound local session, and its exports must run (issue #54).
+        internal static void RequireLocalSessionExecution(bool local, bool dryRun) { if(local && !dryRun) throw new InvalidOperationException(); }
     }
     internal static class PlcSpecialExportPolicy
     {

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using TiaMcp.Adapters.Contracts;
 
 namespace TiaMcp.Adapters
@@ -78,11 +80,29 @@ namespace TiaMcp.Adapters
         }
         // TIA names project files by release: V14 SP1 keeps .ap14, V15.1 uses .ap15_1 (.ap15 is the older V15 format).
         internal static string FileSuffix(string release) => TiaRelease.Get(release).ProjectSuffix;
-        internal static bool IsSessionFile(string release,string path) => IsSessionFile(release,path,FileSuffix(release));
+        internal static bool IsSessionFile(string release,string path) => IsSessionFile(release,path,FileSuffix(release),false);
         // A project that TIA Portal has open already can be bound in the older file version of the same major version, for reading (ADR 0060).
         internal static bool IsOpenSessionFile(string release,string path)
-            => IsSessionFile(release,path,OlderProjectRules.Older(release,path)?.ProjectSuffix ?? FileSuffix(release));
-        private static bool IsSessionFile(string release,string path,string major)
+            => IsSessionFile(release,path,OlderProjectRules.Older(release,path)?.ProjectSuffix ?? FileSuffix(release),true);
+        // An open session is also named by the inner project file that TIA Portal reports (ProjectFileIdentity.Same).
+        internal static T SelectOpenSession<T>(string projectName,string file,IEnumerable<(T Session,string Name,string File)> open)
+        {
+            var sessions=open.ToArray();
+            var named=sessions.Where(s=>ProjectFileIdentity.Same(file,s.File)).ToArray();
+            var exact=named.Where(s=>s.Name==projectName).ToArray();
+            if(exact.Length==1) return exact[0].Session;
+            string listed=sessions.Length==0 ? " No local session is open in this TIA Portal instance."
+                : " Open local sessions, as project name and file: "+string.Join("; ",sessions.Take(4).Select(s=>s.Name+", "+s.File))
+                    +(sessions.Length>4 ? "; and "+(sessions.Length-4)+" more." : ".");
+            if(exact.Length>1)
+                throw new AdapterPreconditionException("expectedProjectFile matches more than one open project of this local session."+listed,
+                    "expectedProjectFile");
+            if(named.Length>0)
+                throw new AdapterPreconditionException("projectName is not the project name of the local session at expectedProjectFile. Use the name of the "
+                    +"project, not of the session."+listed,"projectName");
+            throw new AdapterPreconditionException("expectedProjectFile is not an open local session."+listed,"expectedProjectFile");
+        }
+        private static bool IsSessionFile(string release,string path,string major,bool alreadyOpen)
         {
             var extension=Path.GetExtension(path);
             if(extension.Equals(".ap"+major,StringComparison.OrdinalIgnoreCase)) return false;
@@ -93,6 +113,13 @@ namespace TiaMcp.Adapters
                     "unavailable.",
                         "path",false);
                 return true;
+            }
+            if(extension.Equals(".amc"+major,StringComparison.OrdinalIgnoreCase)
+                && ReleaseToolFamilies.Available(release,"ManageMultiuserSession"))
+            {
+                if(alreadyOpen) return true;
+                throw new AdapterPreconditionException("A .amc"+major+" file is the inner project of a multiuser local session and cannot be opened by "
+                    +"itself. Use the session's .als"+major+" file, or open the session in TIA Portal and bind it with AttachOpenProject.","path");
             }
             throw new AdapterPreconditionException("Use this release's exact .ap"+major+" or supported .als"+major
                     +" file; archive, upgrade and server-open operations are unavailable."

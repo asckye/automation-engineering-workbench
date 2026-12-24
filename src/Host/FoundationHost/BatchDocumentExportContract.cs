@@ -97,9 +97,7 @@ internal static class BatchDocumentExportContract
         if(dry && status!=(inconsistent?"inconsistent":"planned")) throw new InvalidDataException("Batch eligibility summary conflict.");
         var hash=Text(result,"PlanHash");if(hash!=Hash(fields.ToArray()) || (!dry && hash!=request["expectedPlanHash"]?.GetValue<string>()))
             throw new InvalidDataException("Batch document hash mismatch.");
-        if(!dry && !string
-                .Equals(Path.GetFullPath(Text(result,"ProjectFile")),Path.GetFullPath(request["expectedProjectFile"]?.GetValue<string>()??""),StringComparison
-                    .OrdinalIgnoreCase))
+        if(!dry && !WorkerProtocol.SameProject(request["expectedProjectFile"]?.GetValue<string>(),Text(result,"ProjectFile")))
             throw new InvalidDataException("Batch document project differs from confirmation.");
         return result;
     }

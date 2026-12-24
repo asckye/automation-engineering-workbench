@@ -60,6 +60,10 @@ internal sealed class WorkerOperationException(string message,int code,string ou
 }
 internal static class WorkerProtocol
 {
+    // The bound project as the worker reports it; a local session may be named by its .als file.
+    internal static bool SameProject(string? expected,string actual)
+        => !string.IsNullOrEmpty(expected) && (string.Equals(Path.GetFullPath(expected),Path.GetFullPath(actual),StringComparison.OrdinalIgnoreCase)
+            || TiaMcp.Adapters.Contracts.ProjectFileIdentity.SameLocalSession(expected,actual));
     internal static void ValidateExchangeResult(string operation,JsonObject arguments,JsonNode? result)
     {
         if (operation.StartsWith("hardware-addressing.", StringComparison.Ordinal)) { HardwareAddressingWire.Validate(operation, result); return; }
@@ -98,9 +102,7 @@ internal static class WorkerProtocol
             throw new IOException("Exchange worker returned a conflicting or missing execution outcome; session stopped.");
         if(data["ProjectFile"] is not JsonValue project || !project.TryGetValue<string>(out var projectFile) || string.IsNullOrWhiteSpace(projectFile))
             throw new IOException("Exchange worker returned no project identity; session stopped.");
-        if(!dryRun && !string
-                .Equals(Path.GetFullPath(arguments["expectedProjectFile"]!.GetValue<string>()),Path.GetFullPath(projectFile),StringComparison
-                    .OrdinalIgnoreCase))
+        if(!dryRun && !SameProject(arguments["expectedProjectFile"]!.GetValue<string>(),projectFile))
             throw new IOException("Exchange worker result belongs to a different project; session stopped.");
         if(operation is "ExportBlocks" or "ExportTypes" or "ExportTagTables")
         {

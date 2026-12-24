@@ -461,7 +461,8 @@ namespace TiaMcp.ToolPipeline.ModelContextProtocol
             {
                 string? actual = PlanProjectFile(plan["targetIdentity"]);
                 if (actual == null) return new Error("No project is bound.", new ProjectNotBoundDetails());
-                if (TiaMcp.Adapters.Contracts.Candidates.CandidatePrimitives.CanonicalProject(actual!) != expected)
+                if (TiaMcp.Adapters.Contracts.Candidates.CandidatePrimitives.CanonicalProject(actual!) != expected
+                    && !TiaMcp.Adapters.Contracts.ProjectFileIdentity.SameLocalSession(expectedProjectFile, actual))
                     return new Error("The project binding differs from expectedProjectFile.", new IdentityMismatchDetails("project-binding", null, null));
             }
             return null;

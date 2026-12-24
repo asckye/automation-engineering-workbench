@@ -61,9 +61,8 @@ internal static class DocumentExportContract
                 throw new InvalidDataException("Document result identity mismatch.");
         if(request["preservePath"]?.GetValue<bool>()==true
                 || (!dry
-                    && (result["PlanHash"]!.GetValue<string>()!=request["expectedPlanHash"]?.GetValue<string>() || !string
-                        .Equals(Path.GetFullPath(result["ProjectFile"]!.GetValue<string>()),Path
-                            .GetFullPath(request["expectedProjectFile"]!.GetValue<string>()),StringComparison.OrdinalIgnoreCase))))
+                    && (result["PlanHash"]!.GetValue<string>()!=request["expectedPlanHash"]?.GetValue<string>()
+                        || !WorkerProtocol.SameProject(request["expectedProjectFile"]!.GetValue<string>(),result["ProjectFile"]!.GetValue<string>()))))
             throw new InvalidDataException("Document result differs from reviewed request.");
     }
 }

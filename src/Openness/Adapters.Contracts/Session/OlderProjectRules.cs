@@ -17,7 +17,8 @@ namespace TiaMcp.Adapters.Contracts
             catch (ArgumentException) { /* swallow(parse-fallback): an invalid path names no project version. */ return null; }
             return TiaRelease.All.TakeWhile(row => row != own).FirstOrDefault(row => row.MajorVersion == own.MajorVersion
                 && (extension.Equals(".ap" + row.ProjectSuffix, StringComparison.OrdinalIgnoreCase)
-                    || extension.Equals(".als" + row.ProjectSuffix, StringComparison.OrdinalIgnoreCase)));
+                    || extension.Equals(".als" + row.ProjectSuffix, StringComparison.OrdinalIgnoreCase)
+                    || extension.Equals(".amc" + row.ProjectSuffix, StringComparison.OrdinalIgnoreCase)));
         }
 
         public static string State(TiaRelease older, string release) => "The bound project has the older file version " + older.DisplayName
@@ -36,7 +37,8 @@ namespace TiaMcp.Adapters.Contracts
         // Actions of mixed tools that only write files outside the project.
         public static bool ExportAction(string action) => action.StartsWith("export", StringComparison.Ordinal) || action == "selectiveExport";
 
-        // The worker's decision, taken from managed state before any native call. An operation that is not known to leave the project alone
+        // The worker's decision for a binding that is only read: a project in an older file version, or a multiuser local session
+        // (LocalSessionRules). It is taken from managed state before any native call. An operation that is not known to leave the project alone
         // is refused. Open, create and close keep their own rules: they refuse a bound borrowed project or concern a secondary reference.
         public static bool WorkerAllows(string name, bool readOnly, string operation, string action, bool requestPreview)
         {

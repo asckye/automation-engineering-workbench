@@ -19,6 +19,9 @@ OVERWRITE-RECHECK（未发布）：**NOT RUN**，需要真机确认。在 V14 SP
 ISSUE-31（TIA Portal V21.1，GitHub #31）：**部分已测**（4.6.0，2026-12-15，结果和缺口见下文“V21.1”一节）；`21` 指向 `21.1` 的诊断和各版本并存仍为 NOT RUN。V21.1 使用自己的版本键 `21.1` 和原生 API `<Portal V21.1>\PublicAPI\V21.1\net48`；版本键 `21` 不再使用 V21.1 安装（ADR 0060）。在装有 V21.1 的机器上核对：`21` 的 `tia doctor` 与就绪结论都指向 `21.1`；`21.1` 的 `ListPortalProcessProjects` 列出正在运行的 V21.1 进程；按 pid `ConnectPortal`、`AttachOpenProject`、`GetProjectTree`、一次 PLC 读取、`CompilePlcSoftware` 和 `SaveProject`。其余项目见下文“V21.1”一节。通过前，文档和界面都标注 V21.1 未经真机验证，issue #31 保持打开。
 ARTIFACT-TARGET-CASE（未发布）：**NOT RUN**，需要真机确认。在 V14 SP1、V17、V21 工程副本上，以与已有块、UDT、变量表只差大小写的名称（如已有 `FB_Motor`、生成 `fb_motor`）调用 `BuildAndImportPlcArtifact` 预览 `overwrite=true`，核实 `targetState` 列出已有对象并以其原名记录；不带哈希执行返回 `INVALID_ARGUMENT`（`expectedPlanHash`）且未导入；带预览哈希执行成功；在 TIA 界面中修改对象后用原哈希执行返回 `PLAN_STALE`（`target-changed`）。被替换对象改为枚举目标组并逐项读取名称，预览和执行准入各读取一次，`compare-native-coverage` 列出了新的调用点。
 
+ISSUE-54（GitHub #54，多用户本地会话）：**NOT RUN**，维护方没有多用户服务器。目录布局 `<会话目录>\LS\<项目>.amc21` 只有一份 V21 用户报告，V17–V20 和 V21.1 是推断。
+在 TIA 中打开服务器项目副本的会话后，分别用 `.amcNN` 和 `.alsNN` 调用 `AttachOpenProject`，确认 `GetSessionState` 都返回 `.amcNN`；再执行一次读取和一次块导出，确认会话标记和服务器锁不变；`SaveProject`、编译、一次变量写入和 `ManageMultiuserSession` 的 `commit` 都应返回 `local-session-read-only`，会话不变。
+
 ISSUE-29（GitHub #29）：**NOT RUN**。在 V17 与 V21 上 ConnectPortal、AttachOpenProject 后，在 TIA 界面中关闭工程（TIA 保持运行），然后分别执行：一次读取（如 `GetProjectTree`）、一次确认的 PLC 写入、一次确认的硬件族写入，以及关闭发生时正在执行的写入。核对前三者返回 `PROJECT_NOT_BOUND`（`rejected-before-operation`），进行中的写入返回 `OUTCOME_UNKNOWN` 且证据含 `projectClosed: true`；核对 `GetSessionState` 随后显示已连接 TIA 但没有工程，worker 会话未中毒，在 TIA 中重新打开工程后 `AttachOpenProject` 能再次绑定，TIA 中被中断写入的目标状态另行记录。
 
 FEAT-SECRET-b（4.1）**NOT RUN**。在审批卡输入凭据，逐项验证 `OpenProject` 打开 UMAC 工程、`ManagePlcSafety` 使用安全密码、`DownloadPlc` 使用模块访问密码、`GetPlcWebVars` 登录读取。核对目标、每次确认和实际结果，检查宿主及 worker 写出的日志、数据根文件、延迟结果和 AI 客户端对话中是否出现输入值。验收记录只记结论。

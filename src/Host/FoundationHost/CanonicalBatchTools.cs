@@ -98,7 +98,8 @@ internal static class CanonicalBatchTools
                 if (binding == null || string.IsNullOrWhiteSpace((string?)binding["projectPath"]))
                     return Reject(new Error("Connect to a TIA Portal project first.", new PreconditionFailedDetails("connect-portal", null)));
                 string project = (string?)binding["projectPath"] ?? throw new InvalidOperationException("No exact project file is bound.");
-                if (!dry && ((bool?)args["confirm"] != true || (string?)args["expectedProjectFile"] != project))
+                if (!dry && ((bool?)args["confirm"] != true || (string?)args["expectedProjectFile"] != project
+                    && !ProjectFileIdentity.SameLocalSession((string?)args["expectedProjectFile"], project)))
                     return Reject(new Error("Batch execution requires confirm=true and the preview's exact expectedProjectFile.",
                                 new InvalidArgumentDetails("expectedProjectFile", Array.Empty<string>())));
                 if (!dry && tool.Name == "ExportTechnologyObjectsToDirectory")

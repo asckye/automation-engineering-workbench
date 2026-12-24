@@ -21,7 +21,7 @@ namespace TiaMcp.Adapters
     // from the engine stand-in (SafetyLoginDispatcher.cs; class header rename).
     public sealed class HardwareDeviceOperations
     {
-        internal Action<string>? SharedFamilyMutationIdentity => null;
+        internal Action<string>? SharedFamilyMutationIdentity { get; set; }
     }
 
     public sealed partial class AdapterRoot

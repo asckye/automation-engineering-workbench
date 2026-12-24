@@ -296,6 +296,13 @@ public sealed class NextStepTests(Xunit.Abstractions.ITestOutputHelper output)
         Assert.Null(Attach("ListPortalProcessProjects", rows.DeepClone().AsObject(), new { }).Step);
     }
 
+    // Issue #54: the arguments that LocalSessionTests binds with, exactly as they are suggested.
+    [Fact]
+    public void An_open_local_session_is_suggested_by_its_project_name_and_the_reported_file()
+        => Assert.Equal("""{"projectName":"MyProject","expectedProjectFile":"C:\\Sessions\\MyProject_LS_1\\LS\\MyProject.amc21"}""",
+            Attach("ListPortalProcessProjects", Processes((77, @"C:\Sessions\MyProject_LS_1\LS\MyProject.amc21")), new { }, connected: false,
+                processId: null).Step!["then"]!["arguments"]!.ToJsonString());
+
     [Fact]
     public async Task A_served_preview_carries_the_hint_and_the_hinted_hash_is_the_previewed_one()
     {

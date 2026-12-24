@@ -58,7 +58,10 @@ namespace TiaMcp.Adapters
         internal string ReleaseKey => "19";
         internal bool CanDetachOnUncertainShutdown => false;
         internal bool DisconnectAttempted => false;
-        internal PlcRuntimeState ReadState() => new PlcRuntimeState { IsAttached = true, ProjectFile = ProjectPath };
+        // Issue #54: a multiuser local session is bound under the inner file that TIA Portal reports.
+        internal string BoundFile = ProjectPath;
+        internal bool LocalSession;
+        internal PlcRuntimeState ReadState() => new PlcRuntimeState { IsAttached = true, ProjectFile = BoundFile, IsLocalSession = LocalSession };
         internal (PlcSoftware Value, DeviceItem Context, string ExactPath, string Device, string Host) ReadSelection(string softwarePath)
         {
             var container = session.GetSoftwareContainer(softwarePath);

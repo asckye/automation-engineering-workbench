@@ -291,6 +291,26 @@ public sealed class NoLockRecoveryTests
         Assert.True((bool?)SharedSessionState.For(scope.Worker).Snapshot(release)["workerRecovery"]?["rebound"]);
     }
 
+    // Issue #54: the session bound by its .als file is known by the path that TIA Portal reports, and that path binds it again.
+    [Theory, InlineData("17"), InlineData("21")]
+    public async Task A_local_session_bound_by_its_session_file_is_bound_again_after_a_worker_exit(string release)
+    {
+        const string folder = "C:\\Sessions\\MyProject_LS_1\\";
+        string session = folder + "MyProject_LS_1.als" + release, reported = folder + "LS\\MyProject.amc" + release;
+        using var scope = new Scope(release: release, projectFile: reported);
+        using var production = new ProductionWorkerBudgets(scope.Worker);
+        await scope.Worker.Call("Attach", new() { ["processId"] = Environment.ProcessId }, CancellationToken.None);
+        var bound = await scope.Worker.Call("BindProject", new() { ["projectName"] = "MyProject", ["expectedProjectFile"] = session },
+            CancellationToken.None);
+        Assert.Equal(reported, (string?)bound?["ProjectFile"]);
+        Assert.Equal(reported, (string?)SharedSessionState.For(scope.Worker).Identity?["projectPath"]);
+        scope.StopOwnedChild();
+        Assert.Equal("fixture", (string?)(await scope.Worker.Call("ReadBlocks", new(), CancellationToken.None))?[0]?["Name"]);
+        Assert.Equal(reported, (string?)SharedSessionState.For(scope.Worker).Identity?["projectPath"]);
+        Assert.Equal(new[] { ("MyProject", session), ("MyProject", reported) }, scope.Trace.Where(row => (string?)row["method"] == "adapter.BindProject")
+            .Select(row => ((string)row["arguments"]!["projectName"]!, (string)row["arguments"]!["expectedProjectFile"]!)));
+    }
+
     [Theory, MemberData(nameof(Faults))]
     public async Task Worker_fault_during_a_write_is_unknown_and_the_next_call_rebinds(string release, string mode)
     {

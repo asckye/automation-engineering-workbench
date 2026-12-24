@@ -19,7 +19,6 @@ namespace TiaMcp.Adapters
 #if PLC_DOCUMENT_EXPORT
             blockPath = PlcExchangePolicy.ObjectPath(blockPath,false,"blockPath");
             var selected=ReadSelection(softwarePath);
-            PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var blocks=BlockGroups(Documents.BlockGroup(selected.Value))
                 .Select(g=>Documents.Blocks(g.Value).Select(b=>new Located<PlcBlock>(Child(g.Path,Documents.Name(b)),b)));
             var target=PlcDocumentExportPolicy.Exact(blocks,x=>x.Path,blockPath).Value;

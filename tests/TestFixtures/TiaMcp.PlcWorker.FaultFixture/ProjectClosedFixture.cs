@@ -12,8 +12,33 @@ using TiaMcp.WorkerChannel;
 // answers the closed-project probe with the linked ProjectClosedState, as AdapterRoot does over its session context.
 internal static class ProjectClosedFixture
 {
+    // Issue #54: every operation that the caller lists, each through a new product dispatcher over a bound local session. One facade
+    // method stands for all native code, so a call that passes the dispatcher is counted.
+    private static int RunLocalSession()
+    {
+        var input = JsonNode.Parse(Console.ReadLine()!)!.AsObject();
+        var rows = new JsonArray();
+        foreach (var call in input["calls"]!.AsArray())
+        {
+            var engine = new AdapterRoot(new SafetySession(new Siemens.Engineering.Safety.SafetyAdministration()), false)
+                { BoundFile = (string)input["file"]!, LocalSession = true };
+            // As the product worker: the family operations check only the project, not the kind of binding.
+            engine.HardwareDevice.SharedFamilyMutationIdentity = engine.RequireBoundIdentity;
+            var facade = new AnyOperationFacade();
+            string name = (string)call!["name"]!;
+            var response = new FoundationWorkerDispatcher(engine, facade, name, (string)input["release"]!)
+                .Dispatch(new ChannelRequest(1, "adapter." + name, call["arguments"]!.ToJsonString(), (_, _) => { }));
+            rows.Add(new JsonObject { ["calls"] = facade.Calls, ["probes"] = engine.ProjectPathReads, ["message"] = response.Failure?.Message,
+                ["outcome"] = response.Failure?.Outcome.ToString(),
+                ["condition"] = response.Failure == null ? null : (string?)JsonNode.Parse(response.Failure.EvidenceJson)?["condition"] });
+        }
+        Console.WriteLine(new JsonObject { ["framework"] = AppDomain.CurrentDomain.SetupInformation.TargetFrameworkName, ["rows"] = rows }.ToJsonString());
+        return 0;
+    }
+
     internal static int Run(string scenario)
     {
+        if (scenario == "local-session") return RunLocalSession();
         // The real TIA text of the exception every member of a closed project throws.
         Exception Disposed() => new Siemens.Engineering.EngineeringObjectDisposedException("The object has either been disposed or stopped running.");
         var engine = new AdapterRoot(new SafetySession(new Siemens.Engineering.Safety.SafetyAdministration()), false);
@@ -78,6 +103,12 @@ namespace TiaMcp.Adapters
         }
     }
 
+    public sealed class AnyOperationFacade
+    {
+        internal int Calls;
+        public string[] Any(System.Text.Json.JsonElement request = default, bool dryRun = true, string action = "") { Calls++; return new[] { "ok" }; }
+    }
+
     public sealed partial class AdapterRoot
     {
         // The bound project's Path read: null while the handle is alive.
@@ -89,7 +120,7 @@ namespace TiaMcp.Adapters
         {
             ProjectPathReads++;
             if (ProjectPathFailure != null) throw ProjectPathFailure;
-            return ProjectPath;
+            return BoundFile;
         }
         private Exception? ProbeProjectPath()
         {
@@ -101,6 +132,11 @@ namespace TiaMcp.Adapters
         private bool ObserveProjectPathFailure(Exception failure) => projectClosed.Observe(failure, true, false, () => failure);
         // As AdapterRoot.RequireProjectIdentity.
         internal void RequireProjectIdentity(string expected)
+        {
+            if (LocalSession) throw new AdapterPreconditionException("Local-session mutation is blocked.", isArgument: false);
+            RequireBoundIdentity(expected);
+        }
+        internal void RequireBoundIdentity(string expected)
             => MutationIdentityPolicy.RequireSameProject(expected, ProjectClosedState.ReadProjectFile(ReadProjectPath, ObserveProjectPathFailure));
     }
 }
@@ -116,6 +152,14 @@ namespace TiaMcp.PlcWorker
             policyAssembly = typeof(SafetyLoginFailure).Assembly;
             methods = WorkerOperationModule.Register(new[] { new WorkerOperationModule("", typeof(ProjectClosedFacade), () => facade,
                 new[] { "ReadBlocks", "CompileSoftware", "ExportBlock", "SaveProject" }) });
+        }
+        internal FoundationWorkerDispatcher(AdapterRoot engine, AnyOperationFacade facade, string operation, string release)
+        {
+            this.engine = engine;
+            releaseKey = release;
+            policyAssembly = typeof(SafetyLoginFailure).Assembly;
+            methods = new System.Collections.Generic.Dictionary<string, (MethodInfo Method, Func<object> Instance)>(StringComparer.Ordinal)
+                { [operation] = (typeof(AnyOperationFacade).GetMethod(nameof(AnyOperationFacade.Any))!, () => facade) };
         }
     }
 }

@@ -7,6 +7,7 @@
     <DefineConstants>$(DefineConstants);WORKER_SESSION_LIFECYCLE</DefineConstants>
     <DefineConstants>$(DefineConstants);PLC_HARDWARE_CHANGE_TYPE;PLC_HARDWARE_CERTIFICATES;PLC_HARDWARE_TRANSFER_AREAS;PLC_HARDWARE_TRANSFER_MULTICAST;PLC_HARDWARE_TRANSFER_MULTICAST_V19</DefineConstants>
     <DefineConstants>$(DefineConstants);PROJECT_UMAC</DefineConstants>
+    <DefineConstants>$(DefineConstants);PROJECT_MULTIUSER</DefineConstants>
     <DefineConstants>$(DefineConstants);HMI_UNIFIED</DefineConstants>
   </PropertyGroup>
   <ItemGroup>

@@ -52,9 +52,8 @@ internal static class SpecialExportContract
                 || Actual("ObjectPath")!=TiaMcp.Adapters.Contracts.ObjectPathEncoding.NormalizePath(Requested(kind=="watch-table"?"watchTableName":"toName")) ||
             !string.Equals(Actual("OutputFile"),Path.GetFullPath(Requested("exportPath")),StringComparison.OrdinalIgnoreCase) ||
             (!dryRun
-                    && (Actual("PlanHash")!=Requested("expectedPlanHash") || !string
-                        .Equals(Path.GetFullPath(Actual("ProjectFile")),Path.GetFullPath(Requested("expectedProjectFile")),StringComparison
-                            .OrdinalIgnoreCase))))
+                    && (Actual("PlanHash")!=Requested("expectedPlanHash")
+                        || !WorkerProtocol.SameProject(Requested("expectedProjectFile"),Actual("ProjectFile")))))
             throw new InvalidDataException("Special export outcome conflicts with the exact request; session stopped.");
     }
 }

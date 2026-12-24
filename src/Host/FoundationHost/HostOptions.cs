@@ -46,9 +46,10 @@ internal sealed class HostOptions
     public string? HostCommand { get; init; }
     public IReadOnlyDictionary<string, string> Presets { get; init; } = TiaMcp.Logic.V4.ParameterPresets.Empty;
     internal const string PresetHelp =
-        "--preset-project-file <absolute existing .apN/.alsN file> pins the canonical filesystem project identity for all WRITE/ONLINE-WRITE dispatches " +
-        "and binding targets (.alsN where local sessions exist). --preset-plc-software <softwarePath> pins PLC selectors named softwarePath, plc and " +
-        "plcSoftwarePath, library instantiate targetSoftwarePath and ImportLibraryTypeDocuments.targetSoftwarePath, across all domains. " +
+        "--preset-project-file <absolute existing .apN/.alsN/.amcN file> pins the canonical filesystem project identity for all " +
+        "WRITE/ONLINE-WRITE dispatches and binding targets (.alsN or .amcN where local sessions exist). --preset-plc-software <softwarePath> pins " +
+        "PLC selectors named softwarePath, plc and plcSoftwarePath, library instantiate targetSoftwarePath and " +
+        "ImportLibraryTypeDocuments.targetSoftwarePath, across all domains. " +
         "Mixed tools use objectKind=Block/Type, sourceKind=block/type, kind=plc*, action=connectTechnologyObject " +
         "or non-empty processImageObName, and library instantiate action/targetKind. InvokeObject/InvokeService refuse Software (including PLC aliases), " +
         "Device and DeviceItem while a PLC preset is set. HMI selectors, READ comparison operands, reviewed plural scopes " +
@@ -113,7 +114,10 @@ internal sealed class HostOptions
             // A V21 project that TIA Portal V21.1 has open can be bound for reading, so it can be pinned as well.
             string major = (TiaMcp.Adapters.Contracts.OlderProjectRules.Older(release, canonicalProject)
                 ?? TiaMcp.Adapters.Contracts.TiaRelease.Get(release)).ProjectSuffix;
-            if (!string.Equals(extension, ".ap" + major, StringComparison.OrdinalIgnoreCase)
+            // The inner project file by which TIA Portal reports an open multiuser local session (issue #54).
+            bool sessionProject = TiaMcp.Adapters.Contracts.ReleaseToolFamilies.Available(release, "ManageMultiuserSession")
+                && string.Equals(extension, ".amc" + major, StringComparison.OrdinalIgnoreCase);
+            if (!sessionProject && !string.Equals(extension, ".ap" + major, StringComparison.OrdinalIgnoreCase)
                     && !(version.MajorVersion >= 17 && string.Equals(extension, ".als" + major, StringComparison.OrdinalIgnoreCase)))
                 throw new ArgumentException("--preset-project-file requires an absolute existing project file for the selected release.");
             presets.Add("expectedProjectFile", canonicalProject);

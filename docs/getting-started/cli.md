@@ -87,12 +87,26 @@ Python 默认解释器为 `%LOCALAPPDATA%\TiaMcp\ecosystem-python\Scripts\python
 
 宿主可追加 `--preset-project-file <绝对项目文件>` 和 `--preset-plc-software <softwarePath>`。
 项目文件必须存在且匹配所选发布键：V14 SP1 为 `.ap14`，V15.1 为 `.ap15_1`，V16–V21 为 `.ap16`–`.ap21`，V21.1 为 `.ap21_1`（也接受已在 V21.1 中打开的 `.ap21`，只供读取；绑定期间不能打开全局库）；
-V17–V21 也接受对应的 `.als17`–`.als21` 本地会话文件。PLC 路径不能为空或带首尾空白。
+V17–V21.1 也接受多用户本地会话的两个文件：会话文件 `.alsNN`，或 TIA 报告的内部项目 `.amcNN`（见下节）。PLC 路径不能为空或带首尾空白。
 项目文件在启动时解析为文件系统最终路径和长文件名；大小写、分隔符、`.`/`..`、8.3 名称和重解析目标按同一规范身份比较。
 所有 `WRITE`、`ONLINE-WRITE` 调用在派发前核对实际绑定项目，包括没有 `expectedProjectFile` 参数的工具；不符时返回
 `PRECONDITION_FAILED` 并指出 `--preset-project-file`。关闭项目后不能通过归档恢复、另存为或脚手架创建切换到另一项目再写入。
 `RetrieveProjectArchive` 的执行会产生新目录且归档内项目身份事前未知，因此启用现有项目文件预设时拒绝执行，绑定预设项目后仍可预览。
 打开、附着、另存为和脚手架创建的目标须符合预设；连接的自动主项目绑定也受约束。审批后、实际派发前再次核对绑定。
+
+### 绑定已打开的多用户本地会话
+
+先在 TIA Portal（V17–V21.1）中打开会话，再用 `ListPortalProcessProjects` 给出的参数调用 `AttachOpenProject`。
+
+| 参数 | 值 | 示例 |
+|---|---|---|
+| `projectName` | 项目名，不是会话名 | `MyProject` |
+| `expectedProjectFile` | TIA 报告的内部项目，或会话文件 | `C:\Sessions\MyProject_LS_1\LS\MyProject.amc21` 或 `C:\Sessions\MyProject_LS_1\MyProject_LS_1.als21` |
+
+- 绑定后，`GetSessionState` 返回 TIA 报告的 `.amcNN` 路径；之后的 `expectedProjectFile` 用它，`.alsNN` 也接受。
+- 会话只供读取、导出和预览。保存、修改、编译、下载、版本控制写入和 `ManageMultiuserSession` 的 `commit` 都在调用 TIA 之前以 `local-session-read-only` 拒绝，会话保持绑定：这些操作对服务器项目的影响尚未验证。
+- `OpenProject` 不能打开 `.amcNN`。
+- 目录布局 `<会话目录>\LS\<项目>.amcNN` 根据一份 V21 报告（issue #54）；其他版本是推断，未经真机验证。V14 SP1、V15.1 和 V16 没有本地会话 API。
 
 PLC 预设覆盖所有领域中实际选择 PLC 软件的 `softwarePath`、`plc`、`plcSoftwarePath` 和库实例化的 `targetSoftwarePath`，包括安全、测试套件、地址、库和反射工具。
 `ImportLibraryTypeDocuments.targetSoftwarePath` 也注入同一预设；`CompareProjects.targetSoftwarePath` 是已审查的只读比较操作数，保持显式输入。

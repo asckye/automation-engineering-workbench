@@ -43,7 +43,7 @@ namespace TiaMcp.Adapters.Contracts
 
         public static bool Same(string expected, string actual)
         {
-            try { return string.Equals(Canonical(expected), Canonical(actual), StringComparison.OrdinalIgnoreCase); }
+            try { return ProjectFileIdentity.Same(Canonical(expected), Canonical(actual)); }
             catch (Exception error) when (error is ArgumentException || error is IOException || error is UnauthorizedAccessException || error is Win32Exception)
             { /* swallow(parse-fallback): an invalid or unreadable identity never matches the preset. */ return false; }
         }

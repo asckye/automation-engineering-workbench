@@ -327,11 +327,15 @@ internal static class Program
                 if (Environment.GetEnvironmentVariable("TIA_MCP_FIXTURE_RECOVERY_PROCESSES") is { Length: > 0 } factsPath)
                 {
                     var fact = JsonNode.Parse(File.ReadAllText(factsPath))!.AsArray().SingleOrDefault(row => (int?)row?["ProcessId"] == attachedPid);
-                    if ((string?)fact?["ProjectPath"] != (string?)args["expectedProjectFile"])
+                    if ((string?)fact?["ProjectPath"] is not string open || (string?)args["expectedProjectFile"] is not string named
+                        || open != named && !ProjectFileIdentity.SameLocalSession(named, open))
                         return ChannelResponse.Error(new ChannelFailureException("The recorded project is not open.", -32603,
                             ChannelOutcome.RejectedBeforeNative, "{\"exceptionType\":\"AdapterPreconditionException\",\"condition\":\"project-not-open\"}"));
                 }
                 savedAs = (string?)args["expectedProjectFile"] ?? "C:/fixture.ap" + options.ReleaseKey;
+                // Issue #54: TIA Portal reports a local session by its inner project file.
+                if (Path.GetExtension(savedAs).StartsWith(".als", StringComparison.OrdinalIgnoreCase))
+                    savedAs = Path.GetDirectoryName(savedAs) + "\\LS\\" + (string?)args["projectName"] + Path.GetExtension(savedAs).Replace(".als", ".amc");
                 projectClosed = false; epoch++;
                 return ChannelResponse.Success(new JsonObject { ["Executed"] = true, ["ProjectFile"] = savedAs }.ToJsonString());
             }

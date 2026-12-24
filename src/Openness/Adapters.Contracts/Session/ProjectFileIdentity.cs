@@ -57,5 +57,40 @@ namespace TiaMcp.Adapters.Contracts
                 throw new ArgumentException("A project file cannot end with a directory separator.");
             return Absolute(path!);
         }
+
+        // A multiuser local session has two files: <session>\<session>.alsNN is the one TIA Portal opens, and <session>\LS\<project>.amcNN is the
+        // path it reports for the open project. The inner file is known from one V21 report (issue #54); the other releases are inferred.
+        private const string SessionFile=".als", SessionProject=".amc";
+
+        public static bool IsLocalSession(string? file)
+            => file!=null && (SessionVersion(file,SessionFile)!=null || SessionVersion(file,SessionProject)!=null);
+
+        // Every comparison of an expected project file with the bound one uses this rule. Ordinary projects need equal paths; a session is also
+        // named by its other file, by layout only: no name is guessed and no file is read.
+        public static bool Same(string expected,string actual)
+        {
+            string left=AbsoluteFile(expected), right=AbsoluteFile(actual);
+            return string.Equals(left,right,StringComparison.OrdinalIgnoreCase) || SessionHolds(left,right) || SessionHolds(right,left);
+        }
+        // For callers with their own comparison of ordinary project files: whether the bound local session is the expected one.
+        public static bool SameLocalSession(string? expected,string? bound)
+        {
+            if(string.IsNullOrEmpty(expected) || !IsLocalSession(bound)) return false;
+            try { return Same(expected!,bound!); }
+            catch(ArgumentException) { /* swallow(parse-fallback): an invalid path names no session. */ return false; }
+        }
+        private static bool SessionHolds(string session,string project)
+        {
+            string? version=SessionVersion(session,SessionFile);
+            return version!=null && version==SessionVersion(project,SessionProject)
+                && string.Equals(Directory(session)+"\\LS",Directory(project),StringComparison.OrdinalIgnoreCase);
+        }
+        private static string Directory(string file) => file.Substring(0,file.LastIndexOf('\\'));
+        private static string? SessionVersion(string file,string kind)
+        {
+            int dot=file.LastIndexOf('.');
+            return dot>=0 && file.Length>dot+kind.Length && string.Compare(file,dot,kind,0,kind.Length,StringComparison.OrdinalIgnoreCase)==0
+                ? file.Substring(dot+kind.Length) : null;
+        }
     }
 }

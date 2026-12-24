@@ -105,19 +105,25 @@ namespace TiaMcp.PlcWorker
                 return WorkerObservations.Read(engine, operation!, value["arguments"]!.AsObject(), ProcessStartTicks);
             });
         }
-        // Managed state only: a project in the older file version is bound for reading (OlderProjectRules).
+        // Managed state only: a project in the older file version and a multiuser local session are bound for reading (OlderProjectRules,
+        // LocalSessionRules).
         private void RequireChangeable(string name, bool readOnly, Dictionary<string, JsonElement> values)
         {
-            if (OlderProjectRules.Older(releaseKey, State.ProjectFile) is not { } older) return;
+            var state = State;
+            var older = OlderProjectRules.Older(releaseKey, state.ProjectFile);
+            if (older == null && !state.IsLocalSession) return;
             var request = WorkerJson.Get(values, "request");
             string Text(string key) => request.ValueKind == JsonValueKind.Object && request.TryGetProperty(key, out var value)
                 && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
             string action = WorkerJson.IsString(WorkerJson.Get(values, "action")) ? WorkerJson.Get(values, "action").GetString()! : Text("Action");
             bool preview = request.ValueKind == JsonValueKind.Object && request.TryGetProperty("DryRun", out var dryRun)
                 && dryRun.ValueKind == JsonValueKind.True && WorkerJson.Get(values, "dryRun").ValueKind != JsonValueKind.False;
-            if (OlderProjectRules.WorkerAllows(name, readOnly, Text("Operation"), action, preview)) return;
-            var refusal = AdapterPreconditionException.Failed(OlderProjectRules.Refusal(older, releaseKey,
-                Text("Operation") is { Length: > 0 } operation ? operation : name), OpennessRefusals.ProjectVersionRequired, null);
+            if (state.IsLocalSession ? LocalSessionRules.WorkerAllows(name, readOnly, Text("Operation"), action, preview)
+                : OlderProjectRules.WorkerAllows(name, readOnly, Text("Operation"), action, preview)) return;
+            string refused = Text("Operation") is { Length: > 0 } operation ? operation : name;
+            var refusal = older != null
+                ? AdapterPreconditionException.Failed(OlderProjectRules.Refusal(older, releaseKey, refused), OpennessRefusals.ProjectVersionRequired, null)
+                : AdapterPreconditionException.Failed(LocalSessionRules.Refusal(refused), LocalSessionRules.ReadOnlyCondition, null);
             refusal.Data["foundationKnownNoMutation"] = true;
             throw refusal;
         }
@@ -190,6 +196,8 @@ namespace TiaMcp.PlcWorker
                         throw new AdapterPreconditionException("Execution requires an absolute expected project file.","expectedProjectFile");
                     try
                     {
+                        // RequireChangeable left only exports for a local session.
+                        Action<string> identity = State.IsLocalSession ? engine.RequireBoundIdentity : engine.RequireProjectIdentity;
                         var optionalRequest = WorkerJson.Get(values, "request");
                         string operation = optionalRequest.ValueKind == JsonValueKind.Object && optionalRequest
                             .TryGetProperty("Operation", out var operationValue) ? operationValue.GetString()! : "";
@@ -203,7 +211,7 @@ namespace TiaMcp.PlcWorker
                                 WorkerJson.IsString(WorkerJson.Get(values,"path")) ? WorkerJson.Get(values,"path").GetString()! : "",
                                 WorkerJson.IsString(WorkerJson.Get(values,"directoryPath")) ? WorkerJson.Get(values,"directoryPath").GetString()! : "",
                                 WorkerJson.IsString(WorkerJson.Get(values,"projectName")) ? WorkerJson.Get(values,"projectName").GetString()! : "",
-                                WorkerOperations.MutationIdentity(name,engine.RequireProjectIdentity,engine.HardwareDevice.SharedFamilyMutationIdentity),
+                                WorkerOperations.MutationIdentity(name,identity,engine.HardwareDevice.SharedFamilyMutationIdentity),
                                 WorkerJson.IsString(WorkerJson.Get(values, "secondaryProjectFile"))
                                     ? WorkerJson.Get(values, "secondaryProjectFile").GetString()! : ""));
                     }

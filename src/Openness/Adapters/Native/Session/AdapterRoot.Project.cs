@@ -45,7 +45,7 @@ namespace TiaMcp.Adapters
             if (p.Projects.Any(x => string.Equals(x.Path.FullName, input.FullName, StringComparison.OrdinalIgnoreCase)))
                 throw new AdapterPreconditionException("Project is already open; bind it explicitly instead.","path");
 #if PROJECT_MULTIUSER
-            if(p.LocalSessions.Any(s=>string.Equals(s.Project.Path.FullName,input.FullName,StringComparison.OrdinalIgnoreCase)))
+            if(p.LocalSessions.Any(s=>ProjectFileIdentity.Same(input.FullName,s.Project.Path.FullName)))
                 throw new AdapterPreconditionException("Local session already open; bind it explicitly.","path");
 #endif
             RequireNoOpenProject(p, "OpenProject");

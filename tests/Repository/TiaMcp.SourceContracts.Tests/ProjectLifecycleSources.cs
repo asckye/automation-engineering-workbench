@@ -56,6 +56,14 @@ public sealed class ProjectLifecycleSources
             Native("Session/AdapterRoot.PortalSession.cs"), StringComparison.Ordinal);
     }
 
+    // Issue #54: exports run on a bound local session. The native writes keep their own refusal behind the dispatcher's.
+    [Fact]
+    public void Only_native_writes_refuse_a_local_session_themselves()
+        => Assert.Equal(new[] { "AdapterRoot.CloseProject.cs", "AdapterRoot.Project.cs", "AdapterRoot.cs", "PlcBatchImport.cs", "PlcDeviceAdd.cs",
+            "PlcDocumentImport.cs", "PlcExternalSourceDelete.cs", "PlcExternalSourceImport.cs", "PlcExternalSourceWorkflow.cs" },
+            AdapterSources().Where(file => file.Source.Contains("PlcLifecyclePolicy.RequireLocalSessionExecution(", StringComparison.Ordinal))
+                .Select(file => Path.GetFileName(file.Relative)).OrderBy(name => name, StringComparer.Ordinal));
+
     // ARCH-4C-5 (plan Q1): the four host-callback receivers stay engine members; the worker wires the lifecycle callbacks on the
     // facade in the former statement order, and HostObserve status, group and session.ValidateAutomationContext read the facade.
     [Fact]

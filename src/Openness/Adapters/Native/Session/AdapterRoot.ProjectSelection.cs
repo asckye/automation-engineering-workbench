@@ -33,10 +33,11 @@ namespace TiaMcp.Adapters
 #if PROJECT_MULTIUSER
             if(session)
             {
-                selectedSession=sessionContext.Portal!.LocalSessions
-                    .SingleOrDefault(s=>s.Project.Name==projectName && string.Equals(s.Project.Path.FullName,full,StringComparison.OrdinalIgnoreCase))
-                    ?? throw new AdapterPreconditionException("The exact named local session is not open.","expectedProjectFile");
+                selectedSession=PlcLifecyclePolicy.SelectOpenSession(projectName,full,
+                    sessionContext.Portal!.LocalSessions.Select(s=>(s,s.Project.Name,s.Project.Path.FullName)));
                 selected=selectedSession.Project;
+                // The path that TIA Portal reports is the identity of the binding, whichever of the two session files the caller named.
+                full=selected.Path.FullName;
             }
             else
 #endif
@@ -47,7 +48,8 @@ namespace TiaMcp.Adapters
                     RequireVisibleProject(full); throw new AdapterPreconditionException("The exact named project is not open.","expectedProjectFile"); }
             }
 #if PROJECT_UMAC
-            if (!selected.IsPrimary)
+            // A session comes from Portal.LocalSessions, never from the secondary references, and IsPrimary is not documented for it.
+            if (!session && !selected.IsPrimary)
                 throw new AdapterPreconditionException("AttachOpenProject requires a primary project; a secondary reference cannot be bound as the active " +
                     "project.",
                     "expectedProjectFile", false);
@@ -114,7 +116,7 @@ namespace TiaMcp.Adapters
             string? file = byPath ? MutationIdentityPolicy.AbsoluteFile(selector) : SecondaryProjectFile;
             if (file != null)
             {
-                var reference = projects.SingleOrDefault(p => string.Equals(p.Path.FullName, file, StringComparison.OrdinalIgnoreCase));
+                var reference = projects.SingleOrDefault(p => ProjectFileIdentity.Same(file, p.Path.FullName));
                 if (byPath || reference != null && string.Equals(reference.Name, selector, StringComparison.Ordinal))
                     return reference ?? throw new PlcSoftwareException("NotFound", "Exact open project file not found in this Portal instance: " + file);
             }

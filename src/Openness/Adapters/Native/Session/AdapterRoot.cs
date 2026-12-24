@@ -191,8 +191,14 @@ namespace TiaMcp.Adapters
         }
         public void RequireProjectIdentity(string expectedProjectFile)
         {
-            var current=Project();
+            Project();
             PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
+            RequireBoundIdentity(expectedProjectFile);
+        }
+        // For an export from a local session: the dispatcher has refused every write on it before this check.
+        public void RequireBoundIdentity(string expectedProjectFile)
+        {
+            var current=Project();
             // ISSUE-29: a project closed in the TIA UI fails this Path read; it is the closed-project probe, so no extra native call.
             MutationIdentityPolicy.RequireSameProject(expectedProjectFile,
                 ProjectClosedState.ReadProjectFile(() => current.Path.FullName, sessionContext.ObserveProjectPathFailure));

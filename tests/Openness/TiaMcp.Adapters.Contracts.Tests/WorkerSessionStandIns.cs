@@ -28,7 +28,7 @@ namespace Siemens.Engineering {
         public bool IsHandled { get; set; }
     }
     public enum TiaPortalMode { WithoutUserInterface, WithUserInterface }
-    public sealed class TiaPortal {
+    public sealed partial class TiaPortal {
         public NativeHardwareCatalog HardwareCatalog { get; } = new();
         private readonly TiaPortalMode mode;
         private readonly FakeProjects projects = new();

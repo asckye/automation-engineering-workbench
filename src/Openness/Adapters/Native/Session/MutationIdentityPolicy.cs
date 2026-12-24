@@ -20,7 +20,7 @@ namespace TiaMcp.Adapters
         }
         public static void RequireSameProject(string expected,string actual)
         {
-            bool same = string.Equals(AbsoluteFile(expected), AbsoluteFile(actual), StringComparison.OrdinalIgnoreCase);
+            bool same = Contracts.ProjectFileIdentity.Same(expected, actual);
             if (!same && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(Contracts.ProjectFilePreset.WorkerVariable)))
                 same = Contracts.ProjectFileCanonicalizer.Same(expected, actual);
             if(!same)

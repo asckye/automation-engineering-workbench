@@ -19,7 +19,6 @@ namespace TiaMcp.Adapters
             PlcSupplementaryReadPolicy.RequireRelease(ReleaseKey,true);
 #if PLC_WATCH_READ
             var selected=ReadSelection(softwarePath);
-            PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var root=NativeCalls.WatchGroup(selected.Value);
             if(root==null) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("WatchAndForceTableGroup unavailable.","export-plan",false);
             // Use the existing bounded read traversal to collect genuine typed objects.
@@ -58,7 +57,6 @@ namespace TiaMcp.Adapters
         {
             PlcSupplementaryReadPolicy.RequireRelease(ReleaseKey);
             var selected=ReadSelection(softwarePath);
-            PlcLifecyclePolicy.RequireLocalSessionExecution(lifecycle.IsLocalSession,false);
             var root=NativeCalls.TechnologyGroup(selected.Value);
             if(root==null) throw new TiaMcp.Adapters.Contracts.AdapterPreconditionException("TechnologicalObjectGroup unavailable.","export-plan",false);
             var objects=new Dictionary<string,TechnologicalInstanceDB>(StringComparer.Ordinal);

@@ -14,7 +14,7 @@ internal static class PresetProjectGuard
     internal static Error? Check(string tool, JsonObject arguments, string? boundProject = null, bool requireBound = false)
     {
         var context = HostConfiguration.CurrentOrNull;
-        if (context != null && OlderProjectRefusal(context, tool, arguments, boundProject) is { } older) return older;
+        if (context != null && ReadOnlyBindingRefusal(context, tool, arguments, boundProject) is { } readOnly) return readOnly;
         if (context == null || !context.Presets.TryGetValue("expectedProjectFile", out var preset)) return null;
         boundProject ??= BoundProject(context);
         Error Refuse() => new Error("The target or bound project differs from --preset-project-file (" + preset + "). The server preset requires this project.",
@@ -73,16 +73,20 @@ internal static class PresetProjectGuard
         ?? (string?)context.Worker.Binding?["projectPath"];
 
     // The same refusal as in the worker, before an approval is requested. The worker decides everything that is not clear from the call.
-    private static Error? OlderProjectRefusal(HostSessionContext context, string tool, JsonObject arguments, string? boundProject)
+    private static Error? ReadOnlyBindingRefusal(HostSessionContext context, string tool, JsonObject arguments, string? boundProject)
     {
-        if (OlderProjectRules.Older(HostConfiguration.ReleaseKey, boundProject ?? BoundProject(context)) is not { } older) return null;
+        boundProject ??= BoundProject(context);
+        var older = OlderProjectRules.Older(HostConfiguration.ReleaseKey, boundProject);
+        if (older == null && !ProjectFileIdentity.IsLocalSession(boundProject)) return null;
         if (!OlderProjectRules.Saves(tool))
         {
             var metadata = ToolMetadata.Find(tool);
             var descriptor = context.Catalog?.Find(tool);
             string? operation = descriptor?.Classification?.Operation ?? metadata?.Operation;
             bool changes = ToolTaxonomy.IsWriteOperation(operation) || tool.StartsWith("Compile", StringComparison.Ordinal);
-            if (!changes || tool is "CloseProject" or "CreateProject" or "RetrieveProjectArchive" or "ManageMultiuserSession"
+            bool sessionCommit = older == null && tool == "ManageMultiuserSession" && arguments["action"] is JsonValue multiuser
+                && multiuser.TryGetValue<string>(out var multiuserAction) && multiuserAction == "commit";
+            if (!changes || tool is "CloseProject" or "CreateProject" or "RetrieveProjectArchive" || tool == "ManageMultiuserSession" && !sessionCommit
                 || metadata?.Domain is "Simulation" or "Online-Monitoring" or "Meta" or "Exports" or "Diagnostics") return null;
             // An omitted dryRun is a preview only where the tool declares it with that default; an unknown declaration is left to the worker.
             if (HostBehavior.IsPreview(arguments, descriptor == null || descriptor.DryRun.Present && descriptor.DryRun.Default)) return null;
@@ -92,16 +96,19 @@ internal static class PresetProjectGuard
             if (arguments["action"] is JsonValue value && value.TryGetValue<string>(out var action)
                 && (OlderProjectRules.ExportAction(action) || WriteStages.IsReadAction(tool, action) || action == "showInEditor")) return null;
         }
-        return new Error(OlderProjectRules.Refusal(older, HostConfiguration.ReleaseKey, tool),
-            new PreconditionFailedDetails(OpennessRefusals.ProjectVersionRequired, null));
+        return older != null
+            ? new Error(OlderProjectRules.Refusal(older, HostConfiguration.ReleaseKey, tool),
+                new PreconditionFailedDetails(OpennessRefusals.ProjectVersionRequired, null))
+            : new Error(LocalSessionRules.Refusal(tool), new PreconditionFailedDetails(LocalSessionRules.ReadOnlyCondition, null));
     }
 
     // The session and project replies name the limit while such a project is bound.
     internal static JsonNode WithOlderProject(string tool, JsonNode body, string release, string? boundProject)
     {
         if (tool is not ("GetSessionState" or "GetProjectInfo" or "AttachOpenProject") || (bool?)body["ok"] != true
-            || OlderProjectRules.Older(release, boundProject) is not { } older) return body;
-        return EnvelopeMutation.AddWarning(body, new Warning(WarningCode.NativeCapabilityLimit, OlderProjectRules.State(older, release),
+            || (OlderProjectRules.Older(release, boundProject) is { } older ? OlderProjectRules.State(older, release)
+                : ProjectFileIdentity.IsLocalSession(boundProject) ? LocalSessionRules.State : null) is not { } state) return body;
+        return EnvelopeMutation.AddWarning(body, new Warning(WarningCode.NativeCapabilityLimit, state,
             new System.Collections.Generic.Dictionary<string, System.Text.Json.JsonElement>()));
     }
 
