@@ -107,6 +107,7 @@
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExactAccess.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.Batch.cs" />
+    <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangeAdapter.ScreenSize.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiExchangePolicy.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiInspectionPortAdapter.cs" />
     <AdapterSource Include="$(AdapterSourceRoot)/Openness/Adapters/Native/Hmi/HmiReadSafety.cs" />
